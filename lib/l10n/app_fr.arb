@@ -5,12 +5,9 @@
   "bottomSheetClose": "Fermer",
   "light": "clair",
   "dark": "sombre",
-  "labelCategory": "catégorie",
   "homeButtonIncome": "revenu",
   "homeButtonExpense": "dépense",
-  "homeWalletSwipeHint": "Glissez pour changer de portefeuille",
   "profileTitle": "Paramètres du profil",
-  "profileMyWallets": "mes portefeuilles",
   "profileTheme": "thème",
   "profileMainCurrency": "devise principale",
   "profileSupport": "support",
@@ -28,7 +25,6 @@
   "settingWalletErrorCurrency": "Entrez une note",
   "walletItemName": "nom",
   "walletItemDescription": "note",
-  "currentWalletTitle": "portefeuille actuel",
   "currentWalletBottomTitle": "vos portefeuilles",
   "tranItemToday": "aujourd'hui",
   "tranItemYesterday": "hier",
@@ -45,13 +41,17 @@
   "analyticsCategoryPeriod": "pour la période de l'année {period}",
   "@analyticsCategoryPeriod": {
     "placeholders": {
-      "period": { "type": "String" }
+      "period": {
+        "type": "String"
+      }
     }
   },
   "analyticsCategoryEmpty": "aucune analyse pour la période {period}",
   "@analyticsCategoryEmpty": {
     "placeholders": {
-      "period": { "type": "String" }
+      "period": {
+        "type": "String"
+      }
     }
   },
   "analyticsCategoryEmptyDesc": "Ajoutez des transactions ou sélectionnez une autre période pour afficher des graphiques détaillés.",
@@ -69,9 +69,15 @@
   "transferDescription": "transfert de {from} à {to}, taux de change {rate}",
   "@transferDescription": {
     "placeholders": {
-      "from": { "type": "String" },
-      "to": { "type": "String" },
-      "rate": { "type": "String" }
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
     }
   },
   "from": "de",
@@ -136,32 +142,21 @@
   "rfcAutoCarTolls": "Péages",
   "rfcAutoCarWash": "Lavage auto",
   "rfcAutoTires": "Pneus",
-  "rfcAutoRegistration": "Enregistrement",
   "settingTranTitle": "Édition",
   "settingTranTitleNew": "Nouvelle transaction",
   "settingTranSave": "Enregistrer",
   "settingTranIncome": "revenu",
   "settingTranExpenses": "dépense",
-  "settingTranAmount": "montant",
-  "settingTranCategory": "catégorie",
   "settingTranDescription": "note",
   "totalSum": "Solde",
   "incomesSum": "Revenus",
   "expensesSum": "Dépenses",
-  "totalHint": "pour {period}",
-  "@totalHint": {
-    "placeholders": {
-      "period": { "type": "String" }
-    }
-  },
   "backupTitle": "Archivage et Récupération",
   "backupButton": "archivage et récupération",
   "backupFilename": "nom du fichier",
   "backupSize": "taille",
   "backupArchiving": "archivage",
   "backupRecovery": "récupération",
-  "backupRestarting": "Redémarrage",
-  "backupRestartingBody": "Veuillez cliquer ici pour rouvrir l'application.",
   "walletsTitle": "Mes portefeuilles",
   "walletsButton": "mes portefeuilles",
   "transactionsTitle": "Transactions",
@@ -169,29 +164,15 @@
   "success": "Succès",
   "backupSavedSuccess": "Sauvegarde réussie",
   "backupRestoredSuccess": "Données restaurées avec succès",
-  "backupDeletedSuccess": "Sauvegarde supprimée avec succès",
-  "driveErrorRead": "Erreur de lecture des fichiers Drive",
-  "driveErrorDelete": "Erreur de suppression du fichier Drive",
-  "driveErrorDownload": "Erreur de téléchargement depuis Drive",
-  "driveErrorCreate": "Erreur lors de l'envoi de la sauvegarde vers Drive",
   "backupCancelled": "Enregistrement de la sauvegarde annulé",
   "backupErrorMsg": "Le fichier sélectionné n'est pas au format \"db\"",
   "labelSubcategory": "sous-catégorie",
-  "signOutWithGoogle": "Se déconnecter de Google",
-  "signInWithGoogle": "Se connecter avec Google",
-  "backupCloudDialogDelete": "Confirmer la suppression",
-  "backupCloudDialogDeleteContent": "Êtes-vous sûr de vouloir supprimer ce fichier ?",
-  "backupCloudDialogRecovery": "Confirmer la récupération",
-  "backupCloudDialogRecoveryContent": "Êtes-vous sûr de vouloir récupérer ce fichier ?",
-  "backupCreateCloudRecovery": "Créer une récupération dans le cloud",
-  "backupCloudEmpty": "Le cloud est vide",
   "startupErrorTitle": "Échec du démarrage de l'application",
   "startupErrorRetry": "Réessayer",
   "dataLoadError": "Échec du chargement des données",
   "routeErrorTitle": "Page introuvable",
   "routeErrorHome": "Accueil",
   "walletDeleteLastError": "Impossible de supprimer le dernier portefeuille",
-  "driveScopeError": "L'accès à Google Drive n'a pas été accordé. Déconnectez-vous et reconnectez-vous.",
   "monthlySummary": "Résumé mensuel",
   "searchPlaceholder": "Recherche par description, catégorie ou montant...",
   "emptySearchTitle": "Aucun résultat trouvé",
@@ -209,8 +190,5 @@
   "donateDescription": "Si vous aimez l'application, vous pouvez soutenir l'auteur par un don ou écrire vos commentaires et suggestions par email.",
   "donateContactAuthor": "Contacter l'auteur",
   "donateCrypto": "Faire un don en crypto",
-  "donateCoinNetwork": "Coin / Réseau",
-  "donateWalletAddress": "Adresse du portefeuille",
-  "donateCopy": "Copier",
   "donateCopied": "Adresse copiée dans le presse-papiers"
 }

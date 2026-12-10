@@ -42,18 +42,23 @@ class WalletState {
 class WalletNotifier extends _$WalletNotifier {
   @override
   WalletState build() {
-    Future.microtask(refreshWallets);
+    Future.microtask(() {
+      if (ref.mounted) refreshWallets();
+    });
     return const WalletState();
   }
 
   // -----------SQL------------------------------------------------------------
 
   Future<void> refreshWallets() async {
+    if (!ref.mounted) return;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final wallets = await ref.read(sqlProviderProvider).wallets.selectAll();
+      if (!ref.mounted) return;
       state = state.copyWith(wallets: wallets, isLoading: false);
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }

@@ -5,12 +5,9 @@
   "bottomSheetClose": "Закрыть",
   "light": "светлая",
   "dark": "темная",
-  "labelCategory": "категория",
   "homeButtonIncome": "доход",
   "homeButtonExpense": "расход",
-  "homeWalletSwipeHint": "Свайп для переключения кошельков",
   "profileTitle": "Настройки профиля",
-  "profileMyWallets": "мои кошельки",
   "profileTheme": "тема",
   "profileMainCurrency": "основная валюта",
   "profileSupport": "поддержка",
@@ -28,7 +25,6 @@
   "settingWalletErrorCurrency": "Введите примечание",
   "walletItemName": "название",
   "walletItemDescription": "примечание",
-  "currentWalletTitle": "текущий кошелек",
   "currentWalletBottomTitle": "ваши кошельки",
   "tranItemToday": "сегодня",
   "tranItemYesterday": "вчера",
@@ -45,13 +41,17 @@
   "analyticsCategoryPeriod": "за период {period} года",
   "@analyticsCategoryPeriod": {
     "placeholders": {
-      "period": { "type": "String" }
+      "period": {
+        "type": "String"
+      }
     }
   },
   "analyticsCategoryEmpty": "нет аналитики за период {period}",
   "@analyticsCategoryEmpty": {
     "placeholders": {
-      "period": { "type": "String" }
+      "period": {
+        "type": "String"
+      }
     }
   },
   "analyticsCategoryEmptyDesc": "Добавьте транзакции или выберите другой период для построения детальных графиков аналитики.",
@@ -69,9 +69,15 @@
   "transferDescription": "перевод с {from} на {to}, обменный курс {rate}",
   "@transferDescription": {
     "placeholders": {
-      "from": { "type": "String" },
-      "to": { "type": "String" },
-      "rate": { "type": "String" }
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
     }
   },
   "from": "с",
@@ -136,32 +142,21 @@
   "rfcAutoCarTolls": "Дорожные сборы",
   "rfcAutoCarWash": "Мойка автомобиля",
   "rfcAutoTires": "Шины",
-  "rfcAutoRegistration": "Регистрация",
   "settingTranTitle": "Редактирование",
   "settingTranTitleNew": "Новая транзакция",
   "settingTranSave": "Сохранить",
   "settingTranIncome": "доход",
   "settingTranExpenses": "расход",
-  "settingTranAmount": "сумма",
-  "settingTranCategory": "категория",
   "settingTranDescription": "примечание",
   "totalSum": "Баланс",
   "incomesSum": "Доходы",
   "expensesSum": "Расходы",
-  "totalHint": "за {period}",
-  "@totalHint": {
-    "placeholders": {
-      "period": { "type": "String" }
-    }
-  },
   "backupTitle": "Архивация и Восстановление",
   "backupButton": "архивация и восстановление",
   "backupFilename": "имя файла",
   "backupSize": "размер",
   "backupArchiving": "архивация",
   "backupRecovery": "восстановление",
-  "backupRestarting": "Перезапуск",
-  "backupRestartingBody": "Нажмите здесь, чтобы открыть приложение снова.",
   "walletsTitle": "Мои кошельки",
   "walletsButton": "мои кошельки",
   "transactionsTitle": "Транзакции",
@@ -169,29 +164,15 @@
   "success": "Успешно",
   "backupSavedSuccess": "Бэкап успешно сохранен",
   "backupRestoredSuccess": "Данные успешно восстановлены",
-  "backupDeletedSuccess": "Бэкап успешно удален",
-  "driveErrorRead": "Ошибка чтения файлов в облаке",
-  "driveErrorDelete": "Ошибка удаления файла в облаке",
-  "driveErrorDownload": "Ошибка загрузки из облака",
-  "driveErrorCreate": "Ошибка загрузки резервной копии в облако",
   "backupCancelled": "Сохранение резервной копии отменено",
   "backupErrorMsg": "Выбранный файл не в формате \"db\"",
   "labelSubcategory": "подкатегория",
-  "signOutWithGoogle": "Выйти из Google",
-  "signInWithGoogle": "Войти через Google",
-  "backupCloudDialogDelete": "Подтвердите удаление",
-  "backupCloudDialogDeleteContent": "Вы уверены, что хотите удалить этот файл?",
-  "backupCloudDialogRecovery": "Подтвердите восстановление",
-  "backupCloudDialogRecoveryContent": "Вы уверены, что хотите восстановить этот файл?",
-  "backupCreateCloudRecovery": "Создать резервную копию в облаке",
-  "backupCloudEmpty": "Облако пусто",
   "startupErrorTitle": "Не удалось запустить приложение",
   "startupErrorRetry": "Повторить",
   "dataLoadError": "Не удалось загрузить данные",
   "routeErrorTitle": "Страница не найдена",
   "routeErrorHome": "На главную",
   "walletDeleteLastError": "Нельзя удалить последний кошелёк",
-  "driveScopeError": "Доступ к Google Drive не предоставлен. Выйдите и войдите снова.",
   "monthlySummary": "Сводка за месяц",
   "searchPlaceholder": "Поиск по описанию, категории или сумме...",
   "emptySearchTitle": "Ничего не найдено",
@@ -209,8 +190,5 @@
   "donateDescription": "Если вам нравится приложение, вы можете поддержать автора с помощью доната или написать свои отзывы и пожелания на почту.",
   "donateContactAuthor": "Связаться с автором",
   "donateCrypto": "Донат криптовалютой",
-  "donateCoinNetwork": "Монета / Сеть",
-  "donateWalletAddress": "Адрес кошелька",
-  "donateCopy": "Скопировать",
   "donateCopied": "Адрес скопирован в буфер обмена"
 }

@@ -25,22 +25,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dark => 'dark';
 
   @override
-  String get labelCategory => 'category';
-
-  @override
   String get homeButtonIncome => 'income';
 
   @override
   String get homeButtonExpense => 'expense';
 
   @override
-  String get homeWalletSwipeHint => 'Swipe to switch wallets';
-
-  @override
   String get profileTitle => 'Profile settings';
-
-  @override
-  String get profileMyWallets => 'my wallets';
 
   @override
   String get profileTheme => 'theme';
@@ -92,9 +83,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletItemDescription => 'description';
-
-  @override
-  String get currentWalletTitle => 'current wallet';
 
   @override
   String get currentWalletBottomTitle => 'your wallets';
@@ -375,9 +363,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rfcAutoTires => 'Tires';
 
   @override
-  String get rfcAutoRegistration => 'Registration';
-
-  @override
   String get settingTranTitle => 'Edit';
 
   @override
@@ -393,12 +378,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingTranExpenses => 'expenses';
 
   @override
-  String get settingTranAmount => 'amount';
-
-  @override
-  String get settingTranCategory => 'category';
-
-  @override
   String get settingTranDescription => 'description';
 
   @override
@@ -409,11 +388,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expensesSum => 'Expenses';
-
-  @override
-  String totalHint(String period) {
-    return 'for $period';
-  }
 
   @override
   String get backupTitle => 'Archiving & Recovery';
@@ -432,12 +406,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupRecovery => 'recovery';
-
-  @override
-  String get backupRestarting => 'Restarting';
-
-  @override
-  String get backupRestartingBody => 'Please tap here to open the app again.';
 
   @override
   String get walletsTitle => 'My wallets';
@@ -461,21 +429,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupRestoredSuccess => 'Data successfully restored';
 
   @override
-  String get backupDeletedSuccess => 'Backup deleted successfully';
-
-  @override
-  String get driveErrorRead => 'Error reading Drive files';
-
-  @override
-  String get driveErrorDelete => 'Error deleting Drive file';
-
-  @override
-  String get driveErrorDownload => 'Error downloading from Drive';
-
-  @override
-  String get driveErrorCreate => 'Error uploading backup to Drive';
-
-  @override
   String get backupCancelled => 'Backup save cancelled';
 
   @override
@@ -483,32 +436,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelSubcategory => 'subcategory';
-
-  @override
-  String get signOutWithGoogle => 'Sign out with Google';
-
-  @override
-  String get signInWithGoogle => 'Sign in with Google';
-
-  @override
-  String get backupCloudDialogDelete => 'Confirm deletion';
-
-  @override
-  String get backupCloudDialogDeleteContent =>
-      'Are you sure you want to delete this file?';
-
-  @override
-  String get backupCloudDialogRecovery => 'Confirm recovery';
-
-  @override
-  String get backupCloudDialogRecoveryContent =>
-      'Are you sure you want to recover this file?';
-
-  @override
-  String get backupCreateCloudRecovery => 'Create cloud recovery';
-
-  @override
-  String get backupCloudEmpty => 'The cloud is empty';
 
   @override
   String get startupErrorTitle => 'Failed to start the app';
@@ -527,10 +454,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletDeleteLastError => 'Cannot delete the last wallet';
-
-  @override
-  String get driveScopeError =>
-      'Google Drive access was not granted. Sign out and sign in again.';
 
   @override
   String get monthlySummary => 'Monthly summary';
@@ -587,15 +510,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get donateCrypto => 'Donate crypto';
-
-  @override
-  String get donateCoinNetwork => 'Coin / Network';
-
-  @override
-  String get donateWalletAddress => 'Wallet address';
-
-  @override
-  String get donateCopy => 'Copy';
 
   @override
   String get donateCopied => 'Address copied to clipboard';

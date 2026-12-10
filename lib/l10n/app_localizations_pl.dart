@@ -25,22 +25,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get dark => 'ciemny';
 
   @override
-  String get labelCategory => 'kategoria';
-
-  @override
   String get homeButtonIncome => 'dochód';
 
   @override
   String get homeButtonExpense => 'wydatek';
 
   @override
-  String get homeWalletSwipeHint => 'Przesuń, aby zmienić portfel';
-
-  @override
   String get profileTitle => 'Ustawienia profilu';
-
-  @override
-  String get profileMyWallets => 'moje portfele';
 
   @override
   String get profileTheme => 'motyw';
@@ -92,9 +83,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get walletItemDescription => 'uwaga';
-
-  @override
-  String get currentWalletTitle => 'bieżący portfel';
 
   @override
   String get currentWalletBottomTitle => 'twoje portfele';
@@ -374,9 +362,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get rfcAutoTires => 'Opony';
 
   @override
-  String get rfcAutoRegistration => 'Rejestracja';
-
-  @override
   String get settingTranTitle => 'Edycja';
 
   @override
@@ -392,12 +377,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingTranExpenses => 'wydatek';
 
   @override
-  String get settingTranAmount => 'kwota';
-
-  @override
-  String get settingTranCategory => 'kategoria';
-
-  @override
   String get settingTranDescription => 'uwaga';
 
   @override
@@ -408,11 +387,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get expensesSum => 'Wydatki';
-
-  @override
-  String totalHint(String period) {
-    return 'dla $period';
-  }
 
   @override
   String get backupTitle => 'Archiwizacja i Odzyskiwanie';
@@ -431,13 +405,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get backupRecovery => 'odzyskiwanie';
-
-  @override
-  String get backupRestarting => 'Restartowanie';
-
-  @override
-  String get backupRestartingBody =>
-      'Kliknij tutaj, aby ponownie otworzyć aplikację.';
 
   @override
   String get walletsTitle => 'Moje portfele';
@@ -461,21 +428,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get backupRestoredSuccess => 'Dane przywrócone pomyślnie';
 
   @override
-  String get backupDeletedSuccess => 'Kopia zapasowa usunięta pomyślnie';
-
-  @override
-  String get driveErrorRead => 'Błąd odczytu plików Drive';
-
-  @override
-  String get driveErrorDelete => 'Błąd usunięcia pliku Drive';
-
-  @override
-  String get driveErrorDownload => 'Błąd pobierania z Drive';
-
-  @override
-  String get driveErrorCreate => 'Błąd przesyłania kopii zapasowej do Drive';
-
-  @override
   String get backupCancelled => 'Zapisywanie kopii zapasowej anulowane';
 
   @override
@@ -483,32 +435,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get labelSubcategory => 'podkategoria';
-
-  @override
-  String get signOutWithGoogle => 'Wyloguj się z Google';
-
-  @override
-  String get signInWithGoogle => 'Zaloguj się przez Google';
-
-  @override
-  String get backupCloudDialogDelete => 'Potwierdź usunięcie';
-
-  @override
-  String get backupCloudDialogDeleteContent =>
-      'Czy na pewno chcesz usunąć ten plik?';
-
-  @override
-  String get backupCloudDialogRecovery => 'Potwierdź przywracanie';
-
-  @override
-  String get backupCloudDialogRecoveryContent =>
-      'Czy na pewno chcesz przywrócić ten plik?';
-
-  @override
-  String get backupCreateCloudRecovery => 'Utwórz kopię zapasową w chmurze';
-
-  @override
-  String get backupCloudEmpty => 'Chmura jest pusta';
 
   @override
   String get startupErrorTitle => 'Nie udało się uruchomić aplikacji';
@@ -527,10 +453,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get walletDeleteLastError => 'Nie można usunąć ostatniego portfela';
-
-  @override
-  String get driveScopeError =>
-      'Brak dostępu do Google Drive. Wyloguj się i zaloguj ponownie.';
 
   @override
   String get monthlySummary => 'Podsumowanie miesiąca';
@@ -586,15 +508,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get donateCrypto => 'Przekaż darowiznę w krypto';
-
-  @override
-  String get donateCoinNetwork => 'Moneta / Sieć';
-
-  @override
-  String get donateWalletAddress => 'Adres portfela';
-
-  @override
-  String get donateCopy => 'Kopiuj';
 
   @override
   String get donateCopied => 'Adres skopiowany do schowka';

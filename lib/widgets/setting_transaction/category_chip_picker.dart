@@ -18,8 +18,7 @@ class CategoryChipPicker extends StatelessWidget {
     required this.onCategoryChanged,
     required this.onSubcategoryChanged,
     this.errorText,
-    this.wrapCategories = false,
-    this.horizontalPadding = const EdgeInsets.symmetric(horizontal: 32),
+    this.horizontalPadding = EdgeInsets.zero,
   });
 
   final TransactionType type;
@@ -28,7 +27,6 @@ class CategoryChipPicker extends StatelessWidget {
   final ValueChanged<FinanceCategory?> onCategoryChanged;
   final ValueChanged<FinanceCategory?> onSubcategoryChanged;
   final String? errorText;
-  final bool wrapCategories;
   final EdgeInsetsGeometry horizontalPadding;
 
   List<FinanceCategory> get _categories => type == TransactionType.income
@@ -42,15 +40,6 @@ class CategoryChipPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final subcategories = selectedCategory?.subcategories ?? const [];
-    final firstRow = <FinanceCategory>[];
-    final secondRow = <FinanceCategory>[];
-    for (var i = 0; i < _categories.length; i++) {
-      if (i.isEven) {
-        firstRow.add(_categories[i]);
-      } else {
-        secondRow.add(_categories[i]);
-      }
-    }
 
     Widget buildChip(FinanceCategory item) => _CategoryChip(
       label: item.localizedName(l10n),
@@ -61,43 +50,17 @@ class CategoryChipPicker extends StatelessWidget {
       onTap: () => onCategoryChanged(item),
     );
 
-    Widget buildRow(List<FinanceCategory> items) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          buildChip(items[i]),
-        ],
-      ],
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (wrapCategories)
-          Padding(
-            padding: horizontalPadding,
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [for (final item in _categories) buildChip(item)],
-            ),
-          )
-        else
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: horizontalPadding,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                buildRow(firstRow),
-                if (secondRow.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  buildRow(secondRow),
-                ],
-              ],
-            ),
+        Padding(
+          padding: horizontalPadding,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [for (final item in _categories) buildChip(item)],
           ),
+        ),
         if (subcategories.isNotEmpty) ...[
           const SizedBox(height: 12),
           Padding(

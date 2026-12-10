@@ -25,22 +25,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dark => 'oscuro';
 
   @override
-  String get labelCategory => 'categoría';
-
-  @override
   String get homeButtonIncome => 'ingreso';
 
   @override
   String get homeButtonExpense => 'gasto';
 
   @override
-  String get homeWalletSwipeHint => 'Desliza para cambiar de cartera';
-
-  @override
   String get profileTitle => 'Configuración de perfil';
-
-  @override
-  String get profileMyWallets => 'mis billeteras';
 
   @override
   String get profileTheme => 'tema';
@@ -92,9 +83,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get walletItemDescription => 'nota';
-
-  @override
-  String get currentWalletTitle => 'billetera actual';
 
   @override
   String get currentWalletBottomTitle => 'tus billeteras';
@@ -375,9 +363,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rfcAutoTires => 'Neumáticos';
 
   @override
-  String get rfcAutoRegistration => 'Registro';
-
-  @override
   String get settingTranTitle => 'Edición';
 
   @override
@@ -393,12 +378,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingTranExpenses => 'gasto';
 
   @override
-  String get settingTranAmount => 'cantidad';
-
-  @override
-  String get settingTranCategory => 'categoría';
-
-  @override
   String get settingTranDescription => 'nota';
 
   @override
@@ -409,11 +388,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get expensesSum => 'Gastos';
-
-  @override
-  String totalHint(String period) {
-    return 'para $period';
-  }
 
   @override
   String get backupTitle => 'Archivado y Recuperación';
@@ -432,13 +406,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backupRecovery => 'recuperación';
-
-  @override
-  String get backupRestarting => 'Reiniciando';
-
-  @override
-  String get backupRestartingBody =>
-      'Por favor, toca aquí para abrir la aplicación de nuevo.';
 
   @override
   String get walletsTitle => 'Mis billeteras';
@@ -462,21 +429,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backupRestoredSuccess => 'Datos restaurados con éxito';
 
   @override
-  String get backupDeletedSuccess => 'Copia de seguridad eliminada con éxito';
-
-  @override
-  String get driveErrorRead => 'Error al leer archivos de Drive';
-
-  @override
-  String get driveErrorDelete => 'Error al eliminar archivo de Drive';
-
-  @override
-  String get driveErrorDownload => 'Error al descargar de Drive';
-
-  @override
-  String get driveErrorCreate => 'Error al subir la copia de seguridad a Drive';
-
-  @override
   String get backupCancelled => 'Guardado de copia de seguridad cancelado';
 
   @override
@@ -485,32 +437,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get labelSubcategory => 'subcategoría';
-
-  @override
-  String get signOutWithGoogle => 'Cerrar sesión con Google';
-
-  @override
-  String get signInWithGoogle => 'Iniciar sesión con Google';
-
-  @override
-  String get backupCloudDialogDelete => 'Confirmar eliminación';
-
-  @override
-  String get backupCloudDialogDeleteContent =>
-      '¿Estás seguro de que deseas eliminar este archivo?';
-
-  @override
-  String get backupCloudDialogRecovery => 'Confirmar recuperación';
-
-  @override
-  String get backupCloudDialogRecoveryContent =>
-      '¿Estás seguro de que deseas recuperar este archivo?';
-
-  @override
-  String get backupCreateCloudRecovery => 'Crear recuperación en la nube';
-
-  @override
-  String get backupCloudEmpty => 'La nube está vacía';
 
   @override
   String get startupErrorTitle => 'No se pudo iniciar la aplicación';
@@ -530,10 +456,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get walletDeleteLastError =>
       'No se puede eliminar la última billetera';
-
-  @override
-  String get driveScopeError =>
-      'No se concedió acceso a Google Drive. Cierra sesión e inicia sesión de nuevo.';
 
   @override
   String get monthlySummary => 'Resumen mensual';
@@ -590,15 +512,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get donateCrypto => 'Donar cripto';
-
-  @override
-  String get donateCoinNetwork => 'Moneda / Red';
-
-  @override
-  String get donateWalletAddress => 'Dirección de billetera';
-
-  @override
-  String get donateCopy => 'Copiar';
 
   @override
   String get donateCopied => 'Dirección copiada al portapapeles';

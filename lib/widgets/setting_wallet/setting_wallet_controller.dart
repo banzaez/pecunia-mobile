@@ -68,14 +68,6 @@ class SettingWalletController extends ChangeNotifier {
         isRoundUp: _isRoundUp,
       );
 
-  void updateValues() {
-    wallet.name = nameController.text.trim();
-    wallet.description = descriptionController.text.trim();
-    wallet.currency = _currency;
-    wallet.showBalance = _showBalance;
-    wallet.isRoundUp = _isRoundUp;
-  }
-
   bool isOk(String nameError, String currencyError) {
     errorName = nameController.text.trim().isEmpty ? nameError : null;
     errorCurrency = _currency == null ? currencyError : null;

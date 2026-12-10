@@ -5,12 +5,9 @@
   "bottomSheetClose": "Cerrar",
   "light": "claro",
   "dark": "oscuro",
-  "labelCategory": "categoría",
   "homeButtonIncome": "ingreso",
   "homeButtonExpense": "gasto",
-  "homeWalletSwipeHint": "Desliza para cambiar de cartera",
   "profileTitle": "Configuración de perfil",
-  "profileMyWallets": "mis billeteras",
   "profileTheme": "tema",
   "profileMainCurrency": "moneda principal",
   "profileSupport": "soporte",
@@ -28,7 +25,6 @@
   "settingWalletErrorCurrency": "Introduce una nota",
   "walletItemName": "nombre",
   "walletItemDescription": "nota",
-  "currentWalletTitle": "billetera actual",
   "currentWalletBottomTitle": "tus billeteras",
   "tranItemToday": "hoy",
   "tranItemYesterday": "ayer",
@@ -45,13 +41,17 @@
   "analyticsCategoryPeriod": "por el período del año {period}",
   "@analyticsCategoryPeriod": {
     "placeholders": {
-      "period": { "type": "String" }
+      "period": {
+        "type": "String"
+      }
     }
   },
   "analyticsCategoryEmpty": "no hay análisis para el período {period}",
   "@analyticsCategoryEmpty": {
     "placeholders": {
-      "period": { "type": "String" }
+      "period": {
+        "type": "String"
+      }
     }
   },
   "analyticsCategoryEmptyDesc": "Añade transacciones o selecciona otro período para ver gráficos analíticos detallados.",
@@ -69,9 +69,15 @@
   "transferDescription": "transferencia de {from} a {to}, tasa de cambio {rate}",
   "@transferDescription": {
     "placeholders": {
-      "from": { "type": "String" },
-      "to": { "type": "String" },
-      "rate": { "type": "String" }
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
     }
   },
   "from": "de",
@@ -136,32 +142,21 @@
   "rfcAutoCarTolls": "Peajes",
   "rfcAutoCarWash": "Lavado de autos",
   "rfcAutoTires": "Neumáticos",
-  "rfcAutoRegistration": "Registro",
   "settingTranTitle": "Edición",
   "settingTranTitleNew": "Nueva transacción",
   "settingTranSave": "Guardar",
   "settingTranIncome": "ingreso",
   "settingTranExpenses": "gasto",
-  "settingTranAmount": "cantidad",
-  "settingTranCategory": "categoría",
   "settingTranDescription": "nota",
   "totalSum": "Saldo",
   "incomesSum": "Ingresos",
   "expensesSum": "Gastos",
-  "totalHint": "para {period}",
-  "@totalHint": {
-    "placeholders": {
-      "period": { "type": "String" }
-    }
-  },
   "backupTitle": "Archivado y Recuperación",
   "backupButton": "archivado y recuperación",
   "backupFilename": "nombre del archivo",
   "backupSize": "tamaño",
   "backupArchiving": "archivado",
   "backupRecovery": "recuperación",
-  "backupRestarting": "Reiniciando",
-  "backupRestartingBody": "Por favor, toca aquí para abrir la aplicación de nuevo.",
   "walletsTitle": "Mis billeteras",
   "walletsButton": "mis billeteras",
   "transactionsTitle": "Transacciones",
@@ -169,29 +164,15 @@
   "success": "Éxito",
   "backupSavedSuccess": "Copia de seguridad guardada con éxito",
   "backupRestoredSuccess": "Datos restaurados con éxito",
-  "backupDeletedSuccess": "Copia de seguridad eliminada con éxito",
-  "driveErrorRead": "Error al leer archivos de Drive",
-  "driveErrorDelete": "Error al eliminar archivo de Drive",
-  "driveErrorDownload": "Error al descargar de Drive",
-  "driveErrorCreate": "Error al subir la copia de seguridad a Drive",
   "backupCancelled": "Guardado de copia de seguridad cancelado",
   "backupErrorMsg": "El archivo seleccionado no está en formato \"db\"",
   "labelSubcategory": "subcategoría",
-  "signOutWithGoogle": "Cerrar sesión con Google",
-  "signInWithGoogle": "Iniciar sesión con Google",
-  "backupCloudDialogDelete": "Confirmar eliminación",
-  "backupCloudDialogDeleteContent": "¿Estás seguro de que deseas eliminar este archivo?",
-  "backupCloudDialogRecovery": "Confirmar recuperación",
-  "backupCloudDialogRecoveryContent": "¿Estás seguro de que deseas recuperar este archivo?",
-  "backupCreateCloudRecovery": "Crear recuperación en la nube",
-  "backupCloudEmpty": "La nube está vacía",
   "startupErrorTitle": "No se pudo iniciar la aplicación",
   "startupErrorRetry": "Reintentar",
   "dataLoadError": "No se pudieron cargar los datos",
   "routeErrorTitle": "Página no encontrada",
   "routeErrorHome": "Ir al inicio",
   "walletDeleteLastError": "No se puede eliminar la última billetera",
-  "driveScopeError": "No se concedió acceso a Google Drive. Cierra sesión e inicia sesión de nuevo.",
   "monthlySummary": "Resumen mensual",
   "searchPlaceholder": "Buscar por descripción, categoría o monto...",
   "emptySearchTitle": "No se encontraron resultados",
@@ -209,8 +190,5 @@
   "donateDescription": "Si te gusta la aplicación, puedes apoyar al autor con una donación o escribir tus comentarios y sugerencias al correo.",
   "donateContactAuthor": "Contactar al autor",
   "donateCrypto": "Donar cripto",
-  "donateCoinNetwork": "Moneda / Red",
-  "donateWalletAddress": "Dirección de billetera",
-  "donateCopy": "Copiar",
   "donateCopied": "Dirección copiada al portapapeles"
 }

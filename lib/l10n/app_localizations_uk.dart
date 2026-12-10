@@ -25,22 +25,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get dark => 'темна';
 
   @override
-  String get labelCategory => 'категорія';
-
-  @override
   String get homeButtonIncome => 'дохід';
 
   @override
   String get homeButtonExpense => 'витрата';
 
   @override
-  String get homeWalletSwipeHint => 'Свайп для перемикання гаманців';
-
-  @override
   String get profileTitle => 'Налаштування профілю';
-
-  @override
-  String get profileMyWallets => 'мої гаманці';
 
   @override
   String get profileTheme => 'тема';
@@ -92,9 +83,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get walletItemDescription => 'примітка';
-
-  @override
-  String get currentWalletTitle => 'поточний гаманець';
 
   @override
   String get currentWalletBottomTitle => 'ваші гаманці';
@@ -375,9 +363,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get rfcAutoTires => 'Шини';
 
   @override
-  String get rfcAutoRegistration => 'Реєстрація';
-
-  @override
   String get settingTranTitle => 'Редагування';
 
   @override
@@ -393,12 +378,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingTranExpenses => 'витрата';
 
   @override
-  String get settingTranAmount => 'сума';
-
-  @override
-  String get settingTranCategory => 'категорія';
-
-  @override
   String get settingTranDescription => 'примітка';
 
   @override
@@ -409,11 +388,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get expensesSum => 'Витрати';
-
-  @override
-  String totalHint(String period) {
-    return 'за $period';
-  }
 
   @override
   String get backupTitle => 'Архівація та Відновлення';
@@ -432,13 +406,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get backupRecovery => 'відновлення';
-
-  @override
-  String get backupRestarting => 'Перезапуск';
-
-  @override
-  String get backupRestartingBody =>
-      'Натисніть тут, щоб відкрити додаток знову.';
 
   @override
   String get walletsTitle => 'Мої гаманці';
@@ -462,21 +429,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get backupRestoredSuccess => 'Дані успішно відновлено';
 
   @override
-  String get backupDeletedSuccess => 'Резервну копію успішно видалено';
-
-  @override
-  String get driveErrorRead => 'Помилка читання файлів у хмарі';
-
-  @override
-  String get driveErrorDelete => 'Помилка видалення файлу у хмарі';
-
-  @override
-  String get driveErrorDownload => 'Помилка завантаження з хмари';
-
-  @override
-  String get driveErrorCreate => 'Помилка завантаження резервної копії в хмару';
-
-  @override
   String get backupCancelled => 'Збереження резервної копії скасовано';
 
   @override
@@ -484,32 +436,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get labelSubcategory => 'підкатегорія';
-
-  @override
-  String get signOutWithGoogle => 'Вийти з Google';
-
-  @override
-  String get signInWithGoogle => 'Увійти через Google';
-
-  @override
-  String get backupCloudDialogDelete => 'Підтвердити видалення';
-
-  @override
-  String get backupCloudDialogDeleteContent =>
-      'Ви впевнені, що хочете видалити цей файл?';
-
-  @override
-  String get backupCloudDialogRecovery => 'Підтвердити відновлення';
-
-  @override
-  String get backupCloudDialogRecoveryContent =>
-      'Ви впевнені, що хочете відновити цей файл?';
-
-  @override
-  String get backupCreateCloudRecovery => 'Створити резервну копію в хмарі';
-
-  @override
-  String get backupCloudEmpty => 'Хмара порожня';
 
   @override
   String get startupErrorTitle => 'Не вдалося запустити додаток';
@@ -528,10 +454,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get walletDeleteLastError => 'Неможливо видалити останній гаманець';
-
-  @override
-  String get driveScopeError =>
-      'Доступ до Google Drive не надано. Вийдіть і увійдіть знову.';
 
   @override
   String get monthlySummary => 'Зведення за місяць';
@@ -587,15 +509,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get donateCrypto => 'Донат криптовалютою';
-
-  @override
-  String get donateCoinNetwork => 'Монета / Мережа';
-
-  @override
-  String get donateWalletAddress => 'Адреса гаманця';
-
-  @override
-  String get donateCopy => 'Скопіювати';
 
   @override
   String get donateCopied => 'Адресу скопійовано в буфер обміну';

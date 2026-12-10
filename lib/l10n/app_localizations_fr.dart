@@ -25,22 +25,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dark => 'sombre';
 
   @override
-  String get labelCategory => 'catégorie';
-
-  @override
   String get homeButtonIncome => 'revenu';
 
   @override
   String get homeButtonExpense => 'dépense';
 
   @override
-  String get homeWalletSwipeHint => 'Glissez pour changer de portefeuille';
-
-  @override
   String get profileTitle => 'Paramètres du profil';
-
-  @override
-  String get profileMyWallets => 'mes portefeuilles';
 
   @override
   String get profileTheme => 'thème';
@@ -93,9 +84,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get walletItemDescription => 'note';
-
-  @override
-  String get currentWalletTitle => 'portefeuille actuel';
 
   @override
   String get currentWalletBottomTitle => 'vos portefeuilles';
@@ -376,9 +364,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rfcAutoTires => 'Pneus';
 
   @override
-  String get rfcAutoRegistration => 'Enregistrement';
-
-  @override
   String get settingTranTitle => 'Édition';
 
   @override
@@ -394,12 +379,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingTranExpenses => 'dépense';
 
   @override
-  String get settingTranAmount => 'montant';
-
-  @override
-  String get settingTranCategory => 'catégorie';
-
-  @override
   String get settingTranDescription => 'note';
 
   @override
@@ -410,11 +389,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get expensesSum => 'Dépenses';
-
-  @override
-  String totalHint(String period) {
-    return 'pour $period';
-  }
 
   @override
   String get backupTitle => 'Archivage et Récupération';
@@ -433,13 +407,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backupRecovery => 'récupération';
-
-  @override
-  String get backupRestarting => 'Redémarrage';
-
-  @override
-  String get backupRestartingBody =>
-      'Veuillez cliquer ici pour rouvrir l\'application.';
 
   @override
   String get walletsTitle => 'Mes portefeuilles';
@@ -463,22 +430,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get backupRestoredSuccess => 'Données restaurées avec succès';
 
   @override
-  String get backupDeletedSuccess => 'Sauvegarde supprimée avec succès';
-
-  @override
-  String get driveErrorRead => 'Erreur de lecture des fichiers Drive';
-
-  @override
-  String get driveErrorDelete => 'Erreur de suppression du fichier Drive';
-
-  @override
-  String get driveErrorDownload => 'Erreur de téléchargement depuis Drive';
-
-  @override
-  String get driveErrorCreate =>
-      'Erreur lors de l\'envoi de la sauvegarde vers Drive';
-
-  @override
   String get backupCancelled => 'Enregistrement de la sauvegarde annulé';
 
   @override
@@ -487,33 +438,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get labelSubcategory => 'sous-catégorie';
-
-  @override
-  String get signOutWithGoogle => 'Se déconnecter de Google';
-
-  @override
-  String get signInWithGoogle => 'Se connecter avec Google';
-
-  @override
-  String get backupCloudDialogDelete => 'Confirmer la suppression';
-
-  @override
-  String get backupCloudDialogDeleteContent =>
-      'Êtes-vous sûr de vouloir supprimer ce fichier ?';
-
-  @override
-  String get backupCloudDialogRecovery => 'Confirmer la récupération';
-
-  @override
-  String get backupCloudDialogRecoveryContent =>
-      'Êtes-vous sûr de vouloir récupérer ce fichier ?';
-
-  @override
-  String get backupCreateCloudRecovery =>
-      'Créer une récupération dans le cloud';
-
-  @override
-  String get backupCloudEmpty => 'Le cloud est vide';
 
   @override
   String get startupErrorTitle => 'Échec du démarrage de l\'application';
@@ -533,10 +457,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get walletDeleteLastError =>
       'Impossible de supprimer le dernier portefeuille';
-
-  @override
-  String get driveScopeError =>
-      'L\'accès à Google Drive n\'a pas été accordé. Déconnectez-vous et reconnectez-vous.';
 
   @override
   String get monthlySummary => 'Résumé mensuel';
@@ -593,15 +513,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get donateCrypto => 'Faire un don en crypto';
-
-  @override
-  String get donateCoinNetwork => 'Coin / Réseau';
-
-  @override
-  String get donateWalletAddress => 'Adresse du portefeuille';
-
-  @override
-  String get donateCopy => 'Copier';
 
   @override
   String get donateCopied => 'Adresse copiée dans le presse-papiers';

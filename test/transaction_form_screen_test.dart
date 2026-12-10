@@ -90,15 +90,16 @@ void main() {
   testWidgets('validates empty form and saves new expense transaction', (
     tester,
   ) async {
-    final walletId = (await sqlProvider.wallets.selectAll()).first.id;
     final container = ProviderContainer(
       overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
     );
     addTearDown(container.dispose);
 
-    await container
-        .read(transactionNotifierProvider.notifier)
-        .changeWallet(walletId);
+    final walletId = await tester.runAsync(() async {
+      final id = (await sqlProvider.wallets.selectAll()).first.id;
+      await container.read(transactionNotifierProvider.notifier).changeWallet(id);
+      return id;
+    });
 
     await tester.pumpWidget(
       buildApp(
@@ -119,7 +120,7 @@ void main() {
 
     expect(find.byType(TransactionFormScreen), findsOneWidget);
     expect(find.text('Enter the amount'), findsOneWidget);
-    expect(find.text('Select a category'), findsOneWidget);
+    expect(find.text('Enter the category'), findsOneWidget);
 
     // Enter amount and select a category
     await tester.enterText(find.byType(TextField).first, '150.50');
@@ -128,11 +129,15 @@ void main() {
 
     // Save and verify pop + SQLite persistence
     await tester.tap(find.text('Save'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pumpAndSettle();
 
     expect(find.byType(TransactionFormScreen), findsNothing);
-    final saved = await sqlProvider.transactions.selectByWalletId(walletId);
-    expect(saved.length, 1);
+    final saved = await tester.runAsync(
+      () => sqlProvider.transactions.selectByWalletId(walletId!),
+    );
+    expect(saved, isNotNull);
+    expect(saved!.length, 1);
     expect(saved.single.amount, -150.5);
     expect(saved.single.category, FinanceCategories.foodAndDrinks);
     expect(tester.takeException(), isNull);
@@ -141,10 +146,12 @@ void main() {
   testWidgets('pre-fills fields when editing existing transaction', (
     tester,
   ) async {
-    final walletId = (await sqlProvider.wallets.selectAll()).first.id;
+    final walletId = await tester.runAsync(
+      () async => (await sqlProvider.wallets.selectAll()).first.id,
+    );
     final existing = Transaction(
       id: 42,
-      walletId: walletId,
+      walletId: walletId!,
       amount: 750,
       category: FinanceCategories.salary,
       createdAt: DateTime(2026, 12, 10, 12, 0),

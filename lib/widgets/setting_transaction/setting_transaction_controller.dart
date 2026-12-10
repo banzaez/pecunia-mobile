@@ -91,14 +91,6 @@ class SettingTransactionController extends ChangeNotifier {
         createdAt: datetime,
       );
 
-  void updateValues() {
-    transaction.amount = (amount.number * type.i).toDouble();
-    transaction.category = _category;
-    transaction.subcategory = _subcategory;
-    transaction.description = description.text.trim();
-    transaction.createdAt = datetime;
-  }
-
   bool isOk(String amountError, String categoryError) {
     errorAmount = amount.number <= 0 ? amountError : null;
     errorCategory = _category == null ? categoryError : null;

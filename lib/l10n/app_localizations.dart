@@ -133,12 +133,6 @@ abstract class AppLocalizations {
   /// **'dark'**
   String get dark;
 
-  /// No description provided for @labelCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'category'**
-  String get labelCategory;
-
   /// No description provided for @homeButtonIncome.
   ///
   /// In en, this message translates to:
@@ -151,23 +145,11 @@ abstract class AppLocalizations {
   /// **'expense'**
   String get homeButtonExpense;
 
-  /// No description provided for @homeWalletSwipeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Swipe to switch wallets'**
-  String get homeWalletSwipeHint;
-
   /// No description provided for @profileTitle.
   ///
   /// In en, this message translates to:
   /// **'Profile settings'**
   String get profileTitle;
-
-  /// No description provided for @profileMyWallets.
-  ///
-  /// In en, this message translates to:
-  /// **'my wallets'**
-  String get profileMyWallets;
 
   /// No description provided for @profileTheme.
   ///
@@ -270,12 +252,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'description'**
   String get walletItemDescription;
-
-  /// No description provided for @currentWalletTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'current wallet'**
-  String get currentWalletTitle;
 
   /// No description provided for @currentWalletBottomTitle.
   ///
@@ -817,12 +793,6 @@ abstract class AppLocalizations {
   /// **'Tires'**
   String get rfcAutoTires;
 
-  /// No description provided for @rfcAutoRegistration.
-  ///
-  /// In en, this message translates to:
-  /// **'Registration'**
-  String get rfcAutoRegistration;
-
   /// No description provided for @settingTranTitle.
   ///
   /// In en, this message translates to:
@@ -853,18 +823,6 @@ abstract class AppLocalizations {
   /// **'expenses'**
   String get settingTranExpenses;
 
-  /// No description provided for @settingTranAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'amount'**
-  String get settingTranAmount;
-
-  /// No description provided for @settingTranCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'category'**
-  String get settingTranCategory;
-
   /// No description provided for @settingTranDescription.
   ///
   /// In en, this message translates to:
@@ -888,12 +846,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expenses'**
   String get expensesSum;
-
-  /// No description provided for @totalHint.
-  ///
-  /// In en, this message translates to:
-  /// **'for {period}'**
-  String totalHint(String period);
 
   /// No description provided for @backupTitle.
   ///
@@ -930,18 +882,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'recovery'**
   String get backupRecovery;
-
-  /// No description provided for @backupRestarting.
-  ///
-  /// In en, this message translates to:
-  /// **'Restarting'**
-  String get backupRestarting;
-
-  /// No description provided for @backupRestartingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Please tap here to open the app again.'**
-  String get backupRestartingBody;
 
   /// No description provided for @walletsTitle.
   ///
@@ -985,36 +925,6 @@ abstract class AppLocalizations {
   /// **'Data successfully restored'**
   String get backupRestoredSuccess;
 
-  /// No description provided for @backupDeletedSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup deleted successfully'**
-  String get backupDeletedSuccess;
-
-  /// No description provided for @driveErrorRead.
-  ///
-  /// In en, this message translates to:
-  /// **'Error reading Drive files'**
-  String get driveErrorRead;
-
-  /// No description provided for @driveErrorDelete.
-  ///
-  /// In en, this message translates to:
-  /// **'Error deleting Drive file'**
-  String get driveErrorDelete;
-
-  /// No description provided for @driveErrorDownload.
-  ///
-  /// In en, this message translates to:
-  /// **'Error downloading from Drive'**
-  String get driveErrorDownload;
-
-  /// No description provided for @driveErrorCreate.
-  ///
-  /// In en, this message translates to:
-  /// **'Error uploading backup to Drive'**
-  String get driveErrorCreate;
-
   /// No description provided for @backupCancelled.
   ///
   /// In en, this message translates to:
@@ -1032,54 +942,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'subcategory'**
   String get labelSubcategory;
-
-  /// No description provided for @signOutWithGoogle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out with Google'**
-  String get signOutWithGoogle;
-
-  /// No description provided for @signInWithGoogle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in with Google'**
-  String get signInWithGoogle;
-
-  /// No description provided for @backupCloudDialogDelete.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm deletion'**
-  String get backupCloudDialogDelete;
-
-  /// No description provided for @backupCloudDialogDeleteContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to delete this file?'**
-  String get backupCloudDialogDeleteContent;
-
-  /// No description provided for @backupCloudDialogRecovery.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm recovery'**
-  String get backupCloudDialogRecovery;
-
-  /// No description provided for @backupCloudDialogRecoveryContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to recover this file?'**
-  String get backupCloudDialogRecoveryContent;
-
-  /// No description provided for @backupCreateCloudRecovery.
-  ///
-  /// In en, this message translates to:
-  /// **'Create cloud recovery'**
-  String get backupCreateCloudRecovery;
-
-  /// No description provided for @backupCloudEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'The cloud is empty'**
-  String get backupCloudEmpty;
 
   /// No description provided for @startupErrorTitle.
   ///
@@ -1116,12 +978,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cannot delete the last wallet'**
   String get walletDeleteLastError;
-
-  /// No description provided for @driveScopeError.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Drive access was not granted. Sign out and sign in again.'**
-  String get driveScopeError;
 
   /// No description provided for @monthlySummary.
   ///
@@ -1224,24 +1080,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Donate crypto'**
   String get donateCrypto;
-
-  /// No description provided for @donateCoinNetwork.
-  ///
-  /// In en, this message translates to:
-  /// **'Coin / Network'**
-  String get donateCoinNetwork;
-
-  /// No description provided for @donateWalletAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'Wallet address'**
-  String get donateWalletAddress;
-
-  /// No description provided for @donateCopy.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get donateCopy;
 
   /// No description provided for @donateCopied.
   ///

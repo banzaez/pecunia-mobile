@@ -12,7 +12,6 @@ import 'package:pecunia/util/sqlite_file.dart';
 enum BackupSnackType {
   saved,
   restored,
-  deleted,
   formatError,
   cancelled,
   error,

@@ -5,12 +5,9 @@
   "bottomSheetClose": "Закрити",
   "light": "світла",
   "dark": "темна",
-  "labelCategory": "категорія",
   "homeButtonIncome": "дохід",
   "homeButtonExpense": "витрата",
-  "homeWalletSwipeHint": "Свайп для перемикання гаманців",
   "profileTitle": "Налаштування профілю",
-  "profileMyWallets": "мої гаманці",
   "profileTheme": "тема",
   "profileMainCurrency": "основна валюта",
   "profileSupport": "підтримка",
@@ -28,7 +25,6 @@
   "settingWalletErrorCurrency": "Введіть примітку",
   "walletItemName": "назва",
   "walletItemDescription": "примітка",
-  "currentWalletTitle": "поточний гаманець",
   "currentWalletBottomTitle": "ваші гаманці",
   "tranItemToday": "сьогодні",
   "tranItemYesterday": "вчора",
@@ -45,13 +41,17 @@
   "analyticsCategoryPeriod": "за період {period} року",
   "@analyticsCategoryPeriod": {
     "placeholders": {
-      "period": { "type": "String" }
+      "period": {
+        "type": "String"
+      }
     }
   },
   "analyticsCategoryEmpty": "немає аналітики за період {period}",
   "@analyticsCategoryEmpty": {
     "placeholders": {
-      "period": { "type": "String" }
+      "period": {
+        "type": "String"
+      }
     }
   },
   "analyticsCategoryEmptyDesc": "Додайте транзакції або виберіть інший період для побудови детальних графіків аналітики.",
@@ -69,9 +69,15 @@
   "transferDescription": "переказ з {from} до {to}, обмінний курс {rate}",
   "@transferDescription": {
     "placeholders": {
-      "from": { "type": "String" },
-      "to": { "type": "String" },
-      "rate": { "type": "String" }
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
     }
   },
   "from": "з",
@@ -136,32 +142,21 @@
   "rfcAutoCarTolls": "Дорожні збори",
   "rfcAutoCarWash": "Мийка авто",
   "rfcAutoTires": "Шини",
-  "rfcAutoRegistration": "Реєстрація",
   "settingTranTitle": "Редагування",
   "settingTranTitleNew": "Нова транзакція",
   "settingTranSave": "Зберегти",
   "settingTranIncome": "дохід",
   "settingTranExpenses": "витрата",
-  "settingTranAmount": "сума",
-  "settingTranCategory": "категорія",
   "settingTranDescription": "примітка",
   "totalSum": "Баланс",
   "incomesSum": "Доходи",
   "expensesSum": "Витрати",
-  "totalHint": "за {period}",
-  "@totalHint": {
-    "placeholders": {
-      "period": { "type": "String" }
-    }
-  },
   "backupTitle": "Архівація та Відновлення",
   "backupButton": "архівація та відновлення",
   "backupFilename": "ім'я файлу",
   "backupSize": "розмір",
   "backupArchiving": "архівація",
   "backupRecovery": "відновлення",
-  "backupRestarting": "Перезапуск",
-  "backupRestartingBody": "Натисніть тут, щоб відкрити додаток знову.",
   "walletsTitle": "Мої гаманці",
   "walletsButton": "мої гаманці",
   "transactionsTitle": "Транзакції",
@@ -169,29 +164,15 @@
   "success": "Успіх",
   "backupSavedSuccess": "Резервну копію успішно збережено",
   "backupRestoredSuccess": "Дані успішно відновлено",
-  "backupDeletedSuccess": "Резервну копію успішно видалено",
-  "driveErrorRead": "Помилка читання файлів у хмарі",
-  "driveErrorDelete": "Помилка видалення файлу у хмарі",
-  "driveErrorDownload": "Помилка завантаження з хмари",
-  "driveErrorCreate": "Помилка завантаження резервної копії в хмару",
   "backupCancelled": "Збереження резервної копії скасовано",
   "backupErrorMsg": "Обраний файл не у форматі \"db\"",
   "labelSubcategory": "підкатегорія",
-  "signOutWithGoogle": "Вийти з Google",
-  "signInWithGoogle": "Увійти через Google",
-  "backupCloudDialogDelete": "Підтвердити видалення",
-  "backupCloudDialogDeleteContent": "Ви впевнені, що хочете видалити цей файл?",
-  "backupCloudDialogRecovery": "Підтвердити відновлення",
-  "backupCloudDialogRecoveryContent": "Ви впевнені, що хочете відновити цей файл?",
-  "backupCreateCloudRecovery": "Створити резервну копію в хмарі",
-  "backupCloudEmpty": "Хмара порожня",
   "startupErrorTitle": "Не вдалося запустити додаток",
   "startupErrorRetry": "Повторити",
   "dataLoadError": "Не вдалося завантажити дані",
   "routeErrorTitle": "Сторінку не знайдено",
   "routeErrorHome": "На головну",
   "walletDeleteLastError": "Неможливо видалити останній гаманець",
-  "driveScopeError": "Доступ до Google Drive не надано. Вийдіть і увійдіть знову.",
   "monthlySummary": "Зведення за місяць",
   "searchPlaceholder": "Пошук за описом, категорією або сумою...",
   "emptySearchTitle": "Нічого не знайдено",
@@ -209,8 +190,5 @@
   "donateDescription": "Якщо вам подобається додаток, ви можете підтримати автора за допомогою донату або написати свої відгуки та побажання на пошту.",
   "donateContactAuthor": "Зв'язатися з автором",
   "donateCrypto": "Донат криптовалютою",
-  "donateCoinNetwork": "Монета / Мережа",
-  "donateWalletAddress": "Адреса гаманця",
-  "donateCopy": "Скопіювати",
   "donateCopied": "Адресу скопійовано в буфер обміну"
 }

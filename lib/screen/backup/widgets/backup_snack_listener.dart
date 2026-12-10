@@ -21,7 +21,6 @@ class BackupSnackListener extends ConsumerWidget {
       final text = switch (msg) {
         BackupSnackType.saved => l10n.backupSavedSuccess,
         BackupSnackType.restored => l10n.backupRestoredSuccess,
-        BackupSnackType.deleted => l10n.backupDeletedSuccess,
         BackupSnackType.formatError => l10n.backupErrorMsg,
         BackupSnackType.cancelled => l10n.backupCancelled,
         BackupSnackType.error => l10n.error,

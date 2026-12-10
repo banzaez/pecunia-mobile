@@ -5,12 +5,9 @@
   "bottomSheetClose": "Zamknij",
   "light": "jasny",
   "dark": "ciemny",
-  "labelCategory": "kategoria",
   "homeButtonIncome": "dochód",
   "homeButtonExpense": "wydatek",
-  "homeWalletSwipeHint": "Przesuń, aby zmienić portfel",
   "profileTitle": "Ustawienia profilu",
-  "profileMyWallets": "moje portfele",
   "profileTheme": "motyw",
   "profileMainCurrency": "główna waluta",
   "profileSupport": "wsparcie",
@@ -28,7 +25,6 @@
   "settingWalletErrorCurrency": "Wprowadź uwagę",
   "walletItemName": "nazwa",
   "walletItemDescription": "uwaga",
-  "currentWalletTitle": "bieżący portfel",
   "currentWalletBottomTitle": "twoje portfele",
   "tranItemToday": "dzisiaj",
   "tranItemYesterday": "wczoraj",
@@ -45,13 +41,17 @@
   "analyticsCategoryPeriod": "za okres {period} roku",
   "@analyticsCategoryPeriod": {
     "placeholders": {
-      "period": { "type": "String" }
+      "period": {
+        "type": "String"
+      }
     }
   },
   "analyticsCategoryEmpty": "brak analizy za okres {period}",
   "@analyticsCategoryEmpty": {
     "placeholders": {
-      "period": { "type": "String" }
+      "period": {
+        "type": "String"
+      }
     }
   },
   "analyticsCategoryEmptyDesc": "Dodaj transakcje lub wybierz inny okres, aby zobaczyć szczegółowe wykresy analityczne.",
@@ -69,9 +69,15 @@
   "transferDescription": "przelew z {from} do {to}, kurs wymiany {rate}",
   "@transferDescription": {
     "placeholders": {
-      "from": { "type": "String" },
-      "to": { "type": "String" },
-      "rate": { "type": "String" }
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
     }
   },
   "from": "z",
@@ -136,32 +142,21 @@
   "rfcAutoCarTolls": "Opłaty drogowe",
   "rfcAutoCarWash": "Myjnia samochodowa",
   "rfcAutoTires": "Opony",
-  "rfcAutoRegistration": "Rejestracja",
   "settingTranTitle": "Edycja",
   "settingTranTitleNew": "Nowa transakcja",
   "settingTranSave": "Zapisz",
   "settingTranIncome": "dochód",
   "settingTranExpenses": "wydatek",
-  "settingTranAmount": "kwota",
-  "settingTranCategory": "kategoria",
   "settingTranDescription": "uwaga",
   "totalSum": "Saldo",
   "incomesSum": "Przychody",
   "expensesSum": "Wydatki",
-  "totalHint": "dla {period}",
-  "@totalHint": {
-    "placeholders": {
-      "period": { "type": "String" }
-    }
-  },
   "backupTitle": "Archiwizacja i Odzyskiwanie",
   "backupButton": "archiwizacja i odzyskiwanie",
   "backupFilename": "nazwa pliku",
   "backupSize": "rozmiar",
   "backupArchiving": "archiwizacja",
   "backupRecovery": "odzyskiwanie",
-  "backupRestarting": "Restartowanie",
-  "backupRestartingBody": "Kliknij tutaj, aby ponownie otworzyć aplikację.",
   "walletsTitle": "Moje portfele",
   "walletsButton": "moje portfele",
   "transactionsTitle": "Transakcje",
@@ -169,29 +164,15 @@
   "success": "Sukces",
   "backupSavedSuccess": "Kopia zapasowa zapisana pomyślnie",
   "backupRestoredSuccess": "Dane przywrócone pomyślnie",
-  "backupDeletedSuccess": "Kopia zapasowa usunięta pomyślnie",
-  "driveErrorRead": "Błąd odczytu plików Drive",
-  "driveErrorDelete": "Błąd usunięcia pliku Drive",
-  "driveErrorDownload": "Błąd pobierania z Drive",
-  "driveErrorCreate": "Błąd przesyłania kopii zapasowej do Drive",
   "backupCancelled": "Zapisywanie kopii zapasowej anulowane",
   "backupErrorMsg": "Wybrany plik nie jest w formacie \"db\"",
   "labelSubcategory": "podkategoria",
-  "signOutWithGoogle": "Wyloguj się z Google",
-  "signInWithGoogle": "Zaloguj się przez Google",
-  "backupCloudDialogDelete": "Potwierdź usunięcie",
-  "backupCloudDialogDeleteContent": "Czy na pewno chcesz usunąć ten plik?",
-  "backupCloudDialogRecovery": "Potwierdź przywracanie",
-  "backupCloudDialogRecoveryContent": "Czy na pewno chcesz przywrócić ten plik?",
-  "backupCreateCloudRecovery": "Utwórz kopię zapasową w chmurze",
-  "backupCloudEmpty": "Chmura jest pusta",
   "startupErrorTitle": "Nie udało się uruchomić aplikacji",
   "startupErrorRetry": "Spróbuj ponownie",
   "dataLoadError": "Nie udało się załadować danych",
   "routeErrorTitle": "Nie znaleziono strony",
   "routeErrorHome": "Strona główna",
   "walletDeleteLastError": "Nie można usunąć ostatniego portfela",
-  "driveScopeError": "Brak dostępu do Google Drive. Wyloguj się i zaloguj ponownie.",
   "monthlySummary": "Podsumowanie miesiąca",
   "searchPlaceholder": "Szukaj według opisu, kategorii lub kwoty...",
   "emptySearchTitle": "Nic nie znaleziono",
@@ -209,8 +190,5 @@
   "donateDescription": "Jeśli podoba Ci się aplikacja, możesz wesprzeć autora darowizną lub napisać swoje opinie i sugestie na e-mail.",
   "donateContactAuthor": "Skontaktuj się z autorem",
   "donateCrypto": "Przekaż darowiznę w krypto",
-  "donateCoinNetwork": "Moneta / Sieć",
-  "donateWalletAddress": "Adres portfela",
-  "donateCopy": "Kopiuj",
   "donateCopied": "Adres skopiowany do schowka"
 }
