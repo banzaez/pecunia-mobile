@@ -511,10 +511,4 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get donateCopied => 'Adres skopiowany do schowka';
-
-  @override
-  String get settingsTitle => 'Ustawienia';
-
-  @override
-  String get settingsLanguage => 'język';
 }

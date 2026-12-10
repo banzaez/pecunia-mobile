@@ -4,7 +4,6 @@ import 'package:pecunia/screen/analytics/analytics_screen.dart';
 import 'package:pecunia/screen/backup/backup_screen.dart';
 import 'package:pecunia/screen/home/home_screen.dart';
 import 'package:pecunia/screen/profile/profile_screen.dart';
-import 'package:pecunia/screen/settings/settings_screen.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_screen.dart';
 import 'package:pecunia/screen/transactions/transactions_arguments.dart';
@@ -18,7 +17,6 @@ enum AppRoute {
   analytics,
   backup,
   profile,
-  settings,
   transactions,
   transactionForm,
   wallets,
@@ -29,7 +27,6 @@ enum AppRoute {
         analytics => '/analytics',
         backup => '/backup',
         profile => '/profile',
-        settings => '/settings',
         transactions => '/transactions',
         transactionForm => '/transaction-form',
         wallets => '/wallets',
@@ -41,7 +38,6 @@ enum AppRoute {
         analytics => 'analytics',
         backup => 'backup',
         profile => 'profile',
-        settings => 'settings',
         transactions => 'transactions',
         transactionForm => 'transactionForm',
         wallets => 'wallets',
@@ -72,11 +68,6 @@ final appRouter = GoRouter(
       path: AppRoute.profile.path,
       name: AppRoute.profile.name,
       builder: (context, state) => const ProfileScreen(),
-    ),
-    GoRoute(
-      path: AppRoute.settings.path,
-      name: AppRoute.settings.name,
-      builder: (context, state) => const SettingsScreen(),
     ),
     GoRoute(
       path: AppRoute.transactions.path,

@@ -190,9 +190,5 @@
   "donateDescription": "Jeśli podoba Ci się aplikacja, możesz wesprzeć autora darowizną lub napisać swoje opinie i sugestie na e-mail.",
   "donateContactAuthor": "Skontaktuj się z autorem",
   "donateCrypto": "Przekaż darowiznę w krypto",
-  "donateCopied": "Adres skopiowany do schowka",
-  "settingsTitle": "Ustawienia",
-  "@settingsTitle": {},
-  "settingsLanguage": "język",
-  "@settingsLanguage": {}
+  "donateCopied": "Adres skopiowany do schowka"
 }

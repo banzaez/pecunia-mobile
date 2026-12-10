@@ -1086,18 +1086,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Address copied to clipboard'**
   String get donateCopied;
-
-  /// No description provided for @settingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get settingsTitle;
-
-  /// No description provided for @settingsLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'language'**
-  String get settingsLanguage;
 }
 
 class _AppLocalizationsDelegate

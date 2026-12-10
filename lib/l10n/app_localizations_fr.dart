@@ -516,10 +516,4 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get donateCopied => 'Adresse copiée dans le presse-papiers';
-
-  @override
-  String get settingsTitle => 'Paramètres';
-
-  @override
-  String get settingsLanguage => 'langue';
 }

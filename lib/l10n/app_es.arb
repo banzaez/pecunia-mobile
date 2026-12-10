@@ -190,9 +190,5 @@
   "donateDescription": "Si te gusta la aplicación, puedes apoyar al autor con una donación o escribir tus comentarios y sugerencias al correo.",
   "donateContactAuthor": "Contactar al autor",
   "donateCrypto": "Donar cripto",
-  "donateCopied": "Dirección copiada al portapapeles",
-  "settingsTitle": "Ajustes",
-  "@settingsTitle": {},
-  "settingsLanguage": "idioma",
-  "@settingsLanguage": {}
+  "donateCopied": "Dirección copiada al portapapeles"
 }

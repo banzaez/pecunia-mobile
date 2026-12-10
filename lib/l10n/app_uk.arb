@@ -190,9 +190,5 @@
   "donateDescription": "Якщо вам подобається додаток, ви можете підтримати автора за допомогою донату або написати свої відгуки та побажання на пошту.",
   "donateContactAuthor": "Зв'язатися з автором",
   "donateCrypto": "Донат криптовалютою",
-  "donateCopied": "Адресу скопійовано в буфер обміну",
-  "settingsTitle": "Налаштування",
-  "@settingsTitle": {},
-  "settingsLanguage": "мова",
-  "@settingsLanguage": {}
+  "donateCopied": "Адресу скопійовано в буфер обміну"
 }
