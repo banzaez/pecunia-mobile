@@ -72,6 +72,8 @@ void main() {
 
     expect(expenses, hasLength(2));
     expect(expenses.every((e) => e.total < 0), isTrue);
+    expect(expenses.first.total, -50);
+    expect(expenses.last.total, -30);
   });
 
   test('transfer between two wallets writes to both wallet ids', () async {

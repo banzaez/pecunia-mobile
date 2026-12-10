@@ -40,6 +40,26 @@ class Transaction {
         description: "",
       );
 
+  Transaction copyWith({
+    int? id,
+    int? walletId,
+    double? amount,
+    FinanceCategory? category,
+    FinanceCategory? subcategory,
+    bool clearSubcategory = false,
+    DateTime? createdAt,
+    String? description,
+  }) =>
+      Transaction(
+        id: id ?? this.id,
+        walletId: walletId ?? this.walletId,
+        amount: amount ?? this.amount,
+        category: category ?? this.category,
+        subcategory: clearSubcategory ? null : (subcategory ?? this.subcategory),
+        createdAt: createdAt ?? this.createdAt,
+        description: description ?? this.description,
+      );
+
   factory Transaction.fromJson(Map<String, dynamic> json) => _$TransactionFromJson(json);
 
   Map<String, dynamic> toJson() => _$TransactionToJson(this);

@@ -49,7 +49,7 @@ class AnalyticsCategoryList extends ConsumerWidget {
 
     final totals = category.map((item) => item.total).toList();
     final totalSum = totals.fold<double>(0, (sum, value) => sum + value.abs());
-    final palette = AnalyticsPalette.forFilter(filter, totals);
+    final palette = AnalyticsPalette.forFilter(filter);
     final subcategoryByParent = _groupSubcategories(subcategory);
 
     return ListView.builder(

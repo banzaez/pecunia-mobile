@@ -4,7 +4,7 @@ import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/finance_category.dart';
 
 final CurrencyService _currencyService = CurrencyService();
-final DateFormat _sqlDateFormat = DateFormat("yyyy-MM-ddTHH:mm:ss");
+final DateFormat _sqlDateFormat = DateFormat("yyyy-MM-ddTHH:mm:ss", "en_US");
 
 DateTime toDateTime(String value) => DateTime.parse(
       value.endsWith('Z') ? value.substring(0, value.length - 1) : value,

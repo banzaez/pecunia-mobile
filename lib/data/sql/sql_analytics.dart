@@ -42,7 +42,7 @@ class SQLAnalytics {
         AND ${SQLTableTransactions.columnCreatedAt} BETWEEN ? AND ?
         ${_filterByAmount(filter)}
       GROUP BY $categoryColumn
-      ORDER BY total DESC
+      ORDER BY ABS(total) DESC
       ''',
       [walletId, fromDateTime(startDate), fromDateTime(endDate)],
     );

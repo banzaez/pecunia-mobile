@@ -29,21 +29,25 @@ class ProfileScreen extends ConsumerWidget {
   // --------------------------------------------------------------------------------------------
 
   Widget _body(BuildContext context, WidgetRef ref, AppLocalizations l10n) =>
-      SingleChildScrollView(
-        child: SizedBox(
-          height:
-              MediaQuery.sizeOf(context).height -
-              (MediaQuery.paddingOf(context).top +
-                  MediaQuery.paddingOf(context).bottom +
-                  kToolbarHeight),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _settings(context, ref, l10n),
-              _buttons(context, l10n),
-              const SwitchLanguage(),
-              _support(context, l10n),
-            ],
+      LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - 32).clamp(0.0, double.infinity),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _settings(context, ref, l10n),
+                AppSpaces.v16,
+                _buttons(context, l10n),
+                AppSpaces.v16,
+                const SwitchLanguage(),
+                AppSpaces.v16,
+                _support(context, l10n),
+              ],
+            ),
           ),
         ),
       );

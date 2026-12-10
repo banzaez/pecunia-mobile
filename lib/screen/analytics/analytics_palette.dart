@@ -30,7 +30,7 @@ abstract final class AnalyticsPalette {
     Color(0xFFF57C00),
   ];
 
-  static List<Color> forFilter(AnalyticsFilter filter, [List<double>? totals]) {
+  static List<Color> forFilter(AnalyticsFilter filter) {
     return switch (filter) {
       AnalyticsFilter.income => income,
       AnalyticsFilter.expenses => expense,

@@ -111,7 +111,6 @@ class _SettingWalletSheetState extends ConsumerState<SettingWalletSheet> {
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
-    final wallet = _ctrl.wallet;
 
     await saveSheetAndPop(
       context: context,
@@ -119,13 +118,14 @@ class _SettingWalletSheetState extends ConsumerState<SettingWalletSheet> {
         l10n.settingWalletErrorName,
         l10n.settingWalletErrorCurrency,
       ),
-      applyChanges: _ctrl.updateValues,
+      applyChanges: () {},
       persist: () async {
+        final updated = _ctrl.buildWallet();
         final notifier = ref.read(walletNotifierProvider.notifier);
-        if (wallet.id == 0) {
-          await notifier.addSQL(wallet);
+        if (updated.id == 0) {
+          await notifier.addSQL(updated);
         } else {
-          await notifier.updateSQL(wallet);
+          await notifier.updateSQL(updated);
         }
       },
       hasError: () => ref.read(walletNotifierProvider).error != null,

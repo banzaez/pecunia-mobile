@@ -1,8 +1,11 @@
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/screen/analytics/analytics_screen.dart';
 import 'package:pecunia/screen/backup/backup_screen.dart';
 import 'package:pecunia/screen/home/home_screen.dart';
 import 'package:pecunia/screen/profile/profile_screen.dart';
+import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
+import 'package:pecunia/screen/transaction_form/transaction_form_screen.dart';
 import 'package:pecunia/screen/transactions/transactions_arguments.dart';
 import 'package:pecunia/screen/transactions/transactions_screen.dart';
 import 'package:pecunia/screen/wallets/wallets_screen.dart';
@@ -15,6 +18,7 @@ enum AppRoute {
   backup,
   profile,
   transactions,
+  transactionForm,
   wallets,
   donate;
 
@@ -24,6 +28,7 @@ enum AppRoute {
         backup => '/backup',
         profile => '/profile',
         transactions => '/transactions',
+        transactionForm => '/transaction-form',
         wallets => '/wallets',
         donate => '/donate',
       };
@@ -34,6 +39,7 @@ enum AppRoute {
         backup => 'backup',
         profile => 'profile',
         transactions => 'transactions',
+        transactionForm => 'transactionForm',
         wallets => 'wallets',
         donate => 'donate',
       };
@@ -72,6 +78,38 @@ final appRouter = GoRouter(
           return const RouteErrorScreen();
         }
         return TransactionsScreen(args: args);
+      },
+    ),
+    GoRoute(
+      path: AppRoute.transactionForm.path,
+      name: AppRoute.transactionForm.name,
+      pageBuilder: (context, state) {
+        final args = state.extra;
+        final child = args is TransactionFormArguments
+            ? TransactionFormScreen(args: args)
+            : const RouteErrorScreen();
+        return CustomTransitionPage<bool>(
+          key: state.pageKey,
+          transitionDuration: const Duration(milliseconds: 220),
+          reverseTransitionDuration: const Duration(milliseconds: 200),
+          child: child,
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            final curved = CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            );
+            return FadeTransition(
+              opacity: curved,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.12),
+                  end: Offset.zero,
+                ).animate(curved),
+                child: child,
+              ),
+            );
+          },
+        );
       },
     ),
     GoRoute(

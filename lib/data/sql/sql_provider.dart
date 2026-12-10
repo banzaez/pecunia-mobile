@@ -79,7 +79,13 @@ class SQLProvider {
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?)",
         [SQLTableWallets.tableName, SQLTableTransactions.tableName],
       );
-      return tables.length == 2;
+      if (tables.length != 2) return false;
+
+      final versionResult = await db.rawQuery('PRAGMA user_version');
+      final userVersion = versionResult.isNotEmpty
+          ? (versionResult.first.values.first as int?) ?? 0
+          : 0;
+      return userVersion >= 0 && userVersion <= SqlMigrations.currentVersion;
     } catch (_) {
       return false;
     } finally {

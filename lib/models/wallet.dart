@@ -32,6 +32,7 @@ class Wallet {
   Wallet({
     this.id = 0,
     required this.name,
+    this.category,
     required this.currency,
     required this.description,
     required this.showBalance,
@@ -44,6 +45,25 @@ class Wallet {
         description: "",
         showBalance: true,
         isRoundUp: true,
+      );
+
+  Wallet copyWith({
+    int? id,
+    String? name,
+    FinanceCategory? category,
+    Currency? currency,
+    String? description,
+    bool? showBalance,
+    bool? isRoundUp,
+  }) =>
+      Wallet(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        category: category ?? this.category,
+        currency: currency ?? this.currency,
+        description: description ?? this.description,
+        showBalance: showBalance ?? this.showBalance,
+        isRoundUp: isRoundUp ?? this.isRoundUp,
       );
 
   factory Wallet.fromJson(Map<String, dynamic> json) => _$WalletFromJson(json);

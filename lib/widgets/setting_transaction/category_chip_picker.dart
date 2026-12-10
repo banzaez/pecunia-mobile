@@ -18,6 +18,8 @@ class CategoryChipPicker extends StatelessWidget {
     required this.onCategoryChanged,
     required this.onSubcategoryChanged,
     this.errorText,
+    this.wrapCategories = false,
+    this.horizontalPadding = const EdgeInsets.symmetric(horizontal: 32),
   });
 
   final TransactionType type;
@@ -26,6 +28,8 @@ class CategoryChipPicker extends StatelessWidget {
   final ValueChanged<FinanceCategory?> onCategoryChanged;
   final ValueChanged<FinanceCategory?> onSubcategoryChanged;
   final String? errorText;
+  final bool wrapCategories;
+  final EdgeInsetsGeometry horizontalPadding;
 
   List<FinanceCategory> get _categories => type == TransactionType.income
       ? FinanceCategories.incomeCategories
@@ -70,24 +74,34 @@ class CategoryChipPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              buildRow(firstRow),
-              if (secondRow.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                buildRow(secondRow),
+        if (wrapCategories)
+          Padding(
+            padding: horizontalPadding,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [for (final item in _categories) buildChip(item)],
+            ),
+          )
+        else
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: horizontalPadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                buildRow(firstRow),
+                if (secondRow.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  buildRow(secondRow),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
         if (subcategories.isNotEmpty) ...[
           const SizedBox(height: 12),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
+            padding: horizontalPadding,
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.all(10),
@@ -144,7 +158,7 @@ class CategoryChipPicker extends StatelessWidget {
         ],
         if (errorText != null)
           Padding(
-            padding: const EdgeInsets.only(left: 44, right: 32, top: 6),
+            padding: horizontalPadding.add(const EdgeInsets.only(left: 12, top: 6)),
             child: Text(
               errorText!,
               style: Theme.of(

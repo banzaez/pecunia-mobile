@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/models/analytics.dart';
 import 'package:pecunia/models/analytics_filter.dart';
@@ -73,9 +75,12 @@ class AnalyticsState {
       };
 
   String periodStr(String locale) => switch (period) {
-        DateType.year => date.toFormat("yyyy"),
-        DateType.month => date.toFormat("MMMM yyyy"),
-        DateType.day || DateType.hour || DateType.minute => date.toFormat("dd MMMM yyyy"),
+        DateType.year => date.toFormat("yyyy", locale: locale),
+        DateType.month => date.toFormat("MMMM yyyy", locale: locale),
+        DateType.day ||
+        DateType.hour ||
+        DateType.minute =>
+          date.toFormat("dd MMMM yyyy", locale: locale),
       };
 }
 
@@ -250,12 +255,25 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
   }
 
   void shiftPeriod(int delta) {
-    DateTime nextDate;
+    final DateTime nextDate;
     switch (state.period) {
       case DateType.year:
-        nextDate = DateTime(state.date.year + delta, state.date.month, state.date.day);
+        final targetYear = state.date.year + delta;
+        final maxDay = DateTime(targetYear, state.date.month + 1, 0).day;
+        nextDate = DateTime(
+          targetYear,
+          state.date.month,
+          math.min(state.date.day, maxDay),
+        );
       case DateType.month:
-        nextDate = DateTime(state.date.year, state.date.month + delta, state.date.day);
+        final rawMonth = state.date.month + delta;
+        final monthStart = DateTime(state.date.year, rawMonth, 1);
+        final maxDay = DateTime(monthStart.year, monthStart.month + 1, 0).day;
+        nextDate = DateTime(
+          monthStart.year,
+          monthStart.month,
+          math.min(state.date.day, maxDay),
+        );
       case DateType.day || DateType.hour || DateType.minute:
         nextDate = state.date.add(Duration(days: delta));
     }

@@ -82,6 +82,15 @@ class SettingTransactionController extends ChangeNotifier {
 
   // ----------VALUES----------------------------------------------------------------------------
 
+  Transaction buildTransaction() => transaction.copyWith(
+        amount: (amount.number * type.i).toDouble(),
+        category: _category,
+        subcategory: _subcategory,
+        clearSubcategory: _subcategory == null,
+        description: description.text.trim(),
+        createdAt: datetime,
+      );
+
   void updateValues() {
     transaction.amount = (amount.number * type.i).toDouble();
     transaction.category = _category;

@@ -5,10 +5,13 @@ extension DateTimeExtension on DateTime {
 
   String get _locale => Intl.getCurrentLocale();
 
-  DateFormat _formatter(String pattern) => _formatCache.putIfAbsent(
-        '$pattern|$_locale',
-        () => DateFormat(pattern, _locale),
-      );
+  DateFormat _formatter(String pattern, [String? locale]) {
+    final effectiveLocale = locale ?? _locale;
+    return _formatCache.putIfAbsent(
+      '$pattern|$effectiveLocale',
+      () => DateFormat(pattern, effectiveLocale),
+    );
+  }
 
   String get formatDDMMYYYY => _formatter("dd.MM.yyyy").format(this);
 
@@ -22,7 +25,8 @@ extension DateTimeExtension on DateTime {
 
   String get formatYYYYMMDD => _formatter("yyyy.MM.dd").format(this);
 
-  String toFormat(String format) => _formatter(format).format(this);
+  String toFormat(String format, {String? locale}) =>
+      _formatter(format, locale).format(this);
 
   // --------------------------------------------------------------------------------------------
 

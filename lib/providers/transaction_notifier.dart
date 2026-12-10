@@ -87,7 +87,8 @@ class TransactionNotifier extends _$TransactionNotifier {
     bool showLoading = false,
     bool resetPagination = false,
   }) async {
-    if (state.walletId <= 0) return;
+    final walletId = state.walletId;
+    if (walletId <= 0) return;
 
     if (showLoading) {
       state = state.copyWith(isLoading: true, clearError: true);
@@ -97,7 +98,6 @@ class TransactionNotifier extends _$TransactionNotifier {
 
     try {
       final sql = ref.read(sqlProviderProvider).transactions;
-      final walletId = state.walletId;
       final targetLimit = resetPagination
           ? TransactionState.pageSize
           : math.max(TransactionState.pageSize, state.transactions.length);
@@ -126,6 +126,7 @@ class TransactionNotifier extends _$TransactionNotifier {
         revision: state.revision + 1,
       );
     } catch (e) {
+      if (state.walletId != walletId) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -177,9 +178,11 @@ class TransactionNotifier extends _$TransactionNotifier {
       state = state.copyWith(clearError: true);
     }
     try {
-      if (transaction.walletId == 0) transaction.walletId = state.walletId;
-      await ref.read(sqlProviderProvider).transactions.add(value: transaction);
-      if (_affectsCurrentWallet(transaction.walletId)) {
+      final effective = transaction.walletId == 0
+          ? transaction.copyWith(walletId: state.walletId)
+          : transaction;
+      await ref.read(sqlProviderProvider).transactions.add(value: effective);
+      if (_affectsCurrentWallet(effective.walletId)) {
         await _syncCurrentWallet();
       } else if (showLoading) {
         state = state.copyWith(isLoading: false);
@@ -192,11 +195,15 @@ class TransactionNotifier extends _$TransactionNotifier {
   Future<void> updateSQL(Transaction transaction) async {
     state = state.copyWith(clearError: true);
     try {
-      if (transaction.walletId == 0) transaction.walletId = state.walletId;
-      await ref.read(sqlProviderProvider).transactions.update(value: transaction);
-      if (_affectsCurrentWallet(transaction.walletId) ||
-          state.transactions.any((t) => t.id == transaction.id)) {
+      final effective = transaction.walletId == 0
+          ? transaction.copyWith(walletId: state.walletId)
+          : transaction;
+      await ref.read(sqlProviderProvider).transactions.update(value: effective);
+      if (_affectsCurrentWallet(effective.walletId) ||
+          state.transactions.any((t) => t.id == effective.id)) {
         await _syncCurrentWallet();
+      } else {
+        state = state.copyWith(revision: state.revision + 1);
       }
     } catch (e) {
       state = state.copyWith(error: e.toString());
@@ -204,14 +211,13 @@ class TransactionNotifier extends _$TransactionNotifier {
   }
 
   Future<void> deleteSQL(int id) async {
-    final affectsList = state.transactions.any((t) => t.id == id);
-    if (affectsList) {
-      state = state.copyWith(clearError: true);
-    }
+    state = state.copyWith(clearError: true);
     try {
       await ref.read(sqlProviderProvider).transactions.delete(id: id);
-      if (affectsList) {
+      if (state.walletId > 0) {
         await _syncCurrentWallet();
+      } else {
+        state = state.copyWith(revision: state.revision + 1);
       }
     } catch (e) {
       state = state.copyWith(error: e.toString());

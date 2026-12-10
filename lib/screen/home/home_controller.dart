@@ -42,7 +42,10 @@ class HomeNotifier extends Notifier<HomeState> {
     final wallets = ref.read(walletNotifierProvider).wallets;
     if (wallets.isNotEmpty) {
       final firstWallet = wallets.first;
-      _selectWallet(firstWallet);
+      Future.microtask(() {
+        if (!ref.mounted) return;
+        _selectWallet(firstWallet);
+      });
       return HomeState(currentWallet: firstWallet, isInitializing: false);
     }
 

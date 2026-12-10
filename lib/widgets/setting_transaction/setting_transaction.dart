@@ -1,10 +1,11 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/models/transaction_type.dart';
+import 'package:pecunia/router/app_router.dart';
+import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
 import 'package:pecunia/util/app_spaces.dart';
-import 'package:pecunia/widgets/app_bottom_sheet.dart';
-import 'package:pecunia/widgets/setting_transaction/setting_transaction_sheet.dart';
 import 'package:pecunia/widgets/transfer/transfer.dart';
 
 class SettingTransaction extends StatelessWidget {
@@ -43,9 +44,9 @@ class SettingTransaction extends StatelessWidget {
     TransactionType type, [
     Transaction? transaction,
   ]) async {
-    await appBottomSheet<bool>(
-      context,
-      SettingTransactionSheet(type: type, transaction: transaction),
+    await context.push<bool>(
+      AppRoute.transactionForm.path,
+      extra: TransactionFormArguments(type: type, transaction: transaction),
     );
   }
 }

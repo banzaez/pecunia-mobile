@@ -1,0 +1,176 @@
+import 'dart:io';
+
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/data/sql/sql_provider.dart';
+import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/finance_categories.dart';
+import 'package:pecunia/models/transaction.dart';
+import 'package:pecunia/models/transaction_type.dart';
+import 'package:pecunia/providers/sql_provider_ref.dart';
+import 'package:pecunia/providers/transaction_notifier.dart';
+import 'package:pecunia/router/app_router.dart';
+import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
+import 'package:pecunia/screen/transaction_form/transaction_form_screen.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart' hide Transaction;
+
+void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
+  late Directory tempDir;
+  late SQLProvider sqlProvider;
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('pecunia_tran_form_test_');
+    sqlProvider = SQLProvider(databasePath: '${tempDir.path}/pecunia.db');
+    await sqlProvider.init();
+  });
+
+  tearDown(() async {
+    await sqlProvider.close();
+    if (await tempDir.exists()) {
+      await tempDir.delete(recursive: true);
+    }
+  });
+
+  Widget buildApp({
+    required ProviderContainer container,
+    required TransactionFormArguments args,
+  }) {
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => context.push(
+                  AppRoute.transactionForm.path,
+                  extra: args,
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.transactionForm.path,
+          builder: (_, state) => TransactionFormScreen(
+            args: state.extra! as TransactionFormArguments,
+          ),
+        ),
+      ],
+    );
+
+    return UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(
+        routerConfig: router,
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+      ),
+    );
+  }
+
+  testWidgets('validates empty form and saves new expense transaction', (
+    tester,
+  ) async {
+    final walletId = (await sqlProvider.wallets.selectAll()).first.id;
+    final container = ProviderContainer(
+      overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
+    );
+    addTearDown(container.dispose);
+
+    await container
+        .read(transactionNotifierProvider.notifier)
+        .changeWallet(walletId);
+
+    await tester.pumpWidget(
+      buildApp(
+        container: container,
+        args: const TransactionFormArguments(type: TransactionType.expense),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TransactionFormScreen), findsOneWidget);
+
+    // Tap Save with empty amount and no category -> shows validation errors
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TransactionFormScreen), findsOneWidget);
+    expect(find.text('Enter the amount'), findsOneWidget);
+    expect(find.text('Select a category'), findsOneWidget);
+
+    // Enter amount and select a category
+    await tester.enterText(find.byType(TextField).first, '150.50');
+    await tester.tap(find.text('Food & Drinks'));
+    await tester.pumpAndSettle();
+
+    // Save and verify pop + SQLite persistence
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TransactionFormScreen), findsNothing);
+    final saved = await sqlProvider.transactions.selectByWalletId(walletId);
+    expect(saved.length, 1);
+    expect(saved.single.amount, -150.5);
+    expect(saved.single.category, FinanceCategories.foodAndDrinks);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('pre-fills fields when editing existing transaction', (
+    tester,
+  ) async {
+    final walletId = (await sqlProvider.wallets.selectAll()).first.id;
+    final existing = Transaction(
+      id: 42,
+      walletId: walletId,
+      amount: 750,
+      category: FinanceCategories.salary,
+      createdAt: DateTime(2026, 12, 10, 12, 0),
+      description: 'Bonus',
+    );
+    final container = ProviderContainer(
+      overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      buildApp(
+        container: container,
+        args: TransactionFormArguments(
+          type: TransactionType.income,
+          transaction: existing,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('750.0'), findsOneWidget);
+    expect(find.text('Bonus'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

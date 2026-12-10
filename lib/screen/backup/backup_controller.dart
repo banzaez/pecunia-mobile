@@ -147,6 +147,10 @@ class BackupNotifier extends Notifier<BackupState> {
       );
       return false;
     }
+    return restoreFromPath(path);
+  }
+
+  Future<bool> restoreFromPath(String path) async {
     final backupFile = File(path);
 
     if (!await isSqliteFile(backupFile) ||
@@ -159,11 +163,20 @@ class BackupNotifier extends Notifier<BackupState> {
     }
 
     state = state.copyWith(isLoading: true, clearSnack: true);
+    final sqlProvider = ref.read(sqlProviderProvider);
+    final dbPath = sqlProvider.databasePath;
+    final rollbackFile = File('$dbPath.rollback');
+
     try {
-      final sqlProvider = ref.read(sqlProviderProvider);
       await sqlProvider.close();
-      await _deleteWalSidecars(sqlProvider.databasePath);
-      await backupFile.copy(sqlProvider.databasePath);
+      await _deleteWalSidecars(dbPath);
+
+      final currentDb = File(dbPath);
+      if (await currentDb.exists()) {
+        await currentDb.copy(rollbackFile.path);
+      }
+
+      await backupFile.copy(dbPath);
       await sqlProvider.init();
       await _refreshAll();
       await _refreshSize();
@@ -174,14 +187,27 @@ class BackupNotifier extends Notifier<BackupState> {
       );
       return true;
     } catch (e) {
-      final sqlProvider = ref.read(sqlProviderProvider);
-      await sqlProvider.init();
+      if (await rollbackFile.exists()) {
+        try {
+          await _deleteWalSidecars(dbPath);
+          await rollbackFile.copy(dbPath);
+        } catch (_) {}
+      }
+      try {
+        await sqlProvider.init();
+      } catch (_) {}
       state = state.copyWith(
         isLoading: false,
         snackType: BackupSnackType.error,
         isError: true,
       );
       return false;
+    } finally {
+      if (await rollbackFile.exists()) {
+        try {
+          await rollbackFile.delete();
+        } catch (_) {}
+      }
     }
   }
 

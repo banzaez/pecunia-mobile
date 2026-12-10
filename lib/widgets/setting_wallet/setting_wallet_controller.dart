@@ -60,6 +60,14 @@ class SettingWalletController extends ChangeNotifier {
 
   // ----------VALUES----------------------------------------------------------------------------
 
+  Wallet buildWallet() => wallet.copyWith(
+        name: nameController.text.trim(),
+        description: descriptionController.text.trim(),
+        currency: _currency,
+        showBalance: _showBalance,
+        isRoundUp: _isRoundUp,
+      );
+
   void updateValues() {
     wallet.name = nameController.text.trim();
     wallet.description = descriptionController.text.trim();
