@@ -190,5 +190,9 @@
   "donateDescription": "Si vous aimez l'application, vous pouvez soutenir l'auteur par un don ou écrire vos commentaires et suggestions par email.",
   "donateContactAuthor": "Contacter l'auteur",
   "donateCrypto": "Faire un don en crypto",
-  "donateCopied": "Adresse copiée dans le presse-papiers"
+  "donateCopied": "Adresse copiée dans le presse-papiers",
+  "settingsTitle": "Paramètres",
+  "@settingsTitle": {},
+  "settingsLanguage": "langue",
+  "@settingsLanguage": {}
 }

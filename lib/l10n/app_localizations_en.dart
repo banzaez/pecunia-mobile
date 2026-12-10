@@ -513,4 +513,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get donateCopied => 'Address copied to clipboard';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsLanguage => 'language';
 }

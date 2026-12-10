@@ -351,5 +351,9 @@
   "donateCrypto": "Donate crypto",
   "@donateCrypto": {},
   "donateCopied": "Address copied to clipboard",
-  "@donateCopied": {}
+  "@donateCopied": {},
+  "settingsTitle": "Settings",
+  "@settingsTitle": {},
+  "settingsLanguage": "language",
+  "@settingsLanguage": {}
 }

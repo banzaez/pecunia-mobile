@@ -512,4 +512,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get donateCopied => 'Адрес скопирован в буфер обмена';
+
+  @override
+  String get settingsTitle => 'Настройки';
+
+  @override
+  String get settingsLanguage => 'язык';
 }

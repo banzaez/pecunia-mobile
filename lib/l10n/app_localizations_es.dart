@@ -515,4 +515,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get donateCopied => 'Dirección copiada al portapapeles';
+
+  @override
+  String get settingsTitle => 'Ajustes';
+
+  @override
+  String get settingsLanguage => 'idioma';
 }

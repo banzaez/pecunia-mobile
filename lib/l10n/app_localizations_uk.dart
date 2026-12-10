@@ -512,4 +512,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get donateCopied => 'Адресу скопійовано в буфер обміну';
+
+  @override
+  String get settingsTitle => 'Налаштування';
+
+  @override
+  String get settingsLanguage => 'мова';
 }
