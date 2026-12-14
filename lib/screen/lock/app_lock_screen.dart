@@ -15,44 +15,84 @@ class AppLockScreen extends ConsumerStatefulWidget {
 
 class _AppLockScreenState extends ConsumerState<AppLockScreen> {
   final _pinController = TextEditingController();
+  final _pinFocusNode = FocusNode();
   var _busy = false;
+  var _biometricAutoPrompted = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _tryBiometric());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _autoPromptBiometric());
   }
 
   @override
   void dispose() {
     _pinController.dispose();
+    _pinFocusNode.dispose();
     super.dispose();
+  }
+
+  void _autoPromptBiometric() {
+    if (_biometricAutoPrompted || !mounted) return;
+    final lock = ref.read(appLockNotifierProvider);
+    if (!lock.canUseBiometrics) return;
+    _biometricAutoPrompted = true;
+    _tryBiometric();
   }
 
   Future<void> _tryBiometric() async {
     final lock = ref.read(appLockNotifierProvider);
-    if (!lock.biometricAvailable || _busy) return;
+    if (!lock.canUseBiometrics || _busy) return;
     setState(() => _busy = true);
-    final l10n = AppLocalizations.of(context);
-    await ref
-        .read(appLockNotifierProvider.notifier)
-        .unlockWithBiometrics(reason: l10n.appLockBiometricReason);
-    if (mounted) setState(() => _busy = false);
+    try {
+      final l10n = AppLocalizations.of(context);
+      await ref
+          .read(appLockNotifierProvider.notifier)
+          .unlockWithBiometrics(reason: l10n.appLockBiometricReason);
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+        if (!ref.read(appLockNotifierProvider).unlocked) {
+          _pinFocusNode.requestFocus();
+        }
+      }
+    }
   }
 
   Future<void> _submitPin() async {
+    if (_busy) return;
     setState(() => _busy = true);
-    await ref
-        .read(appLockNotifierProvider.notifier)
-        .unlockWithPin(_pinController.text.trim());
-    if (mounted) setState(() => _busy = false);
+    try {
+      await ref
+          .read(appLockNotifierProvider.notifier)
+          .unlockWithPin(_pinController.text.trim());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
+
+  String? _errorText(AppLockError? error, AppLocalizations l10n) => switch (error) {
+    AppLockError.badPin => l10n.appLockPinError,
+    AppLockError.biometricFailed => l10n.appLockBiometricError,
+    AppLockError.pinRequired => l10n.appLockSetPinContent,
+    null => null,
+  };
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<bool>(
+      appLockNotifierProvider.select((s) => s.canUseBiometrics),
+      (prev, next) {
+        if (next && prev != true) {
+          _autoPromptBiometric();
+        }
+      },
+    );
+
     final l10n = AppLocalizations.of(context);
     final lock = ref.watch(appLockNotifierProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final errorMessage = _errorText(lock.error, l10n);
 
     return Scaffold(
       body: SafeArea(
@@ -86,16 +126,22 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
               AppSpaces.v32,
               TextField(
                 controller: _pinController,
+                focusNode: _pinFocusNode,
+                autofocus: true,
                 obscureText: true,
+                textAlign: TextAlign.center,
                 keyboardType: TextInputType.number,
                 enabled: !_busy,
-                decoration: InputDecoration(labelText: l10n.appLockPinLabel),
+                decoration: InputDecoration(
+                  labelText: l10n.appLockPinLabel,
+                  floatingLabelAlignment: FloatingLabelAlignment.center,
+                ),
                 onSubmitted: (_) => _submitPin(),
               ),
-              if (lock.error != null) ...[
+              if (errorMessage != null) ...[
                 AppSpaces.v12,
                 Text(
-                  l10n.appLockPinError,
+                  errorMessage,
                   style: AppTextStyle.text14w400(color: Colors.redAccent),
                   textAlign: TextAlign.center,
                 ),
@@ -105,11 +151,12 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                 onPressed: _busy ? null : _submitPin,
                 child: Text(l10n.appLockUnlock),
               ),
-              if (lock.biometricAvailable) ...[
+              if (lock.canUseBiometrics) ...[
                 AppSpaces.v12,
-                TextButton(
+                TextButton.icon(
                   onPressed: _busy ? null : _tryBiometric,
-                  child: Text(l10n.appLockUseBiometric),
+                  icon: const Icon(Icons.fingerprint_rounded),
+                  label: Text(l10n.appLockUseBiometric),
                 ),
               ],
               const Spacer(),

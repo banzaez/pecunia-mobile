@@ -1,0 +1,231 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:local_auth/local_auth.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/providers/app_lock_notifier.dart';
+import 'package:pecunia/providers/settings_notifier.dart';
+import 'package:pecunia/screen/lock/app_lock_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _FakeSecureStorage extends FlutterSecureStorage {
+  final Map<String, String> data = {};
+
+  @override
+  Future<String?> read({
+    required String key,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async => data[key];
+
+  @override
+  Future<void> write({
+    required String key,
+    required String? value,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    if (value == null) {
+      data.remove(key);
+    } else {
+      data[key] = value;
+    }
+  }
+}
+
+class _FakeLocalAuth extends LocalAuthentication {
+  bool canCheck = true;
+  List<BiometricType> available = const [BiometricType.face];
+  bool authResult = true;
+  bool shouldThrow = false;
+
+  @override
+  Future<bool> get canCheckBiometrics async => canCheck;
+
+  @override
+  Future<List<BiometricType>> getAvailableBiometrics() async => available;
+
+  @override
+  Future<bool> authenticate({
+    required String localizedReason,
+    Iterable<Object> authMessages = const [],
+    bool biometricOnly = false,
+    bool sensitiveTransaction = true,
+    bool persistAcrossBackgrounding = false,
+  }) async {
+    if (shouldThrow) throw Exception('biometric error');
+    return authResult;
+  }
+}
+
+void main() {
+  late _FakeSecureStorage storage;
+  late _FakeLocalAuth localAuth;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    storage = _FakeSecureStorage();
+    localAuth = _FakeLocalAuth();
+  });
+
+  Future<ProviderContainer> createContainer() async {
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        secureStorageProvider.overrideWithValue(storage),
+        localAuthenticationProvider.overrideWithValue(localAuth),
+      ],
+    );
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  test('setEnabled(true, pin) keeps app unlocked', () async {
+    final container = await createContainer();
+
+    await container
+        .read(appLockNotifierProvider.notifier)
+        .setEnabled(true, pin: '1234');
+
+    final state = container.read(appLockNotifierProvider);
+    expect(state.enabled, isTrue);
+    expect(state.unlocked, isTrue);
+    expect(state.hasPin, isTrue);
+    expect(storage.data[AppLockNotifier.pinStorageKey], '1234');
+  });
+
+  test('lock(), unlockWithPin(), and changePin() work as expected', () async {
+    final container = await createContainer();
+    final notifier = container.read(appLockNotifierProvider.notifier);
+
+    await notifier.setEnabled(true, pin: '4321');
+    notifier.lock();
+    expect(container.read(appLockNotifierProvider).unlocked, isFalse);
+
+    expect(await notifier.unlockWithPin('0000'), isFalse);
+    expect(container.read(appLockNotifierProvider).error, AppLockError.badPin);
+
+    expect(await notifier.unlockWithPin('4321'), isTrue);
+    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+
+    expect(await notifier.changePin('9999'), isTrue);
+    notifier.lock();
+    expect(await notifier.unlockWithPin('9999'), isTrue);
+  });
+
+  test('biometric toggle and unlockWithBiometrics handle success/cancel/error', () async {
+    final container = await createContainer();
+    final notifier = container.read(appLockNotifierProvider.notifier);
+
+    await notifier.setEnabled(true, pin: '1234');
+
+    // Disable biometrics
+    await notifier.setBiometricEnabled(false);
+    expect(container.read(appLockNotifierProvider).biometricEnabled, isFalse);
+
+    // Enabling fails if verification returns false
+    localAuth.authResult = false;
+    expect(
+      await notifier.setBiometricEnabled(true, verifyReason: 'Verify'),
+      isFalse,
+    );
+    expect(container.read(appLockNotifierProvider).biometricEnabled, isFalse);
+
+    // Enabling succeeds if verification returns true
+    localAuth.authResult = true;
+    expect(
+      await notifier.setBiometricEnabled(true, verifyReason: 'Verify'),
+      isTrue,
+    );
+    expect(container.read(appLockNotifierProvider).biometricEnabled, isTrue);
+
+    // Cancel on unlock does not show badPin
+    notifier.lock();
+    localAuth.authResult = false;
+    expect(await notifier.unlockWithBiometrics(reason: 'Unlock'), isFalse);
+    expect(container.read(appLockNotifierProvider).error, isNull);
+
+    // Exception on unlock sets biometricFailed
+    localAuth.shouldThrow = true;
+    expect(await notifier.unlockWithBiometrics(reason: 'Unlock'), isFalse);
+    expect(
+      container.read(appLockNotifierProvider).error,
+      AppLockError.biometricFailed,
+    );
+
+    // Success unlocks
+    localAuth.shouldThrow = false;
+    localAuth.authResult = true;
+    expect(await notifier.unlockWithBiometrics(reason: 'Unlock'), isTrue);
+    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+  });
+
+  testWidgets('AppLockScreen inside Overlay accepts PIN input and unlocks', (
+    tester,
+  ) async {
+    localAuth.canCheck = false;
+    localAuth.available = const [];
+    final container = await createContainer();
+
+    await container
+        .read(appLockNotifierProvider.notifier)
+        .setEnabled(true, pin: '1234');
+    container.read(appLockNotifierProvider.notifier).lock();
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          builder: (context, child) {
+            return Consumer(
+              builder: (context, ref, _) {
+                final locked = ref.watch(
+                  appLockNotifierProvider.select(
+                    (s) => s.enabled && !s.unlocked,
+                  ),
+                );
+                if (!locked) return child ?? const SizedBox.shrink();
+                return Overlay(
+                  initialEntries: [
+                    OverlayEntry(builder: (_) => const AppLockScreen()),
+                  ],
+                );
+              },
+            );
+          },
+          home: const SizedBox.shrink(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.enterText(find.byType(TextField), '1234');
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pump();
+    await tester.pump();
+
+    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+}

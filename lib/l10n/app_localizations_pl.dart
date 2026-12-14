@@ -52,22 +52,22 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingWalletTitleUpdate => 'Ustawienia bieżącego portfela';
 
   @override
-  String get settingWalletName => 'nazwa*';
+  String get settingWalletName => 'Nazwa*';
 
   @override
-  String get settingWalletDescription => 'uwaga';
+  String get settingWalletDescription => 'Uwaga';
 
   @override
-  String get settingWalletCurrency => 'waluta*';
+  String get settingWalletCurrency => 'Waluta*';
 
   @override
-  String get settingWalletShowBalance => 'pokazuj saldo na stronie głównej';
+  String get settingWalletShowBalance => 'Pokazuj saldo na stronie głównej';
 
   @override
-  String get settingWalletIsRoundUp => 'zaokrąglaj kwoty do całych';
+  String get settingWalletIsRoundUp => 'Zaokrąglaj kwoty do całych';
 
   @override
-  String get settingWalletButtonAdd => 'dodaj portfel';
+  String get settingWalletButtonAdd => 'Dodaj portfel';
 
   @override
   String get settingWalletButtonSave => 'Zapisz';
@@ -85,7 +85,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get walletItemDescription => 'uwaga';
 
   @override
-  String get currentWalletBottomTitle => 'twoje portfele';
+  String get currentWalletBottomTitle => 'Twoje portfele';
 
   @override
   String get tranItemToday => 'dzisiaj';
@@ -130,7 +130,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String analyticsCategoryEmpty(String period) {
-    return 'brak analizy za okres $period';
+    return 'Brak analizy za okres $period';
   }
 
   @override
@@ -138,34 +138,34 @@ class AppLocalizationsPl extends AppLocalizations {
       'Dodaj transakcje lub wybierz inny okres, aby zobaczyć szczegółowe wykresy analityczne.';
 
   @override
-  String get analyticsIncome => 'dochody';
+  String get analyticsIncome => 'Dochody';
 
   @override
-  String get analyticsExpenses => 'wydatki';
+  String get analyticsExpenses => 'Wydatki';
 
   @override
-  String get analyticsTotal => 'razem';
+  String get analyticsTotal => 'Razem';
 
   @override
-  String get analyticsTotalPeriod => 'łącznie';
+  String get analyticsTotalPeriod => 'Łącznie';
 
   @override
-  String get walletFieldEmpty => 'wybierz portfel';
+  String get walletFieldEmpty => 'Wybierz portfel';
 
   @override
-  String get transferTitle => 'przelew między portfelami';
+  String get transferTitle => 'Przelew między portfelami';
 
   @override
-  String get transferAmount => 'kwota';
+  String get transferAmount => 'Kwota';
 
   @override
-  String get transferExchangeRate => 'kurs wymiany';
+  String get transferExchangeRate => 'Kurs wymiany';
 
   @override
-  String get transferTotal => 'suma';
+  String get transferTotal => 'Suma';
 
   @override
-  String get transferDone => 'gotowe';
+  String get transferDone => 'Gotowe';
 
   @override
   String get transferErrorWallet => 'Wybierz różne portfele';
@@ -176,10 +176,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get from => 'z';
+  String get from => 'Z';
 
   @override
-  String get to => 'do';
+  String get to => 'Do';
 
   @override
   String get rfcSalary => 'Wynagrodzenie';
@@ -371,13 +371,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingTranSave => 'Zapisz';
 
   @override
-  String get settingTranIncome => 'dochód';
+  String get settingTranIncome => 'Dochód';
 
   @override
-  String get settingTranExpenses => 'wydatek';
+  String get settingTranExpenses => 'Wydatek';
 
   @override
-  String get settingTranDescription => 'uwaga';
+  String get settingTranDescription => 'Uwaga';
 
   @override
   String get totalSum => 'Saldo';
@@ -392,25 +392,25 @@ class AppLocalizationsPl extends AppLocalizations {
   String get backupTitle => 'Archiwizacja i Odzyskiwanie';
 
   @override
-  String get backupButton => 'archiwizacja i odzyskiwanie';
+  String get backupButton => 'Archiwizacja i odzyskiwanie';
 
   @override
-  String get backupFilename => 'nazwa pliku';
+  String get backupFilename => 'Nazwa pliku';
 
   @override
-  String get backupSize => 'rozmiar';
+  String get backupSize => 'Rozmiar';
 
   @override
-  String get backupArchiving => 'archiwizacja';
+  String get backupArchiving => 'Archiwizacja';
 
   @override
-  String get backupRecovery => 'odzyskiwanie';
+  String get backupRecovery => 'Odzyskiwanie';
 
   @override
   String get walletsTitle => 'Moje portfele';
 
   @override
-  String get walletsButton => 'moje portfele';
+  String get walletsButton => 'Moje portfele';
 
   @override
   String get transactionsTitle => 'Transakcje';
@@ -462,7 +462,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get appLockBiometricReason => 'Odblokuj Pecunia';
 
   @override
-  String get appLockEnable => 'blokada aplikacji';
+  String get appLockEnable => 'Blokada aplikacji';
 
   @override
   String get appLockSetPinTitle => 'Ustaw PIN';
@@ -475,7 +475,19 @@ class AppLocalizationsPl extends AppLocalizations {
   String get appLockSavePin => 'Zapisz PIN';
 
   @override
-  String get labelSubcategory => 'podkategoria';
+  String get appLockBiometricEnable => 'Odblokuj biometrią';
+
+  @override
+  String get appLockChangePin => 'Zmień PIN';
+
+  @override
+  String get appLockChangePinTitle => 'Zmień PIN';
+
+  @override
+  String get appLockBiometricError => 'Nie udało się uwierzytelnić biometrią';
+
+  @override
+  String get labelSubcategory => 'Podkategoria';
 
   @override
   String get startupErrorTitle => 'Nie udało się uruchomić aplikacji';
@@ -557,7 +569,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get categoriesTitle => 'Kategorie';
 
   @override
-  String get categoriesButton => 'kategorie';
+  String get categoriesButton => 'Kategorie';
 
   @override
   String get categoriesCustomSection => 'Własne kategorie';

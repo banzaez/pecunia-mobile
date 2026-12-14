@@ -46,7 +46,7 @@
       }
     }
   },
-  "analyticsCategoryEmpty": "нет аналитики за период {period}",
+  "analyticsCategoryEmpty": "Нет аналитики за период {period}",
   "@analyticsCategoryEmpty": {
     "placeholders": {
       "period": {
@@ -166,7 +166,7 @@
   "backupRestoredSuccess": "Данные успешно восстановлены",
   "backupCancelled": "Сохранение резервной копии отменено",
   "backupErrorMsg": "Выбранный файл не в формате \"db\"",
-  "labelSubcategory": "подкатегория",
+  "labelSubcategory": "Подкатегория",
   "startupErrorTitle": "Не удалось запустить приложение",
   "startupErrorRetry": "Повторить",
   "dataLoadError": "Не удалось загрузить данные",
@@ -243,8 +243,12 @@
   "appLockUnlock": "Разблокировать",
   "appLockUseBiometric": "Использовать биометрию",
   "appLockBiometricReason": "Разблокировать Pecunia",
-  "appLockEnable": "блокировка приложения",
+  "appLockEnable": "Блокировка приложения",
   "appLockSetPinTitle": "Задайте PIN",
   "appLockSetPinContent": "Выберите PIN не короче 4 цифр",
-  "appLockSavePin": "Сохранить PIN"
+  "appLockSavePin": "Сохранить PIN",
+  "appLockBiometricEnable": "Вход по биометрии",
+  "appLockChangePin": "Изменить PIN",
+  "appLockChangePinTitle": "Изменить PIN",
+  "appLockBiometricError": "Не удалось подтвердить биометрию"
 }

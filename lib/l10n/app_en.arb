@@ -84,7 +84,7 @@
       }
     }
   },
-  "analyticsCategoryEmpty": "there are no analytics for the period {period}",
+  "analyticsCategoryEmpty": "There are no analytics for the period {period}",
   "@analyticsCategoryEmpty": {
     "placeholders": {
       "period": {
@@ -320,7 +320,7 @@
   "@appLockUseBiometric": {},
   "appLockBiometricReason": "Unlock Pecunia",
   "@appLockBiometricReason": {},
-  "appLockEnable": "app lock",
+  "appLockEnable": "App lock",
   "@appLockEnable": {},
   "appLockSetPinTitle": "Set app lock PIN",
   "@appLockSetPinTitle": {},
@@ -328,7 +328,15 @@
   "@appLockSetPinContent": {},
   "appLockSavePin": "Save PIN",
   "@appLockSavePin": {},
-  "labelSubcategory": "subcategory",
+  "appLockBiometricEnable": "Unlock with biometrics",
+  "@appLockBiometricEnable": {},
+  "appLockChangePin": "Change PIN",
+  "@appLockChangePin": {},
+  "appLockChangePinTitle": "Change app lock PIN",
+  "@appLockChangePinTitle": {},
+  "appLockBiometricError": "Biometric authentication failed",
+  "@appLockBiometricError": {},
+  "labelSubcategory": "Subcategory",
   "@labelSubcategory": {},
   "startupErrorTitle": "Failed to start the app",
   "@startupErrorTitle": {},

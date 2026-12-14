@@ -24,9 +24,8 @@ class ProfileScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsNotifierProvider);
     final systemBottom = MediaQuery.paddingOf(context).bottom;
-    final appLockEnabled = ref.watch(
-      appLockNotifierProvider.select((s) => s.enabled),
-    );
+    final appLock = ref.watch(appLockNotifierProvider);
+    final appLockEnabled = appLock.enabled;
 
     return Scaffold(
       appBar: CustomAppBar(title: l10n.profileTitle),
@@ -122,6 +121,42 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
+                  if (appLockEnabled) ...[
+                    if (appLock.biometricAvailable) ...[
+                      AppSpaces.v8,
+                      _divider(context),
+                      AppSpaces.v8,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.appLockBiometricEnable,
+                              style: AppTextStyle.text14w600(),
+                            ),
+                          ),
+                          Switch.adaptive(
+                            value: appLock.biometricEnabled,
+                            onChanged: (value) => ref
+                                .read(appLockNotifierProvider.notifier)
+                                .setBiometricEnabled(
+                                  value,
+                                  verifyReason: value
+                                      ? l10n.appLockBiometricReason
+                                      : null,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    AppSpaces.v8,
+                    _divider(context),
+                    _navTile(
+                      context,
+                      icon: Icons.lock_reset_rounded,
+                      title: l10n.appLockChangePin,
+                      onTap: () => _onChangePin(context, ref, l10n),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -212,41 +247,31 @@ class ProfileScreen extends ConsumerWidget {
       return;
     }
 
-    final pinController = TextEditingController();
-    final confirmed = await showDialog<bool>(
+    final pin = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.appLockSetPinTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.appLockSetPinContent),
-            AppSpaces.v16,
-            TextField(
-              controller: pinController,
-              obscureText: true,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: l10n.appLockPinLabel),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.dialogDeleteCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.appLockSavePin),
-          ),
-        ],
+      builder: (_) => _SetPinDialog(
+        title: l10n.appLockSetPinTitle,
+        l10n: l10n,
       ),
     );
-
-    final pin = pinController.text.trim();
-    pinController.dispose();
-    if (confirmed != true || pin.length < 4) return;
+    if (pin == null || pin.length < 4) return;
     await ref.read(appLockNotifierProvider.notifier).setEnabled(true, pin: pin);
+  }
+
+  Future<void> _onChangePin(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final pin = await showDialog<String>(
+      context: context,
+      builder: (_) => _SetPinDialog(
+        title: l10n.appLockChangePinTitle,
+        l10n: l10n,
+      ),
+    );
+    if (pin == null || pin.length < 4) return;
+    await ref.read(appLockNotifierProvider.notifier).changePin(pin);
   }
 
   Widget _sectionHeader(BuildContext context, String title) => Semantics(
@@ -351,5 +376,72 @@ class ProfileScreen extends ConsumerWidget {
         SnackBar(content: Text(AppLocalizations.of(context).error)),
       );
     }
+  }
+}
+
+class _SetPinDialog extends StatefulWidget {
+  const _SetPinDialog({required this.title, required this.l10n});
+
+  final String title;
+  final AppLocalizations l10n;
+
+  @override
+  State<_SetPinDialog> createState() => _SetPinDialogState();
+}
+
+class _SetPinDialogState extends State<_SetPinDialog> {
+  final _pinController = TextEditingController();
+  var _canSave = false;
+
+  @override
+  void dispose() {
+    _pinController.dispose();
+    super.dispose();
+  }
+
+  void _onChanged(String value) {
+    final valid = value.trim().length >= 4;
+    if (valid != _canSave) {
+      setState(() => _canSave = valid);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = widget.l10n;
+    return AlertDialog(
+      title: Text(widget.title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.appLockSetPinContent),
+          AppSpaces.v16,
+          TextField(
+            controller: _pinController,
+            obscureText: true,
+            autofocus: true,
+            textAlign: TextAlign.center,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: l10n.appLockPinLabel,
+              floatingLabelAlignment: FloatingLabelAlignment.center,
+            ),
+            onChanged: _onChanged,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.dialogDeleteCancel),
+        ),
+        TextButton(
+          onPressed: _canSave
+              ? () => Navigator.of(context).pop(_pinController.text.trim())
+              : null,
+          child: Text(l10n.appLockSavePin),
+        ),
+      ],
+    );
   }
 }

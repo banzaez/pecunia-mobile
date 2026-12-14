@@ -52,22 +52,22 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingWalletTitleUpdate => 'Налаштування поточного гаманця';
 
   @override
-  String get settingWalletName => 'назва*';
+  String get settingWalletName => 'Назва*';
 
   @override
-  String get settingWalletDescription => 'примітка';
+  String get settingWalletDescription => 'Примітка';
 
   @override
-  String get settingWalletCurrency => 'валюта*';
+  String get settingWalletCurrency => 'Валюта*';
 
   @override
-  String get settingWalletShowBalance => 'показувати баланс на головній';
+  String get settingWalletShowBalance => 'Показувати баланс на головній';
 
   @override
-  String get settingWalletIsRoundUp => 'округляти суми до цілих';
+  String get settingWalletIsRoundUp => 'Округляти суми до цілих';
 
   @override
-  String get settingWalletButtonAdd => 'додати гаманець';
+  String get settingWalletButtonAdd => 'Додати гаманець';
 
   @override
   String get settingWalletButtonSave => 'Зберегти';
@@ -85,7 +85,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get walletItemDescription => 'примітка';
 
   @override
-  String get currentWalletBottomTitle => 'ваші гаманці';
+  String get currentWalletBottomTitle => 'Ваші гаманці';
 
   @override
   String get tranItemToday => 'сьогодні';
@@ -131,7 +131,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String analyticsCategoryEmpty(String period) {
-    return 'немає аналітики за період $period';
+    return 'Немає аналітики за період $period';
   }
 
   @override
@@ -139,34 +139,34 @@ class AppLocalizationsUk extends AppLocalizations {
       'Додайте транзакції або виберіть інший період для побудови детальних графіків аналітики.';
 
   @override
-  String get analyticsIncome => 'доходи';
+  String get analyticsIncome => 'Доходи';
 
   @override
-  String get analyticsExpenses => 'витрати';
+  String get analyticsExpenses => 'Витрати';
 
   @override
-  String get analyticsTotal => 'загалом';
+  String get analyticsTotal => 'Загалом';
 
   @override
-  String get analyticsTotalPeriod => 'разом';
+  String get analyticsTotalPeriod => 'Разом';
 
   @override
-  String get walletFieldEmpty => 'виберіть гаманець';
+  String get walletFieldEmpty => 'Виберіть гаманець';
 
   @override
-  String get transferTitle => 'переказ між гаманцями';
+  String get transferTitle => 'Переказ між гаманцями';
 
   @override
-  String get transferAmount => 'сума';
+  String get transferAmount => 'Сума';
 
   @override
-  String get transferExchangeRate => 'обмінний курс';
+  String get transferExchangeRate => 'Обмінний курс';
 
   @override
-  String get transferTotal => 'всього';
+  String get transferTotal => 'Всього';
 
   @override
-  String get transferDone => 'готово';
+  String get transferDone => 'Готово';
 
   @override
   String get transferErrorWallet => 'Виберіть різні гаманці';
@@ -177,10 +177,10 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get from => 'з';
+  String get from => 'З';
 
   @override
-  String get to => 'до';
+  String get to => 'До';
 
   @override
   String get rfcSalary => 'Зарплата';
@@ -372,13 +372,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingTranSave => 'Зберегти';
 
   @override
-  String get settingTranIncome => 'дохід';
+  String get settingTranIncome => 'Дохід';
 
   @override
-  String get settingTranExpenses => 'витрата';
+  String get settingTranExpenses => 'Витрата';
 
   @override
-  String get settingTranDescription => 'примітка';
+  String get settingTranDescription => 'Примітка';
 
   @override
   String get totalSum => 'Баланс';
@@ -393,25 +393,25 @@ class AppLocalizationsUk extends AppLocalizations {
   String get backupTitle => 'Архівація та Відновлення';
 
   @override
-  String get backupButton => 'архівація та відновлення';
+  String get backupButton => 'Архівація та відновлення';
 
   @override
-  String get backupFilename => 'ім\'я файлу';
+  String get backupFilename => 'Ім\'я файлу';
 
   @override
-  String get backupSize => 'розмір';
+  String get backupSize => 'Розмір';
 
   @override
-  String get backupArchiving => 'архівація';
+  String get backupArchiving => 'Архівація';
 
   @override
-  String get backupRecovery => 'відновлення';
+  String get backupRecovery => 'Відновлення';
 
   @override
   String get walletsTitle => 'Мої гаманці';
 
   @override
-  String get walletsButton => 'мої гаманці';
+  String get walletsButton => 'Мої гаманці';
 
   @override
   String get transactionsTitle => 'Транзакції';
@@ -463,7 +463,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get appLockBiometricReason => 'Розблокувати Pecunia';
 
   @override
-  String get appLockEnable => 'блокування застосунку';
+  String get appLockEnable => 'Блокування застосунку';
 
   @override
   String get appLockSetPinTitle => 'Встановіть PIN';
@@ -475,7 +475,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get appLockSavePin => 'Зберегти PIN';
 
   @override
-  String get labelSubcategory => 'підкатегорія';
+  String get appLockBiometricEnable => 'Вхід за біометрією';
+
+  @override
+  String get appLockChangePin => 'Змінити PIN';
+
+  @override
+  String get appLockChangePinTitle => 'Змінити PIN';
+
+  @override
+  String get appLockBiometricError => 'Не вдалося підтвердити біометрію';
+
+  @override
+  String get labelSubcategory => 'Підкатегорія';
 
   @override
   String get startupErrorTitle => 'Не вдалося запустити додаток';
@@ -557,7 +569,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get categoriesTitle => 'Категорії';
 
   @override
-  String get categoriesButton => 'категорії';
+  String get categoriesButton => 'Категорії';
 
   @override
   String get categoriesCustomSection => 'Мої категорії';

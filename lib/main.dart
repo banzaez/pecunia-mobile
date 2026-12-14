@@ -71,11 +71,32 @@ Future<_BootstrapResult> _bootstrap() async {
   }
 }
 
-class MyApp extends ConsumerWidget {
+class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends ConsumerState<MyApp> {
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onPause: () => ref.read(appLockNotifierProvider.notifier).lock(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final locale = ref.watch(settingsNotifierProvider.select((s) => s.locale));
     final themeMode = ref.watch(
       settingsNotifierProvider.select((s) => s.themeMode),
@@ -95,8 +116,24 @@ class MyApp extends ConsumerWidget {
         final locked = ref.watch(
           appLockNotifierProvider.select((s) => s.enabled && !s.unlocked),
         );
-        final content = locked ? const AppLockScreen() : child;
-        return AppSystemUi.wrap(context, content);
+        return AppSystemUi.wrap(
+          context,
+          Stack(
+            children: [
+              if (child != null)
+                IgnorePointer(
+                  ignoring: locked,
+                  child: ExcludeFocus(excluding: locked, child: child),
+                ),
+              if (locked)
+                Overlay(
+                  initialEntries: [
+                    OverlayEntry(builder: (_) => const AppLockScreen()),
+                  ],
+                ),
+            ],
+          ),
+        );
       },
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,

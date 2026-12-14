@@ -131,7 +131,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String analyticsCategoryEmpty(String period) {
-    return 'there are no analytics for the period $period';
+    return 'There are no analytics for the period $period';
   }
 
   @override
@@ -464,7 +464,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockBiometricReason => 'Unlock Pecunia';
 
   @override
-  String get appLockEnable => 'app lock';
+  String get appLockEnable => 'App lock';
 
   @override
   String get appLockSetPinTitle => 'Set app lock PIN';
@@ -476,7 +476,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockSavePin => 'Save PIN';
 
   @override
-  String get labelSubcategory => 'subcategory';
+  String get appLockBiometricEnable => 'Unlock with biometrics';
+
+  @override
+  String get appLockChangePin => 'Change PIN';
+
+  @override
+  String get appLockChangePinTitle => 'Change app lock PIN';
+
+  @override
+  String get appLockBiometricError => 'Biometric authentication failed';
+
+  @override
+  String get labelSubcategory => 'Subcategory';
 
   @override
   String get startupErrorTitle => 'Failed to start the app';

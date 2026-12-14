@@ -340,7 +340,7 @@ abstract class AppLocalizations {
   /// No description provided for @analyticsCategoryEmpty.
   ///
   /// In en, this message translates to:
-  /// **'there are no analytics for the period {period}'**
+  /// **'There are no analytics for the period {period}'**
   String analyticsCategoryEmpty(String period);
 
   /// No description provided for @analyticsCategoryEmptyDesc.
@@ -994,7 +994,7 @@ abstract class AppLocalizations {
   /// No description provided for @appLockEnable.
   ///
   /// In en, this message translates to:
-  /// **'app lock'**
+  /// **'App lock'**
   String get appLockEnable;
 
   /// No description provided for @appLockSetPinTitle.
@@ -1015,10 +1015,34 @@ abstract class AppLocalizations {
   /// **'Save PIN'**
   String get appLockSavePin;
 
+  /// No description provided for @appLockBiometricEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with biometrics'**
+  String get appLockBiometricEnable;
+
+  /// No description provided for @appLockChangePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get appLockChangePin;
+
+  /// No description provided for @appLockChangePinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change app lock PIN'**
+  String get appLockChangePinTitle;
+
+  /// No description provided for @appLockBiometricError.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric authentication failed'**
+  String get appLockBiometricError;
+
   /// No description provided for @labelSubcategory.
   ///
   /// In en, this message translates to:
-  /// **'subcategory'**
+  /// **'Subcategory'**
   String get labelSubcategory;
 
   /// No description provided for @startupErrorTitle.
