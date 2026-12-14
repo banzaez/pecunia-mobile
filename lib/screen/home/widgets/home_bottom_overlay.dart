@@ -169,7 +169,14 @@ class HomeBottomOverlay extends ConsumerWidget {
                     accent: accent,
                     isDark: isDark,
                     tooltip: l10n.settingTranTitleNew,
-                    onTap: showQuickAddMenu,
+                    onTap: () {
+                      AppHaptics.medium();
+                      SettingTransaction.setting(
+                        context,
+                        TransactionType.expense,
+                      );
+                    },
+                    onLongPress: showQuickAddMenu,
                   ),
                 ),
               ],
@@ -234,6 +241,7 @@ class _AddFab extends StatelessWidget {
     required this.isDark,
     required this.tooltip,
     required this.onTap,
+    required this.onLongPress,
   });
 
   final double size;
@@ -241,6 +249,7 @@ class _AddFab extends StatelessWidget {
   final bool isDark;
   final String tooltip;
   final VoidCallback onTap;
+  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -272,6 +281,7 @@ class _AddFab extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
+            onLongPress: onLongPress,
             child: Center(
               child: Icon(
                 Icons.add_rounded,

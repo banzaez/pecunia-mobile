@@ -267,5 +267,16 @@
   "backupPasswordConfirmLabel": "Confirmer le mot de passe",
   "backupPasswordEmptyError": "Saisissez un mot de passe",
   "backupPasswordMismatchError": "Les mots de passe ne correspondent pas",
-  "backupPasswordSubmit": "Continuer"
+  "backupPasswordSubmit": "Continuer",
+  "tranRepeatLabel": "Répéter",
+  "tranRepeatNone": "Ne pas répéter",
+  "tranRepeatWeekly": "Hebdomadaire",
+  "tranRepeatMonthly": "Mensuel",
+  "budgetWarningAlert": "Budget {category} atteint à {percent}%",
+  "budgetExceededAlert": "Budget {category} dépassé ({percent}%)",
+  "backupExportCsv": "Exporter en CSV",
+  "homeTipsTitle": "Astuces rapides",
+  "homeTipsBody": "Appuyez sur + pour une dépense, maintenez + pour un revenu ou un transfert. Glissez pour changer de portefeuille et saisissez des calculs comme 120+45.",
+  "backupReminderTitle": "Pensez à sauvegarder",
+  "backupReminderBody": "Enregistrez une sauvegarde chiffrée pour protéger votre historique."
 }

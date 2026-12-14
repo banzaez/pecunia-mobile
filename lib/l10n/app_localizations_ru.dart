@@ -762,4 +762,43 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupPasswordSubmit => 'Продолжить';
+
+  @override
+  String get tranRepeatLabel => 'Повтор';
+
+  @override
+  String get tranRepeatNone => 'Без повтора';
+
+  @override
+  String get tranRepeatWeekly => 'Еженедельно';
+
+  @override
+  String get tranRepeatMonthly => 'Ежемесячно';
+
+  @override
+  String budgetWarningAlert(String category, int percent) {
+    return 'Бюджет «$category» достигнут на $percent%';
+  }
+
+  @override
+  String budgetExceededAlert(String category, int percent) {
+    return 'Бюджет «$category» превышен ($percent%)';
+  }
+
+  @override
+  String get backupExportCsv => 'Экспорт в CSV';
+
+  @override
+  String get homeTipsTitle => 'Полезные советы';
+
+  @override
+  String get homeTipsBody =>
+      'Нажмите + для расхода, удерживайте + для дохода или перевода. Свайпайте для смены кошелька и вводите выражения вроде 120+45 в сумме.';
+
+  @override
+  String get backupReminderTitle => 'Пора сделать бэкап';
+
+  @override
+  String get backupReminderBody =>
+      'Сохраните зашифрованную копию, чтобы не потерять историю операций.';
 }

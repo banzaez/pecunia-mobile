@@ -2,8 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/recurring_rule.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/models/transaction_type.dart';
+import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
@@ -13,14 +16,16 @@ import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/amount_expression_parser.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
+import 'package:pecunia/util/budget_alert_helper.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/sheet_save.dart';
+import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
-import 'package:pecunia/widgets/app_bottom_sheet/app_bottom_sheet_layout.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/setting_transaction/category_grid_picker.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction_controller.dart';
+import 'package:pecunia/widgets/wallet_item.dart';
 
 /// Shows the redesigned New/Edit Transaction form as a modal bottom sheet.
 Future<bool?> showTransactionFormSheet(
@@ -42,13 +47,11 @@ Future<bool?> showTransactionFormSheet(
     enableDrag: true,
     builder: (sheetContext) {
       final mediaQuery = MediaQuery.of(sheetContext);
-      final maxHeight =
-          mediaQuery.size.height * 0.9 - mediaQuery.viewInsets.bottom;
+      final bottomInset = mediaQuery.viewInsets.bottom;
+      final maxHeight = mediaQuery.size.height * 0.9 - bottomInset;
 
-      return AnimatedPadding(
-        padding: AppBottomSheetLayout.keyboardPadding(sheetContext),
-        duration: const Duration(milliseconds: 150),
-        curve: Curves.easeOut,
+      return Padding(
+        padding: EdgeInsets.only(bottom: bottomInset),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxHeight: maxHeight.clamp(240, double.infinity),
@@ -101,6 +104,7 @@ class TransactionFormContent extends ConsumerStatefulWidget {
 class _TransactionFormContentState
     extends ConsumerState<TransactionFormContent> {
   late SettingTransactionController _ctrl;
+  final FocusNode _amountFocus = FocusNode();
   final FocusNode _descriptionFocus = FocusNode();
 
   @override
@@ -109,11 +113,31 @@ class _TransactionFormContentState
     _ctrl = SettingTransactionController(
       type: widget.args.type,
       transaction: widget.args.transaction,
+      defaultWalletId: ref.read(transactionNotifierProvider).walletId,
     );
+    final isNew = (widget.args.transaction?.id ?? 0) == 0;
+    if (isNew && widget.isSheet) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final animation = ModalRoute.of(context)?.animation;
+        if (animation == null || animation.isCompleted) {
+          _amountFocus.requestFocus();
+          return;
+        }
+        void onStatus(AnimationStatus status) {
+          if (status == AnimationStatus.completed) {
+            animation.removeStatusListener(onStatus);
+            if (mounted) _amountFocus.requestFocus();
+          }
+        }
+        animation.addStatusListener(onStatus);
+      });
+    }
   }
 
   @override
   void dispose() {
+    _amountFocus.dispose();
     _descriptionFocus.dispose();
     _ctrl.dispose();
     super.dispose();
@@ -184,18 +208,16 @@ class _TransactionFormContentState
     final isEditing = _ctrl.transaction.id != 0;
     final title = isEditing ? l10n.settingTranTitle : l10n.settingTranTitleNew;
 
-    final targetWalletId = isEditing
-        ? _ctrl.transaction.walletId
-        : ref.watch(transactionNotifierProvider.select((s) => s.walletId));
     final wallets = ref.watch(walletNotifierProvider.select((s) => s.wallets));
-    final activeWallet =
-        wallets.where((w) => w.id == targetWalletId).firstOrNull;
-    final currencySymbol = activeWallet?.currency?.symbol;
     final systemBottom = MediaQuery.paddingOf(context).bottom;
 
     return ListenableBuilder(
       listenable: _ctrl,
       builder: (context, _) {
+        final activeWallet =
+            wallets.where((w) => w.id == _ctrl.walletId).firstOrNull ??
+            wallets.firstOrNull;
+        final currencySymbol = activeWallet?.currency?.symbol;
         final accent = _accentColor(context);
         final isExpense = _ctrl.type == TransactionType.expense;
         final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
@@ -292,6 +314,7 @@ class _TransactionFormContentState
                       // Hero Amount Field
                       HeroAmountField(
                         controller: _ctrl.amount,
+                        focusNode: _amountFocus,
                         autofocus: !isEditing && !widget.isSheet,
                         isExpense: isExpense,
                         accentColor: accent,
@@ -337,6 +360,31 @@ class _TransactionFormContentState
                           ),
                         ],
                       ),
+                      if (wallets.length > 1 || !isEditing) ...[
+                        AppSpaces.v10,
+                        Row(
+                          children: [
+                            if (wallets.length > 1)
+                              Expanded(
+                                child: _DateTimePill(
+                                  icon: Icons.account_balance_wallet_outlined,
+                                  label: activeWallet?.name ?? l10n.walletsTitle,
+                                  onTap: () => _pickWallet(wallets),
+                                ),
+                              ),
+                            if (wallets.length > 1 && !isEditing)
+                              const SizedBox(width: 10),
+                            if (!isEditing)
+                              Expanded(
+                                child: _DateTimePill(
+                                  icon: Icons.repeat_rounded,
+                                  label: _repeatLabel(l10n, _ctrl.repeatFrequency),
+                                  onTap: () => _pickRepeat(l10n),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                       AppSpaces.v10,
                       // Description pill field
                       TextField(
@@ -421,39 +469,189 @@ class _TransactionFormContentState
     );
   }
 
+  Future<void> _pickWallet(List<Wallet> wallets) async {
+    final l10n = AppLocalizations.of(context);
+    final selected = await appBottomSheet<Wallet>(
+      context,
+      SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.currentWalletBottomTitle,
+              style: AppTextStyle.text18w700().copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            AppSpaces.v16,
+            for (final wallet in wallets)
+              WalletItem(
+                wallet: wallet,
+                isEditing: false,
+                isSelected: wallet.id == _ctrl.walletId,
+                onTap: () => Navigator.of(context).pop(wallet),
+              ),
+            AppSpaces.v24,
+          ],
+        ),
+      ),
+    );
+    if (selected != null && mounted) {
+      AppHaptics.selection();
+      _ctrl.setWalletId(selected.id);
+    }
+  }
+
+  String _repeatLabel(AppLocalizations l10n, RecurringFrequency? freq) {
+    switch (freq) {
+      case null:
+        return l10n.tranRepeatNone;
+      case RecurringFrequency.weekly:
+        return l10n.tranRepeatWeekly;
+      case RecurringFrequency.monthly:
+        return l10n.tranRepeatMonthly;
+    }
+  }
+
+  Future<void> _pickRepeat(AppLocalizations l10n) async {
+    final options = <(RecurringFrequency?, String)>[
+      (null, l10n.tranRepeatNone),
+      (RecurringFrequency.weekly, l10n.tranRepeatWeekly),
+      (RecurringFrequency.monthly, l10n.tranRepeatMonthly),
+    ];
+    final picked = await appBottomSheet<RecurringFrequency?>(
+      context,
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.tranRepeatLabel,
+              textAlign: TextAlign.center,
+              style: AppTextStyle.text18w700().copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            AppSpaces.v16,
+            for (final (freq, label) in options)
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                leading: Icon(
+                  freq == null
+                      ? Icons.block_rounded
+                      : Icons.repeat_rounded,
+                  color: _ctrl.repeatFrequency == freq
+                      ? AppColors.brandAccent(context)
+                      : AppColors.neutralSecondary(context),
+                ),
+                title: Text(label, style: AppTextStyle.text15w600()),
+                trailing: _ctrl.repeatFrequency == freq
+                    ? Icon(
+                        Icons.check_rounded,
+                        color: AppColors.brandAccent(context),
+                      )
+                    : null,
+                onTap: () => Navigator.of(context).pop(freq),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (mounted) {
+      AppHaptics.selection();
+      _ctrl.repeatFrequency = picked;
+    }
+  }
+
   Future<void> _delete() async {
     final confirmed = await showConfirmDeleteDialog(context);
     if (!confirmed || !mounted) return;
+    final deleted = _ctrl.transaction;
     await ref
         .read(transactionNotifierProvider.notifier)
-        .deleteSQL(_ctrl.transaction.id);
+        .deleteSQL(deleted.id);
     if (!mounted) return;
     if (ref.read(transactionNotifierProvider).error == null) {
+      showTransactionUndoSnackBar(
+        context,
+        ref,
+        deleted,
+        bottomMargin: widget.isSheet ? 108 : 16,
+      );
       _close(true);
     }
   }
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final errorColor = AppColors.errorOnSurface(context);
+    final warningColor = AppColors.expenseAccent(context);
     AppHaptics.light();
 
-    await saveSheetAndPop(
+    final isNew = _ctrl.transaction.id == 0;
+    final repeatFreq = _ctrl.repeatFrequency;
+    final updated = _ctrl.buildTransaction();
+
+    final saved = await saveSheetAndPop(
       context: context,
       validate: () =>
           _ctrl.isOk(l10n.tranItemErrorAmount, l10n.tranItemErrorCategory),
       applyChanges: () {},
       persist: () async {
-        final updated = _ctrl.buildTransaction();
+        final tx = _ctrl.buildTransaction();
         final notifier = ref.read(transactionNotifierProvider.notifier);
-        if (updated.id == 0) {
-          await notifier.addSQL(updated);
+        if (tx.id == 0) {
+          await notifier.addSQL(tx);
         } else {
-          await notifier.updateSQL(updated);
+          await notifier.updateSQL(tx);
         }
       },
       hasError: () => ref.read(transactionNotifierProvider).error != null,
       popResult: true,
     );
+
+    if (saved) {
+      final walletId = updated.walletId != 0
+          ? updated.walletId
+          : ref.read(transactionNotifierProvider).walletId;
+      final savedTx = updated.copyWith(walletId: walletId);
+
+      if (isNew && repeatFreq != null && updated.category != null) {
+        final rule = RecurringRule(
+          id: DateTime.now().microsecondsSinceEpoch.toString(),
+          walletId: walletId,
+          amount: updated.amount,
+          categoryId: updated.category!.id,
+          subcategoryId: updated.subcategory?.id,
+          description: updated.description,
+          frequency: repeatFreq,
+          nextRunDate: DateTime(
+            updated.createdAt.year,
+            updated.createdAt.month,
+            updated.createdAt.day,
+          ),
+        );
+        await ref
+            .read(recurringNotifierProvider.notifier)
+            .addRule(rule.copyWith(nextRunDate: rule.advanceDate(rule.nextRunDate)));
+      }
+
+      await checkAndShowBudgetAlert(
+        messenger: messenger,
+        l10n: l10n,
+        ref: ref,
+        transaction: savedTx,
+        errorColor: errorColor,
+        warningColor: warningColor,
+        bottomMargin: widget.isSheet ? 108 : 16,
+      );
+    }
   }
 
   Widget _buildRecentPresets(

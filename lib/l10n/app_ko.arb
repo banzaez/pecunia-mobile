@@ -267,5 +267,16 @@
   "backupPasswordConfirmLabel": "비밀번호 확인",
   "backupPasswordEmptyError": "비밀번호를 입력하세요",
   "backupPasswordMismatchError": "비밀번호가 일치하지 않습니다",
-  "backupPasswordSubmit": "계속"
+  "backupPasswordSubmit": "계속",
+  "tranRepeatLabel": "반복",
+  "tranRepeatNone": "반복 안 함",
+  "tranRepeatWeekly": "매주",
+  "tranRepeatMonthly": "매월",
+  "budgetWarningAlert": "{category} 예산의 {percent}%에 도달했습니다",
+  "budgetExceededAlert": "{category} 예산을 초과했습니다 ({percent}%)",
+  "backupExportCsv": "CSV 내보내기",
+  "homeTipsTitle": "빠른 팁",
+  "homeTipsBody": "+를 탭하면 지출, 길게 누르면 수입이나 이체를 추가합니다. 스와이프로 지갑을 전환하고 금액에 120+45처럼 수식을 입력하세요.",
+  "backupReminderTitle": "백업할 시간입니다",
+  "backupReminderBody": "금융 기록을 안전하게 보관하려면 암호화된 백업을 저장하세요."
 }

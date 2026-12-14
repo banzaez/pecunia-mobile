@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/analytics_total.dart';
+import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
@@ -29,6 +32,8 @@ class HomeState {
   final bool isPeriodLoading;
   final bool isSearching;
   final String searchQuery;
+  final List<Transaction>? searchResults;
+  final bool isSearchLoading;
   final TransactionType? typeFilter;
 
   const HomeState({
@@ -42,6 +47,8 @@ class HomeState {
     this.isPeriodLoading = false,
     this.isSearching = false,
     this.searchQuery = '',
+    this.searchResults,
+    this.isSearchLoading = false,
     this.typeFilter,
   });
 
@@ -82,6 +89,9 @@ class HomeState {
     bool? isPeriodLoading,
     bool? isSearching,
     String? searchQuery,
+    List<Transaction>? searchResults,
+    bool clearSearchResults = false,
+    bool? isSearchLoading,
     TransactionType? typeFilter,
     bool clearTypeFilter = false,
   }) => HomeState(
@@ -99,6 +109,10 @@ class HomeState {
     isPeriodLoading: isPeriodLoading ?? this.isPeriodLoading,
     isSearching: isSearching ?? this.isSearching,
     searchQuery: searchQuery ?? this.searchQuery,
+    searchResults: clearSearchResults
+        ? null
+        : (searchResults ?? this.searchResults),
+    isSearchLoading: isSearchLoading ?? this.isSearchLoading,
     typeFilter: clearTypeFilter ? null : (typeFilter ?? this.typeFilter),
   );
 }
@@ -109,6 +123,8 @@ class HomeState {
 
 class HomeNotifier extends Notifier<HomeState> {
   int _loadRequestId = 0;
+  int _searchRequestId = 0;
+  bool _recurringProcessed = false;
 
   @override
   HomeState build() {
@@ -138,6 +154,7 @@ class HomeNotifier extends Notifier<HomeState> {
       Future.microtask(() {
         if (!ref.mounted) return;
         _selectWallet(firstWallet);
+        _processRecurringOnce();
       });
       return HomeState(currentWallet: firstWallet, isInitializing: false);
     }
@@ -195,18 +212,86 @@ class HomeNotifier extends Notifier<HomeState> {
     _loadPeriodData();
   }
 
+  void _processRecurringOnce() {
+    if (_recurringProcessed) return;
+    _recurringProcessed = true;
+    Future.microtask(() async {
+      if (!ref.mounted) return;
+      try {
+        await ref.read(recurringNotifierProvider.notifier).processDueRules();
+      } catch (_) {}
+    });
+  }
+
   void toggleSearch() {
     AppHaptics.selection();
     final next = !state.isSearching;
+    _searchRequestId++;
     state = state.copyWith(
       isSearching: next,
       searchQuery: next ? state.searchQuery : '',
+      clearSearchResults: !next,
+      isSearchLoading: false,
     );
   }
 
-  void setSearchQuery(String query) {
+  Future<void> setSearchQuery(
+    String query, {
+    AppLocalizations? l10n,
+  }) async {
     if (state.searchQuery == query) return;
-    state = state.copyWith(searchQuery: query);
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) {
+      _searchRequestId++;
+      state = state.copyWith(
+        searchQuery: query,
+        clearSearchResults: true,
+        isSearchLoading: false,
+      );
+      return;
+    }
+
+    final walletId = state.currentWallet?.id;
+    if (walletId == null || walletId <= 0) {
+      state = state.copyWith(searchQuery: query);
+      return;
+    }
+
+    final requestId = ++_searchRequestId;
+    state = state.copyWith(searchQuery: query, isSearchLoading: true);
+
+    try {
+      final matchingIds = <int>[];
+      if (l10n != null) {
+        final q = trimmed.toLowerCase();
+        for (final cat in FinanceCategories.allCategories) {
+          if (cat.localizedName(l10n).toLowerCase().contains(q)) {
+            matchingIds.add(cat.id);
+          }
+          for (final sub in cat.subcategories) {
+            if (sub.localizedName(l10n).toLowerCase().contains(q)) {
+              matchingIds.add(sub.id);
+            }
+          }
+        }
+      }
+      final results = await ref
+          .read(sqlProviderProvider)
+          .transactions
+          .searchByWalletId(
+            walletId,
+            trimmed,
+            matchingCategoryIds: matchingIds,
+          );
+      if (!ref.mounted || requestId != _searchRequestId) return;
+      state = state.copyWith(
+        searchResults: results,
+        isSearchLoading: false,
+      );
+    } catch (_) {
+      if (!ref.mounted || requestId != _searchRequestId) return;
+      state = state.copyWith(isSearchLoading: false);
+    }
   }
 
   void cycleTypeFilter() {

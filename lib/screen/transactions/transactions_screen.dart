@@ -15,6 +15,7 @@ import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
+import 'package:pecunia/widgets/skeleton_loader.dart';
 import 'package:pecunia/widgets/staggered_fade_in.dart';
 import 'package:pecunia/widgets/transaction_item.dart';
 
@@ -140,7 +141,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
   Widget _list(bool isRoundUp, AppLocalizations l10n) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const TransactionsSkeletonList();
     }
 
     if (_loadError != null) {

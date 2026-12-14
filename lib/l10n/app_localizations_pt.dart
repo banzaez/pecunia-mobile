@@ -763,4 +763,43 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get backupPasswordSubmit => 'Continuar';
+
+  @override
+  String get tranRepeatLabel => 'Repetir';
+
+  @override
+  String get tranRepeatNone => 'Não repetir';
+
+  @override
+  String get tranRepeatWeekly => 'Semanal';
+
+  @override
+  String get tranRepeatMonthly => 'Mensal';
+
+  @override
+  String budgetWarningAlert(String category, int percent) {
+    return 'Orçamento de $category atingiu $percent%';
+  }
+
+  @override
+  String budgetExceededAlert(String category, int percent) {
+    return 'Orçamento de $category excedido ($percent%)';
+  }
+
+  @override
+  String get backupExportCsv => 'Exportar CSV';
+
+  @override
+  String get homeTipsTitle => 'Dicas rápidas';
+
+  @override
+  String get homeTipsBody =>
+      'Toque em + para despesa, segure + para receita ou transferência. Deslize para trocar de carteira e digite cálculos como 120+45.';
+
+  @override
+  String get backupReminderTitle => 'Hora de fazer backup';
+
+  @override
+  String get backupReminderBody =>
+      'Salve um backup criptografado para manter seu histórico seguro.';
 }

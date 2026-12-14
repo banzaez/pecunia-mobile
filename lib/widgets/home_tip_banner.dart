@@ -1,0 +1,180 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/providers/settings_notifier.dart';
+import 'package:pecunia/providers/transaction_notifier.dart';
+import 'package:pecunia/router/app_router.dart';
+import 'package:pecunia/screen/backup/backup_controller.dart';
+import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_text_style.dart';
+
+/// Shows either a first-run quick tips card or a periodic backup reminder
+/// banner at the top of the home transaction list.
+class HomeTipBanner extends ConsumerStatefulWidget {
+  const HomeTipBanner({super.key});
+
+  @override
+  ConsumerState<HomeTipBanner> createState() => _HomeTipBannerState();
+}
+
+class _HomeTipBannerState extends ConsumerState<HomeTipBanner> {
+  static const _tipsDismissedKey = 'home_tips_dismissed_v1';
+  static const _backupSnoozedKey = 'backup_reminder_snoozed_v1';
+
+  bool _dismissedTips = true;
+  bool _showBackupReminder = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _evaluateVisibility();
+  }
+
+  void _evaluateVisibility() {
+    try {
+      final prefs = ref.read(sharedPreferencesProvider);
+      final tipsDismissed = prefs.getBool(_tipsDismissedKey) ?? false;
+      final lastBackupMs = prefs.getInt(BackupNotifier.lastBackupKey);
+      final snoozedMs = prefs.getInt(_backupSnoozedKey);
+      final txCount = ref.read(transactionNotifierProvider).transactions.length;
+
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+
+      final backupOverdue = txCount >= 20 &&
+          (lastBackupMs == null || (nowMs - lastBackupMs) > thirtyDaysMs) &&
+          (snoozedMs == null || (nowMs - snoozedMs) > sevenDaysMs);
+
+      _dismissedTips = tipsDismissed;
+      _showBackupReminder = tipsDismissed && backupOverdue;
+    } catch (_) {
+      _dismissedTips = true;
+      _showBackupReminder = false;
+    }
+  }
+
+  Future<void> _dismissTips() async {
+    setState(() => _dismissedTips = true);
+    try {
+      await ref.read(sharedPreferencesProvider).setBool(_tipsDismissedKey, true);
+    } catch (_) {}
+  }
+
+  Future<void> _snoozeBackup() async {
+    setState(() => _showBackupReminder = false);
+    try {
+      await ref
+          .read(sharedPreferencesProvider)
+          .setInt(_backupSnoozedKey, DateTime.now().millisecondsSinceEpoch);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_dismissedTips) {
+      final l10n = AppLocalizations.of(context);
+      return _BannerCard(
+        icon: Icons.lightbulb_outline_rounded,
+        accent: AppColors.brandAccent(context),
+        title: l10n.homeTipsTitle,
+        body: l10n.homeTipsBody,
+        onDismiss: _dismissTips,
+      );
+    }
+
+    if (_showBackupReminder) {
+      final l10n = AppLocalizations.of(context);
+      return _BannerCard(
+        icon: Icons.cloud_upload_outlined,
+        accent: AppColors.accentOnSurface(context),
+        title: l10n.backupReminderTitle,
+        body: l10n.backupReminderBody,
+        actionLabel: l10n.backupTitle,
+        onAction: () => context.push(AppRoute.backup.path),
+        onDismiss: _snoozeBackup,
+      );
+    }
+
+    return const SizedBox.shrink();
+  }
+}
+
+class _BannerCard extends StatelessWidget {
+  const _BannerCard({
+    required this.icon,
+    required this.accent,
+    required this.title,
+    required this.body,
+    required this.onDismiss,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final Color accent;
+  final String title;
+  final String body;
+  final VoidCallback onDismiss;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: accent.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(icon, size: 20, color: accent),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppTextStyle.text14w600()),
+                const SizedBox(height: 3),
+                Text(
+                  body,
+                  style: AppTextStyle.text12w400(
+                    color: AppColors.neutralSecondary(context),
+                  ),
+                ),
+                if (actionLabel != null && onAction != null) ...[
+                  const SizedBox(height: 6),
+                  GestureDetector(
+                    onTap: onAction,
+                    child: Text(
+                      actionLabel!,
+                      style: AppTextStyle.text12w600(color: accent),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            icon: Icon(
+              Icons.close_rounded,
+              size: 16,
+              color: AppColors.neutralSecondary(context),
+            ),
+            onPressed: onDismiss,
+          ),
+        ],
+      ),
+    );
+  }
+}

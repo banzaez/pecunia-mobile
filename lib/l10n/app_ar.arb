@@ -267,5 +267,16 @@
   "backupPasswordConfirmLabel": "تأكيد كلمة المرور",
   "backupPasswordEmptyError": "أدخل كلمة مرور",
   "backupPasswordMismatchError": "كلمتا المرور غير متطابقتين",
-  "backupPasswordSubmit": "متابعة"
+  "backupPasswordSubmit": "متابعة",
+  "tranRepeatLabel": "تكرار",
+  "tranRepeatNone": "بدون تكرار",
+  "tranRepeatWeekly": "أسبوعيًا",
+  "tranRepeatMonthly": "شهريًا",
+  "budgetWarningAlert": "وصلت ميزانية {category} إلى {percent}%",
+  "budgetExceededAlert": "تم تجاوز ميزانية {category} ({percent}%)",
+  "backupExportCsv": "تصدير CSV",
+  "homeTipsTitle": "نصائح سريعة",
+  "homeTipsBody": "اضغط + للمصروف، واضغط مطولاً + للدخل أو التحويل. اسحب لتبديل المحافظ واكتب عمليات حسابية مثل 120+45.",
+  "backupReminderTitle": "حان وقت النسخ الاحتياطي",
+  "backupReminderBody": "احفظ نسخة احتياطية مشفرة لحماية سجلك المالي."
 }

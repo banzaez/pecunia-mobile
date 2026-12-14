@@ -267,5 +267,16 @@
   "backupPasswordConfirmLabel": "Confirmar senha",
   "backupPasswordEmptyError": "Digite uma senha",
   "backupPasswordMismatchError": "As senhas não coincidem",
-  "backupPasswordSubmit": "Continuar"
+  "backupPasswordSubmit": "Continuar",
+  "tranRepeatLabel": "Repetir",
+  "tranRepeatNone": "Não repetir",
+  "tranRepeatWeekly": "Semanal",
+  "tranRepeatMonthly": "Mensal",
+  "budgetWarningAlert": "Orçamento de {category} atingiu {percent}%",
+  "budgetExceededAlert": "Orçamento de {category} excedido ({percent}%)",
+  "backupExportCsv": "Exportar CSV",
+  "homeTipsTitle": "Dicas rápidas",
+  "homeTipsBody": "Toque em + para despesa, segure + para receita ou transferência. Deslize para trocar de carteira e digite cálculos como 120+45.",
+  "backupReminderTitle": "Hora de fazer backup",
+  "backupReminderBody": "Salve um backup criptografado para manter seu histórico seguro."
 }

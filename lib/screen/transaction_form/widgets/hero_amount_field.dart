@@ -14,11 +14,13 @@ class HeroAmountField extends StatelessWidget {
     required this.isExpense,
     required this.accentColor,
     required this.onSubmitted,
+    this.focusNode,
     this.currencySymbol,
     this.errorText,
   });
 
   final TextEditingController controller;
+  final FocusNode? focusNode;
   final bool autofocus;
   final bool isExpense;
   final Color accentColor;
@@ -71,6 +73,7 @@ class HeroAmountField extends StatelessWidget {
                       label: l10n.transferAmount,
                       child: TextField(
                         controller: controller,
+                        focusNode: focusNode,
                         autofocus: autofocus,
                         textAlign: TextAlign.center,
                         keyboardType: const TextInputType.numberWithOptions(

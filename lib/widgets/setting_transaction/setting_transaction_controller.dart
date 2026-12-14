@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/models/finance_category.dart';
+import 'package:pecunia/models/recurring_rule.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
@@ -9,7 +10,10 @@ class SettingTransactionController extends ChangeNotifier {
   SettingTransactionController({
     required TransactionType type,
     Transaction? transaction,
-  }) {
+    int defaultWalletId = 0,
+  }) : _walletId = (transaction != null && transaction.id != 0)
+           ? transaction.walletId
+           : defaultWalletId {
     _type = type;
     this.transaction = transaction ?? Transaction.empty();
     _init();
@@ -50,6 +54,22 @@ class SettingTransactionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  int _walletId;
+  int get walletId => _walletId;
+  void setWalletId(int value) {
+    if (_walletId == value) return;
+    _walletId = value;
+    notifyListeners();
+  }
+
+  RecurringFrequency? _repeatFrequency;
+  RecurringFrequency? get repeatFrequency => _repeatFrequency;
+  set repeatFrequency(RecurringFrequency? value) {
+    if (_repeatFrequency == value) return;
+    _repeatFrequency = value;
+    notifyListeners();
+  }
+
   String? errorAmount;
   String? errorCategory;
 
@@ -83,6 +103,7 @@ class SettingTransactionController extends ChangeNotifier {
   // ----------VALUES----------------------------------------------------------------------------
 
   Transaction buildTransaction() => transaction.copyWith(
+        walletId: _walletId,
         amount: (amount.number * type.i).toDouble(),
         category: _category,
         subcategory: _subcategory,

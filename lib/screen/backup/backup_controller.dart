@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
@@ -5,7 +6,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
+import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/providers/category_notifier.dart';
+import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
@@ -127,6 +130,7 @@ class BackupNotifier extends Notifier<BackupState> {
         return;
       }
 
+      await _markBackupTimestamp();
       state = state.copyWith(
         isLoading: false,
         snackType: BackupSnackType.saved,
@@ -144,6 +148,75 @@ class BackupNotifier extends Notifier<BackupState> {
       if (backupFile != null && await backupFile.parent.exists()) {
         await backupFile.parent.delete(recursive: true);
       }
+    }
+  }
+
+  static const lastBackupKey = 'last_backup_at_v1';
+
+  Future<void> _markBackupTimestamp() async {
+    try {
+      await ref
+          .read(sharedPreferencesProvider)
+          .setInt(lastBackupKey, DateTime.now().millisecondsSinceEpoch);
+    } catch (_) {}
+  }
+
+  /// Exports all transactions to a UTF-8 CSV file (with BOM for Excel).
+  Future<void> exportCsv(AppLocalizations l10n) async {
+    state = state.copyWith(isLoading: true, clearSnack: true);
+    try {
+      final sql = ref.read(sqlProviderProvider);
+      final transactions = await sql.transactions.selectAll();
+      final wallets = ref.read(walletNotifierProvider).wallets;
+      final walletMap = {for (final w in wallets) w.id: w};
+
+      final buffer = StringBuffer('\uFEFF');
+      buffer.writeln('Date,Wallet,Currency,Type,Category,Subcategory,Amount,Description');
+
+      String csvEscape(String raw) {
+        final escaped = raw.replaceAll('"', '""');
+        return '"$escaped"';
+      }
+
+      for (final t in transactions) {
+        final wallet = walletMap[t.walletId];
+        final walletName = wallet?.name ?? '';
+        final currency = wallet?.currency?.code ?? '';
+        final type = t.amount >= 0 ? 'income' : 'expense';
+        final cat = t.category?.localizedName(l10n) ?? '';
+        final sub = t.subcategory?.localizedName(l10n) ?? '';
+        buffer.writeln([
+          csvEscape(t.createdAt.toIso8601String()),
+          csvEscape(walletName),
+          csvEscape(currency),
+          csvEscape(type),
+          csvEscape(cat),
+          csvEscape(sub),
+          t.amount.toStringAsFixed(2),
+          csvEscape(t.description),
+        ].join(','));
+      }
+
+      final bytes = Uint8List.fromList(utf8.encode(buffer.toString()));
+      final savedPath = await FilePicker.saveFile(
+        fileName: 'pecunia_export_${DateTime.now().toFormat("yyyyMMdd")}.csv',
+        bytes: bytes,
+      );
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        snackType:
+            savedPath == null ? BackupSnackType.cancelled : BackupSnackType.saved,
+        isError: false,
+      );
+    } catch (e, st) {
+      debugPrint('CSV export failed: $e\n$st');
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        snackType: BackupSnackType.error,
+        isError: true,
+      );
     }
   }
 

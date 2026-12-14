@@ -523,5 +523,36 @@
   "backupPasswordMismatchError": "Passwords do not match",
   "@backupPasswordMismatchError": {},
   "backupPasswordSubmit": "Continue",
-  "@backupPasswordSubmit": {}
+  "@backupPasswordSubmit": {},
+  "tranRepeatLabel": "Repeat",
+  "tranRepeatNone": "Does not repeat",
+  "tranRepeatWeekly": "Weekly",
+  "tranRepeatMonthly": "Monthly",
+  "budgetWarningAlert": "{category} budget reached {percent}%",
+  "budgetExceededAlert": "{category} budget exceeded ({percent}%)",
+  "backupExportCsv": "Export CSV",
+  "homeTipsTitle": "Quick tips",
+  "homeTipsBody": "Tap + for expense, hold + for income or transfer. Swipe to switch wallets and type math like 120+45 in amount.",
+  "backupReminderTitle": "Time to back up",
+  "backupReminderBody": "Save an encrypted backup to keep your financial history safe.",
+  "@budgetWarningAlert": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@budgetExceededAlert": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  }
 }

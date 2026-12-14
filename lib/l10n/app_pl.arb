@@ -267,5 +267,16 @@
   "backupPasswordConfirmLabel": "Potwierdź hasło",
   "backupPasswordEmptyError": "Wprowadź hasło",
   "backupPasswordMismatchError": "Hasła nie są identyczne",
-  "backupPasswordSubmit": "Kontynuuj"
+  "backupPasswordSubmit": "Kontynuuj",
+  "tranRepeatLabel": "Powtarzaj",
+  "tranRepeatNone": "Nie powtarzaj",
+  "tranRepeatWeekly": "Co tydzień",
+  "tranRepeatMonthly": "Co miesiąc",
+  "budgetWarningAlert": "Budżet {category} osiągnął {percent}%",
+  "budgetExceededAlert": "Budżet {category} przekroczony ({percent}%)",
+  "backupExportCsv": "Eksportuj CSV",
+  "homeTipsTitle": "Szybkie wskazówki",
+  "homeTipsBody": "Stuknij + aby dodać wydatek, przytrzymaj + dla przychodu lub przelewu. Przesuwaj, by zmieniać portfel i wpisuj działania np. 120+45.",
+  "backupReminderTitle": "Czas na kopię zapasową",
+  "backupReminderBody": "Zapisz zaszyfrowaną kopię zapasową, aby chronić swoją historię."
 }

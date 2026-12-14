@@ -14,6 +14,7 @@ import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/widgets/setting_wallet/setting_wallet.dart';
 import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/widgets/list_edge_fade.dart';
+import 'package:pecunia/widgets/skeleton_loader.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -52,7 +53,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return HomeErrorListener(
       child: isInitializing
-          ? const Material(child: Center(child: CircularProgressIndicator()))
+          ? const HomeSkeletonScreen()
           : Scaffold(
               appBar: _appBar(context, currentWallet, isSearching),
               body: HomeScreenBody(isRoundUp: isRoundUp),
@@ -80,7 +81,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               autofocus: true,
               onChanged: (value) => ref
                   .read(homeNotifierProvider.notifier)
-                  .setSearchQuery(value),
+                  .setSearchQuery(value, l10n: l10n),
               style: AppTextStyle.text15w600(),
               decoration: InputDecoration(
                 hintText: l10n.searchPlaceholder,
@@ -122,7 +123,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-class HomeScreenBody extends StatelessWidget {
+class HomeScreenBody extends ConsumerWidget {
   const HomeScreenBody({
     super.key,
     required this.isRoundUp,
@@ -131,7 +132,7 @@ class HomeScreenBody extends StatelessWidget {
   final bool isRoundUp;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     const topFadeHeight = 20.0;
     const listInsetTrim = 8.0;
 
@@ -145,7 +146,16 @@ class HomeScreenBody extends StatelessWidget {
 
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(),
-      child: Stack(
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onHorizontalDragEnd: (details) {
+          final velocity = details.primaryVelocity ?? 0;
+          if (velocity.abs() < 280) return;
+          ref
+              .read(homeNotifierProvider.notifier)
+              .stepWallet(velocity < 0 ? 1 : -1);
+        },
+        child: Stack(
         children: [
           Positioned.fill(
             child: FocusTraversalOrder(
@@ -183,6 +193,7 @@ class HomeScreenBody extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

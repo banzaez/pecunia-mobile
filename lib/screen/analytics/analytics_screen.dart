@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/analytics_filter.dart';
+import 'package:pecunia/providers/currency_rate_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_bottom_overlay.dart';
@@ -11,6 +12,7 @@ import 'package:pecunia/screen/analytics/widgets/analytics_top_overlay.dart';
 import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
@@ -19,22 +21,30 @@ class AnalyticsScreen extends ConsumerWidget {
   const AnalyticsScreen({super.key});
 
   Future<void> _pickDate(BuildContext context, WidgetRef ref) async {
-    final current = ref.read(analyticsNotifierProvider).date;
-    final period = ref.read(analyticsNotifierProvider).period;
+    final state = ref.read(analyticsNotifierProvider);
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final initialRange = state.customRange ??
+        DateTimeRange(
+          start: state.interval.first,
+          end: state.interval.last.isAfter(DateTime(now.year + 5, 12, 31))
+              ? now
+              : state.interval.last,
+        );
+    final picked = await showDateRangePicker(
       context: context,
-      initialDate: current,
+      initialDateRange: initialRange,
       firstDate: DateTime(2000),
       lastDate: DateTime(now.year + 5, 12, 31),
     );
     if (picked != null && context.mounted) {
-      ref.read(analyticsNotifierProvider.notifier).setDate(
-        picked,
-        period == DateType.hour || period == DateType.minute
-            ? DateType.day
-            : period,
-      );
+      final notifier = ref.read(analyticsNotifierProvider.notifier);
+      if (picked.start.year == picked.end.year &&
+          picked.start.month == picked.end.month &&
+          picked.start.day == picked.end.day) {
+        notifier.setDate(picked.start, DateType.day);
+      } else {
+        notifier.setCustomRange(picked);
+      }
     }
   }
 
@@ -168,13 +178,15 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(analyticsNotifierProvider);
-    final isRoundUp = ref.watch(
-      settingsNotifierProvider.select((s) => s.isRoundUp),
-    );
+    final settings = ref.watch(settingsNotifierProvider);
+    final isRoundUp = settings.isRoundUp;
+    final mainCurrency = settings.currency;
+    ref.watch(currencyRateNotifierProvider);
     final delta = state.deltaPercent;
     final allTotals = state.allWalletsTotals;
+    final customRange = state.customRange;
 
-    if (delta == null && allTotals.isEmpty) {
+    if (delta == null && allTotals.isEmpty && customRange == null) {
       return const SizedBox.shrink();
     }
 
@@ -199,12 +211,64 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
         })
         .join(' · ');
 
+    String? netWorthSuffix;
+    if (allTotals.length > 1 && mainCurrency != null) {
+      final converted = ref
+          .read(currencyRateNotifierProvider.notifier)
+          .convertTotal(allTotals, mainCurrency.code);
+      final formattedNetWorth = converted.formatSumCustom(roundUp: isRoundUp);
+      netWorthSuffix = ' (≈ $formattedNetWorth ${mainCurrency.symbol})';
+    }
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
       child: Wrap(
         spacing: 8,
         runSpacing: 8,
         children: [
+          if (customRange != null)
+            InkWell(
+              onTap: () => ref
+                  .read(analyticsNotifierProvider.notifier)
+                  .clearCustomRange(),
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.brandAccent(context).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.brandAccent(context).withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.date_range_rounded,
+                      size: 14,
+                      color: AppColors.brandAccent(context),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      '${customRange.start.formatDDMMM} – ${customRange.end.formatDDMMM}',
+                      style: AppTextStyle.text12w600(
+                        color: AppColors.brandAccent(context),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.close_rounded,
+                      size: 14,
+                      color: AppColors.brandAccent(context),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           if (deltaText != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -249,7 +313,7 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
                   ),
                   const SizedBox(width: 5),
                   Text(
-                    '${l10n.analyticsAllWallets}: $totalsSummary',
+                    '${l10n.analyticsAllWallets}: $totalsSummary${netWorthSuffix ?? ''}',
                     style: AppTextStyle.text12w600(
                       color: AppColors.neutralSecondary(context),
                     ),

@@ -83,6 +83,21 @@ class BackupLocalSection extends ConsumerWidget {
           icon: const Icon(Icons.restore_rounded, size: 20),
           label: Text(l10n.backupRecovery),
         ),
+        AppSpaces.v12,
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            side: BorderSide(color: AppBorderStyle.borderColor(brightness)),
+          ),
+          onPressed: isBusy
+              ? null
+              : () => ref.read(backupNotifierProvider.notifier).exportCsv(l10n),
+          icon: const Icon(Icons.table_chart_outlined, size: 20),
+          label: Text(l10n.backupExportCsv),
+        ),
         if (isBusy) ...[
           AppSpaces.v20,
           const Center(child: CircularProgressIndicator()),

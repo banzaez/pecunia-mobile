@@ -761,4 +761,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupPasswordSubmit => 'متابعة';
+
+  @override
+  String get tranRepeatLabel => 'تكرار';
+
+  @override
+  String get tranRepeatNone => 'بدون تكرار';
+
+  @override
+  String get tranRepeatWeekly => 'أسبوعيًا';
+
+  @override
+  String get tranRepeatMonthly => 'شهريًا';
+
+  @override
+  String budgetWarningAlert(String category, int percent) {
+    return 'وصلت ميزانية $category إلى $percent%';
+  }
+
+  @override
+  String budgetExceededAlert(String category, int percent) {
+    return 'تم تجاوز ميزانية $category ($percent%)';
+  }
+
+  @override
+  String get backupExportCsv => 'تصدير CSV';
+
+  @override
+  String get homeTipsTitle => 'نصائح سريعة';
+
+  @override
+  String get homeTipsBody =>
+      'اضغط + للمصروف، واضغط مطولاً + للدخل أو التحويل. اسحب لتبديل المحافظ واكتب عمليات حسابية مثل 120+45.';
+
+  @override
+  String get backupReminderTitle => 'حان وقت النسخ الاحتياطي';
+
+  @override
+  String get backupReminderBody =>
+      'احفظ نسخة احتياطية مشفرة لحماية سجلك المالي.';
 }

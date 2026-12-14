@@ -267,5 +267,16 @@
   "backupPasswordConfirmLabel": "Подтвердите пароль",
   "backupPasswordEmptyError": "Введите пароль",
   "backupPasswordMismatchError": "Пароли не совпадают",
-  "backupPasswordSubmit": "Продолжить"
+  "backupPasswordSubmit": "Продолжить",
+  "tranRepeatLabel": "Повтор",
+  "tranRepeatNone": "Без повтора",
+  "tranRepeatWeekly": "Еженедельно",
+  "tranRepeatMonthly": "Ежемесячно",
+  "budgetWarningAlert": "Бюджет «{category}» достигнут на {percent}%",
+  "budgetExceededAlert": "Бюджет «{category}» превышен ({percent}%)",
+  "backupExportCsv": "Экспорт в CSV",
+  "homeTipsTitle": "Полезные советы",
+  "homeTipsBody": "Нажмите + для расхода, удерживайте + для дохода или перевода. Свайпайте для смены кошелька и вводите выражения вроде 120+45 в сумме.",
+  "backupReminderTitle": "Пора сделать бэкап",
+  "backupReminderBody": "Сохраните зашифрованную копию, чтобы не потерять историю операций."
 }

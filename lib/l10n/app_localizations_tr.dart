@@ -760,4 +760,43 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupPasswordSubmit => 'Devam et';
+
+  @override
+  String get tranRepeatLabel => 'Yinele';
+
+  @override
+  String get tranRepeatNone => 'Yineleme';
+
+  @override
+  String get tranRepeatWeekly => 'Haftalık';
+
+  @override
+  String get tranRepeatMonthly => 'Aylık';
+
+  @override
+  String budgetWarningAlert(String category, int percent) {
+    return '$category bütçesi %$percent düzeyine ulaştı';
+  }
+
+  @override
+  String budgetExceededAlert(String category, int percent) {
+    return '$category bütçesi aşıldı (%$percent)';
+  }
+
+  @override
+  String get backupExportCsv => 'CSV Dışa Aktar';
+
+  @override
+  String get homeTipsTitle => 'Hızlı ipuçları';
+
+  @override
+  String get homeTipsBody =>
+      'Gider için + dokunun, gelir veya transfer için + basılı tutun. Cüzdan değiştirmek için kaydırın ve tutara 120+45 gibi işlemler yazın.';
+
+  @override
+  String get backupReminderTitle => 'Yedekleme zamanı';
+
+  @override
+  String get backupReminderBody =>
+      'Finansal geçmişinizi güvende tutmak için şifreli yedek kaydedin.';
 }

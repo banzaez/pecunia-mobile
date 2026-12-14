@@ -752,4 +752,42 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get backupPasswordSubmit => '続行';
+
+  @override
+  String get tranRepeatLabel => '繰り返し';
+
+  @override
+  String get tranRepeatNone => '繰り返さない';
+
+  @override
+  String get tranRepeatWeekly => '毎週';
+
+  @override
+  String get tranRepeatMonthly => '毎月';
+
+  @override
+  String budgetWarningAlert(String category, int percent) {
+    return '$categoryの予算が$percent%に達しました';
+  }
+
+  @override
+  String budgetExceededAlert(String category, int percent) {
+    return '$categoryの予算を超過しました（$percent%）';
+  }
+
+  @override
+  String get backupExportCsv => 'CSVエクスポート';
+
+  @override
+  String get homeTipsTitle => 'ヒント';
+
+  @override
+  String get homeTipsBody =>
+      '+をタップで支出、長押しで収入や振替を追加できます。スワイプでウォレットを切り替え、金額欄では120+45のような計算も可能です。';
+
+  @override
+  String get backupReminderTitle => 'バックアップをおすすめします';
+
+  @override
+  String get backupReminderBody => '暗号化されたバックアップを保存して履歴を安全に保ちましょう。';
 }

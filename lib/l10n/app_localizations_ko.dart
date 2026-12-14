@@ -752,4 +752,42 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupPasswordSubmit => '계속';
+
+  @override
+  String get tranRepeatLabel => '반복';
+
+  @override
+  String get tranRepeatNone => '반복 안 함';
+
+  @override
+  String get tranRepeatWeekly => '매주';
+
+  @override
+  String get tranRepeatMonthly => '매월';
+
+  @override
+  String budgetWarningAlert(String category, int percent) {
+    return '$category 예산의 $percent%에 도달했습니다';
+  }
+
+  @override
+  String budgetExceededAlert(String category, int percent) {
+    return '$category 예산을 초과했습니다 ($percent%)';
+  }
+
+  @override
+  String get backupExportCsv => 'CSV 내보내기';
+
+  @override
+  String get homeTipsTitle => '빠른 팁';
+
+  @override
+  String get homeTipsBody =>
+      '+를 탭하면 지출, 길게 누르면 수입이나 이체를 추가합니다. 스와이프로 지갑을 전환하고 금액에 120+45처럼 수식을 입력하세요.';
+
+  @override
+  String get backupReminderTitle => '백업할 시간입니다';
+
+  @override
+  String get backupReminderBody => '금융 기록을 안전하게 보관하려면 암호화된 백업을 저장하세요.';
 }

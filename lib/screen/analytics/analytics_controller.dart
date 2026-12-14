@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/models/analytics.dart';
 import 'package:pecunia/models/analytics_filter.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
@@ -19,6 +20,7 @@ class AnalyticsState {
   final List<Analytics> subcategory;
   final DateTime date;
   final DateType period;
+  final DateTimeRange? customRange;
   final AnalyticsFilter filter;
   final bool isLoading;
   final String? error;
@@ -33,6 +35,7 @@ class AnalyticsState {
     this.subcategory = const [],
     DateTime? date,
     this.period = DateType.year,
+    this.customRange,
     this.filter = AnalyticsFilter.total,
     this.isLoading = false,
     this.error,
@@ -48,6 +51,8 @@ class AnalyticsState {
     List<Analytics>? subcategory,
     DateTime? date,
     DateType? period,
+    DateTimeRange? customRange,
+    bool clearCustomRange = false,
     AnalyticsFilter? filter,
     bool? isLoading,
     String? error,
@@ -64,6 +69,8 @@ class AnalyticsState {
         subcategory: subcategory ?? this.subcategory,
         date: date ?? this.date,
         period: period ?? this.period,
+        customRange:
+            clearCustomRange ? null : (customRange ?? this.customRange),
         filter: filter ?? this.filter,
         isLoading: isLoading ?? this.isLoading,
         error: clearError ? null : (error ?? this.error),
@@ -85,35 +92,60 @@ class AnalyticsState {
     return ((total.abs() - prev.abs()) / prev.abs()) * 100;
   }
 
-  List<DateTime> get previousInterval => switch (period) {
-        DateType.year => [
-            DateTime(date.year - 1).startOfYear,
-            DateTime(date.year - 1).endOfYear,
-          ],
-        DateType.month => [
-            DateTime(date.year, date.month - 1, 1).startOfMonth,
-            DateTime(date.year, date.month - 1, 1).endOfMonth,
-          ],
-        DateType.day || DateType.hour || DateType.minute => [
-            date.subtract(const Duration(days: 1)).startOfDay,
-            date.subtract(const Duration(days: 1)).endOfDay,
-          ],
-      };
+  List<DateTime> get previousInterval {
+    final range = customRange;
+    if (range != null) {
+      final days = range.end.difference(range.start).inDays + 1;
+      final prevEnd = range.start.subtract(const Duration(days: 1)).endOfDay;
+      final prevStart =
+          range.start.subtract(Duration(days: days)).startOfDay;
+      return [prevStart, prevEnd];
+    }
+    return switch (period) {
+      DateType.year => [
+          DateTime(date.year - 1).startOfYear,
+          DateTime(date.year - 1).endOfYear,
+        ],
+      DateType.month => [
+          DateTime(date.year, date.month - 1, 1).startOfMonth,
+          DateTime(date.year, date.month - 1, 1).endOfMonth,
+        ],
+      DateType.day || DateType.hour || DateType.minute => [
+          date.subtract(const Duration(days: 1)).startOfDay,
+          date.subtract(const Duration(days: 1)).endOfDay,
+        ],
+    };
+  }
 
-  List<DateTime> get interval => switch (period) {
-        DateType.year => [date.startOfYear, date.endOfYear],
-        DateType.month => [date.startOfMonth, date.endOfMonth],
-        DateType.day || DateType.hour || DateType.minute => [date.startOfDay, date.endOfDay],
-      };
+  List<DateTime> get interval {
+    final range = customRange;
+    if (range != null) {
+      return [range.start.startOfDay, range.end.endOfDay];
+    }
+    return switch (period) {
+      DateType.year => [date.startOfYear, date.endOfYear],
+      DateType.month => [date.startOfMonth, date.endOfMonth],
+      DateType.day || DateType.hour || DateType.minute => [
+          date.startOfDay,
+          date.endOfDay,
+        ],
+    };
+  }
 
-  String periodStr(String locale) => switch (period) {
-        DateType.year => date.toFormat("yyyy", locale: locale),
-        DateType.month => date.toFormat("MMMM yyyy", locale: locale),
-        DateType.day ||
-        DateType.hour ||
-        DateType.minute =>
-          date.toFormat("dd MMMM yyyy", locale: locale),
-      };
+  String periodStr(String locale) {
+    final range = customRange;
+    if (range != null) {
+      return '${range.start.formatDDMMM} – ${range.end.formatDDMMM}';
+    }
+    return switch (period) {
+      DateType.year => date.toFormat("yyyy", locale: locale),
+      DateType.month => date.toFormat("MMMM yyyy", locale: locale),
+      DateType.day ||
+      DateType.hour ||
+      DateType.minute =>
+        date.toFormat("dd MMMM yyyy", locale: locale),
+    };
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -274,11 +306,35 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
     state = state.copyWith(
       date: value.startOfDay,
       period: type,
+      clearCustomRange: true,
       isLoading: true,
       clearError: true,
     );
     final generation = ++_refreshGeneration;
     _applyDateChange(generation, value, prev);
+  }
+
+  void setCustomRange(DateTimeRange range) {
+    ref.read(selectedCategoryIndexProvider.notifier).reset();
+    state = state.copyWith(
+      customRange: range,
+      isLoading: true,
+      clearError: true,
+    );
+    final generation = ++_refreshGeneration;
+    _applyFilterChange(generation);
+  }
+
+  void clearCustomRange() {
+    if (state.customRange == null) return;
+    ref.read(selectedCategoryIndexProvider.notifier).reset();
+    state = state.copyWith(
+      clearCustomRange: true,
+      isLoading: true,
+      clearError: true,
+    );
+    final generation = ++_refreshGeneration;
+    _applyFilterChange(generation);
   }
 
   Future<void> _applyDateChange(int generation, DateTime value, DateTime prev) async {

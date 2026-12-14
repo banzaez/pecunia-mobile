@@ -748,4 +748,42 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupPasswordSubmit => '继续';
+
+  @override
+  String get tranRepeatLabel => '重复';
+
+  @override
+  String get tranRepeatNone => '不重复';
+
+  @override
+  String get tranRepeatWeekly => '每周';
+
+  @override
+  String get tranRepeatMonthly => '每月';
+
+  @override
+  String budgetWarningAlert(String category, int percent) {
+    return '$category 预算已达 $percent%';
+  }
+
+  @override
+  String budgetExceededAlert(String category, int percent) {
+    return '$category 预算已超出 ($percent%)';
+  }
+
+  @override
+  String get backupExportCsv => '导出 CSV';
+
+  @override
+  String get homeTipsTitle => '实用提示';
+
+  @override
+  String get homeTipsBody =>
+      '点击 + 记录支出，长按 + 记录收入或转账。滑动可切换钱包，金额栏支持输入如 120+45 的算式。';
+
+  @override
+  String get backupReminderTitle => '该备份了';
+
+  @override
+  String get backupReminderBody => '保存加密备份以保护您的财务历史记录。';
 }

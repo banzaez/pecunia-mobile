@@ -762,4 +762,43 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get backupPasswordSubmit => 'Продовжити';
+
+  @override
+  String get tranRepeatLabel => 'Повтор';
+
+  @override
+  String get tranRepeatNone => 'Без повтору';
+
+  @override
+  String get tranRepeatWeekly => 'Щотижня';
+
+  @override
+  String get tranRepeatMonthly => 'Щомісяця';
+
+  @override
+  String budgetWarningAlert(String category, int percent) {
+    return 'Бюджет «$category» досягнуто на $percent%';
+  }
+
+  @override
+  String budgetExceededAlert(String category, int percent) {
+    return 'Бюджет «$category» перевищено ($percent%)';
+  }
+
+  @override
+  String get backupExportCsv => 'Експорт у CSV';
+
+  @override
+  String get homeTipsTitle => 'Корисні поради';
+
+  @override
+  String get homeTipsBody =>
+      'Натисніть + для витрати, утримуйте + для доходу чи переказу. Свайпайте для зміни гаманця та вводьте вирази на кшталт 120+45 у сумі.';
+
+  @override
+  String get backupReminderTitle => 'Час зробити резервну копію';
+
+  @override
+  String get backupReminderBody =>
+      'Збережіть зашифровану копію, щоб захистити свою фінансову історію.';
 }

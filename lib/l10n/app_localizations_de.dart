@@ -764,4 +764,43 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get backupPasswordSubmit => 'Weiter';
+
+  @override
+  String get tranRepeatLabel => 'Wiederholen';
+
+  @override
+  String get tranRepeatNone => 'Nicht wiederholen';
+
+  @override
+  String get tranRepeatWeekly => 'Wöchentlich';
+
+  @override
+  String get tranRepeatMonthly => 'Monatlich';
+
+  @override
+  String budgetWarningAlert(String category, int percent) {
+    return 'Budget für $category bei $percent%';
+  }
+
+  @override
+  String budgetExceededAlert(String category, int percent) {
+    return 'Budget für $category überschritten ($percent%)';
+  }
+
+  @override
+  String get backupExportCsv => 'CSV exportieren';
+
+  @override
+  String get homeTipsTitle => 'Kurztipps';
+
+  @override
+  String get homeTipsBody =>
+      'Tippe + für Ausgaben, halte + für Einnahmen oder Umbuchung. Wische zum Wechseln der Konten und rechne direkt im Betrag (z. B. 120+45).';
+
+  @override
+  String get backupReminderTitle => 'Zeit für ein Backup';
+
+  @override
+  String get backupReminderBody =>
+      'Speichere eine verschlüsselte Sicherung deiner Finanzdaten.';
 }

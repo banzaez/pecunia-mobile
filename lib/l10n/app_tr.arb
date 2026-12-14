@@ -267,5 +267,16 @@
   "backupPasswordConfirmLabel": "Şifreyi onayla",
   "backupPasswordEmptyError": "Bir şifre girin",
   "backupPasswordMismatchError": "Şifreler eşleşmiyor",
-  "backupPasswordSubmit": "Devam et"
+  "backupPasswordSubmit": "Devam et",
+  "tranRepeatLabel": "Yinele",
+  "tranRepeatNone": "Yineleme",
+  "tranRepeatWeekly": "Haftalık",
+  "tranRepeatMonthly": "Aylık",
+  "budgetWarningAlert": "{category} bütçesi %{percent} düzeyine ulaştı",
+  "budgetExceededAlert": "{category} bütçesi aşıldı (%{percent})",
+  "backupExportCsv": "CSV Dışa Aktar",
+  "homeTipsTitle": "Hızlı ipuçları",
+  "homeTipsBody": "Gider için + dokunun, gelir veya transfer için + basılı tutun. Cüzdan değiştirmek için kaydırın ve tutara 120+45 gibi işlemler yazın.",
+  "backupReminderTitle": "Yedekleme zamanı",
+  "backupReminderBody": "Finansal geçmişinizi güvende tutmak için şifreli yedek kaydedin."
 }

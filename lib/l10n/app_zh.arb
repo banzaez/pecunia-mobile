@@ -267,5 +267,16 @@
   "backupPasswordConfirmLabel": "确认密码",
   "backupPasswordEmptyError": "请输入密码",
   "backupPasswordMismatchError": "两次输入的密码不一致",
-  "backupPasswordSubmit": "继续"
+  "backupPasswordSubmit": "继续",
+  "tranRepeatLabel": "重复",
+  "tranRepeatNone": "不重复",
+  "tranRepeatWeekly": "每周",
+  "tranRepeatMonthly": "每月",
+  "budgetWarningAlert": "{category} 预算已达 {percent}%",
+  "budgetExceededAlert": "{category} 预算已超出 ({percent}%)",
+  "backupExportCsv": "导出 CSV",
+  "homeTipsTitle": "实用提示",
+  "homeTipsBody": "点击 + 记录支出，长按 + 记录收入或转账。滑动可切换钱包，金额栏支持输入如 120+45 的算式。",
+  "backupReminderTitle": "该备份了",
+  "backupReminderBody": "保存加密备份以保护您的财务历史记录。"
 }

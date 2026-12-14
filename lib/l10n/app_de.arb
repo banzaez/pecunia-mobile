@@ -267,5 +267,16 @@
   "backupPasswordConfirmLabel": "Passwort bestätigen",
   "backupPasswordEmptyError": "Passwort eingeben",
   "backupPasswordMismatchError": "Passwörter stimmen nicht überein",
-  "backupPasswordSubmit": "Weiter"
+  "backupPasswordSubmit": "Weiter",
+  "tranRepeatLabel": "Wiederholen",
+  "tranRepeatNone": "Nicht wiederholen",
+  "tranRepeatWeekly": "Wöchentlich",
+  "tranRepeatMonthly": "Monatlich",
+  "budgetWarningAlert": "Budget für {category} bei {percent}%",
+  "budgetExceededAlert": "Budget für {category} überschritten ({percent}%)",
+  "backupExportCsv": "CSV exportieren",
+  "homeTipsTitle": "Kurztipps",
+  "homeTipsBody": "Tippe + für Ausgaben, halte + für Einnahmen oder Umbuchung. Wische zum Wechseln der Konten und rechne direkt im Betrag (z. B. 120+45).",
+  "backupReminderTitle": "Zeit für ein Backup",
+  "backupReminderBody": "Speichere eine verschlüsselte Sicherung deiner Finanzdaten."
 }

@@ -214,4 +214,50 @@ class SQLTableTransactions {
     if (result.isEmpty) return 0.0;
     return (result.first['balance'] as num?)?.toDouble() ?? 0.0;
   }
+
+  /// Full-database search for [walletId] matching description, amount, or
+  /// [matchingCategoryIds].
+  Future<List<Transaction>> searchByWalletId(
+    int walletId,
+    String query, {
+    List<int> matchingCategoryIds = const [],
+    int limit = 150,
+  }) async {
+    final trimmed = query.trim().toLowerCase();
+    if (trimmed.isEmpty) return const [];
+    final pattern = '%$trimmed%';
+    final conditions = <String>[
+      'LOWER($columnDescription) LIKE ?',
+      'CAST(ABS($columnAmount) AS TEXT) LIKE ?',
+    ];
+    final args = <Object?>[walletId, pattern, pattern];
+
+    if (matchingCategoryIds.isNotEmpty) {
+      final placeholders =
+          List.filled(matchingCategoryIds.length, '?').join(', ');
+      conditions.add(
+        '($columnCategoryId IN ($placeholders) OR $columnSubCategoryId IN ($placeholders))',
+      );
+      args.addAll(matchingCategoryIds);
+      args.addAll(matchingCategoryIds);
+    }
+
+    final result = await _database.query(
+      tableName,
+      where: '$columnWalletId = ? AND (${conditions.join(' OR ')})',
+      whereArgs: args,
+      orderBy: '$columnCreatedAt DESC, $columnId DESC',
+      limit: limit,
+    );
+    return result.map((e) => Transaction.fromJson(e)).toList();
+  }
+
+  /// Returns all transactions across all wallets ordered by date descending.
+  Future<List<Transaction>> selectAll() async {
+    final result = await _database.query(
+      tableName,
+      orderBy: '$columnCreatedAt DESC, $columnId DESC',
+    );
+    return result.map((e) => Transaction.fromJson(e)).toList();
+  }
 }

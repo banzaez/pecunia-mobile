@@ -267,5 +267,16 @@
   "backupPasswordConfirmLabel": "Confirmar contraseña",
   "backupPasswordEmptyError": "Introduce una contraseña",
   "backupPasswordMismatchError": "Las contraseñas no coinciden",
-  "backupPasswordSubmit": "Continuar"
+  "backupPasswordSubmit": "Continuar",
+  "tranRepeatLabel": "Repetir",
+  "tranRepeatNone": "No repetir",
+  "tranRepeatWeekly": "Semanal",
+  "tranRepeatMonthly": "Mensual",
+  "budgetWarningAlert": "Presupuesto de {category} al {percent}%",
+  "budgetExceededAlert": "Presupuesto de {category} excedido ({percent}%)",
+  "backupExportCsv": "Exportar CSV",
+  "homeTipsTitle": "Consejos rápidos",
+  "homeTipsBody": "Toca + para gasto, mantén + para ingreso o transferencia. Desliza para cambiar de billetera y escribe cálculos como 120+45.",
+  "backupReminderTitle": "Hora de respaldar",
+  "backupReminderBody": "Guarda una copia cifrada para proteger tu historial financiero."
 }

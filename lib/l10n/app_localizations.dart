@@ -1564,6 +1564,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get backupPasswordSubmit;
+
+  /// No description provided for @tranRepeatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get tranRepeatLabel;
+
+  /// No description provided for @tranRepeatNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not repeat'**
+  String get tranRepeatNone;
+
+  /// No description provided for @tranRepeatWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get tranRepeatWeekly;
+
+  /// No description provided for @tranRepeatMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get tranRepeatMonthly;
+
+  /// No description provided for @budgetWarningAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} budget reached {percent}%'**
+  String budgetWarningAlert(String category, int percent);
+
+  /// No description provided for @budgetExceededAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} budget exceeded ({percent}%)'**
+  String budgetExceededAlert(String category, int percent);
+
+  /// No description provided for @backupExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get backupExportCsv;
+
+  /// No description provided for @homeTipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick tips'**
+  String get homeTipsTitle;
+
+  /// No description provided for @homeTipsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + for expense, hold + for income or transfer. Swipe to switch wallets and type math like 120+45 in amount.'**
+  String get homeTipsBody;
+
+  /// No description provided for @backupReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to back up'**
+  String get backupReminderTitle;
+
+  /// No description provided for @backupReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save an encrypted backup to keep your financial history safe.'**
+  String get backupReminderBody;
 }
 
 class _AppLocalizationsDelegate

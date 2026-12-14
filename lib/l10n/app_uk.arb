@@ -267,5 +267,16 @@
   "backupPasswordConfirmLabel": "Підтвердіть пароль",
   "backupPasswordEmptyError": "Введіть пароль",
   "backupPasswordMismatchError": "Паролі не збігаються",
-  "backupPasswordSubmit": "Продовжити"
+  "backupPasswordSubmit": "Продовжити",
+  "tranRepeatLabel": "Повтор",
+  "tranRepeatNone": "Без повтору",
+  "tranRepeatWeekly": "Щотижня",
+  "tranRepeatMonthly": "Щомісяця",
+  "budgetWarningAlert": "Бюджет «{category}» досягнуто на {percent}%",
+  "budgetExceededAlert": "Бюджет «{category}» перевищено ({percent}%)",
+  "backupExportCsv": "Експорт у CSV",
+  "homeTipsTitle": "Корисні поради",
+  "homeTipsBody": "Натисніть + для витрати, утримуйте + для доходу чи переказу. Свайпайте для зміни гаманця та вводьте вирази на кшталт 120+45 у сумі.",
+  "backupReminderTitle": "Час зробити резервну копію",
+  "backupReminderBody": "Збережіть зашифровану копію, щоб захистити свою фінансову історію."
 }

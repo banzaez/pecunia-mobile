@@ -11,7 +11,9 @@ import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
+import 'package:pecunia/widgets/home_tip_banner.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
+import 'package:pecunia/widgets/skeleton_loader.dart';
 import 'package:pecunia/widgets/staggered_fade_in.dart';
 import 'package:pecunia/widgets/transaction_item.dart';
 
@@ -303,18 +305,28 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     final searchQuery = ref.watch(
       homeNotifierProvider.select((s) => s.searchQuery),
     );
+    final searchResults = ref.watch(
+      homeNotifierProvider.select((s) => s.searchResults),
+    );
+    final isSearchLoading = ref.watch(
+      homeNotifierProvider.select((s) => s.isSearchLoading),
+    );
     final typeFilter = ref.watch(
       homeNotifierProvider.select((s) => s.typeFilter),
     );
-    final rawTransactions = periodTransactions ?? fallbackTransactions;
+    final isSearchingActive = searchQuery.trim().isNotEmpty;
+    final rawTransactions = isSearchingActive && searchResults != null
+        ? searchResults
+        : (periodTransactions ?? fallbackTransactions);
 
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    if ((isLoading || isPeriodLoading) && rawTransactions.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+    if ((isLoading || isPeriodLoading || (isSearchingActive && isSearchLoading)) &&
+        rawTransactions.isEmpty) {
+      return TransactionsSkeletonList(topPadding: widget.topPadding);
     }
 
     final transactions = _applyFilters(
@@ -337,6 +349,9 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
 
     final listItems = _getListItems(transactions);
 
+    final showBanner = !isFiltered;
+    final bannerOffset = showBanner ? 1 : 0;
+
     return ListView.builder(
       controller: _scrollController,
       padding: EdgeInsets.only(
@@ -344,9 +359,12 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
         bottom: widget.bottomPadding,
       ),
       clipBehavior: Clip.none,
-      itemCount: listItems.length,
+      itemCount: listItems.length + bannerOffset,
       itemBuilder: (_, index) {
-        final item = listItems[index];
+        if (showBanner && index == 0) {
+          return const HomeTipBanner();
+        }
+        final item = listItems[index - bannerOffset];
 
         if (item is DateHeaderItem) {
           return _dateHeaderWidget(
