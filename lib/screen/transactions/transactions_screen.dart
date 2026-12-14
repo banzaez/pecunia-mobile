@@ -11,6 +11,7 @@ import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
 import 'package:pecunia/util/ext_double.dart';
+import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
@@ -83,13 +84,14 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     }
   }
 
-  Future<bool> _deleteTransaction(int id) async {
-    await ref.read(transactionNotifierProvider.notifier).deleteSQL(id);
+  Future<bool> _deleteTransaction(Transaction transaction) async {
+    await ref.read(transactionNotifierProvider.notifier).deleteSQL(transaction.id);
     final success = ref.read(transactionNotifierProvider).error == null;
     if (success && mounted) {
       setState(
-        () => _transactions.removeWhere((transaction) => transaction.id == id),
+        () => _transactions.removeWhere((t) => t.id == transaction.id),
       );
+      showTransactionUndoSnackBar(context, ref, transaction);
     }
     return success;
   }
@@ -359,7 +361,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                         key: ValueKey(item.id),
                         transaction: item,
                         isRoundUp: isRoundUp,
-                        onDelete: () => _deleteTransaction(item.id),
+                        onDelete: () => _deleteTransaction(item),
                       ),
                     );
                   },

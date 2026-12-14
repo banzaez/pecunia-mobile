@@ -2,6 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/amount_expression_parser.dart';
+import 'package:pecunia/util/app_haptics.dart';
 
 class HeroAmountField extends StatelessWidget {
   const HeroAmountField({
@@ -75,7 +78,7 @@ class HeroAmountField extends StatelessWidget {
                         ),
                         inputFormatters: [
                           FilteringTextInputFormatter.allow(
-                            RegExp(r'(^\d*[\.,]?\d{0,2})'),
+                            RegExp(r'[0-9\.,+\-*/]'),
                           ),
                         ],
                         textInputAction: TextInputAction.next,
@@ -125,6 +128,11 @@ class HeroAmountField extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 8),
+        _CalculatorBar(
+          controller: controller,
+          accentColor: accentColor,
+        ),
         if (errorText != null)
           Semantics(
             liveRegion: true,
@@ -139,6 +147,125 @@ class HeroAmountField extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _CalculatorBar extends StatelessWidget {
+  const _CalculatorBar({
+    required this.controller,
+    required this.accentColor,
+  });
+
+  final TextEditingController controller;
+  final Color accentColor;
+
+  void _appendOperator(String op) {
+    AppHaptics.selection();
+    final text = controller.text;
+    if (text.isEmpty) return;
+    final last = text[text.length - 1];
+    final nextText = (last == '+' || last == '-' || last == '*' || last == '/')
+        ? '${text.substring(0, text.length - 1)}$op'
+        : '$text$op';
+    controller.value = TextEditingValue(
+      text: nextText,
+      selection: TextSelection.collapsed(offset: nextText.length),
+    );
+  }
+
+  void _evaluate() {
+    AppHaptics.selection();
+    final value = AmountExpressionParser.evaluate(controller.text);
+    if (value == null) return;
+    final formatted = AmountExpressionParser.formatResult(value);
+    controller.value = TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = AppColors.surfaceElevated(context);
+    final border = AppColors.cardBorder(context);
+    final textColor = AppColors.neutralSecondary(context);
+
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        final hasOp = AmountExpressionParser.hasOperator(value.text);
+        final preview = hasOp ? AmountExpressionParser.evaluate(value.text) : null;
+
+        return Row(
+          children: [
+            for (final pair in const [
+              ('+', '+'),
+              ('−', '-'),
+              ('×', '*'),
+              ('÷', '/'),
+            ]) ...[
+              _CalcChip(
+                label: pair.$1,
+                surface: surface,
+                border: border,
+                textColor: textColor,
+                onTap: () => _appendOperator(pair.$2),
+              ),
+              const SizedBox(width: 6),
+            ],
+            if (hasOp)
+              _CalcChip(
+                label: preview != null
+                    ? '= ${AmountExpressionParser.formatResult(preview)}'
+                    : '=',
+                surface: accentColor.withValues(alpha: 0.14),
+                border: accentColor.withValues(alpha: 0.45),
+                textColor: accentColor,
+                onTap: _evaluate,
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CalcChip extends StatelessWidget {
+  const _CalcChip({
+    required this.label,
+    required this.surface,
+    required this.border,
+    required this.textColor,
+    required this.onTap,
+  });
+
+  final String label;
+  final Color surface;
+  final Color border;
+  final Color textColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: surface,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: border),
+          ),
+          child: Text(
+            label,
+            style: AppTextStyle.text14w600(color: textColor),
+          ),
+        ),
+      ),
     );
   }
 }

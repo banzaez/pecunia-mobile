@@ -57,12 +57,6 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
     return ListenableBuilder(
       listenable: _ctrl,
       builder: (_, _) {
-        final walletError = _ctrl.hasWalletError
-            ? l10n.transferErrorWallet
-            : null;
-        final singleCurrencySymbol =
-            _ctrl.to?.currency?.symbol ?? _ctrl.from?.currency?.symbol;
-
         return BottomSheetScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -75,78 +69,9 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
               AppSpaces.v16,
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      l10n.from,
-                      style: AppTextStyle.text12w600(
-                        color: AppColors.neutralSecondary(context),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    WalletField(
-                      onChanged: (value) => _ctrl.from = value,
-                      initValue: _ctrl.from,
-                    ),
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: IconButton(
-                          onPressed: _ctrl.swapWallets,
-                          tooltip: l10n.swapWallets,
-                          icon: const Icon(Icons.swap_vert_rounded),
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Text(
-                      l10n.to,
-                      style: AppTextStyle.text12w600(
-                        color: AppColors.neutralSecondary(context),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    WalletField(
-                      onChanged: (value) => _ctrl.to = value,
-                      initValue: _ctrl.to,
-                    ),
-                    if (walletError != null) ...[
-                      const SizedBox(height: 8),
-                      TextError(text: walletError),
-                    ],
-                    AppSpaces.v16,
-                    if (_ctrl.differentCurrencies) ...[
-                      NumberField(
-                        autofocus: true,
-                        controller: _ctrl.amount,
-                        labelText:
-                            '${l10n.from}: ${_ctrl.from?.currency?.code ?? l10n.transferAmount}',
-                        suffixText: _ctrl.from?.currency?.symbol,
-                        textInputAction: TextInputAction.next,
-                      ),
-                      AppSpaces.v12,
-                      _exchangeRateSection(context, l10n),
-                      AppSpaces.v12,
-                    ],
-                    NumberField(
-                      autofocus: !_ctrl.differentCurrencies,
-                      controller: _ctrl.total,
-                      labelText: _ctrl.differentCurrencies
-                          ? '${l10n.to}: ${_ctrl.to?.currency?.code ?? l10n.transferTotal}'
-                          : l10n.transferAmount,
-                      suffixText: _ctrl.differentCurrencies
-                          ? _ctrl.to?.currency?.symbol
-                          : singleCurrencySymbol,
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) {
-                        if (_ctrl.enableDone) _onDone(context, l10n);
-                      },
-                    ),
-                  ],
+                child: TransferFormFields(
+                  controller: _ctrl,
+                  onDone: () => _onDone(context, l10n),
                 ),
               ),
               AppSpaces.v24,
@@ -166,14 +91,166 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
     );
   }
 
-  Widget _exchangeRateSection(BuildContext context, AppLocalizations l10n) {
-    final fromCode = _ctrl.from?.currency?.code ?? '';
-    final toCode = _ctrl.to?.currency?.code ?? '';
-    final rateValue = _ctrl.exchangeRate.number.toDouble();
+  Future<void> _onDone(BuildContext context, AppLocalizations l10n) =>
+      persistTransfer(
+        context: context,
+        ref: ref,
+        ctrl: _ctrl,
+        l10n: l10n,
+      );
+}
+
+Future<void> persistTransfer({
+  required BuildContext context,
+  required WidgetRef ref,
+  required TransferController ctrl,
+  required AppLocalizations l10n,
+}) async {
+  if (!ctrl.isOk()) return;
+
+  final from = ctrl.from;
+  final to = ctrl.to;
+  if (from == null || to == null) return;
+
+  final description = l10n.transferDescription(
+    from.name,
+    to.name,
+    ctrl.exchangeRate.number.toDouble().formatDouble,
+  );
+
+  final fromTransaction = Transaction.empty().copyWith(
+    walletId: from.id,
+    category: FinanceCategories.transfer,
+    description: description,
+    amount: -ctrl.amount.number.toDouble(),
+  );
+
+  final toTransaction = Transaction.empty().copyWith(
+    walletId: to.id,
+    category: FinanceCategories.transfer,
+    description: description,
+    amount: ctrl.total.number.toDouble(),
+  );
+
+  await saveSheetAndPop(
+    context: context,
+    validate: () => true,
+    applyChanges: () {},
+    persist: () => ref
+        .read(transactionNotifierProvider.notifier)
+        .addTransferSQL(fromTransaction, toTransaction),
+    hasError: () => ref.read(transactionNotifierProvider).error != null,
+    popResult: true,
+  );
+}
+
+class TransferFormFields extends StatelessWidget {
+  const TransferFormFields({
+    super.key,
+    required this.controller,
+    required this.onDone,
+  });
+
+  final TransferController controller;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final walletError =
+        controller.hasWalletError ? l10n.transferErrorWallet : null;
+    final singleCurrencySymbol =
+        controller.to?.currency?.symbol ?? controller.from?.currency?.symbol;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.from,
+          style: AppTextStyle.text12w600(
+            color: AppColors.neutralSecondary(context),
+          ),
+        ),
+        const SizedBox(height: 6),
+        WalletField(
+          onChanged: (value) => controller.from = value,
+          initValue: controller.from,
+        ),
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: IconButton(
+              onPressed: controller.swapWallets,
+              tooltip: l10n.swapWallets,
+              icon: const Icon(Icons.swap_vert_rounded),
+              constraints: const BoxConstraints(
+                minWidth: 48,
+                minHeight: 48,
+              ),
+            ),
+          ),
+        ),
+        Text(
+          l10n.to,
+          style: AppTextStyle.text12w600(
+            color: AppColors.neutralSecondary(context),
+          ),
+        ),
+        const SizedBox(height: 6),
+        WalletField(
+          onChanged: (value) => controller.to = value,
+          initValue: controller.to,
+        ),
+        if (walletError != null) ...[
+          const SizedBox(height: 8),
+          TextError(text: walletError),
+        ],
+        AppSpaces.v16,
+        if (controller.differentCurrencies) ...[
+          NumberField(
+            autofocus: true,
+            controller: controller.amount,
+            labelText:
+                '${l10n.from}: ${controller.from?.currency?.code ?? l10n.transferAmount}',
+            suffixText: controller.from?.currency?.symbol,
+            textInputAction: TextInputAction.next,
+          ),
+          AppSpaces.v12,
+          _TransferExchangeRateSection(controller: controller),
+          AppSpaces.v12,
+        ],
+        NumberField(
+          autofocus: !controller.differentCurrencies,
+          controller: controller.total,
+          labelText: controller.differentCurrencies
+              ? '${l10n.to}: ${controller.to?.currency?.code ?? l10n.transferTotal}'
+              : l10n.transferAmount,
+          suffixText: controller.differentCurrencies
+              ? controller.to?.currency?.symbol
+              : singleCurrencySymbol,
+          textInputAction: TextInputAction.done,
+          onFieldSubmitted: (_) {
+            if (controller.enableDone) onDone();
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _TransferExchangeRateSection extends StatelessWidget {
+  const _TransferExchangeRateSection({required this.controller});
+
+  final TransferController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final fromCode = controller.from?.currency?.code ?? '';
+    final toCode = controller.to?.currency?.code ?? '';
+    final rateValue = controller.exchangeRate.number.toDouble();
     final rateStr = rateValue > 0 ? rateValue.formatDouble : '?';
-    // divisionSign == false: total = amount * rate  =>  1 FROM = rate TO
-    // divisionSign == true:  total = amount / rate  =>  1 TO = rate FROM
-    final formula = _ctrl.divisionSign
+    final formula = controller.divisionSign
         ? '1 $toCode = $rateStr $fromCode'
         : '1 $fromCode = $rateStr $toCode';
     final brightness = Theme.of(context).brightness;
@@ -206,7 +283,7 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    onTap: _ctrl.toggleDivisionSign,
+                    onTap: controller.toggleDivisionSign,
                     child: const SizedBox(
                       width: 44,
                       height: 36,
@@ -220,53 +297,14 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
         ),
         const SizedBox(height: 6),
         NumberField(
-          controller: _ctrl.exchangeRate,
+          controller: controller.exchangeRate,
           decimal: 5,
-          enabled: _ctrl.differentCurrencies,
+          enabled: controller.differentCurrencies,
           labelText: l10n.transferExchangeRate,
-          prefixText: _ctrl.divisionSign ? '÷ ' : '× ',
+          prefixText: controller.divisionSign ? '÷ ' : '× ',
           textInputAction: TextInputAction.next,
         ),
       ],
-    );
-  }
-
-  Future<void> _onDone(BuildContext context, AppLocalizations l10n) async {
-    if (!_ctrl.isOk()) return;
-
-    final from = _ctrl.from;
-    final to = _ctrl.to;
-    if (from == null || to == null) return;
-
-    final description = l10n.transferDescription(
-      from.name,
-      to.name,
-      _ctrl.exchangeRate.number.toDouble().formatDouble,
-    );
-
-    final fromTransaction = Transaction.empty().copyWith(
-      walletId: from.id,
-      category: FinanceCategories.transfer,
-      description: description,
-      amount: -_ctrl.amount.number.toDouble(),
-    );
-
-    final toTransaction = Transaction.empty().copyWith(
-      walletId: to.id,
-      category: FinanceCategories.transfer,
-      description: description,
-      amount: _ctrl.total.number.toDouble(),
-    );
-
-    await saveSheetAndPop(
-      context: context,
-      validate: () => true,
-      applyChanges: () {},
-      persist: () => ref
-          .read(transactionNotifierProvider.notifier)
-          .addTransferSQL(fromTransaction, toTransaction),
-      hasError: () => ref.read(transactionNotifierProvider).error != null,
-      popResult: true,
     );
   }
 }

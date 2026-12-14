@@ -3,6 +3,7 @@ import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
 import 'package:pecunia/util/ext_datetime.dart';
@@ -17,12 +18,14 @@ class TransactionItem extends StatelessWidget {
     required this.isRoundUp,
     required this.onDelete,
     this.currencySymbol,
+    this.confirmBeforeDelete = false,
   });
 
   final Transaction transaction;
   final bool isRoundUp;
   final Future<bool> Function() onDelete;
   final String? currencySymbol;
+  final bool confirmBeforeDelete;
 
   String _formatAmount(bool isIncome) {
     final absFormatted = transaction.amount.abs().formatSumCustom(
@@ -222,8 +225,11 @@ class TransactionItem extends StatelessWidget {
   }
 
   Future<bool> _confirmDismiss(BuildContext context) async {
-    final confirmed = await showConfirmDeleteDialog(context);
-    if (!confirmed) return false;
+    if (confirmBeforeDelete) {
+      final confirmed = await showConfirmDeleteDialog(context);
+      if (!confirmed) return false;
+    }
+    AppHaptics.medium();
     return onDelete();
   }
 }

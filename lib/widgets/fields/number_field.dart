@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:pecunia/util/amount_expression_parser.dart';
 import 'package:pecunia/widgets/fields/base_field.dart';
 
 class NumberField extends StatelessWidget {
@@ -68,7 +69,7 @@ class NumberField extends StatelessWidget {
 }
 
 class NumberEditingController extends TextEditingController {
-  num get number => num.tryParse(super.text.replaceAll(",", ".")) ?? 0;
+  num get number => AmountExpressionParser.evaluate(super.text) ?? 0;
 
   set number(num? value) => (value == null || value == 0)
       ? super.clear()

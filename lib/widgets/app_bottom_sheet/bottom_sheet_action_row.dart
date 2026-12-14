@@ -59,9 +59,11 @@ class BottomSheetActionRow extends StatelessWidget {
             child: Theme(
               data: Theme.of(context).copyWith(
                 elevatedButtonTheme: ElevatedButtonThemeData(
-                  style: Theme.of(
-                    context,
-                  ).elevatedButtonTheme.style?.merge(actionButtonStyle),
+                  style: Theme.of(context).elevatedButtonTheme.style != null
+                      ? actionButtonStyle.merge(
+                          Theme.of(context).elevatedButtonTheme.style,
+                        )
+                      : actionButtonStyle,
                 ),
               ),
               child: action,

@@ -250,5 +250,12 @@
   "appLockBiometricEnable": "Вход по биометрии",
   "appLockChangePin": "Изменить PIN",
   "appLockChangePinTitle": "Изменить PIN",
-  "appLockBiometricError": "Не удалось подтвердить биометрию"
+  "appLockBiometricError": "Не удалось подтвердить биометрию",
+  "transactionDeleted": "Операция удалена",
+  "undoAction": "Отменить",
+  "analyticsVsPrevious": "{delta} к пред. периоду",
+  "analyticsAllWallets": "Все кошельки",
+  "budgetDialogTitle": "Лимит на месяц: {category}",
+  "budgetMonthlyLimit": "Месячный лимит",
+  "budgetClear": "Убрать"
 }

@@ -704,4 +704,29 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get categoryAddShort => 'Додати';
+
+  @override
+  String get transactionDeleted => 'Операцію видалено';
+
+  @override
+  String get undoAction => 'Скасувати';
+
+  @override
+  String analyticsVsPrevious(String delta) {
+    return '$delta до попер. періоду';
+  }
+
+  @override
+  String get analyticsAllWallets => 'Усі гаманці';
+
+  @override
+  String budgetDialogTitle(String category) {
+    return 'Ліміт на місяць: $category';
+  }
+
+  @override
+  String get budgetMonthlyLimit => 'Місячний ліміт';
+
+  @override
+  String get budgetClear => 'Прибрати';
 }

@@ -705,4 +705,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryAddShort => 'Add category';
+
+  @override
+  String get transactionDeleted => 'Transaction deleted';
+
+  @override
+  String get undoAction => 'Undo';
+
+  @override
+  String analyticsVsPrevious(String delta) {
+    return '$delta vs prev';
+  }
+
+  @override
+  String get analyticsAllWallets => 'All wallets';
+
+  @override
+  String budgetDialogTitle(String category) {
+    return 'Monthly limit: $category';
+  }
+
+  @override
+  String get budgetMonthlyLimit => 'Monthly limit';
+
+  @override
+  String get budgetClear => 'Remove';
 }

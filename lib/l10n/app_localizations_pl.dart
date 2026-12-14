@@ -704,4 +704,29 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get categoryAddShort => 'Dodaj';
+
+  @override
+  String get transactionDeleted => 'Transakcja usunięta';
+
+  @override
+  String get undoAction => 'Cofnij';
+
+  @override
+  String analyticsVsPrevious(String delta) {
+    return '$delta vs poprz.';
+  }
+
+  @override
+  String get analyticsAllWallets => 'Wszystkie portfele';
+
+  @override
+  String budgetDialogTitle(String category) {
+    return 'Limit miesięczny: $category';
+  }
+
+  @override
+  String get budgetMonthlyLimit => 'Limit miesięczny';
+
+  @override
+  String get budgetClear => 'Usuń';
 }

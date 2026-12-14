@@ -2,11 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/models/analytics_total.dart';
 import 'package:pecunia/models/transaction.dart';
+import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/util/app_haptics.dart';
+import 'package:pecunia/util/balance_sparkline.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 
 enum HomePeriodType { thisMonth, lastMonth, custom }
@@ -22,7 +25,11 @@ class HomeState {
   final DateTimeRange? customRange;
   final List<Transaction>? periodTransactions;
   final AnalyticsTotal? periodTotal;
+  final List<double>? balanceHistory;
   final bool isPeriodLoading;
+  final bool isSearching;
+  final String searchQuery;
+  final TransactionType? typeFilter;
 
   const HomeState({
     this.currentWallet,
@@ -31,7 +38,11 @@ class HomeState {
     this.customRange,
     this.periodTransactions,
     this.periodTotal,
+    this.balanceHistory,
     this.isPeriodLoading = false,
+    this.isSearching = false,
+    this.searchQuery = '',
+    this.typeFilter,
   });
 
   DateTimeRange get activeRange {
@@ -66,7 +77,13 @@ class HomeState {
     bool clearPeriodTransactions = false,
     AnalyticsTotal? periodTotal,
     bool clearPeriodTotal = false,
+    List<double>? balanceHistory,
+    bool clearBalanceHistory = false,
     bool? isPeriodLoading,
+    bool? isSearching,
+    String? searchQuery,
+    TransactionType? typeFilter,
+    bool clearTypeFilter = false,
   }) => HomeState(
     currentWallet: currentWallet ?? this.currentWallet,
     isInitializing: isInitializing ?? this.isInitializing,
@@ -76,7 +93,13 @@ class HomeState {
         ? null
         : (periodTransactions ?? this.periodTransactions),
     periodTotal: clearPeriodTotal ? null : (periodTotal ?? this.periodTotal),
+    balanceHistory: clearBalanceHistory
+        ? null
+        : (balanceHistory ?? this.balanceHistory),
     isPeriodLoading: isPeriodLoading ?? this.isPeriodLoading,
+    isSearching: isSearching ?? this.isSearching,
+    searchQuery: searchQuery ?? this.searchQuery,
+    typeFilter: clearTypeFilter ? null : (typeFilter ?? this.typeFilter),
   );
 }
 
@@ -157,15 +180,43 @@ class HomeNotifier extends Notifier<HomeState> {
       isInitializing: false,
       clearPeriodTransactions: true,
       clearPeriodTotal: true,
+      clearBalanceHistory: true,
     );
   }
 
   void setPeriod(HomePeriodType period, {DateTimeRange? customRange}) {
+    AppHaptics.selection();
     state = state.copyWith(
       period: period,
       customRange: customRange ?? state.customRange,
     );
     _loadPeriodData();
+  }
+
+  void toggleSearch() {
+    AppHaptics.selection();
+    final next = !state.isSearching;
+    state = state.copyWith(
+      isSearching: next,
+      searchQuery: next ? state.searchQuery : '',
+    );
+  }
+
+  void setSearchQuery(String query) {
+    if (state.searchQuery == query) return;
+    state = state.copyWith(searchQuery: query);
+  }
+
+  void cycleTypeFilter() {
+    AppHaptics.selection();
+    switch (state.typeFilter) {
+      case null:
+        state = state.copyWith(typeFilter: TransactionType.expense);
+      case TransactionType.expense:
+        state = state.copyWith(typeFilter: TransactionType.income);
+      case TransactionType.income:
+        state = state.copyWith(clearTypeFilter: true);
+    }
   }
 
   Future<void> _loadPeriodData({int? walletIdOverride}) async {
@@ -185,15 +236,24 @@ class HomeNotifier extends Notifier<HomeState> {
           startDate: range.start,
           endDate: range.end,
         ),
+        sql.selectBalanceBefore(walletId, range.start),
       ]);
       if (!ref.mounted ||
           state.currentWallet?.id != walletId ||
           state.period != period) {
         return;
       }
+      final txs = results[0] as List<Transaction>;
+      final startBalance = results[2] as double;
+      final history = buildBalanceSparklinePoints(
+        startBalance: startBalance,
+        periodTransactions: txs,
+        range: range,
+      );
       state = state.copyWith(
-        periodTransactions: results[0] as List<Transaction>,
+        periodTransactions: txs,
         periodTotal: results[1] as AnalyticsTotal,
+        balanceHistory: history,
         isPeriodLoading: false,
       );
     } catch (_) {
@@ -223,6 +283,7 @@ class HomeNotifier extends Notifier<HomeState> {
     if (wallets.isEmpty) return;
     final index = (currentIndex + direction).clamp(0, wallets.length - 1);
     if (index == currentIndex) return;
+    AppHaptics.selection();
     selectWallet(wallets[index]);
   }
 }

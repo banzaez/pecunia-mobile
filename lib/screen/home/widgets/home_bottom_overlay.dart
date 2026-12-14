@@ -11,7 +11,10 @@ import 'package:pecunia/screen/home/home_bottom_layout.dart';
 import 'package:pecunia/screen/home/widgets/wallet_dots.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/app_haptics.dart';
+import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
+import 'package:pecunia/widgets/transfer/transfer_sheet.dart';
 
 class HomeBottomOverlay extends ConsumerWidget {
   const HomeBottomOverlay({super.key});
@@ -37,8 +40,32 @@ class HomeBottomOverlay extends ConsumerWidget {
         : AppColors.lightSurface.withValues(alpha: 0.95);
     final borderColor = AppColors.cardBorder(context);
 
-    void stepWallet(int direction) =>
-        ref.read(homeNotifierProvider.notifier).stepWallet(direction);
+    void stepWallet(int direction) {
+      AppHaptics.selection();
+      ref.read(homeNotifierProvider.notifier).stepWallet(direction);
+    }
+
+    void showQuickAddMenu() {
+      AppHaptics.medium();
+      appBottomSheet(
+        context,
+        _QuickAddMenuSheet(
+          hasMultipleWallets: hasMultipleWallets,
+          onExpense: () {
+            Navigator.of(context).pop();
+            SettingTransaction.setting(context, TransactionType.expense);
+          },
+          onIncome: () {
+            Navigator.of(context).pop();
+            SettingTransaction.setting(context, TransactionType.income);
+          },
+          onTransfer: () {
+            Navigator.of(context).pop();
+            appBottomSheet(context, const TransferSheet());
+          },
+        ),
+      );
+    }
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -142,10 +169,7 @@ class HomeBottomOverlay extends ConsumerWidget {
                     accent: accent,
                     isDark: isDark,
                     tooltip: l10n.settingTranTitleNew,
-                    onTap: () => SettingTransaction.setting(
-                      context,
-                      TransactionType.expense,
-                    ),
+                    onTap: showQuickAddMenu,
                   ),
                 ),
               ],
@@ -255,6 +279,120 @@ class _AddFab extends StatelessWidget {
                 color: isDark ? const Color(0xFF052E16) : Colors.white,
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickAddMenuSheet extends StatelessWidget {
+  const _QuickAddMenuSheet({
+    required this.hasMultipleWallets,
+    required this.onExpense,
+    required this.onIncome,
+    required this.onTransfer,
+  });
+
+  final bool hasMultipleWallets;
+  final VoidCallback onExpense;
+  final VoidCallback onIncome;
+  final VoidCallback onTransfer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _QuickAddTile(
+            icon: Icons.arrow_upward_rounded,
+            color: AppColors.incomeOnSurface(context),
+            title: l10n.homeButtonIncome,
+            isDark: isDark,
+            onTap: onIncome,
+          ),
+          const SizedBox(height: 10),
+          _QuickAddTile(
+            icon: Icons.arrow_downward_rounded,
+            color: AppColors.expenseAccent(context),
+            title: l10n.homeButtonExpense,
+            isDark: isDark,
+            onTap: onExpense,
+          ),
+          if (hasMultipleWallets) ...[
+            const SizedBox(height: 10),
+            _QuickAddTile(
+              icon: Icons.swap_horiz_rounded,
+              color: AppColors.brandAccent(context),
+              title: l10n.transferTitle,
+              isDark: isDark,
+              onTap: onTransfer,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickAddTile extends StatelessWidget {
+  const _QuickAddTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceElevated(context),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.cardBorder(context)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: isDark ? 0.18 : 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: color, size: 20),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTextStyle.text16w600(),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.neutralMuted(context),
+              ),
+            ],
           ),
         ),
       ),

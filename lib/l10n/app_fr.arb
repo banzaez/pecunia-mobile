@@ -250,5 +250,12 @@
   "appLockBiometricEnable": "Déverrouiller par biométrie",
   "appLockChangePin": "Modifier le PIN",
   "appLockChangePinTitle": "Modifier le PIN",
-  "appLockBiometricError": "Échec de l'authentification biométrique"
+  "appLockBiometricError": "Échec de l'authentification biométrique",
+  "transactionDeleted": "Transaction supprimée",
+  "undoAction": "Annuler",
+  "analyticsVsPrevious": "{delta} vs préc.",
+  "analyticsAllWallets": "Tous les portefeuilles",
+  "budgetDialogTitle": "Limite mensuelle : {category}",
+  "budgetMonthlyLimit": "Limite mensuelle",
+  "budgetClear": "Supprimer"
 }

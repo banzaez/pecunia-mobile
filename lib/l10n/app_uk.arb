@@ -250,5 +250,12 @@
   "appLockBiometricEnable": "Вхід за біометрією",
   "appLockChangePin": "Змінити PIN",
   "appLockChangePinTitle": "Змінити PIN",
-  "appLockBiometricError": "Не вдалося підтвердити біометрію"
+  "appLockBiometricError": "Не вдалося підтвердити біометрію",
+  "transactionDeleted": "Операцію видалено",
+  "undoAction": "Скасувати",
+  "analyticsVsPrevious": "{delta} до попер. періоду",
+  "analyticsAllWallets": "Усі гаманці",
+  "budgetDialogTitle": "Ліміт на місяць: {category}",
+  "budgetMonthlyLimit": "Місячний ліміт",
+  "budgetClear": "Прибрати"
 }

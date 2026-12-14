@@ -250,5 +250,12 @@
   "appLockBiometricEnable": "Odblokuj biometrią",
   "appLockChangePin": "Zmień PIN",
   "appLockChangePinTitle": "Zmień PIN",
-  "appLockBiometricError": "Nie udało się uwierzytelnić biometrią"
+  "appLockBiometricError": "Nie udało się uwierzytelnić biometrią",
+  "transactionDeleted": "Transakcja usunięta",
+  "undoAction": "Cofnij",
+  "analyticsVsPrevious": "{delta} vs poprz.",
+  "analyticsAllWallets": "Wszystkie portfele",
+  "budgetDialogTitle": "Limit miesięczny: {category}",
+  "budgetMonthlyLimit": "Limit miesięczny",
+  "budgetClear": "Usuń"
 }

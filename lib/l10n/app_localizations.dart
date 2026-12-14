@@ -1446,6 +1446,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add category'**
   String get categoryAddShort;
+
+  /// No description provided for @transactionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction deleted'**
+  String get transactionDeleted;
+
+  /// No description provided for @undoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undoAction;
+
+  /// No description provided for @analyticsVsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'{delta} vs prev'**
+  String analyticsVsPrevious(String delta);
+
+  /// No description provided for @analyticsAllWallets.
+  ///
+  /// In en, this message translates to:
+  /// **'All wallets'**
+  String get analyticsAllWallets;
+
+  /// No description provided for @budgetDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly limit: {category}'**
+  String budgetDialogTitle(String category);
+
+  /// No description provided for @budgetMonthlyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly limit'**
+  String get budgetMonthlyLimit;
+
+  /// No description provided for @budgetClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get budgetClear;
 }
 
 class _AppLocalizationsDelegate

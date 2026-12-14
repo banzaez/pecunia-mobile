@@ -28,6 +28,9 @@ class HomeTopOverlay extends ConsumerWidget {
     final fallbackTotal = ref.watch(
       transactionNotifierProvider.select((s) => s.analyticsTotal),
     );
+    final balanceHistory = ref.watch(
+      homeNotifierProvider.select((s) => s.balanceHistory),
+    );
     final total = periodTotal ?? fallbackTotal;
 
     final baseColor = AppColors.overlayBase(context);
@@ -43,11 +46,22 @@ class HomeTopOverlay extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TotalHeader(
-                  total: total,
-                  isRoundUp: isRoundUp,
-                  showBalance: showBalance,
-                  currencySymbol: currencySymbol,
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onHorizontalDragEnd: (details) {
+                    final velocity = details.primaryVelocity ?? 0;
+                    if (velocity.abs() < 200) return;
+                    ref
+                        .read(homeNotifierProvider.notifier)
+                        .stepWallet(velocity < 0 ? 1 : -1);
+                  },
+                  child: TotalHeader(
+                    total: total,
+                    isRoundUp: isRoundUp,
+                    showBalance: showBalance,
+                    currencySymbol: currencySymbol,
+                    balanceHistory: balanceHistory ?? const [],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 const HomePeriodFilter(),

@@ -2,12 +2,16 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/analytics_filter.dart';
+import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_bottom_overlay.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_category_list.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_top_overlay.dart';
 import 'package:pecunia/screen/home/widgets/home_header_button.dart';
+import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
 
@@ -117,6 +121,9 @@ class AnalyticsScreenBody extends ConsumerWidget {
                         const SliverToBoxAdapter(
                           child: SizedBox(height: topBarHeight),
                         ),
+                        const SliverToBoxAdapter(
+                          child: _AnalyticsInsightsBar(),
+                        ),
                         if (hasCategories)
                           const SliverToBoxAdapter(
                             child: AnalyticsGraphSection(
@@ -148,6 +155,108 @@ class AnalyticsScreenBody extends ConsumerWidget {
             order: NumericFocusOrder(3),
             child: AnalyticsBottomOverlay(),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AnalyticsInsightsBar extends ConsumerWidget {
+  const _AnalyticsInsightsBar();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(analyticsNotifierProvider);
+    final isRoundUp = ref.watch(
+      settingsNotifierProvider.select((s) => s.isRoundUp),
+    );
+    final delta = state.deltaPercent;
+    final allTotals = state.allWalletsTotals;
+
+    if (delta == null && allTotals.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final isExpenses = state.filter == AnalyticsFilter.expenses;
+    final isGood = delta == null
+        ? true
+        : isExpenses
+            ? delta <= 0
+            : delta >= 0;
+    final deltaColor = isGood
+        ? AppColors.incomeOnSurface(context)
+        : AppColors.expenseAccent(context);
+    final sign = (delta ?? 0) >= 0 ? '+' : '−';
+    final deltaText = delta != null
+        ? '$sign${delta.abs().toStringAsFixed(1)}%'
+        : null;
+
+    final totalsSummary = allTotals.entries
+        .map((e) {
+          final formatted = e.value.formatSumCustom(roundUp: isRoundUp);
+          return e.key.isEmpty ? formatted : '$formatted ${e.key}';
+        })
+        .join(' · ');
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          if (deltaText != null)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: deltaColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: deltaColor.withValues(alpha: 0.3)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    (delta ?? 0) >= 0
+                        ? Icons.trending_up_rounded
+                        : Icons.trending_down_rounded,
+                    size: 15,
+                    color: deltaColor,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    l10n.analyticsVsPrevious(deltaText),
+                    style: AppTextStyle.text12w600(color: deltaColor),
+                  ),
+                ],
+              ),
+            ),
+          if (totalsSummary.isNotEmpty)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceElevated(context),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.cardBorder(context)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.account_balance_wallet_outlined,
+                    size: 14,
+                    color: AppColors.neutralSecondary(context),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    '${l10n.analyticsAllWallets}: $totalsSummary',
+                    style: AppTextStyle.text12w600(
+                      color: AppColors.neutralSecondary(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );

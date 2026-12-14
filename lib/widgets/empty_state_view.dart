@@ -10,12 +10,18 @@ class EmptyStateView extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.accentColor = const Color(0xFF3F51B5),
+    this.actionLabel,
+    this.actionIcon,
+    this.onAction,
   });
 
   final IconData icon;
   final String title;
   final String? subtitle;
   final Color accentColor;
+  final String? actionLabel;
+  final IconData? actionIcon;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +86,25 @@ class EmptyStateView extends StatelessWidget {
                     color: isDark ? Colors.white38 : Colors.black38,
                   ),
                   textAlign: TextAlign.center,
+                ),
+              ],
+              if (actionLabel != null && onAction != null) ...[
+                AppSpaces.v20,
+                FilledButton.icon(
+                  onPressed: onAction,
+                  icon: Icon(actionIcon ?? Icons.add_rounded, size: 18),
+                  label: Text(actionLabel!),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: accentColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
                 ),
               ],
             ],

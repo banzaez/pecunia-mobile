@@ -5,6 +5,7 @@ import 'package:pecunia/models/analytics.dart';
 import 'package:pecunia/models/analytics_filter.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
+import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/screen/transactions/transactions_arguments.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
@@ -24,6 +25,8 @@ class AnalyticsState {
   final List<int> valuesYear;
   final List<int> valuesMonth;
   final List<int> valuesDay;
+  final double? previousTotal;
+  final Map<String, double> allWalletsTotals;
 
   AnalyticsState({
     this.category = const [],
@@ -36,6 +39,8 @@ class AnalyticsState {
     this.valuesYear = const [],
     this.valuesMonth = const [],
     this.valuesDay = const [],
+    this.previousTotal,
+    this.allWalletsTotals = const {},
   }) : date = date ?? DateTime.now();
 
   AnalyticsState copyWith({
@@ -50,6 +55,9 @@ class AnalyticsState {
     List<int>? valuesYear,
     List<int>? valuesMonth,
     List<int>? valuesDay,
+    double? previousTotal,
+    bool clearPreviousTotal = false,
+    Map<String, double>? allWalletsTotals,
   }) =>
       AnalyticsState(
         category: category ?? this.category,
@@ -62,11 +70,35 @@ class AnalyticsState {
         valuesYear: valuesYear ?? this.valuesYear,
         valuesMonth: valuesMonth ?? this.valuesMonth,
         valuesDay: valuesDay ?? this.valuesDay,
+        previousTotal:
+            clearPreviousTotal ? null : (previousTotal ?? this.previousTotal),
+        allWalletsTotals: allWalletsTotals ?? this.allWalletsTotals,
       );
 
   // ----------DATA-------------------------------------------------------------------------------
 
   double get total => category.fold(0.0, (acc, e) => acc + e.total);
+
+  double? get deltaPercent {
+    final prev = previousTotal;
+    if (prev == null || prev == 0) return null;
+    return ((total.abs() - prev.abs()) / prev.abs()) * 100;
+  }
+
+  List<DateTime> get previousInterval => switch (period) {
+        DateType.year => [
+            DateTime(date.year - 1).startOfYear,
+            DateTime(date.year - 1).endOfYear,
+          ],
+        DateType.month => [
+            DateTime(date.year, date.month - 1, 1).startOfMonth,
+            DateTime(date.year, date.month - 1, 1).endOfMonth,
+          ],
+        DateType.day || DateType.hour || DateType.minute => [
+            date.subtract(const Duration(days: 1)).startOfDay,
+            date.subtract(const Duration(days: 1)).endOfDay,
+          ],
+      };
 
   List<DateTime> get interval => switch (period) {
         DateType.year => [date.startOfYear, date.endOfYear],
@@ -142,6 +174,7 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
     if (_walletId <= 0) return;
 
     try {
+      final prevInterval = state.previousInterval;
       final results = await Future.wait([
         ref.read(sqlProviderProvider).analytics.selectByWalletId(
               walletId: _walletId,
@@ -157,12 +190,25 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
               startDate: state.interval.first,
               endDate: state.interval.last,
             ),
+        ref.read(sqlProviderProvider).analytics.selectByWalletId(
+              walletId: _walletId,
+              filter: state.filter,
+              detail: false,
+              startDate: prevInterval.first,
+              endDate: prevInterval.last,
+            ),
       ]);
       if (gen != _refreshGeneration) return;
       ref.read(selectedCategoryIndexProvider.notifier).reset();
+      final prevList = results[2];
+      final prevTotal = prevList.fold<double>(0.0, (acc, e) => acc + e.total);
+      final allTotals = await _loadAllWalletsTotals();
+      if (gen != _refreshGeneration) return;
       state = state.copyWith(
         category: results[0],
         subcategory: results[1],
+        previousTotal: prevTotal,
+        allWalletsTotals: allTotals,
         clearError: true,
       );
     } catch (e) {
@@ -288,6 +334,20 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
       startDate: state.interval.first,
       endDate: state.interval.last,
     );
+  }
+
+  Future<Map<String, double>> _loadAllWalletsTotals() async {
+    final wallets = ref.read(walletNotifierProvider).wallets;
+    if (wallets.length <= 1) return const {};
+    final sql = ref.read(sqlProviderProvider).transactions;
+    final totals = <String, double>{};
+    for (final wallet in wallets) {
+      if (wallet.id <= 0) continue;
+      final res = await sql.selectTotalByWallet(wallet.id);
+      final sym = wallet.currency?.symbol ?? '';
+      totals[sym] = (totals[sym] ?? 0) + res.total;
+    }
+    return totals;
   }
 
   void clearError() => state = state.copyWith(clearError: true);

@@ -704,4 +704,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get categoryAddShort => 'Добавить';
+
+  @override
+  String get transactionDeleted => 'Операция удалена';
+
+  @override
+  String get undoAction => 'Отменить';
+
+  @override
+  String analyticsVsPrevious(String delta) {
+    return '$delta к пред. периоду';
+  }
+
+  @override
+  String get analyticsAllWallets => 'Все кошельки';
+
+  @override
+  String budgetDialogTitle(String category) {
+    return 'Лимит на месяц: $category';
+  }
+
+  @override
+  String get budgetMonthlyLimit => 'Месячный лимит';
+
+  @override
+  String get budgetClear => 'Убрать';
 }

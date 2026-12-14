@@ -2,14 +2,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/analytics.dart';
+import 'package:pecunia/providers/budget_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
 import 'package:pecunia/util/ext_double.dart';
+import 'package:pecunia/widgets/fields/number_field.dart';
+import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
 
 class AnalyticsCategoryItem extends ConsumerWidget {
   const AnalyticsCategoryItem({
@@ -62,6 +66,16 @@ class AnalyticsCategoryItem extends ConsumerWidget {
 
     final selectedIndex = ref.watch(selectedCategoryIndexProvider);
     final isSelected = selectedIndex == index;
+    final period = ref.watch(analyticsNotifierProvider.select((s) => s.period));
+    final categoryId = analytics.category?.id;
+    final budgetLimit = (!isIncome &&
+            period == DateType.month &&
+            categoryId != null &&
+            categoryId > 0)
+        ? ref.watch(budgetNotifierProvider.select((b) => b[categoryId]))
+        : null;
+    final canSetBudget =
+        !isIncome && period == DateType.month && categoryId != null && categoryId > 0;
 
     final displayColor = categoryColor ?? accentColor;
 
@@ -107,6 +121,19 @@ class AnalyticsCategoryItem extends ConsumerWidget {
           child: Semantics(
             expanded: hasSubcategories ? isSelected : null,
             child: InkWell(
+              onLongPress: canSetBudget
+                  ? () {
+                      AppHaptics.medium();
+                      _showBudgetDialog(
+                        context,
+                        ref,
+                        categoryId,
+                        analytics.category?.localizedName(l10n) ?? '',
+                        budgetLimit,
+                        currencySymbol,
+                      );
+                    }
+                  : null,
               onTap: () {
                 if (!hasSubcategories && onTap != null) {
                   onTap!();
@@ -189,7 +216,16 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                                 color: accentColor,
                               ),
                             ),
-                            if (percentage > 0) ...[
+                            if (budgetLimit != null && budgetLimit > 0) ...[
+                      const SizedBox(height: 10),
+                      _BudgetProgressRow(
+                        spent: analytics.total.abs(),
+                        limit: budgetLimit,
+                        isRoundUp: isRoundUp,
+                        currencySymbol: currencySymbol,
+                        isDark: isDark,
+                      ),
+                    ] else if (percentage > 0) ...[
                               const SizedBox(height: 2),
                               Text(
                                 "${percentage.toStringAsFixed(1)}%",
@@ -229,7 +265,16 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                         ],
                       ],
                     ),
-                    if (percentage > 0) ...[
+                    if (budgetLimit != null && budgetLimit > 0) ...[
+                      const SizedBox(height: 10),
+                      _BudgetProgressRow(
+                        spent: analytics.total.abs(),
+                        limit: budgetLimit,
+                        isRoundUp: isRoundUp,
+                        currencySymbol: currencySymbol,
+                        isDark: isDark,
+                      ),
+                    ] else if (percentage > 0) ...[
                       const SizedBox(height: 10),
                       Stack(
                         children: [
@@ -368,6 +413,128 @@ class AnalyticsCategoryItem extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _showBudgetDialog(
+    BuildContext context,
+    WidgetRef ref,
+    int categoryId,
+    String categoryName,
+    double? currentLimit,
+    String? currencySymbol,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final controller = NumberEditingController()..number = currentLimit;
+    final result = await showDialog<double?>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.budgetDialogTitle(categoryName)),
+        content: NumberField(
+          controller: controller,
+          autofocus: true,
+          hintText: '0.00',
+          suffixText: currencySymbol,
+          labelText: l10n.budgetMonthlyLimit,
+        ),
+        actions: [
+          if (currentLimit != null)
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(0),
+              child: Text(
+                l10n.budgetClear,
+                style: TextStyle(color: AppColors.errorOnSurface(dialogContext)),
+              ),
+            ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(null),
+            child: Text(l10n.dialogDeleteCancel),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.number.toDouble()),
+            child: Text(l10n.settingWalletButtonSave),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result == null) return;
+    await ref
+        .read(budgetNotifierProvider.notifier)
+        .setBudget(categoryId, result <= 0 ? null : result);
+  }
+}
+
+class _BudgetProgressRow extends StatelessWidget {
+  const _BudgetProgressRow({
+    required this.spent,
+    required this.limit,
+    required this.isRoundUp,
+    required this.currencySymbol,
+    required this.isDark,
+  });
+
+  final double spent;
+  final double limit;
+  final bool isRoundUp;
+  final String? currencySymbol;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = (spent / limit).clamp(0.0, 1.5);
+    final barColor = ratio > 1.0
+        ? AppColors.error
+        : ratio >= 0.8
+            ? const Color(0xFFF59E0B)
+            : AppColors.income;
+
+    final spentStr = spent.formatSumCustom(roundUp: isRoundUp);
+    final limitStr = limit.formatSumCustom(roundUp: isRoundUp);
+    final sym = currencySymbol ?? '';
+    final label = sym.isEmpty
+        ? '$spentStr / $limitStr'
+        : '$spentStr / $limitStr $sym';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Stack(
+          children: [
+            Container(
+              height: 5,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.black.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+            FractionallySizedBox(
+              widthFactor: ratio.clamp(0.02, 1.0),
+              child: Container(
+                height: 5,
+                decoration: BoxDecoration(
+                  color: barColor,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          textAlign: TextAlign.right,
+          style: AppTextStyle.text12w400(
+            color: ratio > 1.0
+                ? AppColors.errorOnSurface(context)
+                : AppColors.neutralSecondary(context),
+          ),
+        ),
+      ],
     );
   }
 }

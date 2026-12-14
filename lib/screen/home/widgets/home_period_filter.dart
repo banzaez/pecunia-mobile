@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
@@ -28,10 +29,29 @@ class HomePeriodFilter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final period = ref.watch(homeNotifierProvider.select((s) => s.period));
+    final typeFilter = ref.watch(
+      homeNotifierProvider.select((s) => s.typeFilter),
+    );
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accent = AppColors.brandAccent(context);
     final surface = AppColors.surfaceElevated(context);
     final border = AppColors.cardBorder(context);
+
+    final filterColor = switch (typeFilter) {
+      TransactionType.expense => AppColors.expenseAccent(context),
+      TransactionType.income => AppColors.incomeOnSurface(context),
+      null => isDark ? Colors.white70 : const Color(0xFF334155),
+    };
+    final filterIcon = switch (typeFilter) {
+      TransactionType.expense => Icons.arrow_downward_rounded,
+      TransactionType.income => Icons.arrow_upward_rounded,
+      null => Icons.filter_list_rounded,
+    };
+    final filterTooltip = switch (typeFilter) {
+      TransactionType.expense => l10n.homeButtonExpense,
+      TransactionType.income => l10n.homeButtonIncome,
+      null => l10n.analyticsTotal,
+    };
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -84,25 +104,30 @@ class HomePeriodFilter extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 10),
-          Material(
-            color: surface,
-            shape: CircleBorder(
-              side: BorderSide(
-                color: period == HomePeriodType.custom ? accent : border,
+          Tooltip(
+            message: filterTooltip,
+            child: Material(
+              color: typeFilter != null
+                  ? filterColor.withValues(alpha: isDark ? 0.18 : 0.12)
+                  : surface,
+              shape: CircleBorder(
+                side: BorderSide(
+                  color: typeFilter != null ? filterColor : border,
+                ),
               ),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => _pickCustomRange(context, ref),
-              child: SizedBox(
-                width: 40,
-                height: 40,
-                child: Icon(
-                  Icons.calendar_today_rounded,
-                  size: 18,
-                  color: period == HomePeriodType.custom
-                      ? accent
-                      : (isDark ? Colors.white70 : const Color(0xFF334155)),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => ref
+                    .read(homeNotifierProvider.notifier)
+                    .cycleTypeFilter(),
+                child: SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(
+                    filterIcon,
+                    size: 18,
+                    color: filterColor,
+                  ),
                 ),
               ),
             ),

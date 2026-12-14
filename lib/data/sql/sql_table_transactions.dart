@@ -184,4 +184,18 @@ class SQLTableTransactions {
     );
     return result.map((e) => Transaction.fromJson(e)).toList();
   }
+
+  /// Sum of all transactions strictly before [beforeDate] for [walletId].
+  Future<double> selectBalanceBefore(int walletId, DateTime beforeDate) async {
+    final result = await _database.rawQuery(
+      '''
+      SELECT COALESCE(SUM($columnAmount), 0) AS balance
+      FROM $tableName
+      WHERE $columnWalletId = ? AND $columnCreatedAt < ?
+      ''',
+      [walletId, fromDateTime(beforeDate)],
+    );
+    if (result.isEmpty) return 0.0;
+    return (result.first['balance'] as num?)?.toDouble() ?? 0.0;
+  }
 }

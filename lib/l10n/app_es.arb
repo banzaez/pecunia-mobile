@@ -250,5 +250,12 @@
   "appLockBiometricEnable": "Desbloquear con biometría",
   "appLockChangePin": "Cambiar PIN",
   "appLockChangePinTitle": "Cambiar PIN",
-  "appLockBiometricError": "Error de autenticación biométrica"
+  "appLockBiometricError": "Error de autenticación biométrica",
+  "transactionDeleted": "Transacción eliminada",
+  "undoAction": "Deshacer",
+  "analyticsVsPrevious": "{delta} vs anterior",
+  "analyticsAllWallets": "Todas las carteras",
+  "budgetDialogTitle": "Límite mensual: {category}",
+  "budgetMonthlyLimit": "Límite mensual",
+  "budgetClear": "Quitar"
 }

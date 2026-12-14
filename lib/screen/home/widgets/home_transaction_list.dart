@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/models/transaction.dart';
+import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/ext_double.dart';
+import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
+import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
 import 'package:pecunia/widgets/staggered_fade_in.dart';
 import 'package:pecunia/widgets/transaction_item.dart';
 
@@ -80,9 +83,46 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     }
   }
 
-  Future<bool> _deleteTransaction(int id) async {
-    await ref.read(transactionNotifierProvider.notifier).deleteSQL(id);
-    return ref.read(transactionNotifierProvider).error == null;
+  Future<bool> _deleteTransaction(Transaction transaction) async {
+    await ref.read(transactionNotifierProvider.notifier).deleteSQL(transaction.id);
+    final success = ref.read(transactionNotifierProvider).error == null;
+    if (success && mounted) {
+      showTransactionUndoSnackBar(
+        context,
+        ref,
+        transaction,
+        bottomMargin: 108,
+      );
+    }
+    return success;
+  }
+
+  List<Transaction> _applyFilters(
+    List<Transaction> transactions,
+    String searchQuery,
+    TransactionType? typeFilter,
+    AppLocalizations l10n,
+  ) {
+    final query = searchQuery.trim().toLowerCase();
+    if (query.isEmpty && typeFilter == null) {
+      return transactions;
+    }
+    return transactions.where((t) {
+      if (typeFilter == TransactionType.expense && t.amount >= 0) return false;
+      if (typeFilter == TransactionType.income && t.amount <= 0) return false;
+      if (query.isEmpty) return true;
+      final categoryName = t.category?.localizedName(l10n).toLowerCase() ?? '';
+      final subcategoryName =
+          t.subcategory?.localizedName(l10n).toLowerCase() ?? '';
+      final desc = t.description.toLowerCase();
+      final amount = t.amount.toString();
+      final amountAbs = t.amount.abs().toString();
+      return categoryName.contains(query) ||
+          subcategoryName.contains(query) ||
+          desc.contains(query) ||
+          amount.contains(query) ||
+          amountAbs.contains(query);
+    }).toList();
   }
 
   List<HomeListItem> _buildHomeList(List<Transaction> transactions) {
@@ -217,13 +257,21 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     );
   }
 
-  Widget _emptyState(BuildContext context, AppLocalizations l10n) =>
-      EmptyStateView(
-        icon: Icons.receipt_long_rounded,
-        title: l10n.emptyHistoryTitle,
-        subtitle: l10n.emptyHistoryDesc,
-        accentColor: AppColors.brandAccent(context),
-      );
+  Widget _emptyState(
+    BuildContext context,
+    AppLocalizations l10n, {
+    required bool isFiltered,
+  }) => EmptyStateView(
+    icon: isFiltered ? Icons.search_off_rounded : Icons.receipt_long_rounded,
+    title: isFiltered ? l10n.emptySearchTitle : l10n.emptyHistoryTitle,
+    subtitle: isFiltered ? l10n.emptySearchDesc : l10n.emptyHistoryDesc,
+    accentColor: AppColors.brandAccent(context),
+    actionLabel: isFiltered ? null : l10n.settingTranTitleNew,
+    actionIcon: isFiltered ? null : Icons.add_rounded,
+    onAction: isFiltered
+        ? null
+        : () => SettingTransaction.setting(context, TransactionType.expense),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -252,16 +300,30 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
       transactionNotifierProvider.select((s) => s.isLoading),
     );
 
-    final transactions = periodTransactions ?? fallbackTransactions;
+    final searchQuery = ref.watch(
+      homeNotifierProvider.select((s) => s.searchQuery),
+    );
+    final typeFilter = ref.watch(
+      homeNotifierProvider.select((s) => s.typeFilter),
+    );
+    final rawTransactions = periodTransactions ?? fallbackTransactions;
 
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    if ((isLoading || isPeriodLoading) && transactions.isEmpty) {
+    if ((isLoading || isPeriodLoading) && rawTransactions.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
+
+    final transactions = _applyFilters(
+      rawTransactions,
+      searchQuery,
+      typeFilter,
+      l10n,
+    );
+    final isFiltered = searchQuery.trim().isNotEmpty || typeFilter != null;
 
     if (transactions.isEmpty) {
       return Padding(
@@ -269,7 +331,7 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
           top: widget.topPadding,
           bottom: widget.bottomPadding,
         ),
-        child: _emptyState(context, l10n),
+        child: _emptyState(context, l10n, isFiltered: isFiltered),
       );
     }
 
@@ -306,7 +368,7 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
               transaction: transaction,
               isRoundUp: widget.isRoundUp,
               currencySymbol: currencySymbol,
-              onDelete: () => _deleteTransaction(transaction.id),
+              onDelete: () => _deleteTransaction(transaction),
             ),
           );
         }

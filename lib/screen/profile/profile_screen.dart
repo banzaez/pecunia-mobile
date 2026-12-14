@@ -36,129 +36,138 @@ class ProfileScreen extends ConsumerWidget {
           AppSpaces.v10,
           _settingsCard(
             context,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.profileTheme,
-                    style: AppTextStyle.text12w600(
-                      color: AppColors.neutralSecondary(context),
-                    ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    16,
+                    16,
+                    appLockEnabled ? 8 : 16,
                   ),
-                  AppSpaces.v10,
-                  AppSwitch<ThemeMode>(
-                    outlinedActive: true,
-                    onChange: (value) => ref
-                        .read(settingsNotifierProvider.notifier)
-                        .setThemeMode(value),
-                    values: [
-                      AppSwitchValue(
-                        label: l10n.light,
-                        value: ThemeMode.light,
-                        icon: Icons.light_mode_outlined,
-                      ),
-                      AppSwitchValue(
-                        label: l10n.dark,
-                        value: ThemeMode.dark,
-                        icon: Icons.dark_mode_rounded,
-                      ),
-                      AppSwitchValue(
-                        label: l10n.themeSystem,
-                        value: ThemeMode.system,
-                        icon: Icons.brightness_auto_outlined,
-                      ),
-                    ],
-                    value: settings.themeMode,
-                  ),
-                  AppSpaces.v16,
-                  Text(
-                    l10n.profileMainCurrency,
-                    style: AppTextStyle.text12w600(
-                      color: AppColors.neutralSecondary(context),
-                    ),
-                  ),
-                  AppSpaces.v8,
-                  CurrencyField(
-                    semanticLabel: l10n.profileMainCurrency,
-                    onChange: (value) => ref
-                        .read(settingsNotifierProvider.notifier)
-                        .setCurrency(value),
-                    currency: settings.currency,
-                  ),
-                  AppSpaces.v12,
-                  Divider(
-                    height: 1,
-                    thickness: 0.6,
-                    color: AppColors.cardBorder(context),
-                  ),
-                  AppSpaces.v8,
-                  Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        child: Text(
-                          l10n.profileLanguage,
-                          style: AppTextStyle.text14w600(),
+                      Text(
+                        l10n.profileTheme,
+                        style: AppTextStyle.text12w600(
+                          color: AppColors.neutralSecondary(context),
                         ),
                       ),
-                      const SwitchLanguage(),
-                    ],
-                  ),
-                  AppSpaces.v8,
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.appLockEnable,
-                          style: AppTextStyle.text14w600(),
+                      AppSpaces.v10,
+                      AppSwitch<ThemeMode>(
+                        outlinedActive: true,
+                        onChange: (value) => ref
+                            .read(settingsNotifierProvider.notifier)
+                            .setThemeMode(value),
+                        values: [
+                          AppSwitchValue(
+                            label: l10n.light,
+                            value: ThemeMode.light,
+                            icon: Icons.light_mode_outlined,
+                          ),
+                          AppSwitchValue(
+                            label: l10n.dark,
+                            value: ThemeMode.dark,
+                            icon: Icons.dark_mode_rounded,
+                          ),
+                          AppSwitchValue(
+                            label: l10n.themeSystem,
+                            value: ThemeMode.system,
+                            icon: Icons.brightness_auto_outlined,
+                          ),
+                        ],
+                        value: settings.themeMode,
+                      ),
+                      AppSpaces.v16,
+                      Text(
+                        l10n.profileMainCurrency,
+                        style: AppTextStyle.text12w600(
+                          color: AppColors.neutralSecondary(context),
                         ),
                       ),
-                      Switch.adaptive(
-                        value: appLockEnabled,
-                        onChanged: (enabled) =>
-                            _onAppLockChanged(context, ref, l10n, enabled),
-                      ),
-                    ],
-                  ),
-                  if (appLockEnabled) ...[
-                    if (appLock.biometricAvailable) ...[
                       AppSpaces.v8,
-                      _divider(context),
+                      CurrencyField(
+                        semanticLabel: l10n.profileMainCurrency,
+                        onChange: (value) => ref
+                            .read(settingsNotifierProvider.notifier)
+                            .setCurrency(value),
+                        currency: settings.currency,
+                      ),
+                      AppSpaces.v12,
+                      Divider(
+                        height: 1,
+                        thickness: 0.6,
+                        color: AppColors.cardBorder(context),
+                      ),
                       AppSpaces.v8,
                       Row(
                         children: [
                           Expanded(
                             child: Text(
-                              l10n.appLockBiometricEnable,
+                              l10n.profileLanguage,
+                              style: AppTextStyle.text14w600(),
+                            ),
+                          ),
+                          const SwitchLanguage(),
+                        ],
+                      ),
+                      AppSpaces.v8,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.appLockEnable,
                               style: AppTextStyle.text14w600(),
                             ),
                           ),
                           Switch.adaptive(
-                            value: appLock.biometricEnabled,
-                            onChanged: (value) => ref
-                                .read(appLockNotifierProvider.notifier)
-                                .setBiometricEnabled(
-                                  value,
-                                  verifyReason: value
-                                      ? l10n.appLockBiometricReason
-                                      : null,
-                                ),
+                            value: appLockEnabled,
+                            onChanged: (enabled) =>
+                                _onAppLockChanged(context, ref, l10n, enabled),
                           ),
                         ],
                       ),
+                      if (appLockEnabled && appLock.biometricAvailable) ...[
+                        AppSpaces.v8,
+                        _divider(context),
+                        AppSpaces.v8,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                l10n.appLockBiometricEnable,
+                                style: AppTextStyle.text14w600(),
+                              ),
+                            ),
+                            Switch.adaptive(
+                              value: appLock.biometricEnabled,
+                              onChanged: (value) => ref
+                                  .read(appLockNotifierProvider.notifier)
+                                  .setBiometricEnabled(
+                                    value,
+                                    verifyReason: value
+                                        ? l10n.appLockBiometricReason
+                                        : null,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
-                    AppSpaces.v8,
-                    _divider(context),
-                    _navTile(
-                      context,
-                      icon: Icons.lock_reset_rounded,
-                      title: l10n.appLockChangePin,
-                      onTap: () => _onChangePin(context, ref, l10n),
-                    ),
-                  ],
+                  ),
+                ),
+                if (appLockEnabled) ...[
+                  _divider(context),
+                  _navTile(
+                    context,
+                    icon: Icons.lock_reset_rounded,
+                    title: l10n.appLockChangePin,
+                    onTap: () => _onChangePin(context, ref, l10n),
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
           AppSpaces.v24,

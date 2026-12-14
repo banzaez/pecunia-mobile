@@ -14,12 +14,14 @@ class TotalHeader extends StatelessWidget {
     required this.isRoundUp,
     this.showBalance = true,
     this.currencySymbol,
+    this.balanceHistory = const [],
   });
 
   final AnalyticsTotal total;
   final bool isRoundUp;
   final bool showBalance;
   final String? currencySymbol;
+  final List<double> balanceHistory;
 
   String _formatAmount(double value, {bool symbolPrefix = true}) {
     final formatted = value.formatSumCustom(roundUp: isRoundUp);
@@ -50,6 +52,7 @@ class TotalHeader extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final secondary = AppColors.neutralSecondary(context);
     final accent = AppColors.brandAccent(context);
+    final negativeAccent = AppColors.expenseAccent(context);
     final primaryText = isDark ? Colors.white : const Color(0xFF0F172A);
 
     final bgGradient = isDark
@@ -110,7 +113,9 @@ class TotalHeader extends StatelessWidget {
                 Positioned.fill(
                   child: CustomPaint(
                     painter: _SparklineWavePainter(
+                      points: showBalance ? balanceHistory : const [],
                       accentColor: accent,
+                      negativeColor: negativeAccent,
                       isDark: isDark,
                     ),
                   ),
@@ -268,41 +273,81 @@ class TotalHeader extends StatelessWidget {
 
 class _SparklineWavePainter extends CustomPainter {
   const _SparklineWavePainter({
+    required this.points,
     required this.accentColor,
+    required this.negativeColor,
     required this.isDark,
   });
 
+  final List<double> points;
   final Color accentColor;
+  final Color negativeColor;
   final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
+    if (w <= 0 || h <= 0) return;
 
-    // Soft emerald radial glow in top-right behind the peak
+    if (points.length < 2) {
+      _paintFallbackWave(canvas, w, h);
+      return;
+    }
+
+    final isNegative = points.last < points.first - 1e-6;
+    final lineColor = isNegative ? negativeColor : accentColor;
+
+    var minVal = points.first;
+    var maxVal = points.first;
+    for (final v in points) {
+      if (v < minVal) minVal = v;
+      if (v > maxVal) maxVal = v;
+    }
+    final span = maxVal - minVal;
+
+    const startX = 0.0;
+    final endX = w - 8.0;
+    final topY = h * 0.16;
+    final bottomY = h * 0.84;
+    final flatY = h * 0.62;
+
+    final offsets = List<Offset>.generate(points.length, (i) {
+      final t = i / (points.length - 1);
+      final x = startX + t * (endX - startX);
+      final y = span < 1e-6
+          ? flatY
+          : bottomY - ((points[i] - minVal) / span) * (bottomY - topY);
+      return Offset(x, y);
+    });
+
+    final path = Path()..moveTo(offsets.first.dx, offsets.first.dy);
+    for (var i = 0; i < offsets.length - 1; i++) {
+      final p0 = offsets[i];
+      final p1 = offsets[i + 1];
+      final midX = (p0.dx + p1.dx) / 2;
+      path.cubicTo(midX, p0.dy, midX, p1.dy, p1.dx, p1.dy);
+    }
+
+    final last = offsets.last;
+    final glowCenter = Alignment(
+      (last.dx / w) * 2 - 1,
+      (last.dy / h) * 2 - 1,
+    );
     final glowPaint = Paint()
       ..shader = RadialGradient(
-        center: const Alignment(0.65, -0.7),
-        radius: 0.9,
+        center: glowCenter,
+        radius: 0.85,
         colors: [
-          accentColor.withValues(alpha: isDark ? 0.28 : 0.14),
-          accentColor.withValues(alpha: 0.0),
+          lineColor.withValues(alpha: isDark ? 0.24 : 0.12),
+          lineColor.withValues(alpha: 0.0),
         ],
       ).createShader(Rect.fromLTWH(0, 0, w, h));
     canvas.drawRect(Rect.fromLTWH(0, 0, w, h), glowPaint);
 
-    // Smooth rising wave curve across the top-right half (matching image_2.png)
-    final path = Path()
-      ..moveTo(w * 0.25, h * 0.85)
-      ..cubicTo(w * 0.42, h * 0.62, w * 0.48, h * 0.28, w * 0.58, h * 0.34)
-      ..cubicTo(w * 0.68, h * 0.40, w * 0.76, h * 0.06, w * 0.84, h * 0.08)
-      ..cubicTo(w * 0.92, h * 0.10, w * 0.96, h * 0.26, w, h * 0.30);
-
-    // Gradient fill beneath the wave
     final fillPath = Path.from(path)
-      ..lineTo(w, h)
-      ..lineTo(w * 0.25, h)
+      ..lineTo(last.dx, h)
+      ..lineTo(offsets.first.dx, h)
       ..close();
 
     final fillPaint = Paint()
@@ -310,29 +355,79 @@ class _SparklineWavePainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          accentColor.withValues(alpha: isDark ? 0.22 : 0.12),
-          accentColor.withValues(alpha: 0.0),
+          lineColor.withValues(alpha: isDark ? 0.20 : 0.11),
+          lineColor.withValues(alpha: 0.0),
         ],
       ).createShader(Rect.fromLTWH(0, 0, w, h));
     canvas.drawPath(fillPath, fillPaint);
 
-    // Glowing stroke line
     final strokePaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8
+      ..strokeWidth = 1.9
       ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..shader = LinearGradient(
+        colors: [
+          lineColor.withValues(alpha: isDark ? 0.08 : 0.05),
+          lineColor.withValues(alpha: isDark ? 0.55 : 0.38),
+          lineColor.withValues(alpha: isDark ? 0.85 : 0.65),
+        ],
+        stops: const [0.0, 0.35, 1.0],
+      ).createShader(Rect.fromLTWH(startX, 0, endX - startX, h));
+    canvas.drawPath(path, strokePaint);
+
+    // Subtle glowing dot at the period end balance
+    canvas.drawCircle(
+      last,
+      5.0,
+      Paint()..color = lineColor.withValues(alpha: isDark ? 0.28 : 0.20),
+    );
+    canvas.drawCircle(
+      last,
+      2.3,
+      Paint()..color = lineColor.withValues(alpha: isDark ? 0.95 : 0.85),
+    );
+  }
+
+  void _paintFallbackWave(Canvas canvas, double w, double h) {
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(0.65, -0.7),
+        radius: 0.9,
+        colors: [
+          accentColor.withValues(alpha: isDark ? 0.20 : 0.10),
+          accentColor.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), glowPaint);
+
+    final y = h * 0.62;
+    final path = Path()
+      ..moveTo(0, y)
+      ..lineTo(w, y);
+    final strokePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
       ..shader = LinearGradient(
         colors: [
           accentColor.withValues(alpha: 0.0),
-          accentColor.withValues(alpha: isDark ? 0.85 : 0.6),
-          accentColor.withValues(alpha: isDark ? 0.5 : 0.35),
+          accentColor.withValues(alpha: isDark ? 0.35 : 0.22),
         ],
-        stops: const [0.0, 0.65, 1.0],
-      ).createShader(Rect.fromLTWH(w * 0.25, 0, w * 0.75, h));
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
     canvas.drawPath(path, strokePaint);
   }
 
   @override
-  bool shouldRepaint(covariant _SparklineWavePainter oldDelegate) =>
-      oldDelegate.accentColor != accentColor || oldDelegate.isDark != isDark;
+  bool shouldRepaint(covariant _SparklineWavePainter oldDelegate) {
+    if (oldDelegate.accentColor != accentColor ||
+        oldDelegate.negativeColor != negativeColor ||
+        oldDelegate.isDark != isDark ||
+        oldDelegate.points.length != points.length) {
+      return true;
+    }
+    for (var i = 0; i < points.length; i++) {
+      if (oldDelegate.points[i] != points[i]) return true;
+    }
+    return false;
+  }
 }

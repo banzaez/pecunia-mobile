@@ -10,7 +10,10 @@ import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart'
 import 'package:pecunia/screen/transaction_form/widgets/hero_amount_field.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/amount_expression_parser.dart';
+import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
+import 'package:pecunia/util/category_icon_helper.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/sheet_save.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
@@ -18,7 +21,6 @@ import 'package:pecunia/widgets/app_bottom_sheet/app_bottom_sheet_layout.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/setting_transaction/category_grid_picker.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction_controller.dart';
-import 'package:pecunia/widgets/transfer/transfer_sheet.dart';
 
 /// Shows the redesigned New/Edit Transaction form as a modal bottom sheet.
 Future<bool?> showTransactionFormSheet(
@@ -189,7 +191,6 @@ class _TransactionFormContentState
     final activeWallet =
         wallets.where((w) => w.id == targetWalletId).firstOrNull;
     final currencySymbol = activeWallet?.currency?.symbol;
-    final hasMultipleWallets = wallets.length > 1;
     final systemBottom = MediaQuery.paddingOf(context).bottom;
 
     return ListenableBuilder(
@@ -275,8 +276,18 @@ class _TransactionFormContentState
                         value: _ctrl.type,
                         expenseLabel: l10n.settingTranExpenses,
                         incomeLabel: l10n.settingTranIncome,
-                        onChanged: (value) => _ctrl.type = value,
+                        onChanged: (value) {
+                          AppHaptics.selection();
+                          _ctrl.type = value;
+                        },
                       ),
+                      if (!isEditing)
+                        _buildRecentPresets(
+                          context,
+                          l10n,
+                          currencySymbol,
+                          accent,
+                        ),
                       AppSpaces.v14,
                       // Hero Amount Field
                       HeroAmountField(
@@ -298,16 +309,6 @@ class _TransactionFormContentState
                         onSubcategoryChanged: (value) =>
                             _ctrl.subcategory = value,
                         errorText: _ctrl.errorCategory,
-                        onTransferTap: !isEditing && hasMultipleWallets
-                            ? () {
-                                final navContext = Navigator.of(context).context;
-                                _close();
-                                appBottomSheet(
-                                  navContext,
-                                  const TransferSheet(),
-                                );
-                              }
-                            : null,
                       ),
                       AppSpaces.v14,
                       // Split Date & Time pills
@@ -434,6 +435,7 @@ class _TransactionFormContentState
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
+    AppHaptics.light();
 
     await saveSheetAndPop(
       context: context,
@@ -451,6 +453,95 @@ class _TransactionFormContentState
       },
       hasError: () => ref.read(transactionNotifierProvider).error != null,
       popResult: true,
+    );
+  }
+
+  Widget _buildRecentPresets(
+    BuildContext context,
+    AppLocalizations l10n,
+    String? currencySymbol,
+    Color accent,
+  ) {
+    final recent = ref.watch(
+      transactionNotifierProvider.select((s) => s.transactions),
+    );
+    final seen = <String>{};
+    final presets = <Transaction>[];
+    for (final tx in recent) {
+      if (tx.type != _ctrl.type || tx.category == null) continue;
+      final key =
+          '${tx.category?.id}_${tx.subcategory?.id}_${tx.amount.abs().toStringAsFixed(2)}_${tx.description}';
+      if (seen.add(key)) {
+        presets.add(tx);
+        if (presets.length >= 4) break;
+      }
+    }
+    if (presets.isEmpty) return const SizedBox.shrink();
+
+    final surface = AppColors.surfaceElevated(context);
+    final border = AppColors.cardBorder(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: SizedBox(
+        height: 36,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: presets.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          itemBuilder: (context, index) {
+            final preset = presets[index];
+            final catName = preset.category?.localizedName(l10n) ?? '';
+            final labelText = preset.description.isNotEmpty
+                ? preset.description
+                : catName;
+            final amountText = AmountExpressionParser.formatResult(
+              preset.amount.abs(),
+            );
+            final sym = currencySymbol ?? '';
+            final fullAmount = sym.isEmpty ? amountText : '$amountText $sym';
+
+            return Material(
+              color: surface,
+              borderRadius: BorderRadius.circular(18),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () {
+                  AppHaptics.selection();
+                  _ctrl.amount.number = preset.amount.abs();
+                  _ctrl.category = preset.category;
+                  _ctrl.subcategory = preset.subcategory;
+                  _ctrl.description.text = preset.description;
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: border),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        CategoryIconHelper.getCategoryIcon(preset.category),
+                        size: 15,
+                        color: accent,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '$labelText · $fullAmount',
+                        style: AppTextStyle.text12w600(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -536,12 +627,17 @@ class _SegmentButton extends StatelessWidget {
         child: InkWell(
           onTap: isSelected ? null : onTap,
           child: Center(
-            child: Text(
-              label,
-              style: AppTextStyle.text14w600(
-                color: isSelected
-                    ? Colors.white
-                    : AppColors.neutralSecondary(context),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.text14w600(
+                  color: isSelected
+                      ? Colors.white
+                      : AppColors.neutralSecondary(context),
+                ),
               ),
             ),
           ),

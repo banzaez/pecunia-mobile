@@ -477,5 +477,31 @@
   "periodCustom": "Custom",
   "@periodCustom": {},
   "categoryAddShort": "Add category",
-  "@categoryAddShort": {}
+  "@categoryAddShort": {},
+  "transactionDeleted": "Transaction deleted",
+  "@transactionDeleted": {},
+  "undoAction": "Undo",
+  "@undoAction": {},
+  "analyticsVsPrevious": "{delta} vs prev",
+  "@analyticsVsPrevious": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsAllWallets": "All wallets",
+  "@analyticsAllWallets": {},
+  "budgetDialogTitle": "Monthly limit: {category}",
+  "@budgetDialogTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetMonthlyLimit": "Monthly limit",
+  "@budgetMonthlyLimit": {},
+  "budgetClear": "Remove",
+  "@budgetClear": {}
 }
