@@ -1,18 +1,30 @@
-import 'package:pecunia/data/sql/sql_migrations.dart';
+import 'dart:io' as io;
+
+import 'package:pecunia/data/sql/database_key_store.dart';
 import 'package:pecunia/data/sql/sql_analytics.dart';
+import 'package:pecunia/data/sql/sql_migrations.dart';
+import 'package:pecunia/data/sql/sql_open.dart';
 import 'package:pecunia/data/sql/sql_table_categories.dart';
 import 'package:pecunia/data/sql/sql_table_transactions.dart';
 import 'package:pecunia/data/sql/sql_table_wallets.dart';
 import 'package:pecunia/models/finance_categories.dart';
-import 'dart:io' as io;
-import 'package:sqflite/sqflite.dart' as sql;
+import 'package:pecunia/util/sqlite_file.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
 
 class SQLProvider {
-  SQLProvider({String? databasePath}) : _customDatabasePath = databasePath;
+  SQLProvider({
+    String? databasePath,
+    this.encrypt = true,
+    DatabaseKeyStore? keyStore,
+  }) : _customDatabasePath = databasePath,
+       _keyStore = keyStore ?? DatabaseKeyStore();
 
   final String? _customDatabasePath;
-  late sql.Database _database;
-  sql.Database get database => _database;
+  final bool encrypt;
+  final DatabaseKeyStore _keyStore;
+
+  sql.Database? _database;
+  sql.Database get database => _database!;
 
   late SQLAnalytics analytics;
   late SQLTableCategories categories;
@@ -22,8 +34,11 @@ class SQLProvider {
   late String _databasePath;
   String get databasePath => _databasePath;
 
-  final String _filename = "pecunia.db";
+  final String _filename = 'pecunia.db';
   String get filename => _filename;
+
+  String? _passphrase;
+  String? get passphrase => _passphrase;
 
   bool isLoading = false;
 
@@ -37,8 +52,16 @@ class SQLProvider {
       _databasePath = '$dir/$filename';
     }
 
-    final db = await sql.openDatabase(
+    if (encrypt) {
+      _passphrase = await _keyStore.getOrCreateKey();
+      await _migratePlaintextIfNeeded(_databasePath, _passphrase!);
+    } else {
+      _passphrase = null;
+    }
+
+    final db = await openPecuniaDatabase(
       _databasePath,
+      password: _passphrase,
       version: SqlMigrations.currentVersion,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
@@ -49,10 +72,10 @@ class SQLProvider {
     );
 
     _database = db;
-    analytics = SQLAnalytics(_database);
-    categories = SQLTableCategories(_database);
-    transactions = SQLTableTransactions(_database);
-    wallets = SQLTableWallets(_database);
+    analytics = SQLAnalytics(_database!);
+    categories = SQLTableCategories(_database!);
+    transactions = SQLTableTransactions(_database!);
+    wallets = SQLTableWallets(_database!);
 
     FinanceCategories.setCustomCategories(
       await categories.selectAll(includeArchived: true),
@@ -64,23 +87,112 @@ class SQLProvider {
     isLoading = false;
   }
 
-  Future<void> close() async {
-    await _database.close();
+  /// Migrates an existing unencrypted SQLite file to SQLCipher in place.
+  ///
+  /// Safe for upgrades: if the file is already encrypted (no clear SQLite
+  /// header) or missing, this is a no-op. On failure the original plaintext
+  /// file is restored from a `.pre_encrypt` backup.
+  Future<void> _migratePlaintextIfNeeded(String path, String password) async {
+    final file = io.File(path);
+    if (!await file.exists()) return;
+    if (!await isSqliteFile(file)) return;
+
+    final encryptedPath = '$path.enc_tmp';
+    final backupPath = '$path.pre_encrypt';
+    final encryptedFile = io.File(encryptedPath);
+    if (await encryptedFile.exists()) {
+      await encryptedFile.delete();
+    }
+
+    sql.Database? plain;
+    try {
+      plain = await openPecuniaDatabase(path, password: '');
+      await plain.rawQuery('PRAGMA wal_checkpoint(FULL)');
+
+      final escapedPath = encryptedPath.replaceAll("'", "''");
+      final escapedKey = password.replaceAll("'", "''");
+      await plain.execute(
+        "ATTACH DATABASE '$escapedPath' AS encrypted KEY '$escapedKey'",
+      );
+      await plain.rawQuery("SELECT sqlcipher_export('encrypted')");
+      await plain.execute('DETACH DATABASE encrypted');
+      await plain.close();
+      plain = null;
+
+      final verify = await sql.openDatabase(encryptedPath, password: password);
+      await verify.rawQuery('PRAGMA integrity_check');
+      await verify.close();
+
+      await _deleteWalSidecars(path);
+      if (await io.File(backupPath).exists()) {
+        await io.File(backupPath).delete();
+      }
+      await file.rename(backupPath);
+      await encryptedFile.rename(path);
+
+      final opened = await sql.openDatabase(path, password: password);
+      await opened.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' LIMIT 1",
+      );
+      await opened.close();
+
+      await io.File(backupPath).delete();
+      await _deleteWalSidecars(backupPath);
+    } catch (e, st) {
+      try {
+        await plain?.close();
+      } catch (_) {}
+      if (await encryptedFile.exists()) {
+        await encryptedFile.delete();
+      }
+      final backup = io.File(backupPath);
+      if (await backup.exists() && !await file.exists()) {
+        await backup.rename(path);
+      }
+      Error.throwWithStackTrace(e, st);
+    }
   }
 
+  Future<void> _deleteWalSidecars(String dbPath) async {
+    for (final suffix in const ['-wal', '-shm']) {
+      final sidecar = io.File('$dbPath$suffix');
+      if (await sidecar.exists()) {
+        await sidecar.delete();
+      }
+    }
+  }
+
+  Future<void> close() async {
+    final db = _database;
+    if (db == null) return;
+    await db.close();
+    _database = null;
+  }
+
+  /// Creates a portable plaintext SQLite snapshot for backup packaging.
   Future<String> createBackupSnapshot() async {
     final tempDir = await io.Directory.systemTemp.createTemp('pecunia_backup');
     final backupPath = '${tempDir.path}/backup_export.db';
     final escapedPath = backupPath.replaceAll("'", "''");
-    await _database.execute("VACUUM INTO '$escapedPath'");
+    final db = database;
+
+    if (encrypt && _passphrase != null) {
+      await db.execute(
+        "ATTACH DATABASE '$escapedPath' AS plain_backup KEY ''",
+      );
+      await db.rawQuery("SELECT sqlcipher_export('plain_backup')");
+      await db.execute('DETACH DATABASE plain_backup');
+    } else {
+      await db.execute("VACUUM INTO '$escapedPath'");
+    }
     return backupPath;
   }
 
-  /// Проверяет целостность файла бэкапа и наличие обязательных таблиц.
+  /// Validates integrity and required tables of a backup SQLite file.
   static Future<bool> validateBackupDatabase(String path) async {
     sql.Database? db;
     try {
-      db = await sql.openReadOnlyDatabase(path);
+      db = await openPecuniaReadOnlyDatabase(path, password: null);
       final integrity = await db.rawQuery('PRAGMA integrity_check');
       final integrityOk =
           integrity.isNotEmpty && integrity.first.values.first == 'ok';

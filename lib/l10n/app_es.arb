@@ -234,5 +234,16 @@
   "periodThisMonth": "Este mes",
   "periodLastMonth": "Mes pasado",
   "periodCustom": "Personalizado",
-  "categoryAddShort": "Añadir"
+  "categoryAddShort": "Añadir",
+  "appLockTitle": "App bloqueada",
+  "appLockSubtitle": "Desbloquea para abrir tus finanzas",
+  "appLockPinLabel": "PIN",
+  "appLockPinError": "PIN incorrecto",
+  "appLockUnlock": "Desbloquear",
+  "appLockUseBiometric": "Usar biometría",
+  "appLockBiometricReason": "Desbloquear Pecunia",
+  "appLockEnable": "bloqueo de app",
+  "appLockSetPinTitle": "Definir PIN",
+  "appLockSetPinContent": "Elige un PIN de al menos 4 dígitos",
+  "appLockSavePin": "Guardar PIN"
 }

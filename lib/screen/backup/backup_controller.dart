@@ -1,12 +1,14 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
 import 'package:pecunia/providers/category_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/util/backup_crypto.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/sqlite_file.dart';
 
@@ -17,10 +19,6 @@ enum BackupSnackType {
   cancelled,
   error,
 }
-
-// ---------------------------------------------------------------------------
-// State
-// ---------------------------------------------------------------------------
 
 class BackupState {
   final String filename;
@@ -53,11 +51,9 @@ class BackupState {
   );
 }
 
-// ---------------------------------------------------------------------------
-// BackupNotifier
-// ---------------------------------------------------------------------------
-
 class BackupNotifier extends Notifier<BackupState> {
+  final BackupCrypto _crypto = BackupCrypto();
+
   @override
   BackupState build() {
     final sqlProvider = ref.read(sqlProviderProvider);
@@ -67,7 +63,9 @@ class BackupNotifier extends Notifier<BackupState> {
         final sizeKb = await file.exists() ? (await file.length()) ~/ 1024 : 0;
         if (!ref.mounted) return;
         state = state.copyWith(filename: sqlProvider.filename, sizeKb: sizeKb);
-      } catch (_) {}
+      } catch (e, st) {
+        debugPrint('Backup size refresh failed: $e\n$st');
+      }
     });
     return const BackupState();
   }
@@ -78,7 +76,9 @@ class BackupNotifier extends Notifier<BackupState> {
       final sizeKb = await file.exists() ? (await file.length()) ~/ 1024 : 0;
       if (!ref.mounted) return;
       state = state.copyWith(sizeKb: sizeKb);
-    } catch (_) {}
+    } catch (e, st) {
+      debugPrint('Backup size refresh failed: $e\n$st');
+    }
   }
 
   Future<void> _refreshAll() async {
@@ -92,8 +92,6 @@ class BackupNotifier extends Notifier<BackupState> {
     }
   }
 
-  // -----------BACKUP---------------------------------------------------------------------------
-
   Future<void> archiving() async {
     state = state.copyWith(isLoading: true, clearSnack: true);
     File? backupFile;
@@ -101,10 +99,18 @@ class BackupNotifier extends Notifier<BackupState> {
       final sqlProvider = ref.read(sqlProviderProvider);
       final backupPath = await sqlProvider.createBackupSnapshot();
       backupFile = File(backupPath);
+      final plainBytes = await backupFile.readAsBytes();
+
+      final passphrase = sqlProvider.passphrase;
+      final outBytes = passphrase == null
+          ? plainBytes
+          : await _crypto.encrypt(plainBytes, passphrase: passphrase);
+      final extension = passphrase == null ? 'db' : 'pecunia';
 
       final savedPath = await FilePicker.saveFile(
-        fileName: "pecunia_backup_${DateTime.now().toFormat("yyyyMMdd")}.db",
-        bytes: await backupFile.readAsBytes(),
+        fileName:
+            'pecunia_backup_${DateTime.now().toFormat("yyyyMMdd")}.$extension',
+        bytes: outBytes,
       );
 
       if (!ref.mounted) return;
@@ -122,7 +128,8 @@ class BackupNotifier extends Notifier<BackupState> {
         snackType: BackupSnackType.saved,
         isError: false,
       );
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('Backup archiving failed: $e\n$st');
       if (!ref.mounted) return;
       state = state.copyWith(
         isLoading: false,
@@ -161,67 +168,110 @@ class BackupNotifier extends Notifier<BackupState> {
   }
 
   Future<bool> restoreFromPath(String path) async {
-    final backupFile = File(path);
+    final sourceFile = File(path);
+    Directory? tempDir;
+    var sqlitePath = path;
 
-    if (!await isSqliteFile(backupFile) ||
-        !await SQLProvider.validateBackupDatabase(path)) {
+    try {
+      final raw = await sourceFile.readAsBytes();
+      if (_crypto.isEncryptedBackup(raw)) {
+        final passphrase = ref.read(sqlProviderProvider).passphrase;
+        if (passphrase == null) {
+          state = state.copyWith(
+            snackType: BackupSnackType.formatError,
+            isError: true,
+          );
+          return false;
+        }
+        final plain = await _crypto.decrypt(raw, passphrase: passphrase);
+        tempDir = await Directory.systemTemp.createTemp('pecunia_restore_');
+        sqlitePath = '${tempDir.path}/restore.db';
+        await File(sqlitePath).writeAsBytes(plain, flush: true);
+      } else if (!await isSqliteFile(sourceFile)) {
+        state = state.copyWith(
+          snackType: BackupSnackType.formatError,
+          isError: true,
+        );
+        return false;
+      }
+
+      if (!await SQLProvider.validateBackupDatabase(sqlitePath)) {
+        state = state.copyWith(
+          snackType: BackupSnackType.formatError,
+          isError: true,
+        );
+        return false;
+      }
+
+      state = state.copyWith(isLoading: true, clearSnack: true);
+      final sqlProvider = ref.read(sqlProviderProvider);
+      final dbPath = sqlProvider.databasePath;
+      final rollbackFile = File('$dbPath.rollback');
+
+      try {
+        await sqlProvider.close();
+        await _deleteWalSidecars(dbPath);
+
+        final currentDb = File(dbPath);
+        if (await currentDb.exists()) {
+          await currentDb.copy(rollbackFile.path);
+        }
+
+        await File(sqlitePath).copy(dbPath);
+        await sqlProvider.init();
+        await _refreshAll();
+        await _refreshSize();
+        if (!ref.mounted) return true;
+        state = state.copyWith(
+          isLoading: false,
+          snackType: BackupSnackType.restored,
+          isError: false,
+        );
+        return true;
+      } catch (e, st) {
+        debugPrint('Backup restore failed: $e\n$st');
+        if (await rollbackFile.exists()) {
+          try {
+            await _deleteWalSidecars(dbPath);
+            await rollbackFile.copy(dbPath);
+          } catch (rollbackError, rollbackSt) {
+            debugPrint('Backup rollback failed: $rollbackError\n$rollbackSt');
+          }
+        }
+        try {
+          await sqlProvider.init();
+          if (ref.mounted) {
+            await _refreshAll();
+          }
+        } catch (reinitError, reinitSt) {
+          debugPrint('Backup re-init failed: $reinitError\n$reinitSt');
+        }
+        if (!ref.mounted) return false;
+        state = state.copyWith(
+          isLoading: false,
+          snackType: BackupSnackType.error,
+          isError: true,
+        );
+        return false;
+      } finally {
+        if (await rollbackFile.exists()) {
+          try {
+            await rollbackFile.delete();
+          } catch (cleanupError, cleanupSt) {
+            debugPrint('Rollback cleanup failed: $cleanupError\n$cleanupSt');
+          }
+        }
+      }
+    } catch (e, st) {
+      debugPrint('Backup restore prepare failed: $e\n$st');
       state = state.copyWith(
         snackType: BackupSnackType.formatError,
         isError: true,
       );
       return false;
-    }
-
-    state = state.copyWith(isLoading: true, clearSnack: true);
-    final sqlProvider = ref.read(sqlProviderProvider);
-    final dbPath = sqlProvider.databasePath;
-    final rollbackFile = File('$dbPath.rollback');
-
-    try {
-      await sqlProvider.close();
-      await _deleteWalSidecars(dbPath);
-
-      final currentDb = File(dbPath);
-      if (await currentDb.exists()) {
-        await currentDb.copy(rollbackFile.path);
-      }
-
-      await backupFile.copy(dbPath);
-      await sqlProvider.init();
-      await _refreshAll();
-      await _refreshSize();
-      if (!ref.mounted) return true;
-      state = state.copyWith(
-        isLoading: false,
-        snackType: BackupSnackType.restored,
-        isError: false,
-      );
-      return true;
-    } catch (e) {
-      if (await rollbackFile.exists()) {
-        try {
-          await _deleteWalSidecars(dbPath);
-          await rollbackFile.copy(dbPath);
-        } catch (_) {}
-      }
-      try {
-        await sqlProvider.init();
-        if (ref.mounted) {
-          await _refreshAll();
-        }
-      } catch (_) {}
-      if (!ref.mounted) return false;
-      state = state.copyWith(
-        isLoading: false,
-        snackType: BackupSnackType.error,
-        isError: true,
-      );
-      return false;
     } finally {
-      if (await rollbackFile.exists()) {
-        try {
-          await rollbackFile.delete();
-        } catch (_) {}
+      if (tempDir != null && await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
       }
     }
   }

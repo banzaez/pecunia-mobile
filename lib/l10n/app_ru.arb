@@ -234,5 +234,16 @@
   "periodThisMonth": "Этот месяц",
   "periodLastMonth": "Прошлый",
   "periodCustom": "Период",
-  "categoryAddShort": "Добавить"
+  "categoryAddShort": "Добавить",
+  "appLockTitle": "Приложение заблокировано",
+  "appLockSubtitle": "Разблокируйте, чтобы открыть финансы",
+  "appLockPinLabel": "PIN",
+  "appLockPinError": "Неверный PIN",
+  "appLockUnlock": "Разблокировать",
+  "appLockUseBiometric": "Использовать биометрию",
+  "appLockBiometricReason": "Разблокировать Pecunia",
+  "appLockEnable": "блокировка приложения",
+  "appLockSetPinTitle": "Задайте PIN",
+  "appLockSetPinContent": "Выберите PIN не короче 4 цифр",
+  "appLockSavePin": "Сохранить PIN"
 }

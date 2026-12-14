@@ -22,7 +22,7 @@ void main() {
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('pecunia_backup_test_');
-    sqlProvider = SQLProvider(databasePath: '${tempDir.path}/pecunia.db');
+    sqlProvider = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
     await sqlProvider.init();
     container = ProviderContainer(
       overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
@@ -39,7 +39,7 @@ void main() {
 
   test('validateBackupDatabase rejects db with newer user_version', () async {
     final futureDbPath = '${tempDir.path}/future.db';
-    final futureProvider = SQLProvider(databasePath: futureDbPath);
+    final futureProvider = SQLProvider(encrypt: false, databasePath: futureDbPath);
     await futureProvider.init();
     await futureProvider.database.execute(
       'PRAGMA user_version = ${SqlMigrations.currentVersion + 1}',
@@ -52,7 +52,7 @@ void main() {
 
   test('validateBackupDatabase rejects db with empty wallets table', () async {
     final emptyWalletsDbPath = '${tempDir.path}/empty_wallets.db';
-    final emptyProvider = SQLProvider(databasePath: emptyWalletsDbPath);
+    final emptyProvider = SQLProvider(encrypt: false, databasePath: emptyWalletsDbPath);
     await emptyProvider.init();
     await emptyProvider.database.execute('DELETE FROM wallets');
     await emptyProvider.close();

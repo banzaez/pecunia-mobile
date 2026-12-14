@@ -1,20 +1,21 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
+import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/providers/app_lock_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/router/app_router.dart';
+import 'package:pecunia/screen/lock/app_lock_screen.dart';
 import 'package:pecunia/screen/startup/startup_error_screen.dart';
-import 'package:pecunia/styles/app_themes.dart';
 import 'package:pecunia/styles/app_system_ui.dart';
+import 'package:pecunia/styles/app_themes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import 'package:intl/intl.dart';
 
 Future<void> startApp() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -90,7 +91,13 @@ class MyApp extends ConsumerWidget {
       theme: AppThemes.theme,
       darkTheme: AppThemes.darkTheme,
       themeMode: themeMode,
-      builder: AppSystemUi.wrap,
+      builder: (context, child) {
+        final locked = ref.watch(
+          appLockNotifierProvider.select((s) => s.enabled && !s.unlocked),
+        );
+        final content = locked ? const AppLockScreen() : child;
+        return AppSystemUi.wrap(context, content);
+      },
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

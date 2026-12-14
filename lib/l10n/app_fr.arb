@@ -234,5 +234,16 @@
   "periodThisMonth": "Ce mois",
   "periodLastMonth": "Mois dernier",
   "periodCustom": "Perso",
-  "categoryAddShort": "Ajouter"
+  "categoryAddShort": "Ajouter",
+  "appLockTitle": "Application verrouillée",
+  "appLockSubtitle": "Déverrouillez pour ouvrir vos finances",
+  "appLockPinLabel": "PIN",
+  "appLockPinError": "PIN incorrect",
+  "appLockUnlock": "Déverrouiller",
+  "appLockUseBiometric": "Utiliser la biométrie",
+  "appLockBiometricReason": "Déverrouiller Pecunia",
+  "appLockEnable": "verrouillage de l'app",
+  "appLockSetPinTitle": "Définir le PIN",
+  "appLockSetPinContent": "Choisissez un PIN d'au moins 4 chiffres",
+  "appLockSavePin": "Enregistrer le PIN"
 }

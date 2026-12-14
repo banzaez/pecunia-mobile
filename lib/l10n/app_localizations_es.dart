@@ -436,6 +436,46 @@ class AppLocalizationsEs extends AppLocalizations {
       'El archivo seleccionado no está en formato \"db\"';
 
   @override
+  String get backupRestoreConfirmTitle => '¿Restaurar datos?';
+
+  @override
+  String get backupRestoreConfirmContent =>
+      'Los datos actuales serán reemplazados por la copia de seguridad seleccionada. Esta acción no se puede deshacer.';
+
+  @override
+  String get appLockTitle => 'App bloqueada';
+
+  @override
+  String get appLockSubtitle => 'Desbloquea para abrir tus finanzas';
+
+  @override
+  String get appLockPinLabel => 'PIN';
+
+  @override
+  String get appLockPinError => 'PIN incorrecto';
+
+  @override
+  String get appLockUnlock => 'Desbloquear';
+
+  @override
+  String get appLockUseBiometric => 'Usar biometría';
+
+  @override
+  String get appLockBiometricReason => 'Desbloquear Pecunia';
+
+  @override
+  String get appLockEnable => 'bloqueo de app';
+
+  @override
+  String get appLockSetPinTitle => 'Definir PIN';
+
+  @override
+  String get appLockSetPinContent => 'Elige un PIN de al menos 4 dígitos';
+
+  @override
+  String get appLockSavePin => 'Guardar PIN';
+
+  @override
   String get labelSubcategory => 'subcategoría';
 
   @override
@@ -618,13 +658,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get backupDescription =>
       'Guarda una copia de seguridad de la base de datos o restaura datos desde un archivo .db.';
-
-  @override
-  String get backupRestoreConfirmTitle => '¿Restaurar datos?';
-
-  @override
-  String get backupRestoreConfirmContent =>
-      'Los datos actuales serán reemplazados por la copia de seguridad seleccionada. Esta acción no se puede deshacer.';
 
   @override
   String get backupRestoreConfirmAction => 'Restaurar';

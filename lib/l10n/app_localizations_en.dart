@@ -432,7 +432,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupCancelled => 'Backup save cancelled';
 
   @override
-  String get backupErrorMsg => 'The selected file is not in \"db\" format';
+  String get backupErrorMsg =>
+      'The selected file is not a valid Pecunia backup';
+
+  @override
+  String get backupRestoreConfirmTitle => 'Restore data?';
+
+  @override
+  String get backupRestoreConfirmContent =>
+      'Current data will be completely replaced by the selected backup file. This action cannot be undone.';
+
+  @override
+  String get appLockTitle => 'App locked';
+
+  @override
+  String get appLockSubtitle => 'Unlock to open your finances';
+
+  @override
+  String get appLockPinLabel => 'PIN';
+
+  @override
+  String get appLockPinError => 'Incorrect PIN';
+
+  @override
+  String get appLockUnlock => 'Unlock';
+
+  @override
+  String get appLockUseBiometric => 'Use biometrics';
+
+  @override
+  String get appLockBiometricReason => 'Unlock Pecunia';
+
+  @override
+  String get appLockEnable => 'app lock';
+
+  @override
+  String get appLockSetPinTitle => 'Set app lock PIN';
+
+  @override
+  String get appLockSetPinContent => 'Choose a PIN with at least 4 digits';
+
+  @override
+  String get appLockSavePin => 'Save PIN';
 
   @override
   String get labelSubcategory => 'subcategory';
@@ -616,13 +657,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupDescription =>
       'Save a copy of your database to your device or restore data from a .db file.';
-
-  @override
-  String get backupRestoreConfirmTitle => 'Restore data?';
-
-  @override
-  String get backupRestoreConfirmContent =>
-      'Current data will be completely replaced by the selected backup file. This action cannot be undone.';
 
   @override
   String get backupRestoreConfirmAction => 'Restore';

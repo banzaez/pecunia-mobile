@@ -435,6 +435,46 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backupErrorMsg => 'Выбранный файл не в формате \"db\"';
 
   @override
+  String get backupRestoreConfirmTitle => 'Восстановить данные?';
+
+  @override
+  String get backupRestoreConfirmContent =>
+      'Текущие данные будут полностью заменены выбранной резервной копией. Это действие нельзя отменить.';
+
+  @override
+  String get appLockTitle => 'Приложение заблокировано';
+
+  @override
+  String get appLockSubtitle => 'Разблокируйте, чтобы открыть финансы';
+
+  @override
+  String get appLockPinLabel => 'PIN';
+
+  @override
+  String get appLockPinError => 'Неверный PIN';
+
+  @override
+  String get appLockUnlock => 'Разблокировать';
+
+  @override
+  String get appLockUseBiometric => 'Использовать биометрию';
+
+  @override
+  String get appLockBiometricReason => 'Разблокировать Pecunia';
+
+  @override
+  String get appLockEnable => 'блокировка приложения';
+
+  @override
+  String get appLockSetPinTitle => 'Задайте PIN';
+
+  @override
+  String get appLockSetPinContent => 'Выберите PIN не короче 4 цифр';
+
+  @override
+  String get appLockSavePin => 'Сохранить PIN';
+
+  @override
   String get labelSubcategory => 'подкатегория';
 
   @override
@@ -616,13 +656,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get backupDescription =>
       'Сохраните копию базы данных на устройство или восстановите данные из файла .db.';
-
-  @override
-  String get backupRestoreConfirmTitle => 'Восстановить данные?';
-
-  @override
-  String get backupRestoreConfirmContent =>
-      'Текущие данные будут полностью заменены выбранной резервной копией. Это действие нельзя отменить.';
 
   @override
   String get backupRestoreConfirmAction => 'Восстановить';

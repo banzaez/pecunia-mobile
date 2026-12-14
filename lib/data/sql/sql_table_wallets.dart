@@ -1,5 +1,5 @@
 import 'package:pecunia/models/wallet.dart';
-import 'package:sqflite/sqflite.dart' as sql;
+import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
 
 class SQLTableWallets {
   SQLTableWallets(this._database);

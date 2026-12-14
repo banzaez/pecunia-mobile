@@ -234,5 +234,16 @@
   "periodThisMonth": "Цей місяць",
   "periodLastMonth": "Минулий",
   "periodCustom": "Період",
-  "categoryAddShort": "Додати"
+  "categoryAddShort": "Додати",
+  "appLockTitle": "Застосунок заблоковано",
+  "appLockSubtitle": "Розблокуйте, щоб відкрити фінанси",
+  "appLockPinLabel": "PIN",
+  "appLockPinError": "Невірний PIN",
+  "appLockUnlock": "Розблокувати",
+  "appLockUseBiometric": "Використати біометрію",
+  "appLockBiometricReason": "Розблокувати Pecunia",
+  "appLockEnable": "блокування застосунку",
+  "appLockSetPinTitle": "Встановіть PIN",
+  "appLockSetPinContent": "Оберіть PIN щонайменше з 4 цифр",
+  "appLockSavePin": "Зберегти PIN"
 }

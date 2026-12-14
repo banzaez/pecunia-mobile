@@ -434,6 +434,47 @@ class AppLocalizationsPl extends AppLocalizations {
   String get backupErrorMsg => 'Wybrany plik nie jest w formacie \"db\"';
 
   @override
+  String get backupRestoreConfirmTitle => 'Przywrócić dane?';
+
+  @override
+  String get backupRestoreConfirmContent =>
+      'Bieżące dane zostaną całkowicie zastąpione wybraną kopią zapasową. Tej operacji nie można cofnąć.';
+
+  @override
+  String get appLockTitle => 'Aplikacja zablokowana';
+
+  @override
+  String get appLockSubtitle => 'Odblokuj, aby otworzyć finanse';
+
+  @override
+  String get appLockPinLabel => 'PIN';
+
+  @override
+  String get appLockPinError => 'Nieprawidłowy PIN';
+
+  @override
+  String get appLockUnlock => 'Odblokuj';
+
+  @override
+  String get appLockUseBiometric => 'Użyj biometrii';
+
+  @override
+  String get appLockBiometricReason => 'Odblokuj Pecunia';
+
+  @override
+  String get appLockEnable => 'blokada aplikacji';
+
+  @override
+  String get appLockSetPinTitle => 'Ustaw PIN';
+
+  @override
+  String get appLockSetPinContent =>
+      'Wybierz PIN składający się z co najmniej 4 cyfr';
+
+  @override
+  String get appLockSavePin => 'Zapisz PIN';
+
+  @override
   String get labelSubcategory => 'podkategoria';
 
   @override
@@ -615,13 +656,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get backupDescription =>
       'Zapisz kopię zapasową bazy danych na urządzeniu lub przywróć dane z pliku .db.';
-
-  @override
-  String get backupRestoreConfirmTitle => 'Przywrócić dane?';
-
-  @override
-  String get backupRestoreConfirmContent =>
-      'Bieżące dane zostaną całkowicie zastąpione wybraną kopią zapasową. Tej operacji nie można cofnąć.';
 
   @override
   String get backupRestoreConfirmAction => 'Przywróć';

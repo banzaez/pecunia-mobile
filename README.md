@@ -1,16 +1,50 @@
-# pecunia
+# Pecunia
 
-A new Flutter project.
+Офлайн-приложение для учёта личных финансов на Flutter (Android).
 
-## Getting Started
+## Требования
 
-This project is a starting point for a Flutter application.
+- Flutter **3.50+** / Dart **3.14+**
+- Android SDK / JDK 21 (для release CI)
 
-A few resources to get you started if this is your first Flutter project:
+## Быстрый старт
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```bash
+flutter pub get
+flutter gen-l10n
+flutter analyze
+flutter test
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Структура
+
+```
+lib/
+  data/sql/     # SQLite + SQLCipher, миграции
+  models/       # Wallet, Transaction, …
+  providers/    # Riverpod
+  screen/       # Экраны
+  widgets/      # Общие виджеты
+  l10n/         # Локализации (en, ru, uk, es, fr, pl)
+```
+
+## Безопасность данных
+
+- Локальная БД шифруется SQLCipher. При обновлении со старой версии plaintext `pecunia.db` один раз мигрирует в зашифрованный вид (с откатом при ошибке).
+- Экспорт бэкапа: зашифрованный контейнер `.pecunia` (на устройстве с тем же ключом) либо обычный `.db` в тестах. Старые plaintext `.db` бэкапы по-прежнему восстанавливаются.
+- Восстановление бэкапа требует подтверждения и заменяет текущие данные.
+- Опциональная блокировка приложения (PIN / биометрия).
+- Android `allowBackup=false`.
+
+## Версия
+
+- `versionName` / display: `pubspec.yaml` → `version: X.Y.Z+build`
+- `AppConstants.appVersion` должен совпадать с `X.Y.Z` (проверяет `sh_flutter_build_aab.sh`)
+- Профиль показывает версию через `package_info_plus`
+
+## Релиз Android
+
+См. [docs/RELEASE_ANDROID.md](docs/RELEASE_ANDROID.md).
+
+Релиз запускается **вручную** (`workflow_dispatch`). Для трека `production` нужен GitHub Environment `play-production`.

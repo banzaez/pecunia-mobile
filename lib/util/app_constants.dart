@@ -3,5 +3,5 @@ class AppConstants {
 
   static const supportEmail = "banzaez@gmail.com";
   static const appName = "pecunia";
-  static const appVersion = "2.1.1";
+  static const appVersion = "2.2.0";
 }

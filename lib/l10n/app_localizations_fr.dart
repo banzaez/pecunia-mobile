@@ -437,6 +437,46 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le fichier sélectionné n\'est pas au format \"db\"';
 
   @override
+  String get backupRestoreConfirmTitle => 'Restaurer les données ?';
+
+  @override
+  String get backupRestoreConfirmContent =>
+      'Les données actuelles seront entièrement remplacées par la sauvegarde sélectionnée. Cette action est irréversible.';
+
+  @override
+  String get appLockTitle => 'Application verrouillée';
+
+  @override
+  String get appLockSubtitle => 'Déverrouillez pour ouvrir vos finances';
+
+  @override
+  String get appLockPinLabel => 'PIN';
+
+  @override
+  String get appLockPinError => 'PIN incorrect';
+
+  @override
+  String get appLockUnlock => 'Déverrouiller';
+
+  @override
+  String get appLockUseBiometric => 'Utiliser la biométrie';
+
+  @override
+  String get appLockBiometricReason => 'Déverrouiller Pecunia';
+
+  @override
+  String get appLockEnable => 'verrouillage de l\'app';
+
+  @override
+  String get appLockSetPinTitle => 'Définir le PIN';
+
+  @override
+  String get appLockSetPinContent => 'Choisissez un PIN d\'au moins 4 chiffres';
+
+  @override
+  String get appLockSavePin => 'Enregistrer le PIN';
+
+  @override
   String get labelSubcategory => 'sous-catégorie';
 
   @override
@@ -620,13 +660,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get backupDescription =>
       'Enregistrez une sauvegarde de la base de données ou restaurez vos données depuis un fichier .db.';
-
-  @override
-  String get backupRestoreConfirmTitle => 'Restaurer les données ?';
-
-  @override
-  String get backupRestoreConfirmContent =>
-      'Les données actuelles seront entièrement remplacées par la sauvegarde sélectionnée. Cette action est irréversible.';
 
   @override
   String get backupRestoreConfirmAction => 'Restaurer';

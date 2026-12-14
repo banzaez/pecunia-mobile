@@ -28,7 +28,7 @@ void main() {
   setUp(() async {
     FinanceCategories.clearCustomCategories();
     tempDir = await Directory.systemTemp.createTemp('pecunia_custom_cat_test_');
-    sqlProvider = SQLProvider(databasePath: '${tempDir.path}/pecunia.db');
+    sqlProvider = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
     await sqlProvider.init();
   });
 
@@ -255,7 +255,7 @@ void main() {
     );
     await rawDb.close();
 
-    final upgradedProvider = SQLProvider(databasePath: v2Path);
+    final upgradedProvider = SQLProvider(encrypt: false, databasePath: v2Path);
     await upgradedProvider.init();
     addTearDown(upgradedProvider.close);
 
