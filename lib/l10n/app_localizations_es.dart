@@ -390,7 +390,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get expensesSum => 'Gastos';
 
   @override
-  String get backupTitle => 'Archivado y Recuperación';
+  String get backupTitle => 'Archivado y recuperación';
 
   @override
   String get backupButton => 'Archivado y recuperación';
@@ -402,10 +402,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backupSize => 'Tamaño';
 
   @override
-  String get backupArchiving => 'Archivado';
+  String get backupArchiving => 'Crear copia de seguridad';
 
   @override
-  String get backupRecovery => 'Recuperación';
+  String get backupRecovery => 'Restaurar desde copia';
 
   @override
   String get walletsTitle => 'Mis billeteras';
@@ -433,7 +433,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backupErrorMsg =>
-      'El archivo seleccionado no está en formato \"db\"';
+      'El archivo seleccionado no es una copia de seguridad válida de Pecunia';
 
   @override
   String get backupRestoreConfirmTitle => '¿Restaurar datos?';
@@ -521,7 +521,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get emptySearchDesc =>
-      'Intente cambiar el término de búsqueda o restablecer los filtros.';
+      'Intenta cambiar el término de búsqueda o restablecer los filtros.';
 
   @override
   String get emptyTransactionsTitle => 'No hay transacciones';
@@ -544,13 +544,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get emptyHistoryDesc =>
-      'Aquí se mostrarán sus transacciones recientes para esta billetera.';
+      'Aquí se mostrarán tus transacciones recientes para esta billetera.';
 
   @override
   String get profileDonate => 'Apoyar proyecto';
 
   @override
-  String get donateTitle => 'Apoyar Proyecto';
+  String get donateTitle => 'Apoyar el proyecto';
 
   @override
   String get donateThanks => '¡Gracias por usar Pecunia!';
@@ -662,10 +662,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get transferNeedTwoWallets =>
-      'Se necesitan al menos dos carteras para transferir';
+      'Se necesitan al menos dos billeteras para transferir';
 
   @override
-  String get swapWallets => 'Intercambiar carteras';
+  String get swapWallets => 'Intercambiar billeteras';
 
   @override
   String get transferRateDirection => 'Invertir dirección del tipo de cambio';
@@ -687,7 +687,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get categoryShow => 'Mostrar categoría';
 
   @override
-  String get walletEdit => 'Editar cartera';
+  String get walletEdit => 'Editar billetera';
 
   @override
   String get searchClear => 'Limpiar búsqueda';
@@ -719,7 +719,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get analyticsAllWallets => 'Todas las carteras';
+  String get analyticsAllWallets => 'Todas las billeteras';
 
   @override
   String budgetDialogTitle(String category) {
@@ -733,21 +733,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get budgetClear => 'Quitar';
 
   @override
-  String get backupWrongPassword => 'Contraseña de respaldo incorrecta';
+  String get backupWrongPassword =>
+      'Contraseña de la copia de seguridad incorrecta';
 
   @override
-  String get backupPasswordCreateTitle => 'Proteger respaldo';
+  String get backupPasswordCreateTitle => 'Proteger copia de seguridad';
 
   @override
   String get backupPasswordCreateHint =>
-      'Introduce una contraseña. La necesitarás para restaurar este respaldo en otro dispositivo o tras reinstalar.';
+      'Introduce una contraseña. La necesitarás para restaurar esta copia de seguridad en otro dispositivo o tras reinstalar.';
 
   @override
-  String get backupPasswordRestoreTitle => 'Contraseña del respaldo';
+  String get backupPasswordRestoreTitle =>
+      'Contraseña de la copia de seguridad';
 
   @override
   String get backupPasswordRestoreHint =>
-      'Introduce la contraseña que usaste al crear este respaldo.';
+      'Introduce la contraseña que usaste al crear esta copia de seguridad.';
 
   @override
   String get backupPasswordLabel => 'Contraseña';

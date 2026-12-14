@@ -286,7 +286,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rfcSportsAndFitness => 'Sport et fitness';
 
   @override
-  String get rfcGymMemberships => 'Abonnements au gymnase';
+  String get rfcGymMemberships => 'Abonnements à la salle de sport';
 
   @override
   String get rfcSportsEvents => 'Événements sportifs';
@@ -298,7 +298,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rfcCoursesAndTraining => 'Cours et formations';
 
   @override
-  String get rfcLearningMaterials => 'Matériaux d\'apprentissage';
+  String get rfcLearningMaterials => 'Supports d\'apprentissage';
 
   @override
   String get rfcLoansAndDebts => 'Prêts et dettes';
@@ -391,7 +391,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get expensesSum => 'Dépenses';
 
   @override
-  String get backupTitle => 'Archivage et Récupération';
+  String get backupTitle => 'Archivage et récupération';
 
   @override
   String get backupButton => 'Archivage et récupération';
@@ -403,10 +403,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get backupSize => 'Taille';
 
   @override
-  String get backupArchiving => 'Archivage';
+  String get backupArchiving => 'Créer une sauvegarde';
 
   @override
-  String get backupRecovery => 'Récupération';
+  String get backupRecovery => 'Restaurer depuis une sauvegarde';
 
   @override
   String get walletsTitle => 'Mes portefeuilles';
@@ -434,7 +434,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backupErrorMsg =>
-      'Le fichier sélectionné n\'est pas au format \"db\"';
+      'Le fichier sélectionné n\'est pas une sauvegarde Pecunia valide';
 
   @override
   String get backupRestoreConfirmTitle => 'Restaurer les données ?';
@@ -552,10 +552,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileDonate => 'Soutenir le projet';
 
   @override
-  String get donateTitle => 'Soutenir le Projet';
+  String get donateTitle => 'Soutenir le projet';
 
   @override
-  String get donateThanks => 'Merci d\'utiliser Pecunia!';
+  String get donateThanks => 'Merci d\'utiliser Pecunia !';
 
   @override
   String get donateDescription =>

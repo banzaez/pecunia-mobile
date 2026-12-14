@@ -390,10 +390,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expensesSum => 'Expenses';
 
   @override
-  String get backupTitle => 'Archiving & Recovery';
+  String get backupTitle => 'Backup & Restore';
 
   @override
-  String get backupButton => 'Archiving & recovery';
+  String get backupButton => 'Backup & restore';
 
   @override
   String get backupFilename => 'Filename';
@@ -556,7 +556,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get donateDescription =>
-      'If you like the app, you can support the author with a donation or write your feedback and suggestions to the email.';
+      'If you like the app, you can support the author with a donation or send your feedback and suggestions via email.';
 
   @override
   String get donateContactAuthor => 'Contact the author';

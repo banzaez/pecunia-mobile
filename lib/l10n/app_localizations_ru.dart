@@ -46,7 +46,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileEdit => 'Редактировать';
 
   @override
-  String get settingWalletTitleAdd => 'Создать кошелек';
+  String get settingWalletTitleAdd => 'Создать кошелёк';
 
   @override
   String get settingWalletTitleUpdate => 'Настройки текущего кошелька';
@@ -306,7 +306,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rfcLoanPayments => 'Погашение займов';
 
   @override
-  String get rfcLoanInterest => 'Процент по займам';
+  String get rfcLoanInterest => 'Проценты по займам';
 
   @override
   String get rfcPets => 'Домашние животные';
@@ -390,7 +390,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get expensesSum => 'Расходы';
 
   @override
-  String get backupTitle => 'Архивация и Восстановление';
+  String get backupTitle => 'Архивация и восстановление';
 
   @override
   String get backupButton => 'Архивация и восстановление';
@@ -423,7 +423,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get success => 'Успешно';
 
   @override
-  String get backupSavedSuccess => 'Бэкап успешно сохранен';
+  String get backupSavedSuccess => 'Резервная копия успешно сохранена';
 
   @override
   String get backupRestoredSuccess => 'Данные успешно восстановлены';
@@ -432,7 +432,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backupCancelled => 'Сохранение резервной копии отменено';
 
   @override
-  String get backupErrorMsg => 'Выбранный файл не в формате \"db\"';
+  String get backupErrorMsg =>
+      'Выбранный файл не является корректной резервной копией Pecunia';
 
   @override
   String get backupRestoreConfirmTitle => 'Восстановить данные?';

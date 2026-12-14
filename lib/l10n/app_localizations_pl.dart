@@ -239,7 +239,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get rfcParking => 'Parking';
 
   @override
-  String get rfcHousing => 'Zakwaterowanie';
+  String get rfcHousing => 'Mieszkanie';
 
   @override
   String get rfcRentExpenses => 'Czynsz';
@@ -389,7 +389,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get expensesSum => 'Wydatki';
 
   @override
-  String get backupTitle => 'Archiwizacja i Odzyskiwanie';
+  String get backupTitle => 'Archiwizacja i odzyskiwanie';
 
   @override
   String get backupButton => 'Archiwizacja i odzyskiwanie';
@@ -401,10 +401,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get backupSize => 'Rozmiar';
 
   @override
-  String get backupArchiving => 'Archiwizacja';
+  String get backupArchiving => 'Utwórz kopię zapasową';
 
   @override
-  String get backupRecovery => 'Odzyskiwanie';
+  String get backupRecovery => 'Przywróć z kopii';
 
   @override
   String get walletsTitle => 'Moje portfele';
@@ -431,7 +431,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get backupCancelled => 'Zapisywanie kopii zapasowej anulowane';
 
   @override
-  String get backupErrorMsg => 'Wybrany plik nie jest w formacie \"db\"';
+  String get backupErrorMsg =>
+      'Wybrany plik nie jest prawidłową kopią zapasową Pecunii';
 
   @override
   String get backupRestoreConfirmTitle => 'Przywrócić dane?';
@@ -459,7 +460,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get appLockUseBiometric => 'Użyj biometrii';
 
   @override
-  String get appLockBiometricReason => 'Odblokuj Pecunia';
+  String get appLockBiometricReason => 'Odblokuj Pecunię';
 
   @override
   String get appLockEnable => 'Blokada aplikacji';
@@ -547,7 +548,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get profileDonate => 'Wesprzyj projekt';
 
   @override
-  String get donateTitle => 'Wsparcie Projektu';
+  String get donateTitle => 'Wsparcie projektu';
 
   @override
   String get donateThanks => 'Dziękujemy za korzystanie z Pecunii!';
@@ -629,7 +630,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get profileAbout => 'O aplikacji';
 
   @override
-  String get themeSystem => 'System';
+  String get themeSystem => 'Systemowy';
 
   @override
   String get analyticsPeriodYear => 'Rok';

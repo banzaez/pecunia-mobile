@@ -850,13 +850,13 @@ abstract class AppLocalizations {
   /// No description provided for @backupTitle.
   ///
   /// In en, this message translates to:
-  /// **'Archiving & Recovery'**
+  /// **'Backup & Restore'**
   String get backupTitle;
 
   /// No description provided for @backupButton.
   ///
   /// In en, this message translates to:
-  /// **'Archiving & recovery'**
+  /// **'Backup & restore'**
   String get backupButton;
 
   /// No description provided for @backupFilename.
@@ -1168,7 +1168,7 @@ abstract class AppLocalizations {
   /// No description provided for @donateDescription.
   ///
   /// In en, this message translates to:
-  /// **'If you like the app, you can support the author with a donation or write your feedback and suggestions to the email.'**
+  /// **'If you like the app, you can support the author with a donation or send your feedback and suggestions via email.'**
   String get donateDescription;
 
   /// No description provided for @donateContactAuthor.

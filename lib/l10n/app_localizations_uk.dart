@@ -306,7 +306,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get rfcLoanPayments => 'Погашення позик';
 
   @override
-  String get rfcLoanInterest => 'Процент по позикам';
+  String get rfcLoanInterest => 'Відсотки за позиками';
 
   @override
   String get rfcPets => 'Домашні тварини';
@@ -390,7 +390,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get expensesSum => 'Витрати';
 
   @override
-  String get backupTitle => 'Архівація та Відновлення';
+  String get backupTitle => 'Архівація та відновлення';
 
   @override
   String get backupButton => 'Архівація та відновлення';
@@ -402,10 +402,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get backupSize => 'Розмір';
 
   @override
-  String get backupArchiving => 'Архівація';
+  String get backupArchiving => 'Створити резервну копію';
 
   @override
-  String get backupRecovery => 'Відновлення';
+  String get backupRecovery => 'Відновити з копії';
 
   @override
   String get walletsTitle => 'Мої гаманці';
@@ -432,7 +432,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get backupCancelled => 'Збереження резервної копії скасовано';
 
   @override
-  String get backupErrorMsg => 'Обраний файл не у форматі \"db\"';
+  String get backupErrorMsg =>
+      'Обраний файл не є коректною резервною копією Pecunia';
 
   @override
   String get backupRestoreConfirmTitle => 'Відновити дані?';
@@ -451,7 +452,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get appLockPinLabel => 'PIN';
 
   @override
-  String get appLockPinError => 'Невірний PIN';
+  String get appLockPinError => 'Неправильний PIN';
 
   @override
   String get appLockUnlock => 'Розблокувати';
@@ -490,7 +491,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get labelSubcategory => 'Підкатегорія';
 
   @override
-  String get startupErrorTitle => 'Не вдалося запустити додаток';
+  String get startupErrorTitle => 'Не вдалося запустити застосунок';
 
   @override
   String get startupErrorRetry => 'Повторити';
@@ -547,14 +548,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get profileDonate => 'Підтримати проєкт';
 
   @override
-  String get donateTitle => 'Підтримка проекту';
+  String get donateTitle => 'Підтримка проєкту';
 
   @override
   String get donateThanks => 'Дякуємо за використання Pecunia!';
 
   @override
   String get donateDescription =>
-      'Якщо вам подобається додаток, ви можете підтримати автора за допомогою донату або написати свої відгуки та побажання на пошту.';
+      'Якщо вам подобається застосунок, ви можете підтримати автора за допомогою донату або написати свої відгуки та побажання на пошту.';
 
   @override
   String get donateContactAuthor => 'Зв\'язатися з автором';
@@ -626,7 +627,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get profileManagement => 'Керування';
 
   @override
-  String get profileAbout => 'Про додаток';
+  String get profileAbout => 'Про застосунок';
 
   @override
   String get themeSystem => 'Система';
@@ -731,7 +732,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get budgetClear => 'Прибрати';
 
   @override
-  String get backupWrongPassword => 'Невірний пароль резервної копії';
+  String get backupWrongPassword => 'Неправильний пароль резервної копії';
 
   @override
   String get backupPasswordCreateTitle => 'Пароль для резервної копії';
@@ -757,7 +758,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get backupPasswordEmptyError => 'Введіть пароль';
 
   @override
-  String get backupPasswordMismatchError => 'Паролі не співпадають';
+  String get backupPasswordMismatchError => 'Паролі не збігаються';
 
   @override
   String get backupPasswordSubmit => 'Продовжити';
