@@ -108,6 +108,8 @@ class HomeState {
 // ---------------------------------------------------------------------------
 
 class HomeNotifier extends Notifier<HomeState> {
+  int _loadRequestId = 0;
+
   @override
   HomeState build() {
     // Listen wallet changes
@@ -223,8 +225,8 @@ class HomeNotifier extends Notifier<HomeState> {
     final walletId = walletIdOverride ?? state.currentWallet?.id;
     if (walletId == null || walletId <= 0) return;
 
+    final requestId = ++_loadRequestId;
     final range = state.activeRange;
-    final period = state.period;
 
     state = state.copyWith(isPeriodLoading: true);
     try {
@@ -239,8 +241,8 @@ class HomeNotifier extends Notifier<HomeState> {
         sql.selectBalanceBefore(walletId, range.start),
       ]);
       if (!ref.mounted ||
-          state.currentWallet?.id != walletId ||
-          state.period != period) {
+          requestId != _loadRequestId ||
+          state.currentWallet?.id != walletId) {
         return;
       }
       final txs = results[0] as List<Transaction>;
@@ -248,7 +250,8 @@ class HomeNotifier extends Notifier<HomeState> {
       final history = buildBalanceSparklinePoints(
         startBalance: startBalance,
         periodTransactions: txs,
-        range: range,
+        startDate: range.start,
+        endDate: range.end,
       );
       state = state.copyWith(
         periodTransactions: txs,
@@ -257,7 +260,7 @@ class HomeNotifier extends Notifier<HomeState> {
         isPeriodLoading: false,
       );
     } catch (_) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _loadRequestId) return;
       state = state.copyWith(isPeriodLoading: false);
     }
   }

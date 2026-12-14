@@ -111,12 +111,14 @@ class TotalHeader extends StatelessWidget {
             child: Stack(
               children: [
                 Positioned.fill(
-                  child: CustomPaint(
-                    painter: _SparklineWavePainter(
-                      points: showBalance ? balanceHistory : const [],
-                      accentColor: accent,
-                      negativeColor: negativeAccent,
-                      isDark: isDark,
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: _SparklineWavePainter(
+                        points: showBalance ? balanceHistory : const [],
+                        accentColor: accent,
+                        negativeColor: negativeAccent,
+                        isDark: isDark,
+                      ),
                     ),
                   ),
                 ),

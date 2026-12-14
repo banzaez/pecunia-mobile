@@ -8,6 +8,7 @@ import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/screen/backup/backup_controller.dart';
+import 'package:pecunia/util/backup_crypto.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart' hide Transaction;
 
 void main() {
@@ -95,5 +96,56 @@ void main() {
     expect(restored.length, 1);
     expect(restored.single.description, 'from backup');
     expect(File('${sqlProvider.databasePath}.rollback').existsSync(), isFalse);
+  });
+
+  test('restoreFromPath restores password-encrypted v2 backup', () async {
+    final walletId = (await sqlProvider.wallets.selectAll()).first.id;
+    await sqlProvider.transactions.add(
+      value: Transaction(
+        walletId: walletId,
+        amount: -250,
+        category: FinanceCategories.foodAndDrinks,
+        createdAt: DateTime(2025, 2, 1),
+        description: 'encrypted backup tx',
+      ),
+    );
+    final snapshotPath = await sqlProvider.createBackupSnapshot();
+    final encryptedBytes = await BackupCrypto().encrypt(
+      await File(snapshotPath).readAsBytes(),
+      passphrase: 'my-secret-password',
+    );
+    final pecuniaPath = '${tempDir.path}/portable.pecunia';
+    await File(pecuniaPath).writeAsBytes(encryptedBytes, flush: true);
+
+    await sqlProvider.transactions.add(
+      value: Transaction(
+        walletId: walletId,
+        amount: -10,
+        category: FinanceCategories.transport,
+        createdAt: DateTime(2025, 2, 2),
+        description: 'extra',
+      ),
+    );
+
+    final wrongOk = await container
+        .read(backupNotifierProvider.notifier)
+        .restoreFromPath(pecuniaPath, onPasswordRequired: () async => 'wrong');
+    expect(wrongOk, isFalse);
+    expect(
+      container.read(backupNotifierProvider).snackType,
+      BackupSnackType.wrongPassword,
+    );
+
+    final ok = await container
+        .read(backupNotifierProvider.notifier)
+        .restoreFromPath(
+          pecuniaPath,
+          onPasswordRequired: () async => 'my-secret-password',
+        );
+    expect(ok, isTrue);
+
+    final restored = await sqlProvider.transactions.selectByWalletId(walletId);
+    expect(restored, hasLength(1));
+    expect(restored.single.description, 'encrypted backup tx');
   });
 }

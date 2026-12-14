@@ -1488,6 +1488,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove'**
   String get budgetClear;
+
+  /// No description provided for @backupWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect backup password'**
+  String get backupWrongPassword;
+
+  /// No description provided for @backupPasswordCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect backup'**
+  String get backupPasswordCreateTitle;
+
+  /// No description provided for @backupPasswordCreateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a password. You will need it to restore this backup on another device or after reinstalling.'**
+  String get backupPasswordCreateHint;
+
+  /// No description provided for @backupPasswordRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter backup password'**
+  String get backupPasswordRestoreTitle;
+
+  /// No description provided for @backupPasswordRestoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password you used when creating this backup.'**
+  String get backupPasswordRestoreHint;
+
+  /// No description provided for @backupPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get backupPasswordLabel;
+
+  /// No description provided for @backupPasswordConfirmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get backupPasswordConfirmLabel;
+
+  /// No description provided for @backupPasswordEmptyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a password'**
+  String get backupPasswordEmptyError;
+
+  /// No description provided for @backupPasswordMismatchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get backupPasswordMismatchError;
+
+  /// No description provided for @backupPasswordSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get backupPasswordSubmit;
 }
 
 class _AppLocalizationsDelegate

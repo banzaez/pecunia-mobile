@@ -730,4 +730,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetClear => 'Remove';
+
+  @override
+  String get backupWrongPassword => 'Incorrect backup password';
+
+  @override
+  String get backupPasswordCreateTitle => 'Protect backup';
+
+  @override
+  String get backupPasswordCreateHint =>
+      'Enter a password. You will need it to restore this backup on another device or after reinstalling.';
+
+  @override
+  String get backupPasswordRestoreTitle => 'Enter backup password';
+
+  @override
+  String get backupPasswordRestoreHint =>
+      'Enter the password you used when creating this backup.';
+
+  @override
+  String get backupPasswordLabel => 'Password';
+
+  @override
+  String get backupPasswordConfirmLabel => 'Confirm password';
+
+  @override
+  String get backupPasswordEmptyError => 'Enter a password';
+
+  @override
+  String get backupPasswordMismatchError => 'Passwords do not match';
+
+  @override
+  String get backupPasswordSubmit => 'Continue';
 }

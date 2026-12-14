@@ -257,5 +257,15 @@
   "analyticsAllWallets": "Tous les portefeuilles",
   "budgetDialogTitle": "Limite mensuelle : {category}",
   "budgetMonthlyLimit": "Limite mensuelle",
-  "budgetClear": "Supprimer"
+  "budgetClear": "Supprimer",
+  "backupWrongPassword": "Mot de passe de sauvegarde incorrect",
+  "backupPasswordCreateTitle": "Protéger la sauvegarde",
+  "backupPasswordCreateHint": "Saisissez un mot de passe. Il sera nécessaire pour restaurer cette sauvegarde sur un autre appareil ou après réinstallation.",
+  "backupPasswordRestoreTitle": "Mot de passe de la sauvegarde",
+  "backupPasswordRestoreHint": "Saisissez le mot de passe utilisé lors de la création de cette sauvegarde.",
+  "backupPasswordLabel": "Mot de passe",
+  "backupPasswordConfirmLabel": "Confirmer le mot de passe",
+  "backupPasswordEmptyError": "Saisissez un mot de passe",
+  "backupPasswordMismatchError": "Les mots de passe ne correspondent pas",
+  "backupPasswordSubmit": "Continuer"
 }

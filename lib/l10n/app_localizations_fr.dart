@@ -734,4 +734,37 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get budgetClear => 'Supprimer';
+
+  @override
+  String get backupWrongPassword => 'Mot de passe de sauvegarde incorrect';
+
+  @override
+  String get backupPasswordCreateTitle => 'Protéger la sauvegarde';
+
+  @override
+  String get backupPasswordCreateHint =>
+      'Saisissez un mot de passe. Il sera nécessaire pour restaurer cette sauvegarde sur un autre appareil ou après réinstallation.';
+
+  @override
+  String get backupPasswordRestoreTitle => 'Mot de passe de la sauvegarde';
+
+  @override
+  String get backupPasswordRestoreHint =>
+      'Saisissez le mot de passe utilisé lors de la création de cette sauvegarde.';
+
+  @override
+  String get backupPasswordLabel => 'Mot de passe';
+
+  @override
+  String get backupPasswordConfirmLabel => 'Confirmer le mot de passe';
+
+  @override
+  String get backupPasswordEmptyError => 'Saisissez un mot de passe';
+
+  @override
+  String get backupPasswordMismatchError =>
+      'Les mots de passe ne correspondent pas';
+
+  @override
+  String get backupPasswordSubmit => 'Continuer';
 }

@@ -257,5 +257,15 @@
   "analyticsAllWallets": "Todas las carteras",
   "budgetDialogTitle": "Límite mensual: {category}",
   "budgetMonthlyLimit": "Límite mensual",
-  "budgetClear": "Quitar"
+  "budgetClear": "Quitar",
+  "backupWrongPassword": "Contraseña de respaldo incorrecta",
+  "backupPasswordCreateTitle": "Proteger respaldo",
+  "backupPasswordCreateHint": "Introduce una contraseña. La necesitarás para restaurar este respaldo en otro dispositivo o tras reinstalar.",
+  "backupPasswordRestoreTitle": "Contraseña del respaldo",
+  "backupPasswordRestoreHint": "Introduce la contraseña que usaste al crear este respaldo.",
+  "backupPasswordLabel": "Contraseña",
+  "backupPasswordConfirmLabel": "Confirmar contraseña",
+  "backupPasswordEmptyError": "Introduce una contraseña",
+  "backupPasswordMismatchError": "Las contraseñas no coinciden",
+  "backupPasswordSubmit": "Continuar"
 }

@@ -729,4 +729,36 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get budgetClear => 'Прибрати';
+
+  @override
+  String get backupWrongPassword => 'Невірний пароль резервної копії';
+
+  @override
+  String get backupPasswordCreateTitle => 'Пароль для резервної копії';
+
+  @override
+  String get backupPasswordCreateHint =>
+      'Введіть пароль. Він знадобиться для відновлення копії на іншому пристрої або після перевстановлення.';
+
+  @override
+  String get backupPasswordRestoreTitle => 'Пароль резервної копії';
+
+  @override
+  String get backupPasswordRestoreHint =>
+      'Введіть пароль, вказаний під час створення цієї резервної копії.';
+
+  @override
+  String get backupPasswordLabel => 'Пароль';
+
+  @override
+  String get backupPasswordConfirmLabel => 'Підтвердіть пароль';
+
+  @override
+  String get backupPasswordEmptyError => 'Введіть пароль';
+
+  @override
+  String get backupPasswordMismatchError => 'Паролі не співпадають';
+
+  @override
+  String get backupPasswordSubmit => 'Продовжити';
 }

@@ -257,5 +257,15 @@
   "analyticsAllWallets": "Все кошельки",
   "budgetDialogTitle": "Лимит на месяц: {category}",
   "budgetMonthlyLimit": "Месячный лимит",
-  "budgetClear": "Убрать"
+  "budgetClear": "Убрать",
+  "backupWrongPassword": "Неверный пароль резервной копии",
+  "backupPasswordCreateTitle": "Пароль для резервной копии",
+  "backupPasswordCreateHint": "Введите пароль. Он понадобится для восстановления копии на другом устройстве или после переустановки.",
+  "backupPasswordRestoreTitle": "Пароль резервной копии",
+  "backupPasswordRestoreHint": "Введите пароль, указанный при создании этой резервной копии.",
+  "backupPasswordLabel": "Пароль",
+  "backupPasswordConfirmLabel": "Подтвердите пароль",
+  "backupPasswordEmptyError": "Введите пароль",
+  "backupPasswordMismatchError": "Пароли не совпадают",
+  "backupPasswordSubmit": "Продолжить"
 }

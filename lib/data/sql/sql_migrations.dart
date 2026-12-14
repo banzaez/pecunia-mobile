@@ -17,10 +17,6 @@ abstract final class SqlMigrations {
     if (existingWallets.isNotEmpty) {
       // Recover gracefully if user_version was reset to 0 (e.g. by sqlcipher_export)
       // while the schema and user data already exist.
-      await db.execute(
-        "CREATE INDEX IF NOT EXISTS idx_transactions_created_at "
-        "ON ${SQLTableTransactions.tableName} (${SQLTableTransactions.columnCreatedAt})",
-      );
       await onUpgrade(db, 1, currentVersion);
       return;
     }
@@ -44,7 +40,7 @@ abstract final class SqlMigrations {
       "${SQLTableTransactions.columnAmount} DOUBLE NOT NULL,"
       "${SQLTableTransactions.columnCategoryId} INTEGER NOT NULL,"
       "${SQLTableTransactions.columnSubCategoryId} INTEGER,"
-      "${SQLTableTransactions.columnCreatedAt} TEXT DEFAULT CURRENT_TIMESTAMP,"
+      "${SQLTableTransactions.columnCreatedAt} TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),"
       "${SQLTableTransactions.columnDescription} TEXT(250) NOT NULL)",
     );
 

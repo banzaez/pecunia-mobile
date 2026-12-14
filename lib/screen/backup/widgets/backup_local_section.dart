@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/screen/backup/backup_controller.dart';
+import 'package:pecunia/screen/backup/widgets/backup_password_dialog.dart';
 import 'package:pecunia/styles/app_border_style.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
@@ -65,9 +66,7 @@ class BackupLocalSection extends ConsumerWidget {
         ),
         AppSpaces.v24,
         ElevatedButton.icon(
-          onPressed: isBusy
-              ? null
-              : () => ref.read(backupNotifierProvider.notifier).archiving(),
+          onPressed: isBusy ? null : () => _archiveWithPassword(context, ref),
           icon: const Icon(Icons.download_rounded, size: 20),
           label: Text(l10n.backupArchiving),
         ),
@@ -92,6 +91,14 @@ class BackupLocalSection extends ConsumerWidget {
     );
   }
 
+  Future<void> _archiveWithPassword(BuildContext context, WidgetRef ref) async {
+    final password = await showBackupPasswordDialog(context, isCreate: true);
+    if (password == null || password.isEmpty) return;
+    await ref
+        .read(backupNotifierProvider.notifier)
+        .archiving(password: password);
+  }
+
   Future<void> _confirmAndRecover(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showConfirmDialog(
@@ -102,8 +109,11 @@ class BackupLocalSection extends ConsumerWidget {
       cancelLabel: l10n.dialogDeleteCancel,
       confirmColor: AppColors.errorOnSurface(context),
     );
-    if (confirmed != true) return;
-    await ref.read(backupNotifierProvider.notifier).recovery();
+    if (confirmed != true || !context.mounted) return;
+    await ref.read(backupNotifierProvider.notifier).recovery(
+      onPasswordRequired: () =>
+          showBackupPasswordDialog(context, isCreate: false),
+    );
   }
 }
 

@@ -29,6 +29,9 @@ class SQLAnalytics {
     final categoryColumn = detail
         ? SQLTableTransactions.columnSubCategoryId
         : SQLTableTransactions.columnCategoryId;
+    final detailFilter = detail
+        ? 'AND ${SQLTableTransactions.columnSubCategoryId} IS NOT NULL'
+        : '';
 
     final List<Map<String, Object?>> maps = await _database.rawQuery(
       '''
@@ -40,6 +43,7 @@ class SQLAnalytics {
       FROM ${SQLTableTransactions.tableName}
       WHERE ${SQLTableTransactions.columnWalletId} = ?
         AND ${SQLTableTransactions.columnCreatedAt} BETWEEN ? AND ?
+        $detailFilter
         ${_filterByAmount(filter)}
       GROUP BY $categoryColumn
       ORDER BY ABS(total) DESC

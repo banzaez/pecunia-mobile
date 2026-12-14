@@ -21,9 +21,9 @@ class SQLTableTransactions {
 
   // ----------CRUD-----------------------------------------------------------------------------
 
-  Future<void> add({required Transaction value}) async => await _database.insert(
+  Future<int> add({required Transaction value}) => _database.insert(
         tableName,
-        value.toJson()..remove("_id"),
+        value.toJson()..remove(columnId),
       );
 
   Future<void> addBatch({required List<Transaction> values}) async {
@@ -31,7 +31,7 @@ class SQLTableTransactions {
     await _database.transaction((txn) async {
       final batch = txn.batch();
       for (final value in values) {
-        batch.insert(tableName, value.toJson()..remove("_id"));
+        batch.insert(tableName, value.toJson()..remove(columnId));
       }
       await batch.commit(noResult: true);
     });
@@ -39,7 +39,7 @@ class SQLTableTransactions {
 
   Future<void> update({required Transaction value}) async => await _database.update(
         tableName,
-        value.toJson(),
+        value.toJson()..remove(columnId),
         where: '$columnId = ?',
         whereArgs: [value.id],
       );
@@ -183,6 +183,22 @@ class SQLTableTransactions {
       orderBy: '$columnCreatedAt DESC, $columnId DESC',
     );
     return result.map((e) => Transaction.fromJson(e)).toList();
+  }
+
+  /// Sum of all transactions grouped by wallet id.
+  Future<Map<int, double>> selectTotalsAllWallets() async {
+    final result = await _database.rawQuery(
+      '''
+      SELECT $columnWalletId AS wallet_id, COALESCE(SUM($columnAmount), 0) AS total
+      FROM $tableName
+      GROUP BY $columnWalletId
+      ''',
+    );
+    return {
+      for (final row in result)
+        if (row['wallet_id'] is int)
+          row['wallet_id']! as int: (row['total'] as num?)?.toDouble() ?? 0.0,
+    };
   }
 
   /// Sum of all transactions strictly before [beforeDate] for [walletId].

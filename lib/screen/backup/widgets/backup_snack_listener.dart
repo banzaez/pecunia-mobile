@@ -22,6 +22,7 @@ class BackupSnackListener extends ConsumerWidget {
         BackupSnackType.saved => l10n.backupSavedSuccess,
         BackupSnackType.restored => l10n.backupRestoredSuccess,
         BackupSnackType.formatError => l10n.backupErrorMsg,
+        BackupSnackType.wrongPassword => l10n.backupWrongPassword,
         BackupSnackType.cancelled => l10n.backupCancelled,
         BackupSnackType.error => l10n.error,
       };

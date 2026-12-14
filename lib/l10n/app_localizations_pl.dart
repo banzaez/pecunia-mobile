@@ -729,4 +729,36 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get budgetClear => 'Usuń';
+
+  @override
+  String get backupWrongPassword => 'Nieprawidłowe hasło kopii zapasowej';
+
+  @override
+  String get backupPasswordCreateTitle => 'Zabezpiecz kopię';
+
+  @override
+  String get backupPasswordCreateHint =>
+      'Wprowadź hasło. Będzie potrzebne do przywrócenia kopii na innym urządzeniu lub po ponownej instalacji.';
+
+  @override
+  String get backupPasswordRestoreTitle => 'Hasło kopii zapasowej';
+
+  @override
+  String get backupPasswordRestoreHint =>
+      'Wprowadź hasło użyte podczas tworzenia tej kopii zapasowej.';
+
+  @override
+  String get backupPasswordLabel => 'Hasło';
+
+  @override
+  String get backupPasswordConfirmLabel => 'Potwierdź hasło';
+
+  @override
+  String get backupPasswordEmptyError => 'Wprowadź hasło';
+
+  @override
+  String get backupPasswordMismatchError => 'Hasła nie są identyczne';
+
+  @override
+  String get backupPasswordSubmit => 'Kontynuuj';
 }

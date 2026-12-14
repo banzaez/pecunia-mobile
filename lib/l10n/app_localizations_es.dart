@@ -731,4 +731,36 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get budgetClear => 'Quitar';
+
+  @override
+  String get backupWrongPassword => 'Contraseña de respaldo incorrecta';
+
+  @override
+  String get backupPasswordCreateTitle => 'Proteger respaldo';
+
+  @override
+  String get backupPasswordCreateHint =>
+      'Introduce una contraseña. La necesitarás para restaurar este respaldo en otro dispositivo o tras reinstalar.';
+
+  @override
+  String get backupPasswordRestoreTitle => 'Contraseña del respaldo';
+
+  @override
+  String get backupPasswordRestoreHint =>
+      'Introduce la contraseña que usaste al crear este respaldo.';
+
+  @override
+  String get backupPasswordLabel => 'Contraseña';
+
+  @override
+  String get backupPasswordConfirmLabel => 'Confirmar contraseña';
+
+  @override
+  String get backupPasswordEmptyError => 'Introduce una contraseña';
+
+  @override
+  String get backupPasswordMismatchError => 'Las contraseñas no coinciden';
+
+  @override
+  String get backupPasswordSubmit => 'Continuar';
 }

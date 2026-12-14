@@ -339,13 +339,15 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
   Future<Map<String, double>> _loadAllWalletsTotals() async {
     final wallets = ref.read(walletNotifierProvider).wallets;
     if (wallets.length <= 1) return const {};
-    final sql = ref.read(sqlProviderProvider).transactions;
+    final totalsByWallet = await ref
+        .read(sqlProviderProvider)
+        .transactions
+        .selectTotalsAllWallets();
     final totals = <String, double>{};
     for (final wallet in wallets) {
       if (wallet.id <= 0) continue;
-      final res = await sql.selectTotalByWallet(wallet.id);
       final sym = wallet.currency?.symbol ?? '';
-      totals[sym] = (totals[sym] ?? 0) + res.total;
+      totals[sym] = (totals[sym] ?? 0) + (totalsByWallet[wallet.id] ?? 0.0);
     }
     return totals;
   }

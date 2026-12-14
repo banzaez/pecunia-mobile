@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cryptography/cryptography.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,7 @@ enum BackupSnackType {
   saved,
   restored,
   formatError,
+  wrongPassword,
   cancelled,
   error,
 }
@@ -92,7 +94,7 @@ class BackupNotifier extends Notifier<BackupState> {
     }
   }
 
-  Future<void> archiving() async {
+  Future<void> archiving({String? password}) async {
     state = state.copyWith(isLoading: true, clearSnack: true);
     File? backupFile;
     try {
@@ -101,7 +103,9 @@ class BackupNotifier extends Notifier<BackupState> {
       backupFile = File(backupPath);
       final plainBytes = await backupFile.readAsBytes();
 
-      final passphrase = sqlProvider.passphrase;
+      final passphrase = (password != null && password.isNotEmpty)
+          ? password
+          : sqlProvider.passphrase;
       final outBytes = passphrase == null
           ? plainBytes
           : await _crypto.encrypt(plainBytes, passphrase: passphrase);
@@ -152,7 +156,9 @@ class BackupNotifier extends Notifier<BackupState> {
     }
   }
 
-  Future<bool> recovery() async {
+  Future<bool> recovery({
+    Future<String?> Function()? onPasswordRequired,
+  }) async {
     final result = await FilePicker.pickFiles();
     if (result.isEmpty) return false;
 
@@ -164,26 +170,48 @@ class BackupNotifier extends Notifier<BackupState> {
       );
       return false;
     }
-    return restoreFromPath(path);
+    return restoreFromPath(path, onPasswordRequired: onPasswordRequired);
   }
 
-  Future<bool> restoreFromPath(String path) async {
+  Future<bool> restoreFromPath(
+    String path, {
+    Future<String?> Function()? onPasswordRequired,
+  }) async {
     final sourceFile = File(path);
     Directory? tempDir;
     var sqlitePath = path;
 
     try {
       final raw = await sourceFile.readAsBytes();
-      if (_crypto.isEncryptedBackup(raw)) {
-        final passphrase = ref.read(sqlProviderProvider).passphrase;
-        if (passphrase == null) {
+      final backupVer = _crypto.backupVersion(raw);
+      if (backupVer != null) {
+        final String? passphrase;
+        if (backupVer == BackupCrypto.version) {
+          passphrase = await onPasswordRequired?.call();
+          if (passphrase == null || passphrase.isEmpty) {
+            return false;
+          }
+        } else {
+          passphrase = ref.read(sqlProviderProvider).passphrase;
+          if (passphrase == null) {
+            state = state.copyWith(
+              snackType: BackupSnackType.formatError,
+              isError: true,
+            );
+            return false;
+          }
+        }
+
+        final Uint8List plain;
+        try {
+          plain = await _crypto.decrypt(raw, passphrase: passphrase);
+        } on SecretBoxAuthenticationError {
           state = state.copyWith(
-            snackType: BackupSnackType.formatError,
+            snackType: BackupSnackType.wrongPassword,
             isError: true,
           );
           return false;
         }
-        final plain = await _crypto.decrypt(raw, passphrase: passphrase);
         tempDir = await Directory.systemTemp.createTemp('pecunia_restore_');
         sqlitePath = '${tempDir.path}/restore.db';
         await File(sqlitePath).writeAsBytes(plain, flush: true);

@@ -116,5 +116,45 @@ void main() {
 
     expect(listA.single.amount, -200);
     expect(listB.single.amount, 200);
+
+    final totals = await sqlProvider.transactions.selectTotalsAllWallets();
+    expect(totals[walletA], -200);
+    expect(totals[walletB], 200);
+  });
+
+  test('analytics detail skips transactions without subcategory', () async {
+    final walletId = (await sqlProvider.wallets.selectAll()).first.id;
+    final date = DateTime(2024, 6, 15);
+
+    await sqlProvider.transactions.add(
+      value: Transaction(
+        walletId: walletId,
+        amount: -50,
+        category: FinanceCategories.foodAndDrinks,
+        createdAt: date,
+        description: 'no sub',
+      ),
+    );
+    await sqlProvider.transactions.add(
+      value: Transaction(
+        walletId: walletId,
+        amount: -25,
+        category: FinanceCategories.foodAndDrinks,
+        subcategory: FinanceCategories.foodAndDrinks.subcategories.first,
+        createdAt: date,
+        description: 'with sub',
+      ),
+    );
+
+    final details = await sqlProvider.analytics.selectByWalletId(
+      walletId: walletId,
+      filter: AnalyticsFilter.expenses,
+      startDate: DateTime(2024, 6, 1),
+      endDate: DateTime(2024, 6, 30),
+      detail: true,
+    );
+
+    expect(details, hasLength(1));
+    expect(details.single.total, -25);
   });
 }

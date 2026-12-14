@@ -257,5 +257,15 @@
   "analyticsAllWallets": "Усі гаманці",
   "budgetDialogTitle": "Ліміт на місяць: {category}",
   "budgetMonthlyLimit": "Місячний ліміт",
-  "budgetClear": "Прибрати"
+  "budgetClear": "Прибрати",
+  "backupWrongPassword": "Невірний пароль резервної копії",
+  "backupPasswordCreateTitle": "Пароль для резервної копії",
+  "backupPasswordCreateHint": "Введіть пароль. Він знадобиться для відновлення копії на іншому пристрої або після перевстановлення.",
+  "backupPasswordRestoreTitle": "Пароль резервної копії",
+  "backupPasswordRestoreHint": "Введіть пароль, вказаний під час створення цієї резервної копії.",
+  "backupPasswordLabel": "Пароль",
+  "backupPasswordConfirmLabel": "Підтвердіть пароль",
+  "backupPasswordEmptyError": "Введіть пароль",
+  "backupPasswordMismatchError": "Паролі не співпадають",
+  "backupPasswordSubmit": "Продовжити"
 }

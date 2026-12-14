@@ -257,5 +257,15 @@
   "analyticsAllWallets": "Wszystkie portfele",
   "budgetDialogTitle": "Limit miesięczny: {category}",
   "budgetMonthlyLimit": "Limit miesięczny",
-  "budgetClear": "Usuń"
+  "budgetClear": "Usuń",
+  "backupWrongPassword": "Nieprawidłowe hasło kopii zapasowej",
+  "backupPasswordCreateTitle": "Zabezpiecz kopię",
+  "backupPasswordCreateHint": "Wprowadź hasło. Będzie potrzebne do przywrócenia kopii na innym urządzeniu lub po ponownej instalacji.",
+  "backupPasswordRestoreTitle": "Hasło kopii zapasowej",
+  "backupPasswordRestoreHint": "Wprowadź hasło użyte podczas tworzenia tej kopii zapasowej.",
+  "backupPasswordLabel": "Hasło",
+  "backupPasswordConfirmLabel": "Potwierdź hasło",
+  "backupPasswordEmptyError": "Wprowadź hasło",
+  "backupPasswordMismatchError": "Hasła nie są identyczne",
+  "backupPasswordSubmit": "Kontynuuj"
 }

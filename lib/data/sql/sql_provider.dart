@@ -44,47 +44,49 @@ class SQLProvider {
 
   Future<void> init() async {
     isLoading = true;
+    try {
+      if (_customDatabasePath != null) {
+        _databasePath = _customDatabasePath;
+      } else {
+        final dir = await sql.getDatabasesPath();
+        _databasePath = '$dir/$filename';
+      }
 
-    if (_customDatabasePath != null) {
-      _databasePath = _customDatabasePath;
-    } else {
-      final dir = await sql.getDatabasesPath();
-      _databasePath = '$dir/$filename';
+      if (encrypt) {
+        _passphrase = await _keyStore.getOrCreateKey();
+        await _migratePlaintextIfNeeded(_databasePath, _passphrase!);
+      } else {
+        _passphrase = null;
+      }
+
+      final db = await openPecuniaDatabase(
+        _databasePath,
+        password: _passphrase,
+        version: SqlMigrations.currentVersion,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+          await db.rawQuery('PRAGMA journal_mode = WAL');
+          await db.rawQuery('PRAGMA busy_timeout = 5000');
+        },
+        onCreate: (db, _) => SqlMigrations.onCreate(db),
+        onUpgrade: SqlMigrations.onUpgrade,
+      );
+
+      _database = db;
+      analytics = SQLAnalytics(_database!);
+      categories = SQLTableCategories(_database!);
+      transactions = SQLTableTransactions(_database!);
+      wallets = SQLTableWallets(_database!);
+
+      FinanceCategories.setCustomCategories(
+        await categories.selectAll(includeArchived: true),
+      );
+      FinanceCategories.setHiddenBuiltInIds(
+        await categories.selectHiddenIds(),
+      );
+    } finally {
+      isLoading = false;
     }
-
-    if (encrypt) {
-      _passphrase = await _keyStore.getOrCreateKey();
-      await _migratePlaintextIfNeeded(_databasePath, _passphrase!);
-    } else {
-      _passphrase = null;
-    }
-
-    final db = await openPecuniaDatabase(
-      _databasePath,
-      password: _passphrase,
-      version: SqlMigrations.currentVersion,
-      onConfigure: (db) async {
-        await db.execute('PRAGMA foreign_keys = ON');
-        await db.rawQuery('PRAGMA journal_mode = WAL');
-      },
-      onCreate: (db, _) => SqlMigrations.onCreate(db),
-      onUpgrade: SqlMigrations.onUpgrade,
-    );
-
-    _database = db;
-    analytics = SQLAnalytics(_database!);
-    categories = SQLTableCategories(_database!);
-    transactions = SQLTableTransactions(_database!);
-    wallets = SQLTableWallets(_database!);
-
-    FinanceCategories.setCustomCategories(
-      await categories.selectAll(includeArchived: true),
-    );
-    FinanceCategories.setHiddenBuiltInIds(
-      await categories.selectHiddenIds(),
-    );
-
-    isLoading = false;
   }
 
   /// Migrates an existing unencrypted SQLite file to SQLCipher in place.
@@ -183,10 +185,17 @@ class SQLProvider {
     final db = database;
 
     if (encrypt && _passphrase != null) {
+      final versionRows = await db.rawQuery('PRAGMA user_version');
+      final userVersion = versionRows.isNotEmpty
+          ? (versionRows.first.values.first as int? ?? 0)
+          : 0;
       await db.execute(
         "ATTACH DATABASE '$escapedPath' AS plain_backup KEY ''",
       );
       await db.rawQuery("SELECT sqlcipher_export('plain_backup')");
+      if (userVersion > 0) {
+        await db.execute('PRAGMA plain_backup.user_version = $userVersion');
+      }
       await db.execute('DETACH DATABASE plain_backup');
     } else {
       await db.execute("VACUUM INTO '$escapedPath'");
@@ -204,12 +213,6 @@ class SQLProvider {
           integrity.isNotEmpty && integrity.first.values.first == 'ok';
       if (!integrityOk) return false;
 
-      final tables = await db.rawQuery(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?)",
-        [SQLTableWallets.tableName, SQLTableTransactions.tableName],
-      );
-      if (tables.length != 2) return false;
-
       final versionResult = await db.rawQuery('PRAGMA user_version');
       final userVersion = versionResult.isNotEmpty
           ? (versionResult.first.values.first as int?) ?? 0
@@ -217,6 +220,21 @@ class SQLProvider {
       if (userVersion < 0 || userVersion > SqlMigrations.currentVersion) {
         return false;
       }
+
+      final requiredTables = <String>[
+        SQLTableWallets.tableName,
+        SQLTableTransactions.tableName,
+        if (userVersion >= 3) ...[
+          SQLTableCategories.tableName,
+          SQLTableCategories.hiddenTableName,
+        ],
+      ];
+      final placeholders = List.filled(requiredTables.length, '?').join(', ');
+      final tables = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ($placeholders)",
+        requiredTables,
+      );
+      if (tables.length != requiredTables.length) return false;
 
       final walletCountResult = await db.rawQuery(
         'SELECT COUNT(*) AS count FROM ${SQLTableWallets.tableName}',

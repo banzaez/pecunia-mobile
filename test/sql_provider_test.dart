@@ -114,6 +114,16 @@ void main() {
     expect(await SQLProvider.validateBackupDatabase(foreignPath), isFalse);
   });
 
+  test('validateBackupDatabase rejects v3 db missing categories table', () async {
+    final brokenPath = '${tempDir.path}/broken_v3.db';
+    final brokenProvider = SQLProvider(encrypt: false, databasePath: brokenPath);
+    await brokenProvider.init();
+    await brokenProvider.database.execute('DROP TABLE categories');
+    await brokenProvider.close();
+
+    expect(await SQLProvider.validateBackupDatabase(brokenPath), isFalse);
+  });
+
   test('availableMonths and availableDays return sorted distinct dates', () async {
     final walletId = (await sqlProvider.wallets.selectAll()).first.id;
     await sqlProvider.transactions.addBatch(

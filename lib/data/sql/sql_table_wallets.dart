@@ -17,14 +17,14 @@ class SQLTableWallets {
   static const String columnRound = 'isRoundUp';
   static const String columnSort = 'sort';
 
-  Future<void> add({required Wallet value}) async => await _database.insert(
+  Future<int> add({required Wallet value}) => _database.insert(
     tableName,
-    value.toJson()..remove("_id"),
+    value.toJson()..remove(columnId),
   );
 
   Future<void> update({required Wallet value}) async => await _database.update(
     tableName,
-    value.toJson(),
+    value.toJson()..remove(columnId),
     where: '$columnId = ?',
     whereArgs: [value.id],
   );

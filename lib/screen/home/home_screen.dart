@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/screen/home/widgets/current_wallet.dart';
@@ -32,35 +33,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final homeState = ref.watch(homeNotifierProvider);
+    final isInitializing = ref.watch(
+      homeNotifierProvider.select((s) => s.isInitializing),
+    );
+    final currentWallet = ref.watch(
+      homeNotifierProvider.select((s) => s.currentWallet),
+    );
+    final isSearching = ref.watch(
+      homeNotifierProvider.select((s) => s.isSearching),
+    );
     final isRoundUp = ref.watch(
       settingsNotifierProvider.select((s) => s.isRoundUp),
     );
 
-    if (!homeState.isSearching && _searchController.text.isNotEmpty) {
+    if (!isSearching && _searchController.text.isNotEmpty) {
       _searchController.clear();
     }
 
     return HomeErrorListener(
-      child: homeState.isInitializing
+      child: isInitializing
           ? const Material(child: Center(child: CircularProgressIndicator()))
           : Scaffold(
-              appBar: _appBar(context, homeState),
-              body: HomeScreenBody(isRoundUp: isRoundUp, homeState: homeState),
+              appBar: _appBar(context, currentWallet, isSearching),
+              body: HomeScreenBody(isRoundUp: isRoundUp),
             ),
     );
   }
 
-  AppBar _appBar(BuildContext context, HomeState homeState) {
+  AppBar _appBar(
+    BuildContext context,
+    Wallet? currentWallet,
+    bool isSearching,
+  ) {
     final l10n = AppLocalizations.of(context);
-    final isSearching = homeState.isSearching;
 
     return AppBar(
       toolbarHeight: 66,
       leadingWidth: 64,
       leading: Padding(
         padding: const EdgeInsets.only(left: 10),
-        child: Center(child: SettingWallet(update: homeState.currentWallet)),
+        child: Center(child: SettingWallet(update: currentWallet)),
       ),
       title: isSearching
           ? TextField(
@@ -114,11 +126,9 @@ class HomeScreenBody extends StatelessWidget {
   const HomeScreenBody({
     super.key,
     required this.isRoundUp,
-    required this.homeState,
   });
 
   final bool isRoundUp;
-  final HomeState homeState;
 
   @override
   Widget build(BuildContext context) {
