@@ -1,7 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/providers/app_lock_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/styles/app_colors.dart';
@@ -22,6 +24,9 @@ class ProfileScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsNotifierProvider);
     final systemBottom = MediaQuery.paddingOf(context).bottom;
+    final appLockEnabled = ref.watch(
+      appLockNotifierProvider.select((s) => s.enabled),
+    );
 
     return Scaffold(
       appBar: CustomAppBar(title: l10n.profileTitle),
@@ -101,6 +106,22 @@ class ProfileScreen extends ConsumerWidget {
                       const SwitchLanguage(),
                     ],
                   ),
+                  AppSpaces.v8,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.appLockEnable,
+                          style: AppTextStyle.text14w600(),
+                        ),
+                      ),
+                      Switch.adaptive(
+                        value: appLockEnabled,
+                        onChanged: (enabled) =>
+                            _onAppLockChanged(context, ref, l10n, enabled),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -161,16 +182,71 @@ class ProfileScreen extends ConsumerWidget {
           ),
           AppSpaces.v24,
           Center(
-            child: Text(
-              '${AppConstants.appName} ${AppConstants.appVersion}',
-              style: AppTextStyle.text12w400(
-                color: AppColors.neutralMuted(context),
-              ),
+            child: FutureBuilder<PackageInfo>(
+              future: PackageInfo.fromPlatform(),
+              builder: (context, snapshot) {
+                final version =
+                    snapshot.data?.version ?? AppConstants.appVersion;
+                return Text(
+                  '${AppConstants.appName} $version',
+                  style: AppTextStyle.text12w400(
+                    color: AppColors.neutralMuted(context),
+                  ),
+                );
+              },
             ),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _onAppLockChanged(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    bool enabled,
+  ) async {
+    if (!enabled) {
+      await ref.read(appLockNotifierProvider.notifier).setEnabled(false);
+      return;
+    }
+
+    final pinController = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.appLockSetPinTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.appLockSetPinContent),
+            AppSpaces.v16,
+            TextField(
+              controller: pinController,
+              obscureText: true,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: l10n.appLockPinLabel),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.dialogDeleteCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.appLockSavePin),
+          ),
+        ],
+      ),
+    );
+
+    final pin = pinController.text.trim();
+    pinController.dispose();
+    if (confirmed != true || pin.length < 4) return;
+    await ref.read(appLockNotifierProvider.notifier).setEnabled(true, pin: pin);
   }
 
   Widget _sectionHeader(BuildContext context, String title) => Semantics(

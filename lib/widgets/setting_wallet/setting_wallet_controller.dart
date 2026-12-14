@@ -2,7 +2,7 @@ import 'package:pecunia/models/currency.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/models/wallet.dart';
 
-/// Чистый ChangeNotifier — заменяет GetxController для SettingWallet формы.
+/// ChangeNotifier for wallet create/edit form fields and validation.
 class SettingWalletController extends ChangeNotifier {
   SettingWalletController({
     required Wallet? wallet,

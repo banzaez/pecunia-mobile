@@ -30,7 +30,7 @@ void main() {
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('pecunia_wallet_form_test_');
-    sqlProvider = SQLProvider(databasePath: '${tempDir.path}/pecunia.db');
+    sqlProvider = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
     await sqlProvider.init();
   });
 

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
 
-/// Чистый ChangeNotifier — заменяет GetxController для Transfer формы.
+/// ChangeNotifier for the transfer form fields and validation.
 class TransferController extends ChangeNotifier {
   final NumberEditingController amount = NumberEditingController();
   final NumberEditingController exchangeRate = NumberEditingController();

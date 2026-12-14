@@ -234,5 +234,16 @@
   "periodThisMonth": "Ten miesiąc",
   "periodLastMonth": "Poprzedni",
   "periodCustom": "Własny",
-  "categoryAddShort": "Dodaj"
+  "categoryAddShort": "Dodaj",
+  "appLockTitle": "Aplikacja zablokowana",
+  "appLockSubtitle": "Odblokuj, aby otworzyć finanse",
+  "appLockPinLabel": "PIN",
+  "appLockPinError": "Nieprawidłowy PIN",
+  "appLockUnlock": "Odblokuj",
+  "appLockUseBiometric": "Użyj biometrii",
+  "appLockBiometricReason": "Odblokuj Pecunia",
+  "appLockEnable": "blokada aplikacji",
+  "appLockSetPinTitle": "Ustaw PIN",
+  "appLockSetPinContent": "Wybierz PIN składający się z co najmniej 4 cyfr",
+  "appLockSavePin": "Zapisz PIN"
 }

@@ -1,13 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/models/currency.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Future<ProviderContainer> createContainer(Map<String, Object> initialValues) async {
+  Future<ProviderContainer> createContainer(
+    Map<String, Object> initialValues,
+  ) async {
     SharedPreferences.setMockInitialValues(initialValues);
     final prefs = await SharedPreferences.getInstance();
     return ProviderContainer(
@@ -29,12 +32,13 @@ void main() {
   });
 
   test('reads string themeMode and defaults to dark on unknown value', () async {
-    final container = await createContainer({
-      'themeMode': 'system',
-    });
+    final container = await createContainer({'themeMode': 'system'});
     addTearDown(container.dispose);
 
-    expect(container.read(settingsNotifierProvider).themeMode, ThemeMode.system);
+    expect(
+      container.read(settingsNotifierProvider).themeMode,
+      ThemeMode.system,
+    );
 
     final fallbackContainer = await createContainer({
       'themeMode': 'invalid_value',
@@ -62,5 +66,19 @@ void main() {
     final prefs = container.read(sharedPreferencesProvider);
     expect(prefs.getString('themeMode'), 'light');
     expect(prefs.getString('locale'), 'ru');
+  });
+
+  test('persists currency code', () async {
+    final container = await createContainer({});
+    addTearDown(container.dispose);
+
+    final notifier = container.read(settingsNotifierProvider.notifier);
+    final usd = CurrencyService().findByCode('USD');
+    notifier.setCurrency(usd);
+    expect(container.read(settingsNotifierProvider).currency?.code, 'USD');
+    expect(
+      container.read(sharedPreferencesProvider).getString('currency'),
+      'USD',
+    );
   });
 }

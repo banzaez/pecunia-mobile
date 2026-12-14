@@ -244,17 +244,19 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
       _ctrl.exchangeRate.number.toDouble().formatDouble,
     );
 
-    final fromTransaction = Transaction.empty();
-    fromTransaction.walletId = from.id;
-    fromTransaction.category = FinanceCategories.transfer;
-    fromTransaction.description = description;
-    fromTransaction.amount = -_ctrl.amount.number.toDouble();
+    final fromTransaction = Transaction.empty().copyWith(
+      walletId: from.id,
+      category: FinanceCategories.transfer,
+      description: description,
+      amount: -_ctrl.amount.number.toDouble(),
+    );
 
-    final toTransaction = Transaction.empty();
-    toTransaction.walletId = to.id;
-    toTransaction.category = FinanceCategories.transfer;
-    toTransaction.description = description;
-    toTransaction.amount = _ctrl.total.number.toDouble();
+    final toTransaction = Transaction.empty().copyWith(
+      walletId: to.id,
+      category: FinanceCategories.transfer,
+      description: description,
+      amount: _ctrl.total.number.toDouble(),
+    );
 
     await saveSheetAndPop(
       context: context,

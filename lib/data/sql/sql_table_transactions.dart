@@ -2,7 +2,7 @@ import 'package:pecunia/models/analytics_total.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/sql_fun.dart';
-import 'package:sqflite/sqflite.dart' as sql;
+import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
 
 class SQLTableTransactions {
   SQLTableTransactions(this._database);

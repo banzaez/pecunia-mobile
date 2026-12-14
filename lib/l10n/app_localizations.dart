@@ -934,8 +934,86 @@ abstract class AppLocalizations {
   /// No description provided for @backupErrorMsg.
   ///
   /// In en, this message translates to:
-  /// **'The selected file is not in \"db\" format'**
+  /// **'The selected file is not a valid Pecunia backup'**
   String get backupErrorMsg;
+
+  /// No description provided for @backupRestoreConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore data?'**
+  String get backupRestoreConfirmTitle;
+
+  /// No description provided for @backupRestoreConfirmContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current data will be completely replaced by the selected backup file. This action cannot be undone.'**
+  String get backupRestoreConfirmContent;
+
+  /// No description provided for @appLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App locked'**
+  String get appLockTitle;
+
+  /// No description provided for @appLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock to open your finances'**
+  String get appLockSubtitle;
+
+  /// No description provided for @appLockPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get appLockPinLabel;
+
+  /// No description provided for @appLockPinError.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect PIN'**
+  String get appLockPinError;
+
+  /// No description provided for @appLockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get appLockUnlock;
+
+  /// No description provided for @appLockUseBiometric.
+  ///
+  /// In en, this message translates to:
+  /// **'Use biometrics'**
+  String get appLockUseBiometric;
+
+  /// No description provided for @appLockBiometricReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Pecunia'**
+  String get appLockBiometricReason;
+
+  /// No description provided for @appLockEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'app lock'**
+  String get appLockEnable;
+
+  /// No description provided for @appLockSetPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set app lock PIN'**
+  String get appLockSetPinTitle;
+
+  /// No description provided for @appLockSetPinContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PIN with at least 4 digits'**
+  String get appLockSetPinContent;
+
+  /// No description provided for @appLockSavePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Save PIN'**
+  String get appLockSavePin;
 
   /// No description provided for @labelSubcategory.
   ///
@@ -1272,18 +1350,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save a copy of your database to your device or restore data from a .db file.'**
   String get backupDescription;
-
-  /// No description provided for @backupRestoreConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore data?'**
-  String get backupRestoreConfirmTitle;
-
-  /// No description provided for @backupRestoreConfirmContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Current data will be completely replaced by the selected backup file. This action cannot be undone.'**
-  String get backupRestoreConfirmContent;
 
   /// No description provided for @backupRestoreConfirmAction.
   ///

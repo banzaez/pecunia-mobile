@@ -1,7 +1,7 @@
 import 'package:pecunia/models/finance_category.dart';
 import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
-import 'package:sqflite/sqflite.dart' as sql;
+import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
 
 class SQLTableCategories {
   SQLTableCategories(this._database);
