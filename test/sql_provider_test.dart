@@ -146,4 +146,20 @@ void main() {
     expect(await sqlProvider.transactions.availableMonths(walletId, 2025), [3, 11]);
     expect(await sqlProvider.transactions.availableDays(walletId, 2025, 3), [5, 15]);
   });
+
+  test('init recovers when existing database has user_version reset to 0', () async {
+    await sqlProvider.database.execute('PRAGMA user_version = 0');
+    final dbPath = sqlProvider.databasePath;
+    await sqlProvider.close();
+
+    final reopened = SQLProvider(encrypt: false, databasePath: dbPath);
+    await reopened.init();
+    addTearDown(reopened.close);
+
+    final wallets = await reopened.wallets.selectAll();
+    expect(wallets, hasLength(1));
+
+    final versionRows = await reopened.database.rawQuery('PRAGMA user_version');
+    expect(versionRows.first.values.first, greaterThan(0));
+  });
 }

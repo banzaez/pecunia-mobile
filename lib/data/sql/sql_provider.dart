@@ -108,6 +108,9 @@ class SQLProvider {
     try {
       plain = await openPecuniaDatabase(path, password: '');
       await plain.rawQuery('PRAGMA wal_checkpoint(FULL)');
+      final versionRows = await plain.rawQuery('PRAGMA user_version');
+      final userVersion =
+          versionRows.isNotEmpty ? (versionRows.first.values.first as int? ?? 0) : 0;
 
       final escapedPath = encryptedPath.replaceAll("'", "''");
       final escapedKey = password.replaceAll("'", "''");
@@ -115,6 +118,9 @@ class SQLProvider {
         "ATTACH DATABASE '$escapedPath' AS encrypted KEY '$escapedKey'",
       );
       await plain.rawQuery("SELECT sqlcipher_export('encrypted')");
+      if (userVersion > 0) {
+        await plain.execute('PRAGMA encrypted.user_version = $userVersion');
+      }
       await plain.execute('DETACH DATABASE encrypted');
       await plain.close();
       plain = null;

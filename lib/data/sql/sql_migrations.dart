@@ -10,6 +10,21 @@ abstract final class SqlMigrations {
   static const int currentVersion = 3;
 
   static Future<void> onCreate(sql.Database db) async {
+    final existingWallets = await db.rawQuery(
+      "SELECT 1 FROM sqlite_master "
+      "WHERE type = 'table' AND name = '${SQLTableWallets.tableName}' LIMIT 1",
+    );
+    if (existingWallets.isNotEmpty) {
+      // Recover gracefully if user_version was reset to 0 (e.g. by sqlcipher_export)
+      // while the schema and user data already exist.
+      await db.execute(
+        "CREATE INDEX IF NOT EXISTS idx_transactions_created_at "
+        "ON ${SQLTableTransactions.tableName} (${SQLTableTransactions.columnCreatedAt})",
+      );
+      await onUpgrade(db, 1, currentVersion);
+      return;
+    }
+
     await db.execute(
       "CREATE TABLE ${SQLTableWallets.tableName} ("
       "${SQLTableWallets.columnId} INTEGER PRIMARY KEY AUTOINCREMENT,"
