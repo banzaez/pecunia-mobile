@@ -76,8 +76,10 @@ class SwitchLanguage extends ConsumerWidget {
         value: item.locale,
         child: Row(
           children: [
-            Text(item.flag.toFlag, style: const TextStyle(fontSize: 22)),
-            AppSpaces.h16,
+            ExcludeSemantics(
+              child: Text(item.flag.toFlag, style: const TextStyle(fontSize: 22)),
+            ),
+            AppSpaces.h12,
             Text(item.name, style: AppTextStyle.text14w600()),
           ],
         ),

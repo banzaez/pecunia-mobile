@@ -32,8 +32,9 @@ class CategoryChipPicker extends ConsumerWidget {
   final String? errorText;
   final EdgeInsetsGeometry horizontalPadding;
 
-  Color get _accentColor =>
-      type == TransactionType.income ? AppColors.income : AppColors.expense;
+  Color _accentColor(BuildContext context) => type == TransactionType.income
+      ? AppColors.incomeOnSurface(context)
+      : AppColors.expenseAccent(context);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,11 +65,14 @@ class CategoryChipPicker extends ConsumerWidget {
         resolvedSelected.id != FinanceCategories.transfer.id &&
         !resolvedSelected.isArchived;
 
+    final accent = _accentColor(context);
+    final errorColor = AppColors.errorOnSurface(context);
+
     Widget buildChip(FinanceCategory item) => _CategoryChip(
       label: item.localizedName(l10n),
       icon: CategoryIconHelper.getCategoryIcon(item),
       isSelected: resolvedSelected == item,
-      accentColor: _accentColor,
+      accentColor: accent,
       hasError: errorText != null && resolvedSelected == null,
       onTap: () => onCategoryChanged(item),
     );
@@ -85,7 +89,7 @@ class CategoryChipPicker extends ConsumerWidget {
               for (final item in categories) buildChip(item),
               _AddChip(
                 label: l10n.categoriesAdd,
-                accentColor: _accentColor,
+                accentColor: accent,
                 onTap: () async {
                   final created = await CategoryFormSheet.show(
                     context,
@@ -107,10 +111,10 @@ class CategoryChipPicker extends ConsumerWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: _accentColor.withValues(alpha: 0.06),
+                color: accent.withValues(alpha: 0.06),
                 borderRadius: AppBorderStyle.borderRadius,
                 border: Border.all(
-                  color: _accentColor.withValues(alpha: 0.22),
+                  color: accent.withValues(alpha: 0.22),
                   width: 1,
                 ),
               ),
@@ -144,7 +148,7 @@ class CategoryChipPicker extends ConsumerWidget {
                           label: sub.localizedName(l10n),
                           icon: CategoryIconHelper.getCategoryIcon(sub),
                           isSelected: selectedSubcategory == sub,
-                          accentColor: _accentColor,
+                          accentColor: accent,
                           compact: true,
                           onTap: () => onSubcategoryChanged(
                             selectedSubcategory == sub ? null : sub,
@@ -153,7 +157,7 @@ class CategoryChipPicker extends ConsumerWidget {
                       if (canAddSubcategory)
                         _AddChip(
                           label: l10n.categoriesAddSubcategory,
-                          accentColor: _accentColor,
+                          accentColor: accent,
                           compact: true,
                           onTap: () async {
                             final created = await CategoryFormSheet.show(
@@ -175,15 +179,18 @@ class CategoryChipPicker extends ConsumerWidget {
           ),
         ],
         if (errorText != null)
-          Padding(
-            padding: horizontalPadding.add(
-              const EdgeInsets.only(left: 12, top: 6),
-            ),
-            child: Text(
-              errorText!,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: AppColors.error),
+          Semantics(
+            liveRegion: true,
+            child: Padding(
+              padding: horizontalPadding.add(
+                const EdgeInsets.only(left: 12, top: 6),
+              ),
+              child: Text(
+                errorText!,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: errorColor),
+              ),
             ),
           ),
       ],
@@ -206,16 +213,19 @@ class _AddChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppBorderStyle.borderRadius,
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 10 : 12,
-            vertical: compact ? 6 : 8,
-          ),
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppBorderStyle.borderRadius,
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 10 : 12,
+              vertical: compact ? 8 : 10,
+            ),
           decoration: BoxDecoration(
             color: accentColor.withValues(alpha: 0.06),
             borderRadius: AppBorderStyle.borderRadius,
@@ -241,6 +251,7 @@ class _AddChip extends StatelessWidget {
                 ),
               ),
             ],
+            ),
           ),
         ),
       ),
@@ -282,16 +293,20 @@ class _CategoryChip extends StatelessWidget {
         ? accentColor
         : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.85);
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppBorderStyle.borderRadius,
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 10 : 12,
-            vertical: compact ? 6 : 8,
-          ),
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppBorderStyle.borderRadius,
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 10 : 12,
+              vertical: compact ? 8 : 10,
+            ),
           decoration: BoxDecoration(
             color: backgroundColor,
             borderRadius: AppBorderStyle.borderRadius,
@@ -313,6 +328,7 @@ class _CategoryChip extends StatelessWidget {
                 ),
               ),
             ],
+            ),
           ),
         ),
       ),

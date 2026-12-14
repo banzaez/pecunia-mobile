@@ -96,10 +96,8 @@ class DonateScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   'Email',
-                                  style: AppTextStyle.text10w600(
-                                    color: isDark
-                                        ? Colors.white38
-                                        : Colors.black38,
+                                  style: AppTextStyle.text12w600(
+                                    color: AppColors.neutralSecondary(context),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -185,13 +183,15 @@ class DonateScreen extends StatelessWidget {
   }
 
   Widget _buildSectionTitle(BuildContext context, String title) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Text(
-        title.toUpperCase(),
-        style: AppTextStyle.text10w600(
-          color: isDark ? Colors.white38 : Colors.black38,
+    return Semantics(
+      header: true,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          title.toUpperCase(),
+          style: AppTextStyle.text12w600(
+            color: AppColors.neutralSecondary(context),
+          ),
         ),
       ),
     );
@@ -222,12 +222,14 @@ class DonateScreen extends StatelessWidget {
       child: Center(
         child: icon != null
             ? Icon(icon, color: color, size: 20)
-            : Text(
-                symbol,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+            : ExcludeSemantics(
+                child: Text(
+                  symbol,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
       ),

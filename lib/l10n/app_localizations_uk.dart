@@ -10,40 +10,40 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
-  String get yes => 'так';
+  String get yes => 'Так';
 
   @override
-  String get no => 'ні';
+  String get no => 'Ні';
 
   @override
   String get bottomSheetClose => 'Закрити';
 
   @override
-  String get light => 'світла';
+  String get light => 'Світла';
 
   @override
-  String get dark => 'темна';
+  String get dark => 'Темна';
 
   @override
-  String get homeButtonIncome => 'дохід';
+  String get homeButtonIncome => 'Дохід';
 
   @override
-  String get homeButtonExpense => 'витрата';
+  String get homeButtonExpense => 'Витрата';
 
   @override
-  String get profileTitle => 'Налаштування профілю';
+  String get profileTitle => 'Налаштування';
 
   @override
-  String get profileTheme => 'тема';
+  String get profileTheme => 'Тема';
 
   @override
-  String get profileMainCurrency => 'основна валюта';
+  String get profileMainCurrency => 'Основна валюта';
 
   @override
-  String get profileSupport => 'підтримка';
+  String get profileSupport => 'Підтримка';
 
   @override
-  String get profileEdit => 'редагувати';
+  String get profileEdit => 'Редагувати';
 
   @override
   String get settingWalletTitleAdd => 'Створити гаманець';
@@ -76,7 +76,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingWalletErrorName => 'Введіть назву';
 
   @override
-  String get settingWalletErrorCurrency => 'Введіть примітку';
+  String get settingWalletErrorCurrency => 'Оберіть валюту';
 
   @override
   String get walletItemName => 'назва';
@@ -126,7 +126,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String analyticsCategoryPeriod(String period) {
-    return 'за період $period року';
+    return '$period';
   }
 
   @override
@@ -492,7 +492,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'Тут відображатимуться ваші нещодавні транзакції для цього гаманця.';
 
   @override
-  String get profileDonate => 'підтримати проект';
+  String get profileDonate => 'Підтримати проєкт';
 
   @override
   String get donateTitle => 'Підтримка проекту';
@@ -557,4 +557,103 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get categoriesEmptyCustom => 'Користувацьких категорій поки немає';
+
+  @override
+  String get homeButtonTransfer => 'Переказ';
+
+  @override
+  String get profileLanguage => 'Мова';
+
+  @override
+  String get profileAppearance => 'Оформлення';
+
+  @override
+  String get profileManagement => 'Керування';
+
+  @override
+  String get profileAbout => 'Про додаток';
+
+  @override
+  String get themeSystem => 'Система';
+
+  @override
+  String get analyticsPeriodYear => 'Рік';
+
+  @override
+  String get analyticsPeriodMonth => 'Місяць';
+
+  @override
+  String get analyticsPeriodDay => 'День';
+
+  @override
+  String get analyticsPrevPeriod => 'Попередній період';
+
+  @override
+  String get analyticsNextPeriod => 'Наступний період';
+
+  @override
+  String transactionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count транзакцій',
+      few: '$count транзакції',
+      one: '$count транзакція',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferNeedTwoWallets =>
+      'Для переказу потрібно щонайменше два гаманці';
+
+  @override
+  String get swapWallets => 'Поміняти гаманці місцями';
+
+  @override
+  String get transferRateDirection => 'Змінити напрямок курсу';
+
+  @override
+  String get backupDescription =>
+      'Збережіть копію бази даних на пристрій або відновіть дані з файлу .db.';
+
+  @override
+  String get backupRestoreConfirmTitle => 'Відновити дані?';
+
+  @override
+  String get backupRestoreConfirmContent =>
+      'Поточні дані будуть повністю замінені вибраною резервною копією. Цю дію неможливо скасувати.';
+
+  @override
+  String get backupRestoreConfirmAction => 'Відновити';
+
+  @override
+  String get balanceHidden => 'Приховано';
+
+  @override
+  String get categoryHide => 'Приховати категорію';
+
+  @override
+  String get categoryShow => 'Показати категорію';
+
+  @override
+  String get walletEdit => 'Редагувати гаманець';
+
+  @override
+  String get searchClear => 'Очистити пошук';
+
+  @override
+  String get navHome => 'Головна';
+
+  @override
+  String get periodThisMonth => 'Цей місяць';
+
+  @override
+  String get periodLastMonth => 'Минулий';
+
+  @override
+  String get periodCustom => 'Період';
+
+  @override
+  String get categoryAddShort => 'Додати';
 }

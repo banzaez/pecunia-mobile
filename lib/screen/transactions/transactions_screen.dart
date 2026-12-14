@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/transaction.dart';
+import 'package:pecunia/providers/category_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/screen/transactions/transactions_arguments.dart';
@@ -168,7 +169,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     }
 
     final filtered = _getFilteredTransactions(l10n);
-    final category = FinanceCategories.getCategoryById(widget.args.categoryId);
+    final category = ref
+        .watch(categoryNotifierProvider)
+        .findById(widget.args.categoryId);
 
     // Вычисляем суммарную информацию по отфильтрованным транзакциям
     final totalAmount = filtered.fold<double>(
@@ -255,7 +258,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        "${filtered.length} ${l10n.analyticsCategoryItemCount}",
+                        l10n.transactionsCount(filtered.length),
                         style: AppTextStyle.text12w400(
                           color: AppColors.neutralSecondary(context),
                         ),
@@ -276,8 +279,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     const SizedBox(height: 4),
                     Text(
                       l10n.totalForPeriod,
-                      style: AppTextStyle.text10w400(
-                        color: isDark ? Colors.white38 : Colors.black38,
+                      style: AppTextStyle.text12w400(
+                        color: AppColors.neutralSecondary(context),
                       ),
                     ),
                   ],
@@ -290,46 +293,48 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         // 2. Search Input Field
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Container(
-            height: 48,
-            decoration: BoxDecoration(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.02)
-                  : Colors.black.withValues(alpha: 0.015),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Container(
+              decoration: BoxDecoration(
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.04)
                     : Colors.black.withValues(alpha: 0.03),
-              ),
-            ),
-            child: TextField(
-              controller: _searchController,
-              style: AppTextStyle.text14w600(
-                color: isDark ? Colors.white : Colors.black87,
-              ),
-              decoration: InputDecoration(
-                hintText: l10n.searchPlaceholder,
-                hintStyle: AppTextStyle.text14w400(
-                  color: isDark ? Colors.white30 : Colors.black38,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : Colors.black.withValues(alpha: 0.06),
                 ),
-                prefixIcon: Icon(
-                  Icons.search_rounded,
-                  color: isDark ? Colors.white38 : Colors.black38,
-                  size: 20,
+              ),
+              child: TextField(
+                controller: _searchController,
+                style: AppTextStyle.text14w600(
+                  color: isDark ? Colors.white : Colors.black87,
                 ),
-                suffixIcon: _searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear_rounded, size: 18),
-                        tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
-                        color: isDark ? Colors.white54 : Colors.black54,
-                        onPressed: () {
-                          _searchController.clear();
-                        },
-                      )
-                    : null,
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: InputDecoration(
+                  hintText: l10n.searchPlaceholder,
+                  hintStyle: AppTextStyle.text14w400(
+                    color: AppColors.neutralSecondary(context),
+                  ),
+                  prefixIcon: Icon(
+                    Icons.search_rounded,
+                    color: AppColors.neutralSecondary(context),
+                    size: 20,
+                  ),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear_rounded, size: 18),
+                          tooltip: l10n.searchClear,
+                          color: AppColors.neutralSecondary(context),
+                          onPressed: () {
+                            _searchController.clear();
+                          },
+                        )
+                      : null,
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                ),
               ),
             ),
           ),

@@ -1,87 +1,110 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pecunia/providers/settings_notifier.dart';
+import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
+import 'package:pecunia/screen/wallet_form/wallet_form_arguments.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/widgets/dialogs/dialog_choose_wallet.dart';
 
 class CurrentWallet extends ConsumerWidget {
   const CurrentWallet({super.key});
 
+  String _periodSubtitle(HomeState homeState, String locale) {
+    final range = homeState.activeRange;
+    if (homeState.period == HomePeriodType.custom &&
+        homeState.customRange != null) {
+      return '${range.start.formatDDMMM} – ${range.end.formatDDMMM}';
+    }
+    final raw = range.start.toFormat('LLLL yyyy', locale: locale);
+    if (raw.isEmpty) return '';
+    return raw[0].toUpperCase() + raw.substring(1);
+  }
+
+  Future<void> _createAndSelectWallet(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final existingIds = ref
+        .read(walletNotifierProvider)
+        .wallets
+        .map((w) => w.id)
+        .toSet();
+    final defaultCurrency = ref.read(settingsNotifierProvider).currency;
+
+    final created = await context.push<bool>(
+      AppRoute.walletForm.path,
+      extra: WalletFormArguments(defaultCurrency: defaultCurrency),
+    );
+    if (created != true || !context.mounted) return;
+
+    final updatedWallets = ref.read(walletNotifierProvider).wallets;
+    final newWallet = updatedWallets
+        .where((w) => !existingIds.contains(w.id))
+        .lastOrNull;
+    if (newWallet != null) {
+      ref.read(homeNotifierProvider.notifier).selectWallet(newWallet);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentWallet = ref.watch(
-      homeNotifierProvider.select((s) => s.currentWallet),
-    );
+    final homeState = ref.watch(homeNotifierProvider);
+    final currentWallet = homeState.currentWallet;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final locale = Localizations.localeOf(context).toString();
     final name = currentWallet?.name ?? '—';
-    final currency = currentWallet?.currency?.code ?? '';
-
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.12)
-        : Colors.black.withValues(alpha: 0.07);
-    final fillColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.black.withValues(alpha: 0.04);
+    final subtitle = _periodSubtitle(homeState, locale);
+    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
     final muted = AppColors.neutralSecondary(context);
-    const accent = AppColors.accentIndigo;
 
     return DialogChooseWallet(
+      selectedWalletId: currentWallet?.id,
       onChanged: (value) {
         if (value != null) {
           ref.read(homeNotifierProvider.notifier).selectWallet(value);
         }
       },
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 240),
-        padding: const EdgeInsets.fromLTRB(8, 6, 10, 6),
-        decoration: BoxDecoration(
-          color: fillColor,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: borderColor),
-        ),
-        child: Row(
+      onCreateWallet: () => _createAndSelectWallet(context, ref),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: accent.withValues(alpha: isDark ? 0.22 : 0.12),
-              ),
-              child: const Icon(
-                Icons.account_balance_wallet_outlined,
-                size: 17,
-                color: accent,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Flexible(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.text14w600(
-                      color: isDark ? Colors.white : Colors.black87,
-                    ),
+                    style: AppTextStyle.text18w700(
+                      color: titleColor,
+                    ).copyWith(fontWeight: FontWeight.w600),
                   ),
-                  if (currency.isNotEmpty)
-                    Text(
-                      currency,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyle.text10w400(color: muted),
-                    ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 18,
+                  color: muted,
+                ),
+              ],
             ),
-            const SizedBox(width: 4),
-            Icon(Icons.unfold_more_rounded, size: 18, color: muted),
+            if (subtitle.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.text12w400(color: muted),
+              ),
+            ],
           ],
         ),
       ),

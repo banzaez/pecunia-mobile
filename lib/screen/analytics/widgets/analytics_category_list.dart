@@ -42,7 +42,7 @@ class AnalyticsCategoryList extends ConsumerWidget {
           icon: Icons.analytics_outlined,
           title: l10n.analyticsCategoryEmpty(periodStr),
           subtitle: l10n.analyticsCategoryEmptyDesc,
-          accentColor: AppColors.accentIndigo,
+          accentColor: AppColors.brandAccent(context),
         ),
       );
     }

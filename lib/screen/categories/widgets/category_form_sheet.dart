@@ -191,6 +191,7 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
             children: [
               for (final entry in CategoryIconHelper.iconCatalog.entries)
                 _IconTile(
+                  iconKey: entry.key,
                   icon: entry.value,
                   isSelected: _selectedIconKey == entry.key,
                   accentColor: _accentColor,
@@ -237,6 +238,7 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
 
 class _IconTile extends StatelessWidget {
   const _IconTile({
+    required this.iconKey,
     required this.icon,
     required this.isSelected,
     required this.accentColor,
@@ -244,6 +246,7 @@ class _IconTile extends StatelessWidget {
     required this.onTap,
   });
 
+  final String iconKey;
   final IconData icon;
   final bool isSelected;
   final Color accentColor;
@@ -262,23 +265,28 @@ class _IconTile extends StatelessWidget {
         ? accentColor
         : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8);
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: border,
-              width: isSelected ? 1.5 : 1,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: iconKey,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: border,
+                width: isSelected ? 1.5 : 1,
+              ),
             ),
+            child: Icon(icon, size: 22, color: fg),
           ),
-          child: Icon(icon, size: 22, color: fg),
         ),
       ),
     );

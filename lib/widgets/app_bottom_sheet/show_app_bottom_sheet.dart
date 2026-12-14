@@ -6,12 +6,13 @@ import 'package:pecunia/widgets/app_bottom_sheet/bottom_sheet_handle.dart';
 Future<T?> appBottomSheet<T>(BuildContext context, Widget child) async =>
     showModalBottomSheet<T>(
       context: context,
-      backgroundColor: AppColors.background(context),
+      backgroundColor: AppColors.sheetBackground(context),
       barrierColor: Theme.of(context).brightness == Brightness.dark
-          ? Colors.white24
+          ? Colors.black.withValues(alpha: 0.7)
           : Colors.black54,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        side: BorderSide(color: AppColors.cardBorder(context)),
       ),
       isScrollControlled: true,
       useSafeArea: false,

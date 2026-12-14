@@ -10,40 +10,40 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get yes => 'да';
+  String get yes => 'Да';
 
   @override
-  String get no => 'нет';
+  String get no => 'Нет';
 
   @override
   String get bottomSheetClose => 'Закрыть';
 
   @override
-  String get light => 'светлая';
+  String get light => 'Светлая';
 
   @override
-  String get dark => 'темная';
+  String get dark => 'Тёмная';
 
   @override
-  String get homeButtonIncome => 'доход';
+  String get homeButtonIncome => 'Доход';
 
   @override
-  String get homeButtonExpense => 'расход';
+  String get homeButtonExpense => 'Расход';
 
   @override
-  String get profileTitle => 'Настройки профиля';
+  String get profileTitle => 'Настройки';
 
   @override
-  String get profileTheme => 'тема';
+  String get profileTheme => 'Тема';
 
   @override
-  String get profileMainCurrency => 'основная валюта';
+  String get profileMainCurrency => 'Основная валюта';
 
   @override
-  String get profileSupport => 'поддержка';
+  String get profileSupport => 'Поддержка';
 
   @override
-  String get profileEdit => 'редактировать';
+  String get profileEdit => 'Редактировать';
 
   @override
   String get settingWalletTitleAdd => 'Создать кошелек';
@@ -52,31 +52,31 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingWalletTitleUpdate => 'Настройки текущего кошелька';
 
   @override
-  String get settingWalletName => 'название*';
+  String get settingWalletName => 'Название*';
 
   @override
-  String get settingWalletDescription => 'примечание';
+  String get settingWalletDescription => 'Примечание';
 
   @override
-  String get settingWalletCurrency => 'валюта*';
+  String get settingWalletCurrency => 'Валюта*';
 
   @override
-  String get settingWalletShowBalance => 'показывать баланс на главной';
+  String get settingWalletShowBalance => 'Показывать баланс на главной';
 
   @override
-  String get settingWalletIsRoundUp => 'округлять суммы до целых';
+  String get settingWalletIsRoundUp => 'Округлять суммы до целых';
 
   @override
-  String get settingWalletButtonAdd => 'добавить кошелек';
+  String get settingWalletButtonAdd => 'Добавить кошелёк';
 
   @override
-  String get settingWalletButtonSave => 'Cохранить';
+  String get settingWalletButtonSave => 'Сохранить';
 
   @override
   String get settingWalletErrorName => 'Введите название';
 
   @override
-  String get settingWalletErrorCurrency => 'Введите примечание';
+  String get settingWalletErrorCurrency => 'Выберите валюту';
 
   @override
   String get walletItemName => 'название';
@@ -85,7 +85,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get walletItemDescription => 'примечание';
 
   @override
-  String get currentWalletBottomTitle => 'ваши кошельки';
+  String get currentWalletBottomTitle => 'Ваши кошельки';
 
   @override
   String get tranItemToday => 'сегодня';
@@ -126,7 +126,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String analyticsCategoryPeriod(String period) {
-    return 'за период $period года';
+    return '$period';
   }
 
   @override
@@ -139,34 +139,34 @@ class AppLocalizationsRu extends AppLocalizations {
       'Добавьте транзакции или выберите другой период для построения детальных графиков аналитики.';
 
   @override
-  String get analyticsIncome => 'доходы';
+  String get analyticsIncome => 'Доходы';
 
   @override
-  String get analyticsExpenses => 'расходы';
+  String get analyticsExpenses => 'Расходы';
 
   @override
-  String get analyticsTotal => 'суммарно';
+  String get analyticsTotal => 'Суммарно';
 
   @override
-  String get analyticsTotalPeriod => 'итого';
+  String get analyticsTotalPeriod => 'Итого';
 
   @override
-  String get walletFieldEmpty => 'выберите кошелек';
+  String get walletFieldEmpty => 'Выберите кошелёк';
 
   @override
-  String get transferTitle => 'перевод между кошельками';
+  String get transferTitle => 'Перевод между кошельками';
 
   @override
-  String get transferAmount => 'сумма';
+  String get transferAmount => 'Сумма';
 
   @override
-  String get transferExchangeRate => 'обменный курс';
+  String get transferExchangeRate => 'Обменный курс';
 
   @override
-  String get transferTotal => 'итого';
+  String get transferTotal => 'Итого';
 
   @override
-  String get transferDone => 'готово';
+  String get transferDone => 'Готово';
 
   @override
   String get transferErrorWallet => 'Выберите разные кошельки';
@@ -177,10 +177,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get from => 'с';
+  String get from => 'Откуда';
 
   @override
-  String get to => 'на';
+  String get to => 'Куда';
 
   @override
   String get rfcSalary => 'Зарплата';
@@ -372,13 +372,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingTranSave => 'Сохранить';
 
   @override
-  String get settingTranIncome => 'доход';
+  String get settingTranIncome => 'Доход';
 
   @override
-  String get settingTranExpenses => 'расход';
+  String get settingTranExpenses => 'Расход';
 
   @override
-  String get settingTranDescription => 'примечание';
+  String get settingTranDescription => 'Примечание';
 
   @override
   String get totalSum => 'Баланс';
@@ -393,25 +393,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backupTitle => 'Архивация и Восстановление';
 
   @override
-  String get backupButton => 'архивация и восстановление';
+  String get backupButton => 'Архивация и восстановление';
 
   @override
-  String get backupFilename => 'имя файла';
+  String get backupFilename => 'Имя файла';
 
   @override
-  String get backupSize => 'размер';
+  String get backupSize => 'Размер';
 
   @override
-  String get backupArchiving => 'архивация';
+  String get backupArchiving => 'Создать резервную копию';
 
   @override
-  String get backupRecovery => 'восстановление';
+  String get backupRecovery => 'Восстановить из копии';
 
   @override
   String get walletsTitle => 'Мои кошельки';
 
   @override
-  String get walletsButton => 'мои кошельки';
+  String get walletsButton => 'Мои кошельки';
 
   @override
   String get transactionsTitle => 'Транзакции';
@@ -492,7 +492,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Здесь будут отображаться ваши недавние транзакции по этому кошельку.';
 
   @override
-  String get profileDonate => 'поддержать проект';
+  String get profileDonate => 'Поддержать проект';
 
   @override
   String get donateTitle => 'Поддержка проекта';
@@ -517,7 +517,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get categoriesTitle => 'Категории';
 
   @override
-  String get categoriesButton => 'категории';
+  String get categoriesButton => 'Категории';
 
   @override
   String get categoriesCustomSection => 'Мои категории';
@@ -557,4 +557,103 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get categoriesEmptyCustom => 'Пользовательских категорий пока нет';
+
+  @override
+  String get homeButtonTransfer => 'Перевод';
+
+  @override
+  String get profileLanguage => 'Язык';
+
+  @override
+  String get profileAppearance => 'Оформление';
+
+  @override
+  String get profileManagement => 'Управление';
+
+  @override
+  String get profileAbout => 'О приложении';
+
+  @override
+  String get themeSystem => 'Система';
+
+  @override
+  String get analyticsPeriodYear => 'Год';
+
+  @override
+  String get analyticsPeriodMonth => 'Месяц';
+
+  @override
+  String get analyticsPeriodDay => 'День';
+
+  @override
+  String get analyticsPrevPeriod => 'Предыдущий период';
+
+  @override
+  String get analyticsNextPeriod => 'Следующий период';
+
+  @override
+  String transactionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count транзакций',
+      few: '$count транзакции',
+      one: '$count транзакция',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferNeedTwoWallets =>
+      'Для перевода нужно минимум два кошелька';
+
+  @override
+  String get swapWallets => 'Поменять кошельки местами';
+
+  @override
+  String get transferRateDirection => 'Изменить направление курса';
+
+  @override
+  String get backupDescription =>
+      'Сохраните копию базы данных на устройство или восстановите данные из файла .db.';
+
+  @override
+  String get backupRestoreConfirmTitle => 'Восстановить данные?';
+
+  @override
+  String get backupRestoreConfirmContent =>
+      'Текущие данные будут полностью заменены выбранной резервной копией. Это действие нельзя отменить.';
+
+  @override
+  String get backupRestoreConfirmAction => 'Восстановить';
+
+  @override
+  String get balanceHidden => 'Скрыто';
+
+  @override
+  String get categoryHide => 'Скрыть категорию';
+
+  @override
+  String get categoryShow => 'Показать категорию';
+
+  @override
+  String get walletEdit => 'Редактировать кошелёк';
+
+  @override
+  String get searchClear => 'Очистить поиск';
+
+  @override
+  String get navHome => 'Главная';
+
+  @override
+  String get periodThisMonth => 'Этот месяц';
+
+  @override
+  String get periodLastMonth => 'Прошлый';
+
+  @override
+  String get periodCustom => 'Период';
+
+  @override
+  String get categoryAddShort => 'Добавить';
 }

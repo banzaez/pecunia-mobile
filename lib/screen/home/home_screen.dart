@@ -38,22 +38,22 @@ class HomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return AppBar(
-      toolbarHeight: 64,
-      leadingWidth: 56,
+      toolbarHeight: 66,
+      leadingWidth: 64,
       leading: Padding(
-        padding: const EdgeInsets.only(left: 8),
+        padding: const EdgeInsets.only(left: 10),
         child: Center(child: SettingWallet(update: homeState.currentWallet)),
       ),
       title: const CurrentWallet(),
       centerTitle: true,
       actions: [
         Padding(
-          padding: const EdgeInsets.only(right: 12),
+          padding: const EdgeInsets.only(right: 10),
           child: Center(
             child: HomeHeaderButton(
-              icon: Icons.person_outline_rounded,
-              tooltip: l10n.profileTitle,
-              onPressed: () => context.push(AppRoute.profile.path),
+              icon: Icons.bar_chart_rounded,
+              tooltip: l10n.analyticsTitle,
+              onPressed: () => context.push(AppRoute.analytics.path),
             ),
           ),
         ),
@@ -74,46 +74,58 @@ class HomeScreenBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const topFadeHeight = 24.0;
-    const listInsetTrim = 12.0;
+    const topFadeHeight = 20.0;
+    const listInsetTrim = 8.0;
 
-    final showBalance = homeState.currentWallet?.showBalance ?? false;
-    final topContentHeight = showBalance ? 148.0 : 56.0;
-    final topOverlayHeight = topContentHeight + topFadeHeight * 0.5;
+    // TotalHeader (~104) + gap (12) + HomePeriodFilter (40) + vertical padding (16)
+    const topContentHeight = 172.0;
+    const topOverlayHeight = topContentHeight + topFadeHeight * 0.5;
 
     final systemBottom = MediaQuery.viewPaddingOf(context).bottom;
-    final bottomPadding = 188.0 + systemBottom;
-    const bottomFadeHeight = 200.0;
+    final bottomPadding = 132.0 + systemBottom;
+    const bottomFadeHeight = 140.0;
 
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: HomeTransactionList(
-            isRoundUp: isRoundUp,
-            topPadding: topOverlayHeight - listInsetTrim,
-            bottomPadding: bottomPadding,
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: FocusTraversalOrder(
+              order: const NumericFocusOrder(2),
+              child: HomeTransactionList(
+                isRoundUp: isRoundUp,
+                topPadding: topOverlayHeight - listInsetTrim,
+                bottomPadding: bottomPadding,
+              ),
+            ),
           ),
-        ),
-        const Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: bottomFadeHeight,
-          child: ListEdgeFade(height: bottomFadeHeight, forBottomNav: true),
-        ),
-        const Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          child: HomeBottomOverlay(),
-        ),
-        const Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          child: HomeTopOverlay(fadeHeight: topFadeHeight),
-        ),
-      ],
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: bottomFadeHeight,
+            child: ListEdgeFade(height: bottomFadeHeight, forBottomNav: true),
+          ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: FocusTraversalOrder(
+              order: NumericFocusOrder(3),
+              child: HomeBottomOverlay(),
+            ),
+          ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: FocusTraversalOrder(
+              order: NumericFocusOrder(1),
+              child: HomeTopOverlay(fadeHeight: topFadeHeight),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

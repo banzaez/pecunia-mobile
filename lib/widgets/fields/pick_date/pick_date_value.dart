@@ -21,21 +21,51 @@ class PickDateValue extends StatelessWidget {
   final TextStyle? textStyle;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: () {
-      onTap(date);
-      Navigator.of(context).pop();
-    },
-    child: Container(
-      decoration: BoxDecoration(
-        color: isSelected
-            ? AppColors.primary
-            : AppColors.backgroundContent(context),
-        borderRadius: AppBorderStyle.borderRadius,
+  Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).toString();
+    final raw = date.toFormat(format, locale: locale);
+    final label = raw.isEmpty ? raw : raw[0].toUpperCase() + raw.substring(1);
+    final effectiveStyle = (textStyle ?? const TextStyle(fontSize: 14))
+        .copyWith(
+          color: isSelected
+              ? Colors.white
+              : Theme.of(context).colorScheme.onSurface,
+          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+        );
+
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: label,
+        child: Material(
+          color: isSelected
+              ? AppColors.accentIndigo
+              : AppColors.backgroundContent(context),
+          borderRadius: AppBorderStyle.borderRadius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              onTap(date);
+              Navigator.of(context).pop();
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(label, style: effectiveStyle),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
-      padding: const EdgeInsets.all(12),
-      margin: const EdgeInsets.all(4),
-      child: Text(date.toFormat(format), style: textStyle),
-    ),
-  );
+    );
+  }
 }

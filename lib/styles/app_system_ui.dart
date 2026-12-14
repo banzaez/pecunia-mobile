@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:pecunia/styles/app_colors.dart';
 
 /// Стили системных панелей (status bar, navigation bar) в соответствии с темой.
 abstract final class AppSystemUi {
@@ -8,7 +9,7 @@ abstract final class AppSystemUi {
 
   static SystemUiOverlayStyle overlayFor(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
-    final barColor = isDark ? Colors.black : Colors.white;
+    final barColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
 
     return SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,

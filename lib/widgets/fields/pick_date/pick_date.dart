@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/widgets/fields/pick_date/pick_date_field.dart';
 
@@ -74,13 +73,11 @@ class PickDate extends StatelessWidget {
   // --------------------------------------------------------------------------------------------
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [_date(), if (enableTime) _time()],
-  );
-
-  Widget _date() => Row(
-    mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: 8,
+    runSpacing: 8,
     children: [
       PickDateField(
         onChanged: (value) => onChanged(value, DateType.year),
@@ -91,7 +88,6 @@ class PickDate extends StatelessWidget {
         isSelected: isYearSelected,
         textStyle: textStyle,
       ),
-      AppSpaces.h8,
       PickDateField(
         onChanged: (value) => onChanged(value, DateType.month),
         type: DateType.month,
@@ -101,7 +97,6 @@ class PickDate extends StatelessWidget {
         isSelected: isMonthSelected,
         textStyle: textStyle,
       ),
-      AppSpaces.h8,
       PickDateField(
         onChanged: (value) => onChanged(value, DateType.day),
         type: DateType.day,
@@ -111,32 +106,27 @@ class PickDate extends StatelessWidget {
         isSelected: isDaySelected,
         textStyle: textStyle,
       ),
-    ],
-  );
-
-  Widget _time() => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      AppSpaces.h16,
-      PickDateField(
-        onChanged: (value) => onChanged(value, DateType.hour),
-        type: DateType.hour,
-        initDate: initDate,
-        format: _formatHour,
-        values: _valuesHour,
-        isSelected: false,
-        textStyle: textStyle,
-      ),
-      AppSpaces.h8,
-      PickDateField(
-        onChanged: (value) => onChanged(value, DateType.minute),
-        type: DateType.minute,
-        initDate: initDate,
-        format: _formatMinute,
-        values: _valuesMinute,
-        isSelected: false,
-        textStyle: textStyle,
-      ),
+      if (enableTime) ...[
+        const SizedBox(width: 4),
+        PickDateField(
+          onChanged: (value) => onChanged(value, DateType.hour),
+          type: DateType.hour,
+          initDate: initDate,
+          format: _formatHour,
+          values: _valuesHour,
+          isSelected: false,
+          textStyle: textStyle,
+        ),
+        PickDateField(
+          onChanged: (value) => onChanged(value, DateType.minute),
+          type: DateType.minute,
+          initDate: initDate,
+          format: _formatMinute,
+          values: _valuesMinute,
+          isSelected: false,
+          textStyle: textStyle,
+        ),
+      ],
     ],
   );
 }

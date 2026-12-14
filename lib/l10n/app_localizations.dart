@@ -106,13 +106,13 @@ abstract class AppLocalizations {
   /// No description provided for @yes.
   ///
   /// In en, this message translates to:
-  /// **'yes'**
+  /// **'Yes'**
   String get yes;
 
   /// No description provided for @no.
   ///
   /// In en, this message translates to:
-  /// **'no'**
+  /// **'No'**
   String get no;
 
   /// No description provided for @bottomSheetClose.
@@ -124,55 +124,55 @@ abstract class AppLocalizations {
   /// No description provided for @light.
   ///
   /// In en, this message translates to:
-  /// **'light'**
+  /// **'Light'**
   String get light;
 
   /// No description provided for @dark.
   ///
   /// In en, this message translates to:
-  /// **'dark'**
+  /// **'Dark'**
   String get dark;
 
   /// No description provided for @homeButtonIncome.
   ///
   /// In en, this message translates to:
-  /// **'income'**
+  /// **'Income'**
   String get homeButtonIncome;
 
   /// No description provided for @homeButtonExpense.
   ///
   /// In en, this message translates to:
-  /// **'expense'**
+  /// **'Expense'**
   String get homeButtonExpense;
 
   /// No description provided for @profileTitle.
   ///
   /// In en, this message translates to:
-  /// **'Profile settings'**
+  /// **'Settings'**
   String get profileTitle;
 
   /// No description provided for @profileTheme.
   ///
   /// In en, this message translates to:
-  /// **'theme'**
+  /// **'Theme'**
   String get profileTheme;
 
   /// No description provided for @profileMainCurrency.
   ///
   /// In en, this message translates to:
-  /// **'main currency'**
+  /// **'Main currency'**
   String get profileMainCurrency;
 
   /// No description provided for @profileSupport.
   ///
   /// In en, this message translates to:
-  /// **'support'**
+  /// **'Support'**
   String get profileSupport;
 
   /// No description provided for @profileEdit.
   ///
   /// In en, this message translates to:
-  /// **'edit'**
+  /// **'Edit'**
   String get profileEdit;
 
   /// No description provided for @settingWalletTitleAdd.
@@ -190,37 +190,37 @@ abstract class AppLocalizations {
   /// No description provided for @settingWalletName.
   ///
   /// In en, this message translates to:
-  /// **'name*'**
+  /// **'Name*'**
   String get settingWalletName;
 
   /// No description provided for @settingWalletDescription.
   ///
   /// In en, this message translates to:
-  /// **'description'**
+  /// **'Description'**
   String get settingWalletDescription;
 
   /// No description provided for @settingWalletCurrency.
   ///
   /// In en, this message translates to:
-  /// **'currency*'**
+  /// **'Currency*'**
   String get settingWalletCurrency;
 
   /// No description provided for @settingWalletShowBalance.
   ///
   /// In en, this message translates to:
-  /// **'show balance on main'**
+  /// **'Show balance on home'**
   String get settingWalletShowBalance;
 
   /// No description provided for @settingWalletIsRoundUp.
   ///
   /// In en, this message translates to:
-  /// **'round amounts to whole numbers'**
+  /// **'Round amounts to whole numbers'**
   String get settingWalletIsRoundUp;
 
   /// No description provided for @settingWalletButtonAdd.
   ///
   /// In en, this message translates to:
-  /// **'add wallet'**
+  /// **'Add wallet'**
   String get settingWalletButtonAdd;
 
   /// No description provided for @settingWalletButtonSave.
@@ -238,7 +238,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingWalletErrorCurrency.
   ///
   /// In en, this message translates to:
-  /// **'Enter the description'**
+  /// **'Select a currency'**
   String get settingWalletErrorCurrency;
 
   /// No description provided for @walletItemName.
@@ -256,7 +256,7 @@ abstract class AppLocalizations {
   /// No description provided for @currentWalletBottomTitle.
   ///
   /// In en, this message translates to:
-  /// **'your wallets'**
+  /// **'Your wallets'**
   String get currentWalletBottomTitle;
 
   /// No description provided for @tranItemToday.
@@ -334,7 +334,7 @@ abstract class AppLocalizations {
   /// No description provided for @analyticsCategoryPeriod.
   ///
   /// In en, this message translates to:
-  /// **'for the period {period}'**
+  /// **'{period}'**
   String analyticsCategoryPeriod(String period);
 
   /// No description provided for @analyticsCategoryEmpty.
@@ -352,61 +352,61 @@ abstract class AppLocalizations {
   /// No description provided for @analyticsIncome.
   ///
   /// In en, this message translates to:
-  /// **'income'**
+  /// **'Income'**
   String get analyticsIncome;
 
   /// No description provided for @analyticsExpenses.
   ///
   /// In en, this message translates to:
-  /// **'expenses'**
+  /// **'Expenses'**
   String get analyticsExpenses;
 
   /// No description provided for @analyticsTotal.
   ///
   /// In en, this message translates to:
-  /// **'total'**
+  /// **'Total'**
   String get analyticsTotal;
 
   /// No description provided for @analyticsTotalPeriod.
   ///
   /// In en, this message translates to:
-  /// **'total'**
+  /// **'Total'**
   String get analyticsTotalPeriod;
 
   /// No description provided for @walletFieldEmpty.
   ///
   /// In en, this message translates to:
-  /// **'choose a wallet'**
+  /// **'Choose a wallet'**
   String get walletFieldEmpty;
 
   /// No description provided for @transferTitle.
   ///
   /// In en, this message translates to:
-  /// **'transfer between wallets'**
+  /// **'Transfer between wallets'**
   String get transferTitle;
 
   /// No description provided for @transferAmount.
   ///
   /// In en, this message translates to:
-  /// **'amount'**
+  /// **'Amount'**
   String get transferAmount;
 
   /// No description provided for @transferExchangeRate.
   ///
   /// In en, this message translates to:
-  /// **'exchange rate'**
+  /// **'Exchange rate'**
   String get transferExchangeRate;
 
   /// No description provided for @transferTotal.
   ///
   /// In en, this message translates to:
-  /// **'total'**
+  /// **'Total'**
   String get transferTotal;
 
   /// No description provided for @transferDone.
   ///
   /// In en, this message translates to:
-  /// **'done'**
+  /// **'Done'**
   String get transferDone;
 
   /// No description provided for @transferErrorWallet.
@@ -424,13 +424,13 @@ abstract class AppLocalizations {
   /// No description provided for @from.
   ///
   /// In en, this message translates to:
-  /// **'from'**
+  /// **'From'**
   String get from;
 
   /// No description provided for @to.
   ///
   /// In en, this message translates to:
-  /// **'to'**
+  /// **'To'**
   String get to;
 
   /// No description provided for @rfcSalary.
@@ -814,19 +814,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingTranIncome.
   ///
   /// In en, this message translates to:
-  /// **'income'**
+  /// **'Income'**
   String get settingTranIncome;
 
   /// No description provided for @settingTranExpenses.
   ///
   /// In en, this message translates to:
-  /// **'expenses'**
+  /// **'Expenses'**
   String get settingTranExpenses;
 
   /// No description provided for @settingTranDescription.
   ///
   /// In en, this message translates to:
-  /// **'description'**
+  /// **'Description'**
   String get settingTranDescription;
 
   /// No description provided for @totalSum.
@@ -856,31 +856,31 @@ abstract class AppLocalizations {
   /// No description provided for @backupButton.
   ///
   /// In en, this message translates to:
-  /// **'archiving & recovery'**
+  /// **'Archiving & recovery'**
   String get backupButton;
 
   /// No description provided for @backupFilename.
   ///
   /// In en, this message translates to:
-  /// **'filename'**
+  /// **'Filename'**
   String get backupFilename;
 
   /// No description provided for @backupSize.
   ///
   /// In en, this message translates to:
-  /// **'size'**
+  /// **'Size'**
   String get backupSize;
 
   /// No description provided for @backupArchiving.
   ///
   /// In en, this message translates to:
-  /// **'archiving'**
+  /// **'Create backup'**
   String get backupArchiving;
 
   /// No description provided for @backupRecovery.
   ///
   /// In en, this message translates to:
-  /// **'recovery'**
+  /// **'Restore from backup'**
   String get backupRecovery;
 
   /// No description provided for @walletsTitle.
@@ -892,7 +892,7 @@ abstract class AppLocalizations {
   /// No description provided for @walletsButton.
   ///
   /// In en, this message translates to:
-  /// **'my wallets'**
+  /// **'My wallets'**
   String get walletsButton;
 
   /// No description provided for @transactionsTitle.
@@ -1048,7 +1048,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileDonate.
   ///
   /// In en, this message translates to:
-  /// **'support project'**
+  /// **'Support project'**
   String get profileDonate;
 
   /// No description provided for @donateTitle.
@@ -1096,7 +1096,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoriesButton.
   ///
   /// In en, this message translates to:
-  /// **'categories'**
+  /// **'Categories'**
   String get categoriesButton;
 
   /// No description provided for @categoriesCustomSection.
@@ -1176,6 +1176,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No custom categories yet'**
   String get categoriesEmptyCustom;
+
+  /// No description provided for @homeButtonTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get homeButtonTransfer;
+
+  /// No description provided for @profileLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get profileLanguage;
+
+  /// No description provided for @profileAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get profileAppearance;
+
+  /// No description provided for @profileManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Management'**
+  String get profileManagement;
+
+  /// No description provided for @profileAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get profileAbout;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @analyticsPeriodYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get analyticsPeriodYear;
+
+  /// No description provided for @analyticsPeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get analyticsPeriodMonth;
+
+  /// No description provided for @analyticsPeriodDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get analyticsPeriodDay;
+
+  /// No description provided for @analyticsPrevPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous period'**
+  String get analyticsPrevPeriod;
+
+  /// No description provided for @analyticsNextPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Next period'**
+  String get analyticsNextPeriod;
+
+  /// No description provided for @transactionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} transaction} other{{count} transactions}}'**
+  String transactionsCount(int count);
+
+  /// No description provided for @transferNeedTwoWallets.
+  ///
+  /// In en, this message translates to:
+  /// **'At least two wallets are required for a transfer'**
+  String get transferNeedTwoWallets;
+
+  /// No description provided for @swapWallets.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap wallets'**
+  String get swapWallets;
+
+  /// No description provided for @transferRateDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Invert exchange rate direction'**
+  String get transferRateDirection;
+
+  /// No description provided for @backupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy of your database to your device or restore data from a .db file.'**
+  String get backupDescription;
+
+  /// No description provided for @backupRestoreConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore data?'**
+  String get backupRestoreConfirmTitle;
+
+  /// No description provided for @backupRestoreConfirmContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current data will be completely replaced by the selected backup file. This action cannot be undone.'**
+  String get backupRestoreConfirmContent;
+
+  /// No description provided for @backupRestoreConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get backupRestoreConfirmAction;
+
+  /// No description provided for @balanceHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get balanceHidden;
+
+  /// No description provided for @categoryHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide category'**
+  String get categoryHide;
+
+  /// No description provided for @categoryShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show category'**
+  String get categoryShow;
+
+  /// No description provided for @walletEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit wallet'**
+  String get walletEdit;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClear;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @periodThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get periodThisMonth;
+
+  /// No description provided for @periodLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Month'**
+  String get periodLastMonth;
+
+  /// No description provided for @periodCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get periodCustom;
+
+  /// No description provided for @categoryAddShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get categoryAddShort;
 }
 
 class _AppLocalizationsDelegate

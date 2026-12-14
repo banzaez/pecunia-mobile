@@ -1,10 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/models/analytics_total.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
+import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/util/ext_datetime.dart';
+
+enum HomePeriodType { thisMonth, lastMonth, custom }
 
 // ---------------------------------------------------------------------------
 // State
@@ -13,13 +18,66 @@ import 'package:pecunia/providers/wallet_notifier.dart';
 class HomeState {
   final Wallet? currentWallet;
   final bool isInitializing;
+  final HomePeriodType period;
+  final DateTimeRange? customRange;
+  final List<Transaction>? periodTransactions;
+  final AnalyticsTotal? periodTotal;
+  final bool isPeriodLoading;
 
-  const HomeState({this.currentWallet, this.isInitializing = true});
+  const HomeState({
+    this.currentWallet,
+    this.isInitializing = true,
+    this.period = HomePeriodType.thisMonth,
+    this.customRange,
+    this.periodTransactions,
+    this.periodTotal,
+    this.isPeriodLoading = false,
+  });
 
-  HomeState copyWith({Wallet? currentWallet, bool? isInitializing}) => HomeState(
-        currentWallet: currentWallet ?? this.currentWallet,
-        isInitializing: isInitializing ?? this.isInitializing,
-      );
+  DateTimeRange get activeRange {
+    final now = DateTime.now();
+    switch (period) {
+      case HomePeriodType.thisMonth:
+        return DateTimeRange(start: now.startOfMonth, end: now.endOfMonth);
+      case HomePeriodType.lastMonth:
+        final prevMonth = DateTime(now.year, now.month - 1, 1);
+        return DateTimeRange(
+          start: prevMonth.startOfMonth,
+          end: prevMonth.endOfMonth,
+        );
+      case HomePeriodType.custom:
+        final range = customRange;
+        if (range != null) {
+          return DateTimeRange(
+            start: range.start.startOfDay,
+            end: range.end.endOfDay,
+          );
+        }
+        return DateTimeRange(start: now.startOfMonth, end: now.endOfMonth);
+    }
+  }
+
+  HomeState copyWith({
+    Wallet? currentWallet,
+    bool? isInitializing,
+    HomePeriodType? period,
+    DateTimeRange? customRange,
+    List<Transaction>? periodTransactions,
+    bool clearPeriodTransactions = false,
+    AnalyticsTotal? periodTotal,
+    bool clearPeriodTotal = false,
+    bool? isPeriodLoading,
+  }) => HomeState(
+    currentWallet: currentWallet ?? this.currentWallet,
+    isInitializing: isInitializing ?? this.isInitializing,
+    period: period ?? this.period,
+    customRange: customRange ?? this.customRange,
+    periodTransactions: clearPeriodTransactions
+        ? null
+        : (periodTransactions ?? this.periodTransactions),
+    periodTotal: clearPeriodTotal ? null : (periodTotal ?? this.periodTotal),
+    isPeriodLoading: isPeriodLoading ?? this.isPeriodLoading,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -38,6 +96,16 @@ class HomeNotifier extends Notifier<HomeState> {
       }
     });
 
+    // Re-sync period data when transactions mutate
+    ref.listen(
+      transactionNotifierProvider.select((s) => s.revision),
+      (prev, next) {
+        if (prev != next && state.currentWallet != null) {
+          _loadPeriodData();
+        }
+      },
+    );
+
     // Initial load
     final wallets = ref.read(walletNotifierProvider).wallets;
     if (wallets.isNotEmpty) {
@@ -54,15 +122,19 @@ class HomeNotifier extends Notifier<HomeState> {
 
   void _onWalletsChanged(List<Wallet> wallets) {
     final currentId = state.currentWallet?.id;
-    final stillExists = currentId != null && wallets.any((w) => w.id == currentId);
+    final stillExists =
+        currentId != null && wallets.any((w) => w.id == currentId);
 
     if (!stillExists) {
       _selectWallet(wallets.first);
-      state = HomeState(currentWallet: wallets.first, isInitializing: false);
+      state = state.copyWith(
+        currentWallet: wallets.first,
+        isInitializing: false,
+      );
     } else {
       final updated = wallets.firstWhere((w) => w.id == currentId);
       ref.read(settingsNotifierProvider.notifier).setRoundUp(updated.isRoundUp);
-      state = HomeState(currentWallet: updated, isInitializing: false);
+      state = state.copyWith(currentWallet: updated, isInitializing: false);
     }
   }
 
@@ -72,18 +144,72 @@ class HomeNotifier extends Notifier<HomeState> {
     if (currentWalletId != wallet.id) {
       ref.read(transactionNotifierProvider.notifier).changeWallet(wallet.id);
     }
+    Future.microtask(() {
+      if (!ref.mounted) return;
+      _loadPeriodData(walletIdOverride: wallet.id);
+    });
   }
 
   void selectWallet(Wallet wallet) {
     _selectWallet(wallet);
-    state = HomeState(currentWallet: wallet, isInitializing: false);
+    state = state.copyWith(
+      currentWallet: wallet,
+      isInitializing: false,
+      clearPeriodTransactions: true,
+      clearPeriodTotal: true,
+    );
+  }
+
+  void setPeriod(HomePeriodType period, {DateTimeRange? customRange}) {
+    state = state.copyWith(
+      period: period,
+      customRange: customRange ?? state.customRange,
+    );
+    _loadPeriodData();
+  }
+
+  Future<void> _loadPeriodData({int? walletIdOverride}) async {
+    final walletId = walletIdOverride ?? state.currentWallet?.id;
+    if (walletId == null || walletId <= 0) return;
+
+    final range = state.activeRange;
+    final period = state.period;
+
+    state = state.copyWith(isPeriodLoading: true);
+    try {
+      final sql = ref.read(sqlProviderProvider).transactions;
+      final results = await Future.wait<Object>([
+        sql.selectByWalletIdAndPeriod(walletId, range.start, range.end),
+        sql.selectTotalByWalletForPeriod(
+          walletId,
+          startDate: range.start,
+          endDate: range.end,
+        ),
+      ]);
+      if (!ref.mounted ||
+          state.currentWallet?.id != walletId ||
+          state.period != period) {
+        return;
+      }
+      state = state.copyWith(
+        periodTransactions: results[0] as List<Transaction>,
+        periodTotal: results[1] as AnalyticsTotal,
+        isPeriodLoading: false,
+      );
+    } catch (_) {
+      if (!ref.mounted) return;
+      state = state.copyWith(isPeriodLoading: false);
+    }
   }
 
   // -----------GETTERS---------------------------------------------------------
 
   List<Wallet> get wallets => ref.read(walletNotifierProvider).wallets;
-  AnalyticsTotal get total => ref.read(transactionNotifierProvider).analyticsTotal;
-  List<Transaction> get transactions => ref.read(transactionNotifierProvider).transactions;
+  AnalyticsTotal get total =>
+      state.periodTotal ?? ref.read(transactionNotifierProvider).analyticsTotal;
+  List<Transaction> get transactions =>
+      state.periodTransactions ??
+      ref.read(transactionNotifierProvider).transactions;
 
   int get currentIndex =>
       wallets.indexWhere((e) => e.id == state.currentWallet?.id);

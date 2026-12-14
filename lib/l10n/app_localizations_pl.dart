@@ -10,40 +10,40 @@ class AppLocalizationsPl extends AppLocalizations {
   AppLocalizationsPl([String locale = 'pl']) : super(locale);
 
   @override
-  String get yes => 'tak';
+  String get yes => 'Tak';
 
   @override
-  String get no => 'nie';
+  String get no => 'Nie';
 
   @override
   String get bottomSheetClose => 'Zamknij';
 
   @override
-  String get light => 'jasny';
+  String get light => 'Jasny';
 
   @override
-  String get dark => 'ciemny';
+  String get dark => 'Ciemny';
 
   @override
-  String get homeButtonIncome => 'dochód';
+  String get homeButtonIncome => 'Przychód';
 
   @override
-  String get homeButtonExpense => 'wydatek';
+  String get homeButtonExpense => 'Wydatek';
 
   @override
-  String get profileTitle => 'Ustawienia profilu';
+  String get profileTitle => 'Ustawienia';
 
   @override
-  String get profileTheme => 'motyw';
+  String get profileTheme => 'Motyw';
 
   @override
-  String get profileMainCurrency => 'główna waluta';
+  String get profileMainCurrency => 'Główna waluta';
 
   @override
-  String get profileSupport => 'wsparcie';
+  String get profileSupport => 'Wsparcie';
 
   @override
-  String get profileEdit => 'edytuj';
+  String get profileEdit => 'Edytuj';
 
   @override
   String get settingWalletTitleAdd => 'Utwórz portfel';
@@ -76,7 +76,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingWalletErrorName => 'Wprowadź nazwę';
 
   @override
-  String get settingWalletErrorCurrency => 'Wprowadź uwagę';
+  String get settingWalletErrorCurrency => 'Wybierz walutę';
 
   @override
   String get walletItemName => 'nazwa';
@@ -125,7 +125,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String analyticsCategoryPeriod(String period) {
-    return 'za okres $period roku';
+    return '$period';
   }
 
   @override
@@ -491,7 +491,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Tutaj będą wyświetlane Twoje ostatnie transakcje dla tego portfela.';
 
   @override
-  String get profileDonate => 'wesprzyj projekt';
+  String get profileDonate => 'Wesprzyj projekt';
 
   @override
   String get donateTitle => 'Wsparcie Projektu';
@@ -556,4 +556,103 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get categoriesEmptyCustom => 'Brak własnych kategorii';
+
+  @override
+  String get homeButtonTransfer => 'Przelew';
+
+  @override
+  String get profileLanguage => 'Język';
+
+  @override
+  String get profileAppearance => 'Wygląd';
+
+  @override
+  String get profileManagement => 'Zarządzanie';
+
+  @override
+  String get profileAbout => 'O aplikacji';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get analyticsPeriodYear => 'Rok';
+
+  @override
+  String get analyticsPeriodMonth => 'Miesiąc';
+
+  @override
+  String get analyticsPeriodDay => 'Dzień';
+
+  @override
+  String get analyticsPrevPeriod => 'Poprzedni okres';
+
+  @override
+  String get analyticsNextPeriod => 'Następny okres';
+
+  @override
+  String transactionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transakcji',
+      few: '$count transakcje',
+      one: '$count transakcja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferNeedTwoWallets =>
+      'Do przelewu potrzebne są co najmniej dwa portfele';
+
+  @override
+  String get swapWallets => 'Zamień portfele';
+
+  @override
+  String get transferRateDirection => 'Odwróć kierunek kursu';
+
+  @override
+  String get backupDescription =>
+      'Zapisz kopię zapasową bazy danych na urządzeniu lub przywróć dane z pliku .db.';
+
+  @override
+  String get backupRestoreConfirmTitle => 'Przywrócić dane?';
+
+  @override
+  String get backupRestoreConfirmContent =>
+      'Bieżące dane zostaną całkowicie zastąpione wybraną kopią zapasową. Tej operacji nie można cofnąć.';
+
+  @override
+  String get backupRestoreConfirmAction => 'Przywróć';
+
+  @override
+  String get balanceHidden => 'Ukryto';
+
+  @override
+  String get categoryHide => 'Ukryj kategorię';
+
+  @override
+  String get categoryShow => 'Pokaż kategorię';
+
+  @override
+  String get walletEdit => 'Edytuj portfel';
+
+  @override
+  String get searchClear => 'Wyczyść wyszukiwanie';
+
+  @override
+  String get navHome => 'Główna';
+
+  @override
+  String get periodThisMonth => 'Ten miesiąc';
+
+  @override
+  String get periodLastMonth => 'Poprzedni';
+
+  @override
+  String get periodCustom => 'Własny';
+
+  @override
+  String get categoryAddShort => 'Dodaj';
 }

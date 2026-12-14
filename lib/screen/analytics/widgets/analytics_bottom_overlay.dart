@@ -30,6 +30,12 @@ class AnalyticsBottomOverlay extends ConsumerWidget {
     final baseColor = AppColors.overlayBase(context);
     final panelColor = AppColors.panel(context);
 
+    final activeGranularity = switch (period) {
+      DateType.year => DateType.year,
+      DateType.month => DateType.month,
+      DateType.day || DateType.hour || DateType.minute => DateType.day,
+    };
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -41,7 +47,7 @@ class AnalyticsBottomOverlay extends ConsumerWidget {
               colors: [baseColor.withValues(alpha: 0.0), panelColor],
             ),
           ),
-          child: const SizedBox(height: 24, width: double.infinity),
+          child: const SizedBox(height: 20, width: double.infinity),
         ),
         ColoredBox(
           color: panelColor,
@@ -66,15 +72,36 @@ class AnalyticsBottomOverlay extends ConsumerWidget {
                       label: AnalyticsFilter.values[i].label(l10n),
                       value: AnalyticsFilter.values[i],
                       color: i == 0
-                          ? Colors.green
+                          ? AppColors.incomeOnSurface(context)
                           : i == 1
-                          ? Colors.red
-                          : null,
+                          ? AppColors.expenseAccent(context)
+                          : AppColors.brandAccent(context),
                     ),
                   ),
                   value: filter,
                 ),
-                AppSpaces.v16,
+                AppSpaces.v10,
+                AppSwitch<DateType>(
+                  onChange: (type) => ref
+                      .read(analyticsNotifierProvider.notifier)
+                      .setDate(date, type),
+                  values: [
+                    AppSwitchValue(
+                      label: l10n.analyticsPeriodDay,
+                      value: DateType.day,
+                    ),
+                    AppSwitchValue(
+                      label: l10n.analyticsPeriodMonth,
+                      value: DateType.month,
+                    ),
+                    AppSwitchValue(
+                      label: l10n.analyticsPeriodYear,
+                      value: DateType.year,
+                    ),
+                  ],
+                  value: activeGranularity,
+                ),
+                AppSpaces.v12,
                 PickDate(
                   onChanged: (value, type) {
                     if (value == null) return;

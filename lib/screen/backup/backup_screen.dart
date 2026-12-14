@@ -11,16 +11,14 @@ class BackupScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final systemBottom = MediaQuery.paddingOf(context).bottom;
 
     return BackupSnackListener(
       child: Scaffold(
         appBar: CustomAppBar(title: l10n.backupTitle),
-        body: Center(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [BackupLocalSection()],
-          ),
+        body: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(16, 16, 16, systemBottom + 24),
+          child: const BackupLocalSection(),
         ),
       ),
     );

@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:pecunia/styles/app_border_style.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
@@ -29,42 +28,68 @@ class PickDateField extends StatelessWidget {
   final TextStyle? textStyle;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: values.isEmpty
-        ? null
-        : () => appBottomSheet(
-            context,
-            SizedBox(
-              width: double.infinity,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  children: _getValues(values: values),
+  Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).toString();
+    final accent = AppColors.brandAccent(context);
+    final label = initDate == null
+        ? ' ' * format.length
+        : _capitalize(initDate!.toFormat(format, locale: locale));
+
+    final effectiveStyle = (textStyle ?? const TextStyle(fontSize: 14))
+        .copyWith(
+          color: isSelected
+              ? Colors.white
+              : Theme.of(context).colorScheme.onSurface,
+          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+        );
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: Material(
+        color: isSelected ? accent : AppColors.surfaceElevated(context),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: isSelected ? accent : AppColors.cardBorder(context),
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: values.isEmpty
+              ? null
+              : () => appBottomSheet(
+                  context,
+                  SizedBox(
+                    width: double.infinity,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        children: _getValues(values: values),
+                      ),
+                    ),
+                  ),
                 ),
+          onLongPress: initDate != null ? () => onChanged(initDate!) : null,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Center(
+                widthFactor: 1,
+                child: Text(label, style: effectiveStyle),
               ),
             ),
           ),
-    onLongPress: initDate != null ? () => onChanged(initDate!) : null,
-    child: Container(
-      decoration: BoxDecoration(
-        color: isSelected
-            ? AppColors.primary
-            : AppBorderStyle.fillColor(Theme.of(context).brightness),
-        borderRadius: AppBorderStyle.borderRadius,
-        border: Border.all(
-          color: isSelected
-              ? AppColors.primary
-              : AppBorderStyle.borderColor(Theme.of(context).brightness),
-          width: 1,
         ),
       ),
-      padding: const EdgeInsets.all(12),
-      child: initDate == null
-          ? Text(" " * format.length)
-          : Text(initDate!.toFormat(format), style: textStyle),
-    ),
-  );
+    );
+  }
+
+  String _capitalize(String s) =>
+      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
   // ----------GENERATE-VALUES-------------------------------------------------------------------
 

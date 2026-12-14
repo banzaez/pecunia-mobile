@@ -4,9 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/screen/wallet_form/wallet_form_arguments.dart';
+import 'package:pecunia/styles/app_border_style.dart';
+import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/sheet_save.dart';
-import 'package:pecunia/widgets/fields/app_switch.dart';
+import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/fields/base_field.dart';
 import 'package:pecunia/widgets/fields/currency_field.dart';
 import 'package:pecunia/widgets/setting_wallet/setting_wallet_controller.dart';
@@ -44,9 +47,14 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isCreating = widget.args.wallet == null;
+    final walletsCount = ref.watch(
+      walletNotifierProvider.select((s) => s.wallets.length),
+    );
+    final canDelete = !isCreating && walletsCount > 1;
     final title = isCreating
         ? l10n.settingWalletTitleAdd
         : l10n.settingWalletTitleUpdate;
+    final brightness = Theme.of(context).brightness;
 
     return ListenableBuilder(
       listenable: _ctrl,
@@ -60,6 +68,17 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
           ),
           centerTitle: true,
           title: Text(title, style: Theme.of(context).textTheme.titleMedium),
+          actions: [
+            if (canDelete)
+              IconButton(
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.errorOnSurface(context),
+                ),
+                tooltip: l10n.dialogDeleteDelete,
+                onPressed: _delete,
+              ),
+          ],
         ),
         body: GestureDetector(
           behavior: HitTestBehavior.translucent,
@@ -87,50 +106,55 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
                   maxLines: 3,
                   textInputAction: TextInputAction.done,
                 ),
-                AppSpaces.v16,
+                AppSpaces.v20,
+                Text(
+                  l10n.settingWalletCurrency,
+                  style: AppTextStyle.text12w600(
+                    color: AppColors.neutralSecondary(context),
+                  ),
+                ),
+                const SizedBox(height: 6),
                 CurrencyField(
+                  semanticLabel: l10n.settingWalletCurrency,
                   onChange: (value) => _ctrl.currency = value,
                   currency: _ctrl.currency,
                   errorText: _ctrl.errorCurrency,
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.settingWalletCurrency,
-                  textAlign: TextAlign.center,
-                ),
                 AppSpaces.v24,
-                Center(
-                  child: AppSwitch<bool>(
-                    onChange: (value) => _ctrl.showBalance = value,
-                    values: [
-                      AppSwitchValue(label: l10n.no, value: false),
-                      AppSwitchValue(label: l10n.yes, value: true),
-                    ],
-                    value: _ctrl.showBalance,
-                    width: 256,
+                Material(
+                  color: AppBorderStyle.fillColor(brightness),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(
+                      color: AppBorderStyle.borderColor(brightness),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.settingWalletShowBalance,
-                  textAlign: TextAlign.center,
-                ),
-                AppSpaces.v20,
-                Center(
-                  child: AppSwitch<bool>(
-                    onChange: (value) => _ctrl.isRoundUp = value,
-                    values: [
-                      AppSwitchValue(label: l10n.no, value: false),
-                      AppSwitchValue(label: l10n.yes, value: true),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      SwitchListTile(
+                        title: Text(
+                          l10n.settingWalletShowBalance,
+                          style: AppTextStyle.text14w600(),
+                        ),
+                        value: _ctrl.showBalance,
+                        onChanged: (value) => _ctrl.showBalance = value,
+                      ),
+                      Divider(
+                        height: 1,
+                        thickness: 0.5,
+                        color: AppBorderStyle.borderColor(brightness),
+                      ),
+                      SwitchListTile(
+                        title: Text(
+                          l10n.settingWalletIsRoundUp,
+                          style: AppTextStyle.text14w600(),
+                        ),
+                        value: _ctrl.isRoundUp,
+                        onChanged: (value) => _ctrl.isRoundUp = value,
+                      ),
                     ],
-                    value: _ctrl.isRoundUp,
-                    width: 256,
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.settingWalletIsRoundUp,
-                  textAlign: TextAlign.center,
                 ),
               ],
             ),
@@ -140,9 +164,11 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-            child: SizedBox(
-              width: double.infinity,
-              height: 50,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: double.infinity,
+                minHeight: 50,
+              ),
               child: ElevatedButton(
                 onPressed: _save,
                 child: Text(l10n.settingWalletButtonSave),
@@ -152,6 +178,18 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _delete() async {
+    final wallet = widget.args.wallet;
+    if (wallet == null) return;
+    final confirmed = await showConfirmDeleteDialog(context);
+    if (!confirmed || !mounted) return;
+    await ref.read(walletNotifierProvider.notifier).deleteSQL(wallet.id);
+    if (!mounted) return;
+    if (ref.read(walletNotifierProvider).error == null) {
+      context.pop(true);
+    }
   }
 
   Future<void> _save() async {

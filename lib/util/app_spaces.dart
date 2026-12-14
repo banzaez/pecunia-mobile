@@ -6,7 +6,9 @@ class AppSpaces {
   // vertical spaces
   static const v4 = SizedBox(height: 4);
   static const v8 = SizedBox(height: 8);
+  static const v10 = SizedBox(height: 10);
   static const v12 = SizedBox(height: 12);
+  static const v14 = SizedBox(height: 14);
   static const v16 = SizedBox(height: 16);
   static const v20 = SizedBox(height: 20);
   static const v22 = SizedBox(height: 22);

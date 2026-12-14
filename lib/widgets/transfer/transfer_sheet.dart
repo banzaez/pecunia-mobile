@@ -74,13 +74,13 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
               ),
               AppSpaces.v16,
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
                       l10n.from,
-                      style: AppTextStyle.text12w400(
+                      style: AppTextStyle.text12w600(
                         color: AppColors.neutralSecondary(context),
                       ),
                     ),
@@ -94,14 +94,18 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: IconButton(
                           onPressed: _ctrl.swapWallets,
+                          tooltip: l10n.swapWallets,
                           icon: const Icon(Icons.swap_vert_rounded),
-                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
                         ),
                       ),
                     ),
                     Text(
                       l10n.to,
-                      style: AppTextStyle.text12w400(
+                      style: AppTextStyle.text12w600(
                         color: AppColors.neutralSecondary(context),
                       ),
                     ),
@@ -111,35 +115,28 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
                       initValue: _ctrl.to,
                     ),
                     if (walletError != null) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       TextError(text: walletError),
                     ],
                     AppSpaces.v16,
                     if (_ctrl.differentCurrencies) ...[
-                      Row(
-                        children: [
-                          Expanded(
-                            child: NumberField(
-                              autofocus: true,
-                              controller: _ctrl.amount,
-                              labelText:
-                                  _ctrl.from?.currency?.code ??
-                                  l10n.transferAmount,
-                              suffixText: _ctrl.from?.currency?.symbol,
-                              textInputAction: TextInputAction.next,
-                            ),
-                          ),
-                          AppSpaces.h12,
-                          _exchangeRate(context, l10n),
-                        ],
+                      NumberField(
+                        autofocus: true,
+                        controller: _ctrl.amount,
+                        labelText:
+                            '${l10n.from}: ${_ctrl.from?.currency?.code ?? l10n.transferAmount}',
+                        suffixText: _ctrl.from?.currency?.symbol,
+                        textInputAction: TextInputAction.next,
                       ),
-                      AppSpaces.v16,
+                      AppSpaces.v12,
+                      _exchangeRateSection(context, l10n),
+                      AppSpaces.v12,
                     ],
                     NumberField(
                       autofocus: !_ctrl.differentCurrencies,
                       controller: _ctrl.total,
                       labelText: _ctrl.differentCurrencies
-                          ? (_ctrl.to?.currency?.code ?? l10n.transferTotal)
+                          ? '${l10n.to}: ${_ctrl.to?.currency?.code ?? l10n.transferTotal}'
                           : l10n.transferAmount,
                       suffixText: _ctrl.differentCurrencies
                           ? _ctrl.to?.currency?.symbol
@@ -169,37 +166,70 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
     );
   }
 
-  Widget _exchangeRate(BuildContext context, AppLocalizations l10n) => Expanded(
-    child: Row(
+  Widget _exchangeRateSection(BuildContext context, AppLocalizations l10n) {
+    final fromCode = _ctrl.from?.currency?.code ?? '';
+    final toCode = _ctrl.to?.currency?.code ?? '';
+    final rateValue = _ctrl.exchangeRate.number.toDouble();
+    final rateStr = rateValue > 0 ? rateValue.formatDouble : '?';
+    // divisionSign == false: total = amount * rate  =>  1 FROM = rate TO
+    // divisionSign == true:  total = amount / rate  =>  1 TO = rate FROM
+    final formula = _ctrl.divisionSign
+        ? '1 $toCode = $rateStr $fromCode'
+        : '1 $fromCode = $rateStr $toCode';
+    final brightness = Theme.of(context).brightness;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GestureDetector(
-          onTap: _ctrl.toggleDivisionSign,
-          child: Container(
-            decoration: AppBorderStyle.fieldBox(
-              context,
-            ).copyWith(color: AppColors.backgroundContent(context)),
-            width: 48,
-            height: 48,
-            child: Center(
+        Row(
+          children: [
+            Expanded(
               child: Text(
-                _ctrl.divisionSign ? "/" : "*",
-                style: AppTextStyle.text18w400(),
+                formula,
+                style: AppTextStyle.text12w600(
+                  color: AppColors.accentOnSurface(context),
+                ),
               ),
             ),
-          ),
+            Semantics(
+              button: true,
+              label: l10n.transferRateDirection,
+              child: Tooltip(
+                message: l10n.transferRateDirection,
+                child: Material(
+                  color: AppBorderStyle.fillColor(brightness),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: AppBorderStyle.borderRadius,
+                    side: BorderSide(
+                      color: AppBorderStyle.borderColor(brightness),
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: _ctrl.toggleDivisionSign,
+                    child: const SizedBox(
+                      width: 44,
+                      height: 36,
+                      child: Icon(Icons.sync_alt_rounded, size: 18),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-        AppSpaces.h8,
-        Flexible(
-          child: NumberField(
-            controller: _ctrl.exchangeRate,
-            decimal: 5,
-            enabled: _ctrl.differentCurrencies,
-            labelText: l10n.transferExchangeRate,
-          ),
+        const SizedBox(height: 6),
+        NumberField(
+          controller: _ctrl.exchangeRate,
+          decimal: 5,
+          enabled: _ctrl.differentCurrencies,
+          labelText: l10n.transferExchangeRate,
+          prefixText: _ctrl.divisionSign ? '÷ ' : '× ',
+          textInputAction: TextInputAction.next,
         ),
       ],
-    ),
-  );
+    );
+  }
 
   Future<void> _onDone(BuildContext context, AppLocalizations l10n) async {
     if (!_ctrl.isOk()) return;

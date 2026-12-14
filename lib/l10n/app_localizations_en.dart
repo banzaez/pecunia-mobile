@@ -10,40 +10,40 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get yes => 'yes';
+  String get yes => 'Yes';
 
   @override
-  String get no => 'no';
+  String get no => 'No';
 
   @override
   String get bottomSheetClose => 'Close';
 
   @override
-  String get light => 'light';
+  String get light => 'Light';
 
   @override
-  String get dark => 'dark';
+  String get dark => 'Dark';
 
   @override
-  String get homeButtonIncome => 'income';
+  String get homeButtonIncome => 'Income';
 
   @override
-  String get homeButtonExpense => 'expense';
+  String get homeButtonExpense => 'Expense';
 
   @override
-  String get profileTitle => 'Profile settings';
+  String get profileTitle => 'Settings';
 
   @override
-  String get profileTheme => 'theme';
+  String get profileTheme => 'Theme';
 
   @override
-  String get profileMainCurrency => 'main currency';
+  String get profileMainCurrency => 'Main currency';
 
   @override
-  String get profileSupport => 'support';
+  String get profileSupport => 'Support';
 
   @override
-  String get profileEdit => 'edit';
+  String get profileEdit => 'Edit';
 
   @override
   String get settingWalletTitleAdd => 'Create a wallet';
@@ -52,22 +52,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingWalletTitleUpdate => 'Current wallet settings';
 
   @override
-  String get settingWalletName => 'name*';
+  String get settingWalletName => 'Name*';
 
   @override
-  String get settingWalletDescription => 'description';
+  String get settingWalletDescription => 'Description';
 
   @override
-  String get settingWalletCurrency => 'currency*';
+  String get settingWalletCurrency => 'Currency*';
 
   @override
-  String get settingWalletShowBalance => 'show balance on main';
+  String get settingWalletShowBalance => 'Show balance on home';
 
   @override
-  String get settingWalletIsRoundUp => 'round amounts to whole numbers';
+  String get settingWalletIsRoundUp => 'Round amounts to whole numbers';
 
   @override
-  String get settingWalletButtonAdd => 'add wallet';
+  String get settingWalletButtonAdd => 'Add wallet';
 
   @override
   String get settingWalletButtonSave => 'Save';
@@ -76,7 +76,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingWalletErrorName => 'Enter the name';
 
   @override
-  String get settingWalletErrorCurrency => 'Enter the description';
+  String get settingWalletErrorCurrency => 'Select a currency';
 
   @override
   String get walletItemName => 'name';
@@ -85,7 +85,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletItemDescription => 'description';
 
   @override
-  String get currentWalletBottomTitle => 'your wallets';
+  String get currentWalletBottomTitle => 'Your wallets';
 
   @override
   String get tranItemToday => 'today';
@@ -126,7 +126,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String analyticsCategoryPeriod(String period) {
-    return 'for the period $period';
+    return '$period';
   }
 
   @override
@@ -139,34 +139,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add transactions or select another period to see detailed analytics charts.';
 
   @override
-  String get analyticsIncome => 'income';
+  String get analyticsIncome => 'Income';
 
   @override
-  String get analyticsExpenses => 'expenses';
+  String get analyticsExpenses => 'Expenses';
 
   @override
-  String get analyticsTotal => 'total';
+  String get analyticsTotal => 'Total';
 
   @override
-  String get analyticsTotalPeriod => 'total';
+  String get analyticsTotalPeriod => 'Total';
 
   @override
-  String get walletFieldEmpty => 'choose a wallet';
+  String get walletFieldEmpty => 'Choose a wallet';
 
   @override
-  String get transferTitle => 'transfer between wallets';
+  String get transferTitle => 'Transfer between wallets';
 
   @override
-  String get transferAmount => 'amount';
+  String get transferAmount => 'Amount';
 
   @override
-  String get transferExchangeRate => 'exchange rate';
+  String get transferExchangeRate => 'Exchange rate';
 
   @override
-  String get transferTotal => 'total';
+  String get transferTotal => 'Total';
 
   @override
-  String get transferDone => 'done';
+  String get transferDone => 'Done';
 
   @override
   String get transferErrorWallet => 'Enter different wallets';
@@ -177,10 +177,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get from => 'from';
+  String get from => 'From';
 
   @override
-  String get to => 'to';
+  String get to => 'To';
 
   @override
   String get rfcSalary => 'Salary';
@@ -372,13 +372,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingTranSave => 'Save';
 
   @override
-  String get settingTranIncome => 'income';
+  String get settingTranIncome => 'Income';
 
   @override
-  String get settingTranExpenses => 'expenses';
+  String get settingTranExpenses => 'Expenses';
 
   @override
-  String get settingTranDescription => 'description';
+  String get settingTranDescription => 'Description';
 
   @override
   String get totalSum => 'Balance';
@@ -393,25 +393,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupTitle => 'Archiving & Recovery';
 
   @override
-  String get backupButton => 'archiving & recovery';
+  String get backupButton => 'Archiving & recovery';
 
   @override
-  String get backupFilename => 'filename';
+  String get backupFilename => 'Filename';
 
   @override
-  String get backupSize => 'size';
+  String get backupSize => 'Size';
 
   @override
-  String get backupArchiving => 'archiving';
+  String get backupArchiving => 'Create backup';
 
   @override
-  String get backupRecovery => 'recovery';
+  String get backupRecovery => 'Restore from backup';
 
   @override
   String get walletsTitle => 'My wallets';
 
   @override
-  String get walletsButton => 'my wallets';
+  String get walletsButton => 'My wallets';
 
   @override
   String get transactionsTitle => 'Transactions';
@@ -493,7 +493,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your recent transactions for this wallet will appear here.';
 
   @override
-  String get profileDonate => 'support project';
+  String get profileDonate => 'Support project';
 
   @override
   String get donateTitle => 'Support Project';
@@ -518,7 +518,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesTitle => 'Categories';
 
   @override
-  String get categoriesButton => 'categories';
+  String get categoriesButton => 'Categories';
 
   @override
   String get categoriesCustomSection => 'Custom categories';
@@ -558,4 +558,102 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriesEmptyCustom => 'No custom categories yet';
+
+  @override
+  String get homeButtonTransfer => 'Transfer';
+
+  @override
+  String get profileLanguage => 'Language';
+
+  @override
+  String get profileAppearance => 'Appearance';
+
+  @override
+  String get profileManagement => 'Management';
+
+  @override
+  String get profileAbout => 'About';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get analyticsPeriodYear => 'Year';
+
+  @override
+  String get analyticsPeriodMonth => 'Month';
+
+  @override
+  String get analyticsPeriodDay => 'Day';
+
+  @override
+  String get analyticsPrevPeriod => 'Previous period';
+
+  @override
+  String get analyticsNextPeriod => 'Next period';
+
+  @override
+  String transactionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions',
+      one: '$count transaction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferNeedTwoWallets =>
+      'At least two wallets are required for a transfer';
+
+  @override
+  String get swapWallets => 'Swap wallets';
+
+  @override
+  String get transferRateDirection => 'Invert exchange rate direction';
+
+  @override
+  String get backupDescription =>
+      'Save a copy of your database to your device or restore data from a .db file.';
+
+  @override
+  String get backupRestoreConfirmTitle => 'Restore data?';
+
+  @override
+  String get backupRestoreConfirmContent =>
+      'Current data will be completely replaced by the selected backup file. This action cannot be undone.';
+
+  @override
+  String get backupRestoreConfirmAction => 'Restore';
+
+  @override
+  String get balanceHidden => 'Hidden';
+
+  @override
+  String get categoryHide => 'Hide category';
+
+  @override
+  String get categoryShow => 'Show category';
+
+  @override
+  String get walletEdit => 'Edit wallet';
+
+  @override
+  String get searchClear => 'Clear search';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get periodThisMonth => 'This Month';
+
+  @override
+  String get periodLastMonth => 'Last Month';
+
+  @override
+  String get periodCustom => 'Custom';
+
+  @override
+  String get categoryAddShort => 'Add category';
 }

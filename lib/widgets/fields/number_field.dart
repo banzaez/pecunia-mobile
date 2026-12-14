@@ -9,6 +9,7 @@ class NumberField extends StatelessWidget {
   final num? initialValue;
   final String? hintText;
   final String? labelText;
+  final String? prefixText;
   final String? suffixText;
   final String? errorText;
   final bool enabled;
@@ -26,6 +27,7 @@ class NumberField extends StatelessWidget {
     this.initialValue,
     this.hintText,
     this.labelText,
+    this.prefixText,
     this.suffixText,
     this.errorText,
     this.enabled = true,
@@ -54,6 +56,7 @@ class NumberField extends StatelessWidget {
     hintText: hintText,
     showLabel: showLabel,
     labelText: labelText,
+    prefixText: prefixText,
     suffixText: suffixText,
     errorText: errorText,
     validator: validator,

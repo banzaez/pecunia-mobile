@@ -129,9 +129,13 @@ class CategoryState {
       )
       .toList();
 
+  FinanceCategory? findById(int id) =>
+      FinanceCategories.getCategoryById(id) ??
+      customCategories.where((c) => c.id == id).firstOrNull;
+
   FinanceCategory? resolveCategory(FinanceCategory? category) {
     if (category == null) return null;
-    final fresh = FinanceCategories.getCategoryById(category.id) ?? category;
+    final fresh = findById(category.id) ?? category;
     return withMergedSubcategories(fresh);
   }
 }

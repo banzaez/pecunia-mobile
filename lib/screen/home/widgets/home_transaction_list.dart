@@ -158,6 +158,19 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     }
   }
 
+  String _formatDayTotal(double dayTotal, String? currencySymbol) {
+    final absFormatted = dayTotal.abs().formatSumCustom(
+      roundUp: widget.isRoundUp,
+    );
+    final sign = dayTotal > 0 ? '+ ' : '- ';
+    final sym = currencySymbol;
+    if (sym == null || sym.isEmpty) return '$sign$absFormatted';
+    if (sym == '\$' || sym == '€' || sym == '£') {
+      return '$sign$sym$absFormatted';
+    }
+    return '$sign$absFormatted $sym';
+  }
+
   Widget _dateHeaderWidget(
     BuildContext context,
     DateTime date,
@@ -165,59 +178,52 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     AppLocalizations l10n,
     String locale,
     bool isDark,
+    String? currencySymbol,
   ) {
     final formattedDate = _formatHeaderDate(date, l10n, locale);
-    final totalText =
-        (dayTotal > 0 ? "+" : "") +
-        dayTotal.formatSumCustom(roundUp: widget.isRoundUp);
-    // Используем Apple Green для доходных дней, нейтральный для расходных
+    final totalText = _formatDayTotal(dayTotal, currencySymbol);
     final accentColor = dayTotal > 0
         ? AppColors.incomeOnSurface(context)
         : dayTotal < 0
-        ? (isDark ? Colors.white70 : Colors.black54)
-        : (isDark ? Colors.white38 : Colors.black38);
+        ? AppColors.expenseAccent(context)
+        : AppColors.neutralMuted(context);
+    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 6),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
                 formattedDate,
-                style: AppTextStyle.text12w600(
-                  color: AppColors.neutralSecondary(context),
-                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.text15w600(color: titleColor),
               ),
-              if (dayTotal != 0)
-                Text(
-                  totalText,
-                  style: AppTextStyle.text12w600(color: accentColor),
-                ),
+            ),
+            if (dayTotal != 0) ...[
+              const SizedBox(width: 8),
+              Text(
+                totalText,
+                style: AppTextStyle.text14w600(color: accentColor),
+              ),
             ],
-          ),
-          const SizedBox(height: 6),
-          Divider(
-            height: 1,
-            thickness: 0.5,
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.06),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _emptyState(AppLocalizations l10n) => EmptyStateView(
-    icon: Icons.receipt_long_rounded,
-    title: l10n.emptyHistoryTitle,
-    subtitle: l10n.emptyHistoryDesc,
-    accentColor: AppColors.accentIndigo,
-  );
+  Widget _emptyState(BuildContext context, AppLocalizations l10n) =>
+      EmptyStateView(
+        icon: Icons.receipt_long_rounded,
+        title: l10n.emptyHistoryTitle,
+        subtitle: l10n.emptyHistoryDesc,
+        accentColor: AppColors.brandAccent(context),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -230,27 +236,41 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
       }
     });
 
-    final transactions = ref.watch(
-      transactionNotifierProvider.select((s) => s.transactions),
+    final periodTransactions = ref.watch(
+      homeNotifierProvider.select((s) => s.periodTransactions),
     );
-    final isLoadingMore = ref.watch(
-      transactionNotifierProvider.select((s) => s.isLoadingMore),
+    final isPeriodLoading = ref.watch(
+      homeNotifierProvider.select((s) => s.isPeriodLoading),
+    );
+    final currencySymbol = ref.watch(
+      homeNotifierProvider.select((s) => s.currentWallet?.currency?.symbol),
+    );
+    final fallbackTransactions = ref.watch(
+      transactionNotifierProvider.select((s) => s.transactions),
     );
     final isLoading = ref.watch(
       transactionNotifierProvider.select((s) => s.isLoading),
     );
+
+    final transactions = periodTransactions ?? fallbackTransactions;
 
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    if (isLoading && transactions.isEmpty) {
+    if ((isLoading || isPeriodLoading) && transactions.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
 
     if (transactions.isEmpty) {
-      return _emptyState(l10n);
+      return Padding(
+        padding: EdgeInsets.only(
+          top: widget.topPadding,
+          bottom: widget.bottomPadding,
+        ),
+        child: _emptyState(context, l10n),
+      );
     }
 
     final listItems = _getListItems(transactions);
@@ -262,14 +282,8 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
         bottom: widget.bottomPadding,
       ),
       clipBehavior: Clip.none,
-      itemCount: listItems.length + (isLoadingMore ? 1 : 0),
+      itemCount: listItems.length,
       itemBuilder: (_, index) {
-        if (index >= listItems.length) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
         final item = listItems[index];
 
         if (item is DateHeaderItem) {
@@ -280,6 +294,7 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
             l10n,
             locale,
             isDark,
+            currencySymbol,
           );
         } else if (item is TransactionItemWrapper) {
           final transaction = item.transaction;
@@ -290,6 +305,7 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
               key: ValueKey(transaction.id),
               transaction: transaction,
               isRoundUp: widget.isRoundUp,
+              currencySymbol: currencySymbol,
               onDelete: () => _deleteTransaction(transaction.id),
             ),
           );

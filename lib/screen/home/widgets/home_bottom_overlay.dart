@@ -1,28 +1,28 @@
 import 'dart:ui';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/screen/home/home_bottom_layout.dart';
 import 'package:pecunia/screen/home/widgets/wallet_dots.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
-import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
-import 'package:pecunia/widgets/transfer/transfer_sheet.dart';
 
 class HomeBottomOverlay extends ConsumerWidget {
   const HomeBottomOverlay({super.key});
 
-  static const _panelRadius = 28.0;
-  static const _iconSize = 44.0;
+  static const _barRadius = 26.0;
+  static const _fabSize = 56.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final panelColor = AppColors.panel(context);
+    final l10n = AppLocalizations.of(context);
 
     final currentWalletId = ref.watch(
       homeNotifierProvider.select((s) => s.currentWallet?.id),
@@ -31,152 +31,169 @@ class HomeBottomOverlay extends ConsumerWidget {
     final currentIndex = wallets.indexWhere((e) => e.id == currentWalletId);
     final hasMultipleWallets = wallets.length > 1;
 
-    final l10n = AppLocalizations.of(context);
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.1)
-        : Colors.black.withValues(alpha: 0.06);
+    final accent = AppColors.brandAccent(context);
+    final barBg = isDark
+        ? AppColors.darkSurface.withValues(alpha: 0.92)
+        : AppColors.lightSurface.withValues(alpha: 0.95);
+    final borderColor = AppColors.cardBorder(context);
 
     void stepWallet(int direction) =>
         ref.read(homeNotifierProvider.notifier).stepWallet(direction);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        20,
+        16,
         0,
-        20,
+        16,
         HomeBottomLayout.bottomInset(context),
       ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(_panelRadius),
-          border: Border.all(color: borderColor),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.08),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (hasMultipleWallets) ...[
+            WalletDots(
+              walletCount: wallets.length,
+              currentIndex: currentIndex,
+              onStep: stepWallet,
             ),
+            const SizedBox(height: 6),
           ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(_panelRadius),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: ColoredBox(
-              color: panelColor.withValues(alpha: isDark ? 0.58 : 0.68),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (hasMultipleWallets) ...[
-                    WalletDots(
-                      walletCount: wallets.length,
-                      currentIndex: currentIndex,
-                      onStep: stepWallet,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Divider(
-                        height: 1,
-                        thickness: 0.5,
-                        color: borderColor,
+          SizedBox(
+            height: 76,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.bottomCenter,
+              children: [
+                // Pill navigation bar
+                Container(
+                  height: 64,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(_barRadius),
+                    border: Border.all(color: borderColor),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(
+                          alpha: isDark ? 0.45 : 0.08,
+                        ),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(_barRadius),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                      child: ColoredBox(
+                        color: barBg,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _NavItem(
+                                icon: Icons.home_rounded,
+                                label: l10n.navHome,
+                                isActive: true,
+                                accent: accent,
+                                onTap: () {},
+                              ),
+                            ),
+                            Expanded(
+                              child: _NavItem(
+                                icon: Icons.bar_chart_rounded,
+                                label: l10n.analyticsTitle,
+                                isActive: false,
+                                accent: accent,
+                                onTap: () =>
+                                    context.push(AppRoute.analytics.path),
+                              ),
+                            ),
+                            const SizedBox(width: _fabSize + 12),
+                            Expanded(
+                              child: _NavItem(
+                                icon: Icons.grid_view_rounded,
+                                label: l10n.categoriesTitle,
+                                isActive: false,
+                                accent: accent,
+                                onTap: () =>
+                                    context.push(AppRoute.categories.path),
+                              ),
+                            ),
+                            Expanded(
+                              child: _NavItem(
+                                icon: Icons.settings_outlined,
+                                label: l10n.profileTitle,
+                                isActive: false,
+                                accent: accent,
+                                onTap: () =>
+                                    context.push(AppRoute.profile.path),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ],
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      10,
-                      hasMultipleWallets ? 8 : 14,
-                      10,
-                      14,
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: _actionButton(
-                            context,
-                            icon: Icons.remove_rounded,
-                            label: l10n.homeButtonExpense,
-                            color: const Color(0xFFC62828),
-                            isDark: isDark,
-                            onTap: () => SettingTransaction.setting(
-                              context,
-                              TransactionType.expense,
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: _transferButton(
-                            context,
-                            label: l10n.transferTitle,
-                            isDark: isDark,
-                            onTap: () =>
-                                appBottomSheet(context, const TransferSheet()),
-                          ),
-                        ),
-                        Expanded(
-                          child: _actionButton(
-                            context,
-                            icon: Icons.add_rounded,
-                            label: l10n.homeButtonIncome,
-                            color: const Color(0xFF2E7D32),
-                            isDark: isDark,
-                            onTap: () => SettingTransaction.setting(
-                              context,
-                              TransactionType.income,
-                            ),
-                          ),
-                        ),
-                      ],
+                  ),
+                ),
+                // Elevated glowing green + FAB
+                Positioned(
+                  top: 0,
+                  child: _AddFab(
+                    size: _fabSize,
+                    accent: accent,
+                    isDark: isDark,
+                    tooltip: l10n.settingTranTitleNew,
+                    onTap: () => SettingTransaction.setting(
+                      context,
+                      TransactionType.expense,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
+}
 
-  Widget _actionButton(
-    BuildContext context, {
-    required IconData icon,
-    required String label,
-    required Color color,
-    required bool isDark,
-    required VoidCallback onTap,
-  }) {
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.isActive,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool isActive;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isActive ? accent : AppColors.neutralSecondary(context);
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
-        splashColor: color.withValues(alpha: 0.12),
-        highlightColor: color.withValues(alpha: 0.06),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: _iconSize,
-                height: _iconSize,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: isDark ? 0.18 : 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: color, size: 24),
-              ),
-              const SizedBox(height: 6),
+              Icon(icon, size: 22, color: color),
+              const SizedBox(height: 3),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: AppTextStyle.text12w600(
-                  color: isDark ? Colors.white70 : Colors.black87,
-                ),
+                style: AppTextStyle.text10w600(color: color),
               ),
             ],
           ),
@@ -184,61 +201,59 @@ class HomeBottomOverlay extends ConsumerWidget {
       ),
     );
   }
+}
 
-  Widget _transferButton(
-    BuildContext context, {
-    required String label,
-    required bool isDark,
-    required VoidCallback onTap,
-  }) {
-    final gradientColors = isDark
-        ? [AppColors.accentIndigo, const Color(0xFF5C6BC0)]
-        : [AppColors.accentIndigo, const Color(0xFF303F9F)];
+class _AddFab extends StatelessWidget {
+  const _AddFab({
+    required this.size,
+    required this.accent,
+    required this.isDark,
+    required this.tooltip,
+    required this.onTap,
+  });
 
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          splashColor: AppColors.accentIndigo.withValues(alpha: 0.12),
-          highlightColor: AppColors.accentIndigo.withValues(alpha: 0.06),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: _iconSize,
-                  height: _iconSize,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: gradientColors,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.accentIndigo.withValues(alpha: 0.28),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.compare_arrows_rounded,
-                    color: Colors.white,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                // Заглушка под подпись — выравнивает ряд с боковыми кнопками.
-                const SizedBox(height: 16),
-              ],
+  final double size;
+  final Color accent;
+  final bool isDark;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isDark
+                ? const [Color(0xFF34D399), Color(0xFF22C55E)]
+                : const [Color(0xFF22C55E), Color(0xFF16A34A)],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: accent.withValues(alpha: isDark ? 0.45 : 0.35),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Center(
+              child: Icon(
+                Icons.add_rounded,
+                size: 30,
+                color: isDark ? const Color(0xFF052E16) : Colors.white,
+              ),
             ),
           ),
         ),

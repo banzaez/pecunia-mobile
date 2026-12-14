@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
@@ -5,15 +6,39 @@ import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_bottom_overlay.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_category_list.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_top_overlay.dart';
-import 'package:pecunia/widgets/custom_app_bar.dart';
+import 'package:pecunia/screen/home/widgets/home_header_button.dart';
+import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
 
 class AnalyticsScreen extends ConsumerWidget {
   const AnalyticsScreen({super.key});
 
+  Future<void> _pickDate(BuildContext context, WidgetRef ref) async {
+    final current = ref.read(analyticsNotifierProvider).date;
+    final period = ref.read(analyticsNotifierProvider).period;
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(now.year + 5, 12, 31),
+    );
+    if (picked != null && context.mounted) {
+      ref.read(analyticsNotifierProvider.notifier).setDate(
+        picked,
+        period == DateType.hour || period == DateType.minute
+            ? DateType.day
+            : period,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
 
     listenProviderError(
       ref,
@@ -25,7 +50,39 @@ class AnalyticsScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: CustomAppBar(title: l10n.analyticsTitle),
+      appBar: AppBar(
+        toolbarHeight: 64,
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 10),
+          child: Center(
+            child: HomeHeaderButton(
+              icon: Icons.chevron_left_rounded,
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => context.pop(),
+            ),
+          ),
+        ),
+        title: Text(
+          l10n.analyticsTitle,
+          style: AppTextStyle.text18w700(color: titleColor).copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        centerTitle: true,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: Center(
+              child: HomeHeaderButton(
+                icon: Icons.calendar_today_rounded,
+                tooltip: l10n.periodCustom,
+                onPressed: () => _pickDate(context, ref),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: const AnalyticsScreenBody(),
     );
   }
@@ -40,41 +97,53 @@ class AnalyticsScreenBody extends ConsumerWidget {
       analyticsNotifierProvider.select((s) => s.category.isNotEmpty),
     );
 
-    const topFadeHeight = 24.0;
-    const graphHeight = 220.0;
-    const topTextHeight = 40.0;
-    const listInsetTrim = 12.0;
+    const topFadeHeight = 20.0;
+    const graphHeight = 216.0;
+    const topTextHeight = 52.0;
+    const listInsetTrim = 8.0;
 
     final topContentHeight = hasCategories
-        ? topTextHeight + graphHeight + 20
+        ? topTextHeight + graphHeight + 16
         : topTextHeight + 12;
     final topOverlayHeight = topContentHeight + topFadeHeight * 0.5;
 
-    return Column(
-      children: [
-        Expanded(
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: AnalyticsCategoryList(
-                  topPadding: topOverlayHeight - listInsetTrim,
-                  bottomPadding: 12,
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: FocusTraversalOrder(
+                    order: const NumericFocusOrder(2),
+                    child: AnalyticsCategoryList(
+                      topPadding: topOverlayHeight - listInsetTrim,
+                      bottomPadding: 12,
+                    ),
+                  ),
                 ),
-              ),
-              const Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                child: AnalyticsTopOverlay(
-                  fadeHeight: topFadeHeight,
-                  graphHeight: graphHeight,
+                const Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  child: FocusTraversalOrder(
+                    order: NumericFocusOrder(1),
+                    child: AnalyticsTopOverlay(
+                      fadeHeight: topFadeHeight,
+                      graphHeight: graphHeight,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const AnalyticsBottomOverlay(),
-      ],
+          const FocusTraversalOrder(
+            order: NumericFocusOrder(3),
+            child: AnalyticsBottomOverlay(),
+          ),
+        ],
+      ),
     );
   }
 }

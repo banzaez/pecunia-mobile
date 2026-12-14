@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/analytics.dart';
+import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/screen/analytics/analytics_controller.dart';
+import 'package:pecunia/screen/home/home_controller.dart';
+import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
@@ -26,13 +29,36 @@ class AnalyticsCategoryItem extends ConsumerWidget {
   final Color? categoryColor;
   final List<Analytics> matchingSubcategories;
 
+  String _formatAmount(
+    double amount,
+    bool isIncome,
+    bool isRoundUp,
+    String? currencySymbol,
+  ) {
+    final absFormatted = amount.abs().formatSumCustom(roundUp: isRoundUp);
+    final sign = isIncome ? '+ ' : '- ';
+    final sym = currencySymbol;
+    if (sym == null || sym.isEmpty) return '$sign$absFormatted';
+    if (sym == '\$' || sym == '€' || sym == '£') {
+      return '$sign$sym$absFormatted';
+    }
+    return '$sign$absFormatted $sym';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final isIncome = analytics.total > 0;
     final accentColor = isIncome
-        ? const Color(0xFF2E7D32)
-        : const Color(0xFFC62828);
+        ? AppColors.incomeOnSurface(context)
+        : AppColors.expenseAccent(context);
+    final isRoundUp = ref.watch(
+      settingsNotifierProvider.select((s) => s.isRoundUp),
+    );
+    final currencySymbol = ref.watch(
+      homeNotifierProvider.select((s) => s.currentWallet?.currency?.symbol),
+    );
+    final hasSubcategories = matchingSubcategories.isNotEmpty;
 
     final selectedIndex = ref.watch(selectedCategoryIndexProvider);
     final isSelected = selectedIndex == index;
@@ -41,275 +67,302 @@ class AnalyticsCategoryItem extends ConsumerWidget {
 
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
 
-    // Calculate percentage of this category compared to total
     double percentage = 0.0;
     if (totalSum != null && totalSum! > 0) {
       percentage = (analytics.total.abs() / totalSum!) * 100;
     }
 
-    // Sleek card background (slightly highlighted if selected)
     final cardBgColor = isSelected
-        ? (isDark
-              ? displayColor.withValues(alpha: 0.1)
-              : displayColor.withValues(alpha: 0.04))
-        : (isDark ? Colors.white.withValues(alpha: 0.03) : Colors.white);
+        ? displayColor.withValues(alpha: isDark ? 0.12 : 0.06)
+        : AppColors.surface(context);
 
     final borderColor = isSelected
-        ? displayColor.withValues(alpha: 0.5)
-        : (isDark
-              ? Colors.white.withValues(alpha: 0.06)
-              : Colors.black.withValues(alpha: 0.05));
+        ? displayColor.withValues(alpha: 0.6)
+        : AppColors.cardBorder(context);
 
-    final borderWidth = isSelected ? 1.5 : 1.0;
+    final borderWidth = isSelected ? 1.4 : 1.0;
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
       decoration: BoxDecoration(
         color: cardBgColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: borderColor, width: borderWidth),
         boxShadow: isDark
             ? null
             : [
                 BoxShadow(
-                  color: isSelected
-                      ? displayColor.withValues(alpha: 0.08)
-                      : Colors.black.withValues(alpha: 0.015),
-                  blurRadius: isSelected ? 10 : 6,
+                  color: Colors.black.withValues(alpha: 0.025),
+                  blurRadius: 8,
                   offset: const Offset(0, 3),
                 ),
               ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         child: Material(
           color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              final current = ref.read(selectedCategoryIndexProvider);
-              ref
-                  .read(selectedCategoryIndexProvider.notifier)
-                  .setIndex(current == index ? null : index);
-            },
-            splashColor: displayColor.withValues(alpha: 0.08),
-            highlightColor: displayColor.withValues(alpha: 0.04),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      // Double ring icon style
-                      Container(
-                        padding: const EdgeInsets.all(1.5),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: displayColor.withValues(alpha: 0.25),
-                            width: 1,
-                          ),
-                        ),
-                        child: Container(
-                          padding: const EdgeInsets.all(6),
+          child: Semantics(
+            expanded: hasSubcategories ? isSelected : null,
+            child: InkWell(
+              onTap: () {
+                if (!hasSubcategories && onTap != null) {
+                  onTap!();
+                  return;
+                }
+                final current = ref.read(selectedCategoryIndexProvider);
+                ref
+                    .read(selectedCategoryIndexProvider.notifier)
+                    .setIndex(current == index ? null : index);
+              },
+              splashColor: displayColor.withValues(alpha: 0.08),
+              highlightColor: displayColor.withValues(alpha: 0.04),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        // Rounded square category icon
+                        Container(
+                          width: 42,
+                          height: 42,
                           decoration: BoxDecoration(
-                            color: displayColor.withValues(alpha: 0.08),
-                            shape: BoxShape.circle,
+                            color: displayColor.withValues(
+                              alpha: isDark ? 0.18 : 0.12,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: displayColor.withValues(
+                                alpha: isDark ? 0.3 : 0.18,
+                              ),
+                            ),
                           ),
                           child: Icon(
                             CategoryIconHelper.getCategoryIcon(
                               analytics.category,
                             ),
                             color: displayColor,
-                            size: 16,
+                            size: 20,
                           ),
                         ),
-                      ),
-                      AppSpaces.h12,
-                      // Category details
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        AppSpaces.h12,
+                        // Category title & transaction count
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                analytics.category?.localizedName(l10n) ?? "",
+                                style: AppTextStyle.text15w600(
+                                  color: titleColor,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                l10n.transactionsCount(analytics.count),
+                                style: AppTextStyle.text12w400(
+                                  color: AppColors.neutralSecondary(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        AppSpaces.h12,
+                        // Amount & Percentage
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(
-                              analytics.category?.localizedName(l10n) ?? "",
-                              style: AppTextStyle.text14w600(
-                                color: isDark ? Colors.white : Colors.black87,
+                              _formatAmount(
+                                analytics.total,
+                                isIncome,
+                                isRoundUp,
+                                currencySymbol,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 1),
-                            Text(
-                              "${analytics.count} ${l10n.analyticsCategoryItemCount.toLowerCase()}",
-                              style: AppTextStyle.text12w400(
-                                color: isDark ? Colors.white60 : Colors.black54,
+                              style: AppTextStyle.text15w600(
+                                color: accentColor,
                               ),
                             ),
+                            if (percentage > 0) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                "${percentage.toStringAsFixed(1)}%",
+                                style: AppTextStyle.text12w400(
+                                  color: AppColors.neutralSecondary(context),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
-                      ),
-                      AppSpaces.h12,
-                      // Amount & Percentage text
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            (isIncome ? "+" : "") + analytics.total.formatSum,
-                            style: AppTextStyle.text15w600(color: accentColor),
+                        if (hasSubcategories) ...[
+                          const SizedBox(width: 4),
+                          Icon(
+                            isSelected
+                                ? Icons.expand_less_rounded
+                                : Icons.expand_more_rounded,
+                            size: 20,
+                            color: AppColors.neutralMuted(context),
                           ),
-                          if (percentage > 0) ...[
-                            const SizedBox(height: 1),
-                            Text(
-                              "${percentage.toStringAsFixed(1)}%",
-                              style: AppTextStyle.text12w600(
-                                color: isDark ? Colors.white60 : Colors.black54,
-                              ),
-                            ),
-                          ],
                         ],
-                      ),
-                      // Dedicated Navigate Button
-                      if (onTap != null) ...[
-                        AppSpaces.h12,
-                        IconButton(
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 44,
-                            minHeight: 44,
-                          ),
-                          tooltip: l10n.transactionsTitle,
-                          icon: const Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            size: 14,
-                          ),
-                          color: isDark ? Colors.white54 : Colors.black54,
-                          onPressed: onTap,
-                        ),
-                      ],
-                    ],
-                  ),
-                  if (percentage > 0) ...[
-                    const SizedBox(height: 8),
-                    // Custom linear progress indicator
-                    Stack(
-                      children: [
-                        Container(
-                          height: 3,
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.06)
-                                : Colors.black.withValues(alpha: 0.04),
-                            borderRadius: BorderRadius.circular(1.5),
-                          ),
-                        ),
-                        FractionallySizedBox(
-                          widthFactor: percentage / 100,
-                          child: Container(
-                            height: 3,
-                            decoration: BoxDecoration(
-                              color: displayColor,
-                              borderRadius: BorderRadius.circular(1.5),
+                        if (onTap != null) ...[
+                          const SizedBox(width: 2),
+                          IconButton(
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 32,
+                              minHeight: 36,
                             ),
+                            tooltip: l10n.transactionsTitle,
+                            icon: const Icon(
+                              Icons.chevron_right_rounded,
+                              size: 20,
+                            ),
+                            color: AppColors.neutralMuted(context),
+                            onPressed: onTap,
                           ),
-                        ),
+                        ],
                       ],
                     ),
-                  ],
-                  // Subcategories breakdown when expanded
-                  if (isSelected && matchingSubcategories.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    const Divider(height: 1, thickness: 0.5),
-                    const SizedBox(height: 8),
-                    ...matchingSubcategories.map((subcat) {
-                      final subcatPercentage = analytics.total.abs() > 0
-                          ? (subcat.total.abs() / analytics.total.abs()) * 100
-                          : 0.0;
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                const SizedBox(width: 4),
-                                Icon(
-                                  CategoryIconHelper.getCategoryIcon(
-                                    subcat.category,
-                                  ),
-                                  color: displayColor.withValues(alpha: 0.7),
-                                  size: 13,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    subcat.category?.localizedName(l10n) ?? "",
-                                    style: AppTextStyle.text12w400(
-                                      color: isDark
-                                          ? Colors.white70
-                                          : Colors.black87,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                Text(
-                                  subcat.total.formatSum,
-                                  style: AppTextStyle.text12w600(
-                                    color: displayColor,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  "${subcatPercentage.toStringAsFixed(0)}%",
-                                  style: AppTextStyle.text10w600(
-                                    color: isDark
-                                        ? Colors.white38
-                                        : Colors.black38,
-                                  ),
-                                ),
-                              ],
+                    if (percentage > 0) ...[
+                      const SizedBox(height: 10),
+                      Stack(
+                        children: [
+                          Container(
+                            height: 4,
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.08)
+                                  : Colors.black.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(2),
                             ),
-                            const SizedBox(height: 5),
-                            Padding(
-                              padding: const EdgeInsets.only(left: 4),
-                              child: Stack(
+                          ),
+                          FractionallySizedBox(
+                            widthFactor: (percentage / 100).clamp(0.02, 1.0),
+                            child: Container(
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: displayColor,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if (isSelected && matchingSubcategories.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Divider(
+                        height: 1,
+                        thickness: 0.6,
+                        color: AppColors.cardBorder(context),
+                      ),
+                      const SizedBox(height: 8),
+                      ...matchingSubcategories.map((subcat) {
+                        final subcatPercentage = analytics.total.abs() > 0
+                            ? (subcat.total.abs() / analytics.total.abs()) * 100
+                            : 0.0;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
                                 children: [
-                                  Container(
-                                    height: 2,
-                                    width: double.infinity,
-                                    decoration: BoxDecoration(
-                                      color: isDark
-                                          ? Colors.white.withValues(alpha: 0.04)
-                                          : Colors.black.withValues(
-                                              alpha: 0.03,
-                                            ),
-                                      borderRadius: BorderRadius.circular(1),
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    CategoryIconHelper.getCategoryIcon(
+                                      subcat.category,
+                                    ),
+                                    color: displayColor.withValues(alpha: 0.8),
+                                    size: 14,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      subcat.category?.localizedName(l10n) ??
+                                          "",
+                                      style: AppTextStyle.text12w400(
+                                        color: isDark
+                                            ? Colors.white70
+                                            : const Color(0xFF334155),
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                                  FractionallySizedBox(
-                                    widthFactor: subcatPercentage / 100,
-                                    child: Container(
-                                      height: 2,
-                                      decoration: BoxDecoration(
-                                        color: displayColor.withValues(
-                                          alpha: 0.7,
-                                        ),
-                                        borderRadius: BorderRadius.circular(1),
+                                  Text(
+                                    subcat.total.formatSumCustom(
+                                      roundUp: isRoundUp,
+                                    ),
+                                    style: AppTextStyle.text12w600(
+                                      color: displayColor,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    "${subcatPercentage.toStringAsFixed(0)}%",
+                                    style: AppTextStyle.text12w600(
+                                      color: AppColors.neutralSecondary(
+                                        context,
                                       ),
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }),
+                              const SizedBox(height: 5),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 4),
+                                child: Stack(
+                                  children: [
+                                    Container(
+                                      height: 2.5,
+                                      width: double.infinity,
+                                      decoration: BoxDecoration(
+                                        color: isDark
+                                            ? Colors.white.withValues(
+                                                alpha: 0.06,
+                                              )
+                                            : Colors.black.withValues(
+                                                alpha: 0.05,
+                                              ),
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                    ),
+                                    FractionallySizedBox(
+                                      widthFactor:
+                                          (subcatPercentage / 100).clamp(
+                                            0.02,
+                                            1.0,
+                                          ),
+                                      child: Container(
+                                        height: 2.5,
+                                        decoration: BoxDecoration(
+                                          color: displayColor.withValues(
+                                            alpha: 0.75,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            2,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

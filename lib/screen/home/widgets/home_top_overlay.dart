@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
+import 'package:pecunia/screen/home/widgets/home_period_filter.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/widgets/total_header.dart';
 
@@ -13,15 +14,21 @@ class HomeTopOverlay extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final showBalance = ref.watch(
-      homeNotifierProvider.select((s) => s.currentWallet?.showBalance ?? false),
+    final currentWallet = ref.watch(
+      homeNotifierProvider.select((s) => s.currentWallet),
     );
+    final showBalance = currentWallet?.showBalance ?? false;
+    final currencySymbol = currentWallet?.currency?.symbol;
     final isRoundUp = ref.watch(
       settingsNotifierProvider.select((s) => s.isRoundUp),
     );
-    final total = ref.watch(
+    final periodTotal = ref.watch(
+      homeNotifierProvider.select((s) => s.periodTotal),
+    );
+    final fallbackTotal = ref.watch(
       transactionNotifierProvider.select((s) => s.analyticsTotal),
     );
+    final total = periodTotal ?? fallbackTotal;
 
     final baseColor = AppColors.overlayBase(context);
     final panelColor = AppColors.panel(context);
@@ -32,11 +39,19 @@ class HomeTopOverlay extends ConsumerWidget {
         ColoredBox(
           color: panelColor,
           child: Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 12),
-            child: TotalHeader(
-              total: total,
-              isRoundUp: isRoundUp,
-              showBalance: showBalance,
+            padding: const EdgeInsets.only(top: 6, bottom: 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TotalHeader(
+                  total: total,
+                  isRoundUp: isRoundUp,
+                  showBalance: showBalance,
+                  currencySymbol: currencySymbol,
+                ),
+                const SizedBox(height: 12),
+                const HomePeriodFilter(),
+              ],
             ),
           ),
         ),

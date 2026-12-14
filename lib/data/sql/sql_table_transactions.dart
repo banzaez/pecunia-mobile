@@ -136,8 +136,20 @@ class SQLTableTransactions {
 
   Future<AnalyticsTotal> selectTotalByWallet(int walletId) async {
     final now = DateTime.now();
-    final startDate = fromDateTime(now.startOfMonth);
-    final endDate = fromDateTime(now.endOfMonth);
+    return selectTotalByWalletForPeriod(
+      walletId,
+      startDate: now.startOfMonth,
+      endDate: now.endOfMonth,
+    );
+  }
+
+  Future<AnalyticsTotal> selectTotalByWalletForPeriod(
+    int walletId, {
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    final start = fromDateTime(startDate);
+    final end = fromDateTime(endDate);
 
     final List<Map<String, Object?>> result = await _database.rawQuery(
       '''
@@ -150,9 +162,26 @@ class SQLTableTransactions {
       FROM $tableName
       WHERE $columnWalletId = ?
       ''',
-      [startDate, endDate, startDate, endDate, walletId],
+      [start, end, start, end, walletId],
     );
 
-    return result.isEmpty ? AnalyticsTotal(0, 0, 0) : AnalyticsTotal.fromJson(result.first);
+    return result.isEmpty
+        ? AnalyticsTotal(0, 0, 0)
+        : AnalyticsTotal.fromJson(result.first);
+  }
+
+  Future<List<Transaction>> selectByWalletIdAndPeriod(
+    int walletId,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
+    final result = await _database.query(
+      tableName,
+      columns: null,
+      where: '$columnWalletId = ? AND $columnCreatedAt BETWEEN ? AND ?',
+      whereArgs: [walletId, fromDateTime(startDate), fromDateTime(endDate)],
+      orderBy: '$columnCreatedAt DESC, $columnId DESC',
+    );
+    return result.map((e) => Transaction.fromJson(e)).toList();
   }
 }

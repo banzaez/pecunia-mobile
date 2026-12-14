@@ -15,6 +15,7 @@ class WalletField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return DialogChooseWallet(
+      selectedWalletId: initValue?.id,
       onChanged: onChanged,
       child: initValue == null
           ? Container(

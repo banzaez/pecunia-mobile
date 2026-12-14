@@ -77,50 +77,61 @@ class _DatePresetChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
+    final accent = AppColors.accentOnSurface(context);
     final foreground = isSelected
-        ? AppColors.primary
-        : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.78);
+        ? accent
+        : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.85);
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppBorderStyle.borderRadius,
-        child: Container(
-          height: 38,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.primary.withValues(alpha: 0.14)
-                : AppBorderStyle.fillColor(brightness),
-            borderRadius: AppBorderStyle.borderRadius,
-            border: Border.all(
-              color: isSelected
-                  ? AppColors.primary
-                  : AppBorderStyle.borderColor(brightness),
-              width: isSelected ? 1.5 : 1,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 15, color: foreground),
-                const SizedBox(width: 6),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.text14w400(color: foreground).copyWith(
-                    fontSize: 13,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                  ),
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppBorderStyle.borderRadius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? accent.withValues(alpha: 0.14)
+                    : AppBorderStyle.fillColor(brightness),
+                borderRadius: AppBorderStyle.borderRadius,
+                border: Border.all(
+                  color: isSelected
+                      ? accent
+                      : AppBorderStyle.borderColor(brightness),
+                  width: isSelected ? 1.5 : 1,
                 ),
               ),
-            ],
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 15, color: foreground),
+                    const SizedBox(width: 6),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyle.text14w400(color: foreground)
+                          .copyWith(
+                            fontSize: 13,
+                            fontWeight: isSelected
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

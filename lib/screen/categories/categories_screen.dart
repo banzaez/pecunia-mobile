@@ -26,8 +26,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   TransactionType _type = TransactionType.expense;
   bool _showArchived = false;
 
-  Color get _accentColor =>
-      _type == TransactionType.income ? AppColors.income : AppColors.expense;
+  Color _accentColor(BuildContext context) => _type == TransactionType.income
+      ? AppColors.incomeOnSurface(context)
+      : AppColors.expenseAccent(context);
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +56,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       includeArchivedSubcategories: _showArchived,
     );
     final systemBottom = MediaQuery.paddingOf(context).bottom;
+    final accent = _accentColor(context);
 
     return Scaffold(
       appBar: CustomAppBar(title: l10n.categoriesTitle),
@@ -83,10 +85,13 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  l10n.categoriesCustomSection,
-                  style: AppTextStyle.text14w600(
-                    color: AppColors.neutralSecondary(context),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.categoriesCustomSection,
+                    style: AppTextStyle.text14w600(
+                      color: AppColors.neutralSecondary(context),
+                    ),
                   ),
                 ),
               ),
@@ -98,7 +103,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                     l10n.categoriesShowArchived,
                     style: AppTextStyle.text12w600(
                       color: _showArchived
-                          ? _accentColor
+                          ? accent
                           : AppColors.neutralSecondary(context),
                     ),
                   ),
@@ -106,10 +111,10 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               TextButton.icon(
                 onPressed: () =>
                     CategoryFormSheet.show(context, type: _type),
-                icon: Icon(Icons.add_rounded, size: 18, color: _accentColor),
+                icon: Icon(Icons.add_rounded, size: 18, color: accent),
                 label: Text(
                   l10n.categoriesAdd,
-                  style: AppTextStyle.text12w600(color: _accentColor),
+                  style: AppTextStyle.text12w600(color: accent),
                 ),
               ),
             ],
@@ -119,14 +124,14 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
             _EmptyCustomCard(
               message: l10n.categoriesEmptyCustom,
               onAdd: () => CategoryFormSheet.show(context, type: _type),
-              accentColor: _accentColor,
+              accentColor: accent,
             )
           else
             for (final cat in customRoots) ...[
               _CategoryCard(
                 category: cat,
                 type: _type,
-                accentColor: _accentColor,
+                accentColor: accent,
                 isHidden: false,
                 canToggleVisibility: false,
                 canAddSubcategory: !cat.isArchived,
@@ -152,10 +157,13 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               AppSpaces.v8,
             ],
           AppSpaces.v20,
-          Text(
-            l10n.categoriesBuiltInSection,
-            style: AppTextStyle.text14w600(
-              color: AppColors.neutralSecondary(context),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.categoriesBuiltInSection,
+              style: AppTextStyle.text14w600(
+                color: AppColors.neutralSecondary(context),
+              ),
             ),
           ),
           AppSpaces.v8,
@@ -163,7 +171,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
             _CategoryCard(
               category: cat,
               type: _type,
-              accentColor: _accentColor,
+              accentColor: accent,
               isHidden: categoryState.isHidden(cat.id),
               canToggleVisibility: cat.id != FinanceCategories.transfer.id,
               canAddSubcategory: cat.id != FinanceCategories.transfer.id,
@@ -223,10 +231,12 @@ class _EmptyCustomCard extends StatelessWidget {
             children: [
               Icon(Icons.add_circle_outline_rounded, size: 18, color: accentColor),
               AppSpaces.h8,
-              Text(
-                message,
-                style: AppTextStyle.text14w400(
-                  color: AppColors.neutralSecondary(context),
+              Flexible(
+                child: Text(
+                  message,
+                  style: AppTextStyle.text14w400(
+                    color: AppColors.neutralSecondary(context),
+                  ),
                 ),
               ),
             ],
@@ -353,6 +363,9 @@ class _CategoryCard extends StatelessWidget {
                     ),
                   if (canToggleVisibility && onToggleVisibility != null)
                     IconButton(
+                      tooltip: isHidden
+                          ? l10n.categoryShow
+                          : l10n.categoryHide,
                       icon: Icon(
                         isHidden
                             ? Icons.visibility_off_outlined

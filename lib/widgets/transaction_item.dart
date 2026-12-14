@@ -16,11 +16,26 @@ class TransactionItem extends StatelessWidget {
     required this.transaction,
     required this.isRoundUp,
     required this.onDelete,
+    this.currencySymbol,
   });
 
   final Transaction transaction;
   final bool isRoundUp;
   final Future<bool> Function() onDelete;
+  final String? currencySymbol;
+
+  String _formatAmount(bool isIncome) {
+    final absFormatted = transaction.amount.abs().formatSumCustom(
+      roundUp: isRoundUp,
+    );
+    final sign = isIncome ? '+' : '-';
+    final sym = currencySymbol;
+    if (sym == null || sym.isEmpty) return '$sign$absFormatted';
+    if (sym == '\$' || sym == '€' || sym == '£') {
+      return '$sign$sym$absFormatted';
+    }
+    return '$sign$absFormatted $sym';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,39 +47,33 @@ class TransactionItem extends StatelessWidget {
         ? AppColors.incomeOnSurface(context)
         : AppColors.expenseOnSurface(context);
 
-    final iconColor = isDark ? Colors.white70 : Colors.black87;
-    final iconBgColor = isDark
-        ? Colors.white.withValues(alpha: 0.05)
-        : Colors.black.withValues(alpha: 0.03);
-    final iconBorderColor = isDark
-        ? Colors.white.withValues(alpha: 0.1)
-        : Colors.black.withValues(alpha: 0.08);
+    final iconTint = isIncome
+        ? AppColors.incomeOnSurface(context)
+        : AppColors.expenseAccent(context);
+    final iconBgColor = iconTint.withValues(alpha: isDark ? 0.16 : 0.11);
+    final iconBorderColor = iconTint.withValues(alpha: isDark ? 0.28 : 0.18);
 
-    final cardBgColor = isDark
-        ? Colors.white.withValues(alpha: 0.03)
-        : Colors.white;
-
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.06)
-        : Colors.black.withValues(alpha: 0.05);
+    final cardBgColor = AppColors.surface(context);
+    final borderColor = AppColors.cardBorder(context);
+    final chevronColor = AppColors.neutralMuted(context);
 
     final cardContent = Container(
       decoration: BoxDecoration(
         color: cardBgColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: borderColor),
         boxShadow: isDark
             ? null
             : [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.015),
-                  blurRadius: 6,
+                  color: Colors.black.withValues(alpha: 0.025),
+                  blurRadius: 8,
                   offset: const Offset(0, 3),
                 ),
               ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -80,33 +89,24 @@ class TransactionItem extends StatelessWidget {
               alpha: 0.02,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
-                  // Double ring category icon style (monochrome/neutral)
                   Container(
-                    padding: const EdgeInsets.all(1.5),
+                    width: 42,
+                    height: 42,
                     decoration: BoxDecoration(
+                      color: iconBgColor,
                       shape: BoxShape.circle,
                       border: Border.all(color: iconBorderColor, width: 1),
                     ),
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: iconBgColor,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        CategoryIconHelper.getCategoryIcon(
-                          transaction.category,
-                        ),
-                        color: iconColor,
-                        size: 16,
-                      ),
+                    child: Icon(
+                      CategoryIconHelper.getCategoryIcon(transaction.category),
+                      color: iconTint,
+                      size: 20,
                     ),
                   ),
                   AppSpaces.h12,
-                  // Title, Category & Description
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,28 +114,30 @@ class TransactionItem extends StatelessWidget {
                       children: [
                         _label(context),
                         if (transaction.description.isNotEmpty) ...[
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 3),
                           _description(context),
                         ],
                       ],
                     ),
                   ),
                   AppSpaces.h12,
-                  // Price & Date
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        (isIncome ? "+" : "") +
-                            transaction.amount.formatSumCustom(
-                              roundUp: isRoundUp,
-                            ),
+                        _formatAmount(isIncome),
                         style: AppTextStyle.text15w600(color: amountColor),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 3),
                       _date(context),
                     ],
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: chevronColor,
                   ),
                 ],
               ),
@@ -157,7 +159,7 @@ class TransactionItem extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: horizontalPadding,
-          vertical: 4,
+          vertical: 5,
         ),
         child: cardContent,
       ),
@@ -166,10 +168,10 @@ class TransactionItem extends StatelessWidget {
 
   Widget _deleteBackground(double horizontalPadding) => Container(
     decoration: BoxDecoration(
-      color: Colors.red.shade800,
-      borderRadius: BorderRadius.circular(12),
+      color: AppColors.error,
+      borderRadius: BorderRadius.circular(16),
     ),
-    margin: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 4),
+    margin: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 5),
     alignment: Alignment.centerRight,
     padding: const EdgeInsets.only(right: 20),
     child: const Icon(Icons.delete_outline, color: Colors.white),
@@ -180,21 +182,18 @@ class TransactionItem extends StatelessWidget {
     final categoryName = transaction.category?.localizedName(l10n) ?? "";
     final subcategoryName = transaction.subcategory?.localizedName(l10n);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
 
     if (categoryName.isEmpty) {
       return Text(
         transaction.amount > 0 ? l10n.tranItemIncome : l10n.tranItemExpense,
-        style: AppTextStyle.text14w600(
-          color: isDark ? Colors.white : Colors.black87,
-        ),
+        style: AppTextStyle.text15w600(color: titleColor),
       );
     }
 
     return Text(
-      "$categoryName${subcategoryName != null ? " ($subcategoryName)" : ""}",
-      style: AppTextStyle.text14w600(
-        color: isDark ? Colors.white : Colors.black87,
-      ),
+      "$categoryName${subcategoryName != null ? " · $subcategoryName" : ""}",
+      style: AppTextStyle.text15w600(color: titleColor),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
@@ -202,7 +201,6 @@ class TransactionItem extends StatelessWidget {
 
   Widget _description(BuildContext context) {
     if (transaction.description.isEmpty) return const SizedBox.shrink();
-    // Используем Flutter overflow вместо ручной обрезки строки
     return Text(
       transaction.description,
       style: AppTextStyle.text12w400(
@@ -214,23 +212,13 @@ class TransactionItem extends StatelessWidget {
   }
 
   Widget _date(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final style = AppTextStyle.text12w400(
-      color: AppColors.neutralSecondary(context),
+      color: AppColors.neutralMuted(context),
     );
-    if (transaction.createdAt.isToday) {
-      return Text(
-        "${l10n.tranItemToday} ${transaction.createdAt.formatHourMin}",
-        style: style,
-      );
-    } else if (transaction.createdAt.isYesterday) {
-      return Text(
-        "${l10n.tranItemYesterday} ${transaction.createdAt.formatHourMin}",
-        style: style,
-      );
-    } else {
-      return Text(transaction.createdAt.formatDDMMSYYYY, style: style);
+    if (transaction.createdAt.isToday || transaction.createdAt.isYesterday) {
+      return Text(transaction.createdAt.formatHourMin, style: style);
     }
+    return Text(transaction.createdAt.formatDDMMYYYY, style: style);
   }
 
   Future<bool> _confirmDismiss(BuildContext context) async {
