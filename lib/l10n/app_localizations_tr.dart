@@ -1,0 +1,763 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Turkish (`tr`).
+class AppLocalizationsTr extends AppLocalizations {
+  AppLocalizationsTr([String locale = 'tr']) : super(locale);
+
+  @override
+  String get yes => 'Evet';
+
+  @override
+  String get no => 'Hayır';
+
+  @override
+  String get bottomSheetClose => 'Kapat';
+
+  @override
+  String get light => 'Açık';
+
+  @override
+  String get dark => 'Koyu';
+
+  @override
+  String get homeButtonIncome => 'Gelir';
+
+  @override
+  String get homeButtonExpense => 'Gider';
+
+  @override
+  String get profileTitle => 'Ayarlar';
+
+  @override
+  String get profileTheme => 'Tema';
+
+  @override
+  String get profileMainCurrency => 'Ana para birimi';
+
+  @override
+  String get profileSupport => 'Destek';
+
+  @override
+  String get profileEdit => 'Düzenle';
+
+  @override
+  String get settingWalletTitleAdd => 'Cüzdan oluştur';
+
+  @override
+  String get settingWalletTitleUpdate => 'Mevcut cüzdan ayarları';
+
+  @override
+  String get settingWalletName => 'Ad*';
+
+  @override
+  String get settingWalletDescription => 'Açıklama';
+
+  @override
+  String get settingWalletCurrency => 'Para birimi*';
+
+  @override
+  String get settingWalletShowBalance => 'Bakiyeyi ana ekranda göster';
+
+  @override
+  String get settingWalletIsRoundUp => 'Tutarları tam sayıya yuvarla';
+
+  @override
+  String get settingWalletButtonAdd => 'Cüzdan ekle';
+
+  @override
+  String get settingWalletButtonSave => 'Kaydet';
+
+  @override
+  String get settingWalletErrorName => 'Adı girin';
+
+  @override
+  String get settingWalletErrorCurrency => 'Bir para birimi seçin';
+
+  @override
+  String get walletItemName => 'ad';
+
+  @override
+  String get walletItemDescription => 'açıklama';
+
+  @override
+  String get currentWalletBottomTitle => 'Cüzdanlarınız';
+
+  @override
+  String get tranItemToday => 'bugün';
+
+  @override
+  String get tranItemYesterday => 'dün';
+
+  @override
+  String get tranItemIncome => 'gelir kaynağı:';
+
+  @override
+  String get tranItemExpense => 'harcama:';
+
+  @override
+  String get tranItemErrorAmount => 'Tutarı girin';
+
+  @override
+  String get tranItemErrorCategory => 'Kategoriyi girin';
+
+  @override
+  String get dialogDeleteTitle => 'Onayla';
+
+  @override
+  String get dialogDeleteContent =>
+      'Bu öğeyi silmek istediğinizden emin misiniz?';
+
+  @override
+  String get dialogDeleteDelete => 'Sil';
+
+  @override
+  String get dialogDeleteCancel => 'İptal';
+
+  @override
+  String get analyticsTitle => 'Analiz';
+
+  @override
+  String get analyticsCategoryItemCount => 'işlem';
+
+  @override
+  String analyticsCategoryPeriod(String period) {
+    return '$period';
+  }
+
+  @override
+  String analyticsCategoryEmpty(String period) {
+    return '$period dönemi için analiz yok';
+  }
+
+  @override
+  String get analyticsCategoryEmptyDesc =>
+      'Detaylı analiz grafiklerini görmek için işlem ekleyin veya başka bir dönem seçin.';
+
+  @override
+  String get analyticsIncome => 'Gelirler';
+
+  @override
+  String get analyticsExpenses => 'Giderler';
+
+  @override
+  String get analyticsTotal => 'Toplam';
+
+  @override
+  String get analyticsTotalPeriod => 'Toplam';
+
+  @override
+  String get walletFieldEmpty => 'Bir cüzdan seçin';
+
+  @override
+  String get transferTitle => 'Cüzdanlar arası transfer';
+
+  @override
+  String get transferAmount => 'Tutar';
+
+  @override
+  String get transferExchangeRate => 'Döviz kuru';
+
+  @override
+  String get transferTotal => 'Toplam';
+
+  @override
+  String get transferDone => 'Bitti';
+
+  @override
+  String get transferErrorWallet => 'Farklı cüzdanlar seçin';
+
+  @override
+  String transferDescription(String from, String to, String rate) {
+    return '$from cüzdanından $to cüzdanına transfer, döviz kuru $rate';
+  }
+
+  @override
+  String get from => 'Nereden';
+
+  @override
+  String get to => 'Nereye';
+
+  @override
+  String get rfcSalary => 'Maaş';
+
+  @override
+  String get rfcBonuses => 'Primler';
+
+  @override
+  String get rfcGifts => 'Hediyeler';
+
+  @override
+  String get rfcSales => 'Satışlar';
+
+  @override
+  String get rfcInvestments => 'Yatırımlar';
+
+  @override
+  String get rfcRent => 'Kira';
+
+  @override
+  String get rfcFreelance => 'Serbest çalışma';
+
+  @override
+  String get rfcDividends => 'Temettüler';
+
+  @override
+  String get rfcTaxRefunds => 'Vergi iadeleri';
+
+  @override
+  String get rfcCashback => 'Nakit iade';
+
+  @override
+  String get rfcOtherIncome => 'Diğer gelirler';
+
+  @override
+  String get rfcFoodAndDrinks => 'Yiyecek ve içecek';
+
+  @override
+  String get rfcGroceries => 'Market';
+
+  @override
+  String get rfcRestaurantsAndCafes => 'Restoran ve kafeler';
+
+  @override
+  String get rfcTransport => 'Ulaşım';
+
+  @override
+  String get rfcPublicTransport => 'Toplu taşıma';
+
+  @override
+  String get rfcPrivateTransport => 'Özel ulaşım';
+
+  @override
+  String get rfcFuel => 'Yakıt';
+
+  @override
+  String get rfcParking => 'Otopark';
+
+  @override
+  String get rfcHousing => 'Konut';
+
+  @override
+  String get rfcRentExpenses => 'Kira';
+
+  @override
+  String get rfcMortgage => 'Konut kredisi';
+
+  @override
+  String get rfcUtilities => 'Faturalar';
+
+  @override
+  String get rfcRepairsAndMaintenance => 'Onarım ve bakım';
+
+  @override
+  String get rfcClothingAndFootwear => 'Giyim ve ayakkabı';
+
+  @override
+  String get rfcHealth => 'Sağlık';
+
+  @override
+  String get rfcMedicine => 'İlaç';
+
+  @override
+  String get rfcInsurance => 'Sigorta';
+
+  @override
+  String get rfcDoctorVisits => 'Doktor ziyaretleri';
+
+  @override
+  String get rfcEntertainment => 'Eğlence';
+
+  @override
+  String get rfcMoviesAndTheater => 'Sinema ve tiyatro';
+
+  @override
+  String get rfcTravelAndVacations => 'Seyahat ve tatil';
+
+  @override
+  String get rfcHobbies => 'Hobiler';
+
+  @override
+  String get rfcSportsAndFitness => 'Spor ve fitness';
+
+  @override
+  String get rfcGymMemberships => 'Spor salonu üyelikleri';
+
+  @override
+  String get rfcSportsEvents => 'Spor etkinlikleri';
+
+  @override
+  String get rfcEducation => 'Eğitim';
+
+  @override
+  String get rfcCoursesAndTraining => 'Kurslar ve eğitimler';
+
+  @override
+  String get rfcLearningMaterials => 'Eğitim materyalleri';
+
+  @override
+  String get rfcLoansAndDebts => 'Krediler ve borçlar';
+
+  @override
+  String get rfcLoanPayments => 'Kredi ödemeleri';
+
+  @override
+  String get rfcLoanInterest => 'Kredi faizi';
+
+  @override
+  String get rfcPets => 'Evcil hayvanlar';
+
+  @override
+  String get rfcFoodAndCare => 'Mama ve bakım';
+
+  @override
+  String get rfcVeterinary => 'Veteriner';
+
+  @override
+  String get rfcGiftsAndCharity => 'Hediyeler ve bağış';
+
+  @override
+  String get rfcInternetAndCommunication => 'İnternet ve iletişim';
+
+  @override
+  String get rfcPersonalExpenses => 'Kişisel harcamalar';
+
+  @override
+  String get rfcInvestmentsExpenses => 'Yatırımlar';
+
+  @override
+  String get rfcOtherExpenses => 'Diğer giderler';
+
+  @override
+  String get rfcTransfer => 'Transfer';
+
+  @override
+  String get rfcAuto => 'Otomobil';
+
+  @override
+  String get rfcAutoFuel => 'Yakıt';
+
+  @override
+  String get rfcAutoMaintenance => 'Bakım';
+
+  @override
+  String get rfcAutoInsurance => 'Sigorta';
+
+  @override
+  String get rfcAutoRepairs => 'Onarım';
+
+  @override
+  String get rfcAutoParking => 'Otopark';
+
+  @override
+  String get rfcAutoCarTolls => 'Geçiş ücretleri';
+
+  @override
+  String get rfcAutoCarWash => 'Oto yıkama';
+
+  @override
+  String get rfcAutoTires => 'Lastikler';
+
+  @override
+  String get settingTranTitle => 'Düzenle';
+
+  @override
+  String get settingTranTitleNew => 'Yeni işlem';
+
+  @override
+  String get settingTranSave => 'Kaydet';
+
+  @override
+  String get settingTranIncome => 'Gelir';
+
+  @override
+  String get settingTranExpenses => 'Gider';
+
+  @override
+  String get settingTranDescription => 'Açıklama';
+
+  @override
+  String get totalSum => 'Bakiye';
+
+  @override
+  String get incomesSum => 'Gelirler';
+
+  @override
+  String get expensesSum => 'Giderler';
+
+  @override
+  String get backupTitle => 'Yedekleme ve geri yükleme';
+
+  @override
+  String get backupButton => 'Yedekleme ve geri yükleme';
+
+  @override
+  String get backupFilename => 'Dosya adı';
+
+  @override
+  String get backupSize => 'Boyut';
+
+  @override
+  String get backupArchiving => 'Yedek oluştur';
+
+  @override
+  String get backupRecovery => 'Yedekten geri yükle';
+
+  @override
+  String get walletsTitle => 'Cüzdanlarım';
+
+  @override
+  String get walletsButton => 'Cüzdanlarım';
+
+  @override
+  String get transactionsTitle => 'İşlemler';
+
+  @override
+  String get error => 'Hata';
+
+  @override
+  String get success => 'Başarılı';
+
+  @override
+  String get backupSavedSuccess => 'Yedek başarıyla kaydedildi';
+
+  @override
+  String get backupRestoredSuccess => 'Veriler başarıyla geri yüklendi';
+
+  @override
+  String get backupCancelled => 'Yedek kaydetme iptal edildi';
+
+  @override
+  String get backupErrorMsg => 'Seçilen dosya geçerli bir Pecunia yedeği değil';
+
+  @override
+  String get backupRestoreConfirmTitle => 'Veriler geri yüklensin mi?';
+
+  @override
+  String get backupRestoreConfirmContent =>
+      'Mevcut veriler seçilen yedek dosyasıyla tamamen değiştirilecektir. Bu işlem geri alınamaz.';
+
+  @override
+  String get appLockTitle => 'Uygulama kilitli';
+
+  @override
+  String get appLockSubtitle => 'Finansınızı açmak için kilidi açın';
+
+  @override
+  String get appLockPinLabel => 'PIN';
+
+  @override
+  String get appLockPinError => 'Hatalı PIN';
+
+  @override
+  String get appLockUnlock => 'Kilidi aç';
+
+  @override
+  String get appLockUseBiometric => 'Biyometri kullan';
+
+  @override
+  String get appLockBiometricReason => 'Pecunia kilidini aç';
+
+  @override
+  String get appLockEnable => 'Uygulama kilidi';
+
+  @override
+  String get appLockSetPinTitle => 'Uygulama PIN\'i belirle';
+
+  @override
+  String get appLockSetPinContent => 'En az 4 haneli bir PIN seçin';
+
+  @override
+  String get appLockSavePin => 'PIN\'i kaydet';
+
+  @override
+  String get appLockBiometricEnable => 'Biyometri ile aç';
+
+  @override
+  String get appLockChangePin => 'PIN\'i değiştir';
+
+  @override
+  String get appLockChangePinTitle => 'Uygulama PIN\'ini değiştir';
+
+  @override
+  String get appLockBiometricError => 'Biyometrik doğrulama başarısız oldu';
+
+  @override
+  String get labelSubcategory => 'Alt kategori';
+
+  @override
+  String get startupErrorTitle => 'Uygulama başlatılamadı';
+
+  @override
+  String get startupErrorRetry => 'Tekrar dene';
+
+  @override
+  String get dataLoadError => 'Veriler yüklenemedi';
+
+  @override
+  String get routeErrorTitle => 'Sayfa bulunamadı';
+
+  @override
+  String get routeErrorHome => 'Ana sayfaya git';
+
+  @override
+  String get walletDeleteLastError => 'Son cüzdan silinemez';
+
+  @override
+  String get monthlySummary => 'Aylık özet';
+
+  @override
+  String get searchPlaceholder => 'Açıklama, kategori veya tutara göre ara...';
+
+  @override
+  String get emptySearchTitle => 'Sonuç bulunamadı';
+
+  @override
+  String get emptySearchDesc =>
+      'Arama terimini değiştirmeyi veya filtreyi temizlemeyi deneyin.';
+
+  @override
+  String get emptyTransactionsTitle => 'İşlem yok';
+
+  @override
+  String get emptyTransactionsDesc =>
+      'Seçilen dönem için bu kategoride işlem bulunamadı.';
+
+  @override
+  String get totalForPeriod => 'Dönem toplamı';
+
+  @override
+  String get dateToday => 'Bugün';
+
+  @override
+  String get dateYesterday => 'Dün';
+
+  @override
+  String get emptyHistoryTitle => 'Geçmiş boş';
+
+  @override
+  String get emptyHistoryDesc =>
+      'Bu cüzdan için son işlemleriniz burada görünecektir.';
+
+  @override
+  String get profileDonate => 'Projeyi destekle';
+
+  @override
+  String get donateTitle => 'Projeyi destekle';
+
+  @override
+  String get donateThanks => 'Pecunia\'yı kullandığınız için teşekkürler!';
+
+  @override
+  String get donateDescription =>
+      'Uygulamayı beğendiyseniz, yazara bağışta bulunabilir veya görüş ve önerilerinizi e-posta ile gönderebilirsiniz.';
+
+  @override
+  String get donateContactAuthor => 'Yazarla iletişime geç';
+
+  @override
+  String get donateCrypto => 'Kripto bağışla';
+
+  @override
+  String get donateCopied => 'Adres panoya kopyalandı';
+
+  @override
+  String get categoriesTitle => 'Kategoriler';
+
+  @override
+  String get categoriesButton => 'Kategoriler';
+
+  @override
+  String get categoriesCustomSection => 'Özel kategoriler';
+
+  @override
+  String get categoriesBuiltInSection => 'Yerleşik kategoriler';
+
+  @override
+  String get categoriesAdd => 'Yeni kategori';
+
+  @override
+  String get categoriesAddSubcategory => 'Yeni alt kategori';
+
+  @override
+  String get categoriesEdit => 'Kategoriyi düzenle';
+
+  @override
+  String get categoriesEditSubcategory => 'Alt kategoriyi düzenle';
+
+  @override
+  String get categoriesNameHint => 'Kategori adı';
+
+  @override
+  String get categoriesNameEmptyError => 'Kategori adını girin';
+
+  @override
+  String get categoriesIconLabel => 'Simge';
+
+  @override
+  String get categoriesArchive => 'Arşivle';
+
+  @override
+  String get categoriesRestore => 'Geri yükle';
+
+  @override
+  String get categoriesArchivedBadge => 'Arşivlendi';
+
+  @override
+  String get categoriesShowArchived => 'Arşivlenenleri göster';
+
+  @override
+  String get categoriesEmptyCustom => 'Henüz özel kategori yok';
+
+  @override
+  String get homeButtonTransfer => 'Transfer';
+
+  @override
+  String get profileLanguage => 'Dil';
+
+  @override
+  String get profileAppearance => 'Görünüm';
+
+  @override
+  String get profileManagement => 'Yönetim';
+
+  @override
+  String get profileAbout => 'Hakkında';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get analyticsPeriodYear => 'Yıl';
+
+  @override
+  String get analyticsPeriodMonth => 'Ay';
+
+  @override
+  String get analyticsPeriodDay => 'Gün';
+
+  @override
+  String get analyticsPrevPeriod => 'Önceki dönem';
+
+  @override
+  String get analyticsNextPeriod => 'Sonraki dönem';
+
+  @override
+  String transactionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count işlem',
+      one: '$count işlem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferNeedTwoWallets =>
+      'Transfer için en az iki cüzdan gereklidir';
+
+  @override
+  String get swapWallets => 'Cüzdanları değiştir';
+
+  @override
+  String get transferRateDirection => 'Döviz kuru yönünü tersine çevir';
+
+  @override
+  String get backupDescription =>
+      'Veritabanının bir kopyasını cihazınıza kaydedin veya bir .db dosyasından verileri geri yükleyin.';
+
+  @override
+  String get backupRestoreConfirmAction => 'Geri yükle';
+
+  @override
+  String get balanceHidden => 'Gizli';
+
+  @override
+  String get categoryHide => 'Kategoriyi gizle';
+
+  @override
+  String get categoryShow => 'Kategoriyi göster';
+
+  @override
+  String get walletEdit => 'Cüzdanı düzenle';
+
+  @override
+  String get searchClear => 'Aramayı temizle';
+
+  @override
+  String get navHome => 'Ana Sayfa';
+
+  @override
+  String get periodThisMonth => 'Bu ay';
+
+  @override
+  String get periodLastMonth => 'Geçen ay';
+
+  @override
+  String get periodCustom => 'Özel';
+
+  @override
+  String get categoryAddShort => 'Ekle';
+
+  @override
+  String get transactionDeleted => 'İşlem silindi';
+
+  @override
+  String get undoAction => 'Geri al';
+
+  @override
+  String analyticsVsPrevious(String delta) {
+    return 'öncekine göre $delta';
+  }
+
+  @override
+  String get analyticsAllWallets => 'Tüm cüzdanlar';
+
+  @override
+  String budgetDialogTitle(String category) {
+    return 'Aylık limit: $category';
+  }
+
+  @override
+  String get budgetMonthlyLimit => 'Aylık limit';
+
+  @override
+  String get budgetClear => 'Kaldır';
+
+  @override
+  String get backupWrongPassword => 'Hatalı yedekleme şifresi';
+
+  @override
+  String get backupPasswordCreateTitle => 'Yedeği koru';
+
+  @override
+  String get backupPasswordCreateHint =>
+      'Bir şifre girin. Bu yedeği başka bir cihazda veya yeniden yüklemeden sonra geri yüklemek için buna ihtiyacınız olacak.';
+
+  @override
+  String get backupPasswordRestoreTitle => 'Yedekleme şifresini girin';
+
+  @override
+  String get backupPasswordRestoreHint =>
+      'Bu yedeği oluştururken kullandığınız şifreyi girin.';
+
+  @override
+  String get backupPasswordLabel => 'Şifre';
+
+  @override
+  String get backupPasswordConfirmLabel => 'Şifreyi onayla';
+
+  @override
+  String get backupPasswordEmptyError => 'Bir şifre girin';
+
+  @override
+  String get backupPasswordMismatchError => 'Şifreler eşleşmiyor';
+
+  @override
+  String get backupPasswordSubmit => 'Devam et';
+}

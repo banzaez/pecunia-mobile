@@ -23,6 +23,14 @@ const _languages = [
   _LangItem('Français', 'fr', Locale('fr')),
   _LangItem('Polski', 'pl', Locale('pl')),
   _LangItem('Українська', 'ua', Locale('uk')),
+  _LangItem('Deutsch', 'de', Locale('de')),
+  _LangItem('Português', 'pt', Locale('pt')),
+  _LangItem('Italiano', 'it', Locale('it')),
+  _LangItem('Türkçe', 'tr', Locale('tr')),
+  _LangItem('日本語', 'jp', Locale('ja')),
+  _LangItem('한국어', 'kr', Locale('ko')),
+  _LangItem('简体中文', 'cn', Locale('zh')),
+  _LangItem('العربية', 'sa', Locale('ar')),
 ];
 
 extension _FlagEmoji on String {

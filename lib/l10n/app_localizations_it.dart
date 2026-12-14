@@ -1,0 +1,766 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Italian (`it`).
+class AppLocalizationsIt extends AppLocalizations {
+  AppLocalizationsIt([String locale = 'it']) : super(locale);
+
+  @override
+  String get yes => 'Sì';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get bottomSheetClose => 'Chiudi';
+
+  @override
+  String get light => 'Chiaro';
+
+  @override
+  String get dark => 'Scuro';
+
+  @override
+  String get homeButtonIncome => 'Entrata';
+
+  @override
+  String get homeButtonExpense => 'Uscita';
+
+  @override
+  String get profileTitle => 'Impostazioni';
+
+  @override
+  String get profileTheme => 'Tema';
+
+  @override
+  String get profileMainCurrency => 'Valuta principale';
+
+  @override
+  String get profileSupport => 'Supporto';
+
+  @override
+  String get profileEdit => 'Modifica';
+
+  @override
+  String get settingWalletTitleAdd => 'Crea un portafoglio';
+
+  @override
+  String get settingWalletTitleUpdate => 'Impostazioni del portafoglio attuale';
+
+  @override
+  String get settingWalletName => 'Nome*';
+
+  @override
+  String get settingWalletDescription => 'Descrizione';
+
+  @override
+  String get settingWalletCurrency => 'Valuta*';
+
+  @override
+  String get settingWalletShowBalance => 'Mostra saldo nella home';
+
+  @override
+  String get settingWalletIsRoundUp => 'Arrotonda gli importi a numeri interi';
+
+  @override
+  String get settingWalletButtonAdd => 'Aggiungi portafoglio';
+
+  @override
+  String get settingWalletButtonSave => 'Salva';
+
+  @override
+  String get settingWalletErrorName => 'Inserisci il nome';
+
+  @override
+  String get settingWalletErrorCurrency => 'Seleziona una valuta';
+
+  @override
+  String get walletItemName => 'nome';
+
+  @override
+  String get walletItemDescription => 'descrizione';
+
+  @override
+  String get currentWalletBottomTitle => 'I tuoi portafogli';
+
+  @override
+  String get tranItemToday => 'oggi';
+
+  @override
+  String get tranItemYesterday => 'ieri';
+
+  @override
+  String get tranItemIncome => 'entrate da';
+
+  @override
+  String get tranItemExpense => 'spese per';
+
+  @override
+  String get tranItemErrorAmount => 'Inserisci l\'importo';
+
+  @override
+  String get tranItemErrorCategory => 'Inserisci la categoria';
+
+  @override
+  String get dialogDeleteTitle => 'Conferma';
+
+  @override
+  String get dialogDeleteContent =>
+      'Sei sicuro di voler eliminare questo elemento?';
+
+  @override
+  String get dialogDeleteDelete => 'Elimina';
+
+  @override
+  String get dialogDeleteCancel => 'Annulla';
+
+  @override
+  String get analyticsTitle => 'Analisi';
+
+  @override
+  String get analyticsCategoryItemCount => 'transazioni';
+
+  @override
+  String analyticsCategoryPeriod(String period) {
+    return '$period';
+  }
+
+  @override
+  String analyticsCategoryEmpty(String period) {
+    return 'Nessuna analisi per il periodo $period';
+  }
+
+  @override
+  String get analyticsCategoryEmptyDesc =>
+      'Aggiungi transazioni o seleziona un altro periodo per vedere grafici analitici dettagliati.';
+
+  @override
+  String get analyticsIncome => 'Entrate';
+
+  @override
+  String get analyticsExpenses => 'Uscite';
+
+  @override
+  String get analyticsTotal => 'Totale';
+
+  @override
+  String get analyticsTotalPeriod => 'Totale';
+
+  @override
+  String get walletFieldEmpty => 'Scegli un portafoglio';
+
+  @override
+  String get transferTitle => 'Trasferimento tra portafogli';
+
+  @override
+  String get transferAmount => 'Importo';
+
+  @override
+  String get transferExchangeRate => 'Tasso di cambio';
+
+  @override
+  String get transferTotal => 'Totale';
+
+  @override
+  String get transferDone => 'Fatto';
+
+  @override
+  String get transferErrorWallet => 'Seleziona portafogli diversi';
+
+  @override
+  String transferDescription(String from, String to, String rate) {
+    return 'trasferimento da $from a $to, tasso di cambio $rate';
+  }
+
+  @override
+  String get from => 'Da';
+
+  @override
+  String get to => 'A';
+
+  @override
+  String get rfcSalary => 'Stipendio';
+
+  @override
+  String get rfcBonuses => 'Bonus';
+
+  @override
+  String get rfcGifts => 'Regali';
+
+  @override
+  String get rfcSales => 'Vendite';
+
+  @override
+  String get rfcInvestments => 'Investimenti';
+
+  @override
+  String get rfcRent => 'Affitto';
+
+  @override
+  String get rfcFreelance => 'Freelance';
+
+  @override
+  String get rfcDividends => 'Dividendi';
+
+  @override
+  String get rfcTaxRefunds => 'Rimborsi fiscali';
+
+  @override
+  String get rfcCashback => 'Cashback';
+
+  @override
+  String get rfcOtherIncome => 'Altre entrate';
+
+  @override
+  String get rfcFoodAndDrinks => 'Cibo e bevande';
+
+  @override
+  String get rfcGroceries => 'Spesa alimentare';
+
+  @override
+  String get rfcRestaurantsAndCafes => 'Ristoranti e bar';
+
+  @override
+  String get rfcTransport => 'Trasporti';
+
+  @override
+  String get rfcPublicTransport => 'Trasporto pubblico';
+
+  @override
+  String get rfcPrivateTransport => 'Trasporto privato';
+
+  @override
+  String get rfcFuel => 'Carburante';
+
+  @override
+  String get rfcParking => 'Parcheggio';
+
+  @override
+  String get rfcHousing => 'Casa';
+
+  @override
+  String get rfcRentExpenses => 'Affitto';
+
+  @override
+  String get rfcMortgage => 'Mutuo';
+
+  @override
+  String get rfcUtilities => 'Utenze';
+
+  @override
+  String get rfcRepairsAndMaintenance => 'Riparazioni e manutenzione';
+
+  @override
+  String get rfcClothingAndFootwear => 'Abbigliamento e calzature';
+
+  @override
+  String get rfcHealth => 'Salute';
+
+  @override
+  String get rfcMedicine => 'Medicinali';
+
+  @override
+  String get rfcInsurance => 'Assicurazione';
+
+  @override
+  String get rfcDoctorVisits => 'Visite mediche';
+
+  @override
+  String get rfcEntertainment => 'Intrattenimento';
+
+  @override
+  String get rfcMoviesAndTheater => 'Cinema e teatro';
+
+  @override
+  String get rfcTravelAndVacations => 'Viaggi e vacanze';
+
+  @override
+  String get rfcHobbies => 'Hobby';
+
+  @override
+  String get rfcSportsAndFitness => 'Sport e fitness';
+
+  @override
+  String get rfcGymMemberships => 'Abbonamenti in palestra';
+
+  @override
+  String get rfcSportsEvents => 'Eventi sportivi';
+
+  @override
+  String get rfcEducation => 'Istruzione';
+
+  @override
+  String get rfcCoursesAndTraining => 'Corsi e formazione';
+
+  @override
+  String get rfcLearningMaterials => 'Materiale didattico';
+
+  @override
+  String get rfcLoansAndDebts => 'Prestiti e debiti';
+
+  @override
+  String get rfcLoanPayments => 'Rate dei prestiti';
+
+  @override
+  String get rfcLoanInterest => 'Interessi sui prestiti';
+
+  @override
+  String get rfcPets => 'Animali domestici';
+
+  @override
+  String get rfcFoodAndCare => 'Cibo e cura';
+
+  @override
+  String get rfcVeterinary => 'Veterinario';
+
+  @override
+  String get rfcGiftsAndCharity => 'Regali e beneficenza';
+
+  @override
+  String get rfcInternetAndCommunication => 'Internet e comunicazione';
+
+  @override
+  String get rfcPersonalExpenses => 'Spese personali';
+
+  @override
+  String get rfcInvestmentsExpenses => 'Investimenti';
+
+  @override
+  String get rfcOtherExpenses => 'Altre spese';
+
+  @override
+  String get rfcTransfer => 'Trasferimento';
+
+  @override
+  String get rfcAuto => 'Auto';
+
+  @override
+  String get rfcAutoFuel => 'Carburante';
+
+  @override
+  String get rfcAutoMaintenance => 'Manutenzione';
+
+  @override
+  String get rfcAutoInsurance => 'Assicurazione';
+
+  @override
+  String get rfcAutoRepairs => 'Riparazioni';
+
+  @override
+  String get rfcAutoParking => 'Parcheggio';
+
+  @override
+  String get rfcAutoCarTolls => 'Pedaggi';
+
+  @override
+  String get rfcAutoCarWash => 'Autolavaggio';
+
+  @override
+  String get rfcAutoTires => 'Pneumatici';
+
+  @override
+  String get settingTranTitle => 'Modifica';
+
+  @override
+  String get settingTranTitleNew => 'Nuova transazione';
+
+  @override
+  String get settingTranSave => 'Salva';
+
+  @override
+  String get settingTranIncome => 'Entrata';
+
+  @override
+  String get settingTranExpenses => 'Uscita';
+
+  @override
+  String get settingTranDescription => 'Descrizione';
+
+  @override
+  String get totalSum => 'Saldo';
+
+  @override
+  String get incomesSum => 'Entrate';
+
+  @override
+  String get expensesSum => 'Uscite';
+
+  @override
+  String get backupTitle => 'Backup e ripristino';
+
+  @override
+  String get backupButton => 'Backup e ripristino';
+
+  @override
+  String get backupFilename => 'Nome file';
+
+  @override
+  String get backupSize => 'Dimensione';
+
+  @override
+  String get backupArchiving => 'Crea backup';
+
+  @override
+  String get backupRecovery => 'Ripristina da backup';
+
+  @override
+  String get walletsTitle => 'I miei portafogli';
+
+  @override
+  String get walletsButton => 'I miei portafogli';
+
+  @override
+  String get transactionsTitle => 'Transazioni';
+
+  @override
+  String get error => 'Errore';
+
+  @override
+  String get success => 'Successo';
+
+  @override
+  String get backupSavedSuccess => 'Backup salvato con successo';
+
+  @override
+  String get backupRestoredSuccess => 'Dati ripristinati con successo';
+
+  @override
+  String get backupCancelled => 'Salvataggio del backup annullato';
+
+  @override
+  String get backupErrorMsg =>
+      'Il file selezionato non è un backup Pecunia valido';
+
+  @override
+  String get backupRestoreConfirmTitle => 'Ripristinare i dati?';
+
+  @override
+  String get backupRestoreConfirmContent =>
+      'I dati attuali verranno completamente sostituiti dal file di backup selezionato. Questa azione non può essere annullata.';
+
+  @override
+  String get appLockTitle => 'App bloccata';
+
+  @override
+  String get appLockSubtitle => 'Sblocca per aprire le tue finanze';
+
+  @override
+  String get appLockPinLabel => 'PIN';
+
+  @override
+  String get appLockPinError => 'PIN errato';
+
+  @override
+  String get appLockUnlock => 'Sblocca';
+
+  @override
+  String get appLockUseBiometric => 'Usa biometria';
+
+  @override
+  String get appLockBiometricReason => 'Sblocca Pecunia';
+
+  @override
+  String get appLockEnable => 'Blocco app';
+
+  @override
+  String get appLockSetPinTitle => 'Imposta PIN dell\'app';
+
+  @override
+  String get appLockSetPinContent => 'Scegli un PIN di almeno 4 cifre';
+
+  @override
+  String get appLockSavePin => 'Salva PIN';
+
+  @override
+  String get appLockBiometricEnable => 'Sblocca con biometria';
+
+  @override
+  String get appLockChangePin => 'Cambia PIN';
+
+  @override
+  String get appLockChangePinTitle => 'Cambia PIN dell\'app';
+
+  @override
+  String get appLockBiometricError => 'Autenticazione biometrica non riuscita';
+
+  @override
+  String get labelSubcategory => 'Sottocategoria';
+
+  @override
+  String get startupErrorTitle => 'Impossibile avviare l\'app';
+
+  @override
+  String get startupErrorRetry => 'Riprova';
+
+  @override
+  String get dataLoadError => 'Impossibile caricare i dati';
+
+  @override
+  String get routeErrorTitle => 'Pagina non trovata';
+
+  @override
+  String get routeErrorHome => 'Vai alla home';
+
+  @override
+  String get walletDeleteLastError =>
+      'Impossibile eliminare l\'ultimo portafoglio';
+
+  @override
+  String get monthlySummary => 'Riepilogo mensile';
+
+  @override
+  String get searchPlaceholder =>
+      'Cerca per descrizione, categoria o importo...';
+
+  @override
+  String get emptySearchTitle => 'Nessun risultato trovato';
+
+  @override
+  String get emptySearchDesc =>
+      'Prova a modificare la ricerca o a reimpostare i filtri.';
+
+  @override
+  String get emptyTransactionsTitle => 'Nessuna transazione';
+
+  @override
+  String get emptyTransactionsDesc =>
+      'Nessuna operazione trovata in questa categoria per il periodo selezionato.';
+
+  @override
+  String get totalForPeriod => 'Totale del periodo';
+
+  @override
+  String get dateToday => 'Oggi';
+
+  @override
+  String get dateYesterday => 'Ieri';
+
+  @override
+  String get emptyHistoryTitle => 'La cronologia è vuota';
+
+  @override
+  String get emptyHistoryDesc =>
+      'Le tue transazioni recenti per questo portafoglio appariranno qui.';
+
+  @override
+  String get profileDonate => 'Supporta il progetto';
+
+  @override
+  String get donateTitle => 'Supporta il progetto';
+
+  @override
+  String get donateThanks => 'Grazie per aver scelto Pecunia!';
+
+  @override
+  String get donateDescription =>
+      'Se ti piace l\'app, puoi supportare l\'autore con una donazione o inviare feedback e suggerimenti via e-mail.';
+
+  @override
+  String get donateContactAuthor => 'Contatta l\'autore';
+
+  @override
+  String get donateCrypto => 'Dona cripto';
+
+  @override
+  String get donateCopied => 'Indirizzo copiato negli appunti';
+
+  @override
+  String get categoriesTitle => 'Categorie';
+
+  @override
+  String get categoriesButton => 'Categorie';
+
+  @override
+  String get categoriesCustomSection => 'Categorie personalizzate';
+
+  @override
+  String get categoriesBuiltInSection => 'Categorie predefinite';
+
+  @override
+  String get categoriesAdd => 'Nuova categoria';
+
+  @override
+  String get categoriesAddSubcategory => 'Nuova sottocategoria';
+
+  @override
+  String get categoriesEdit => 'Modifica categoria';
+
+  @override
+  String get categoriesEditSubcategory => 'Modifica sottocategoria';
+
+  @override
+  String get categoriesNameHint => 'Nome categoria';
+
+  @override
+  String get categoriesNameEmptyError => 'Inserisci il nome della categoria';
+
+  @override
+  String get categoriesIconLabel => 'Icona';
+
+  @override
+  String get categoriesArchive => 'Archivia';
+
+  @override
+  String get categoriesRestore => 'Ripristina';
+
+  @override
+  String get categoriesArchivedBadge => 'Archiviata';
+
+  @override
+  String get categoriesShowArchived => 'Mostra archiviate';
+
+  @override
+  String get categoriesEmptyCustom => 'Nessuna categoria personalizzata';
+
+  @override
+  String get homeButtonTransfer => 'Trasferisci';
+
+  @override
+  String get profileLanguage => 'Lingua';
+
+  @override
+  String get profileAppearance => 'Aspetto';
+
+  @override
+  String get profileManagement => 'Gestione';
+
+  @override
+  String get profileAbout => 'Informazioni';
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get analyticsPeriodYear => 'Anno';
+
+  @override
+  String get analyticsPeriodMonth => 'Mese';
+
+  @override
+  String get analyticsPeriodDay => 'Giorno';
+
+  @override
+  String get analyticsPrevPeriod => 'Periodo precedente';
+
+  @override
+  String get analyticsNextPeriod => 'Periodo successivo';
+
+  @override
+  String transactionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transazioni',
+      one: '$count transazione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferNeedTwoWallets =>
+      'Sono necessari almeno due portafogli per un trasferimento';
+
+  @override
+  String get swapWallets => 'Scambia portafogli';
+
+  @override
+  String get transferRateDirection => 'Inverti direzione del tasso di cambio';
+
+  @override
+  String get backupDescription =>
+      'Salva una copia del database sul dispositivo o ripristina i dati da un file .db.';
+
+  @override
+  String get backupRestoreConfirmAction => 'Ripristina';
+
+  @override
+  String get balanceHidden => 'Nascosto';
+
+  @override
+  String get categoryHide => 'Nascondi categoria';
+
+  @override
+  String get categoryShow => 'Mostra categoria';
+
+  @override
+  String get walletEdit => 'Modifica portafoglio';
+
+  @override
+  String get searchClear => 'Cancella ricerca';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get periodThisMonth => 'Questo mese';
+
+  @override
+  String get periodLastMonth => 'Mese scorso';
+
+  @override
+  String get periodCustom => 'Periodo';
+
+  @override
+  String get categoryAddShort => 'Aggiungi';
+
+  @override
+  String get transactionDeleted => 'Transazione eliminata';
+
+  @override
+  String get undoAction => 'Annulla';
+
+  @override
+  String analyticsVsPrevious(String delta) {
+    return '$delta vs prec.';
+  }
+
+  @override
+  String get analyticsAllWallets => 'Tutti i portafogli';
+
+  @override
+  String budgetDialogTitle(String category) {
+    return 'Limite mensile: $category';
+  }
+
+  @override
+  String get budgetMonthlyLimit => 'Limite mensile';
+
+  @override
+  String get budgetClear => 'Rimuovi';
+
+  @override
+  String get backupWrongPassword => 'Password del backup errata';
+
+  @override
+  String get backupPasswordCreateTitle => 'Proteggi backup';
+
+  @override
+  String get backupPasswordCreateHint =>
+      'Inserisci una password. Ti servirà per ripristinare questo backup su un altro dispositivo o dopo la reinstallazione.';
+
+  @override
+  String get backupPasswordRestoreTitle => 'Inserisci password del backup';
+
+  @override
+  String get backupPasswordRestoreHint =>
+      'Inserisci la password utilizzata durante la creazione di questo backup.';
+
+  @override
+  String get backupPasswordLabel => 'Password';
+
+  @override
+  String get backupPasswordConfirmLabel => 'Conferma password';
+
+  @override
+  String get backupPasswordEmptyError => 'Inserisci una password';
+
+  @override
+  String get backupPasswordMismatchError => 'Le password non corrispondono';
+
+  @override
+  String get backupPasswordSubmit => 'Continua';
+}

@@ -1,0 +1,751 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class AppLocalizationsZh extends AppLocalizations {
+  AppLocalizationsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get yes => '是';
+
+  @override
+  String get no => '否';
+
+  @override
+  String get bottomSheetClose => '关闭';
+
+  @override
+  String get light => '浅色';
+
+  @override
+  String get dark => '深色';
+
+  @override
+  String get homeButtonIncome => '收入';
+
+  @override
+  String get homeButtonExpense => '支出';
+
+  @override
+  String get profileTitle => '设置';
+
+  @override
+  String get profileTheme => '主题';
+
+  @override
+  String get profileMainCurrency => '主货币';
+
+  @override
+  String get profileSupport => '支持';
+
+  @override
+  String get profileEdit => '编辑';
+
+  @override
+  String get settingWalletTitleAdd => '创建钱包';
+
+  @override
+  String get settingWalletTitleUpdate => '当前钱包设置';
+
+  @override
+  String get settingWalletName => '名称*';
+
+  @override
+  String get settingWalletDescription => '备注';
+
+  @override
+  String get settingWalletCurrency => '货币*';
+
+  @override
+  String get settingWalletShowBalance => '在首页显示余额';
+
+  @override
+  String get settingWalletIsRoundUp => '金额四舍五入取整';
+
+  @override
+  String get settingWalletButtonAdd => '添加钱包';
+
+  @override
+  String get settingWalletButtonSave => '保存';
+
+  @override
+  String get settingWalletErrorName => '请输入名称';
+
+  @override
+  String get settingWalletErrorCurrency => '请选择货币';
+
+  @override
+  String get walletItemName => '名称';
+
+  @override
+  String get walletItemDescription => '备注';
+
+  @override
+  String get currentWalletBottomTitle => '您的钱包';
+
+  @override
+  String get tranItemToday => '今天';
+
+  @override
+  String get tranItemYesterday => '昨天';
+
+  @override
+  String get tranItemIncome => '收入来源:';
+
+  @override
+  String get tranItemExpense => '支出项目:';
+
+  @override
+  String get tranItemErrorAmount => '请输入金额';
+
+  @override
+  String get tranItemErrorCategory => '请输入分类';
+
+  @override
+  String get dialogDeleteTitle => '确认';
+
+  @override
+  String get dialogDeleteContent => '确定要删除此项吗？';
+
+  @override
+  String get dialogDeleteDelete => '删除';
+
+  @override
+  String get dialogDeleteCancel => '取消';
+
+  @override
+  String get analyticsTitle => '统计分析';
+
+  @override
+  String get analyticsCategoryItemCount => '笔交易';
+
+  @override
+  String analyticsCategoryPeriod(String period) {
+    return '$period';
+  }
+
+  @override
+  String analyticsCategoryEmpty(String period) {
+    return '$period 暂无分析数据';
+  }
+
+  @override
+  String get analyticsCategoryEmptyDesc => '添加交易记录或选择其他时间段以查看详细分析图表。';
+
+  @override
+  String get analyticsIncome => '收入';
+
+  @override
+  String get analyticsExpenses => '支出';
+
+  @override
+  String get analyticsTotal => '总计';
+
+  @override
+  String get analyticsTotalPeriod => '总计';
+
+  @override
+  String get walletFieldEmpty => '选择钱包';
+
+  @override
+  String get transferTitle => '钱包间转账';
+
+  @override
+  String get transferAmount => '金额';
+
+  @override
+  String get transferExchangeRate => '汇率';
+
+  @override
+  String get transferTotal => '总计';
+
+  @override
+  String get transferDone => '完成';
+
+  @override
+  String get transferErrorWallet => '请选择不同的钱包';
+
+  @override
+  String transferDescription(String from, String to, String rate) {
+    return '从 $from 转账至 $to，汇率 $rate';
+  }
+
+  @override
+  String get from => '从';
+
+  @override
+  String get to => '至';
+
+  @override
+  String get rfcSalary => '工资';
+
+  @override
+  String get rfcBonuses => '奖金';
+
+  @override
+  String get rfcGifts => '礼金';
+
+  @override
+  String get rfcSales => '销售';
+
+  @override
+  String get rfcInvestments => '投资收益';
+
+  @override
+  String get rfcRent => '租金收入';
+
+  @override
+  String get rfcFreelance => '自由职业';
+
+  @override
+  String get rfcDividends => '股息';
+
+  @override
+  String get rfcTaxRefunds => '退税';
+
+  @override
+  String get rfcCashback => '返现';
+
+  @override
+  String get rfcOtherIncome => '其他收入';
+
+  @override
+  String get rfcFoodAndDrinks => '餐饮';
+
+  @override
+  String get rfcGroceries => '生鲜百货';
+
+  @override
+  String get rfcRestaurantsAndCafes => '餐厅咖啡';
+
+  @override
+  String get rfcTransport => '交通';
+
+  @override
+  String get rfcPublicTransport => '公共交通';
+
+  @override
+  String get rfcPrivateTransport => '私人交通';
+
+  @override
+  String get rfcFuel => '燃油';
+
+  @override
+  String get rfcParking => '停车';
+
+  @override
+  String get rfcHousing => '住房';
+
+  @override
+  String get rfcRentExpenses => '房租';
+
+  @override
+  String get rfcMortgage => '房贷';
+
+  @override
+  String get rfcUtilities => '水电煤';
+
+  @override
+  String get rfcRepairsAndMaintenance => '维修保养';
+
+  @override
+  String get rfcClothingAndFootwear => '服饰鞋包';
+
+  @override
+  String get rfcHealth => '健康医疗';
+
+  @override
+  String get rfcMedicine => '药品';
+
+  @override
+  String get rfcInsurance => '保险';
+
+  @override
+  String get rfcDoctorVisits => '就医';
+
+  @override
+  String get rfcEntertainment => '娱乐';
+
+  @override
+  String get rfcMoviesAndTheater => '电影演出';
+
+  @override
+  String get rfcTravelAndVacations => '旅游度假';
+
+  @override
+  String get rfcHobbies => '兴趣爱好';
+
+  @override
+  String get rfcSportsAndFitness => '运动健身';
+
+  @override
+  String get rfcGymMemberships => '健身房会员';
+
+  @override
+  String get rfcSportsEvents => '体育赛事';
+
+  @override
+  String get rfcEducation => '教育';
+
+  @override
+  String get rfcCoursesAndTraining => '课程培训';
+
+  @override
+  String get rfcLearningMaterials => '学习资料';
+
+  @override
+  String get rfcLoansAndDebts => '借贷与债务';
+
+  @override
+  String get rfcLoanPayments => '还款';
+
+  @override
+  String get rfcLoanInterest => '贷款利息';
+
+  @override
+  String get rfcPets => '宠物';
+
+  @override
+  String get rfcFoodAndCare => '食品与护理';
+
+  @override
+  String get rfcVeterinary => '宠物医院';
+
+  @override
+  String get rfcGiftsAndCharity => '礼物与慈善';
+
+  @override
+  String get rfcInternetAndCommunication => '网络通讯';
+
+  @override
+  String get rfcPersonalExpenses => '个人消费';
+
+  @override
+  String get rfcInvestmentsExpenses => '投资';
+
+  @override
+  String get rfcOtherExpenses => '其他支出';
+
+  @override
+  String get rfcTransfer => '转账';
+
+  @override
+  String get rfcAuto => '汽车';
+
+  @override
+  String get rfcAutoFuel => '加油';
+
+  @override
+  String get rfcAutoMaintenance => '保养';
+
+  @override
+  String get rfcAutoInsurance => '车险';
+
+  @override
+  String get rfcAutoRepairs => '维修';
+
+  @override
+  String get rfcAutoParking => '停车';
+
+  @override
+  String get rfcAutoCarTolls => '过路费';
+
+  @override
+  String get rfcAutoCarWash => '洗车';
+
+  @override
+  String get rfcAutoTires => '轮胎';
+
+  @override
+  String get settingTranTitle => '编辑';
+
+  @override
+  String get settingTranTitleNew => '新交易';
+
+  @override
+  String get settingTranSave => '保存';
+
+  @override
+  String get settingTranIncome => '收入';
+
+  @override
+  String get settingTranExpenses => '支出';
+
+  @override
+  String get settingTranDescription => '备注';
+
+  @override
+  String get totalSum => '余额';
+
+  @override
+  String get incomesSum => '收入';
+
+  @override
+  String get expensesSum => '支出';
+
+  @override
+  String get backupTitle => '备份与恢复';
+
+  @override
+  String get backupButton => '备份与恢复';
+
+  @override
+  String get backupFilename => '文件名';
+
+  @override
+  String get backupSize => '大小';
+
+  @override
+  String get backupArchiving => '创建备份';
+
+  @override
+  String get backupRecovery => '从备份恢复';
+
+  @override
+  String get walletsTitle => '我的钱包';
+
+  @override
+  String get walletsButton => '我的钱包';
+
+  @override
+  String get transactionsTitle => '交易记录';
+
+  @override
+  String get error => '错误';
+
+  @override
+  String get success => '成功';
+
+  @override
+  String get backupSavedSuccess => '备份保存成功';
+
+  @override
+  String get backupRestoredSuccess => '数据恢复成功';
+
+  @override
+  String get backupCancelled => '已取消保存备份';
+
+  @override
+  String get backupErrorMsg => '所选文件不是有效的 Pecunia 备份';
+
+  @override
+  String get backupRestoreConfirmTitle => '恢复数据？';
+
+  @override
+  String get backupRestoreConfirmContent => '当前数据将被所选备份文件完全覆盖，此操作无法撤销。';
+
+  @override
+  String get appLockTitle => '应用已锁定';
+
+  @override
+  String get appLockSubtitle => '解锁以查看您的财务数据';
+
+  @override
+  String get appLockPinLabel => 'PIN 码';
+
+  @override
+  String get appLockPinError => 'PIN 码错误';
+
+  @override
+  String get appLockUnlock => '解锁';
+
+  @override
+  String get appLockUseBiometric => '使用生物识别';
+
+  @override
+  String get appLockBiometricReason => '解锁 Pecunia';
+
+  @override
+  String get appLockEnable => '应用锁';
+
+  @override
+  String get appLockSetPinTitle => '设置应用锁 PIN 码';
+
+  @override
+  String get appLockSetPinContent => '请设置至少 4 位数字的 PIN 码';
+
+  @override
+  String get appLockSavePin => '保存 PIN 码';
+
+  @override
+  String get appLockBiometricEnable => '使用生物识别解锁';
+
+  @override
+  String get appLockChangePin => '更改 PIN 码';
+
+  @override
+  String get appLockChangePinTitle => '更改应用锁 PIN 码';
+
+  @override
+  String get appLockBiometricError => '生物识别验证失败';
+
+  @override
+  String get labelSubcategory => '子分类';
+
+  @override
+  String get startupErrorTitle => '应用启动失败';
+
+  @override
+  String get startupErrorRetry => '重试';
+
+  @override
+  String get dataLoadError => '数据加载失败';
+
+  @override
+  String get routeErrorTitle => '页面未找到';
+
+  @override
+  String get routeErrorHome => '返回首页';
+
+  @override
+  String get walletDeleteLastError => '无法删除最后一个钱包';
+
+  @override
+  String get monthlySummary => '月度汇总';
+
+  @override
+  String get searchPlaceholder => '按备注、分类或金额搜索...';
+
+  @override
+  String get emptySearchTitle => '未找到结果';
+
+  @override
+  String get emptySearchDesc => '请尝试更改搜索条件或清除筛选。';
+
+  @override
+  String get emptyTransactionsTitle => '暂无交易';
+
+  @override
+  String get emptyTransactionsDesc => '所选时间段内该分类下没有交易记录。';
+
+  @override
+  String get totalForPeriod => '本周期总计';
+
+  @override
+  String get dateToday => '今天';
+
+  @override
+  String get dateYesterday => '昨天';
+
+  @override
+  String get emptyHistoryTitle => '历史记录为空';
+
+  @override
+  String get emptyHistoryDesc => '此钱包的近期交易将显示在这里。';
+
+  @override
+  String get profileDonate => '支持项目';
+
+  @override
+  String get donateTitle => '支持项目';
+
+  @override
+  String get donateThanks => '感谢使用 Pecunia！';
+
+  @override
+  String get donateDescription => '如果您喜欢这款应用，可以通过捐赠支持作者，或发送邮件提出您的意见和建议。';
+
+  @override
+  String get donateContactAuthor => '联系作者';
+
+  @override
+  String get donateCrypto => '加密货币捐赠';
+
+  @override
+  String get donateCopied => '地址已复制到剪贴板';
+
+  @override
+  String get categoriesTitle => '分类';
+
+  @override
+  String get categoriesButton => '分类';
+
+  @override
+  String get categoriesCustomSection => '自定义分类';
+
+  @override
+  String get categoriesBuiltInSection => '内置分类';
+
+  @override
+  String get categoriesAdd => '新建分类';
+
+  @override
+  String get categoriesAddSubcategory => '新建子分类';
+
+  @override
+  String get categoriesEdit => '编辑分类';
+
+  @override
+  String get categoriesEditSubcategory => '编辑子分类';
+
+  @override
+  String get categoriesNameHint => '分类名称';
+
+  @override
+  String get categoriesNameEmptyError => '请输入分类名称';
+
+  @override
+  String get categoriesIconLabel => '图标';
+
+  @override
+  String get categoriesArchive => '归档';
+
+  @override
+  String get categoriesRestore => '恢复';
+
+  @override
+  String get categoriesArchivedBadge => '已归档';
+
+  @override
+  String get categoriesShowArchived => '显示已归档';
+
+  @override
+  String get categoriesEmptyCustom => '暂无自定义分类';
+
+  @override
+  String get homeButtonTransfer => '转账';
+
+  @override
+  String get profileLanguage => '语言';
+
+  @override
+  String get profileAppearance => '外观';
+
+  @override
+  String get profileManagement => '管理';
+
+  @override
+  String get profileAbout => '关于';
+
+  @override
+  String get themeSystem => '跟随系统';
+
+  @override
+  String get analyticsPeriodYear => '年';
+
+  @override
+  String get analyticsPeriodMonth => '月';
+
+  @override
+  String get analyticsPeriodDay => '日';
+
+  @override
+  String get analyticsPrevPeriod => '上一周期';
+
+  @override
+  String get analyticsNextPeriod => '下一周期';
+
+  @override
+  String transactionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 笔交易',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferNeedTwoWallets => '转账至少需要两个钱包';
+
+  @override
+  String get swapWallets => '互换钱包';
+
+  @override
+  String get transferRateDirection => '反转汇率方向';
+
+  @override
+  String get backupDescription => '将数据库副本保存到设备，或从 .db 文件恢复数据。';
+
+  @override
+  String get backupRestoreConfirmAction => '恢复';
+
+  @override
+  String get balanceHidden => '已隐藏';
+
+  @override
+  String get categoryHide => '隐藏分类';
+
+  @override
+  String get categoryShow => '显示分类';
+
+  @override
+  String get walletEdit => '编辑钱包';
+
+  @override
+  String get searchClear => '清除搜索';
+
+  @override
+  String get navHome => '首页';
+
+  @override
+  String get periodThisMonth => '本月';
+
+  @override
+  String get periodLastMonth => '上月';
+
+  @override
+  String get periodCustom => '自定义';
+
+  @override
+  String get categoryAddShort => '添加';
+
+  @override
+  String get transactionDeleted => '交易已删除';
+
+  @override
+  String get undoAction => '撤销';
+
+  @override
+  String analyticsVsPrevious(String delta) {
+    return '较上期 $delta';
+  }
+
+  @override
+  String get analyticsAllWallets => '所有钱包';
+
+  @override
+  String budgetDialogTitle(String category) {
+    return '月度限额：$category';
+  }
+
+  @override
+  String get budgetMonthlyLimit => '月度限额';
+
+  @override
+  String get budgetClear => '移除';
+
+  @override
+  String get backupWrongPassword => '备份密码错误';
+
+  @override
+  String get backupPasswordCreateTitle => '保护备份';
+
+  @override
+  String get backupPasswordCreateHint => '请输入密码。在其他设备上或重新安装后恢复此备份时需要使用该密码。';
+
+  @override
+  String get backupPasswordRestoreTitle => '输入备份密码';
+
+  @override
+  String get backupPasswordRestoreHint => '请输入创建此备份时设置的密码。';
+
+  @override
+  String get backupPasswordLabel => '密码';
+
+  @override
+  String get backupPasswordConfirmLabel => '确认密码';
+
+  @override
+  String get backupPasswordEmptyError => '请输入密码';
+
+  @override
+  String get backupPasswordMismatchError => '两次输入的密码不一致';
+
+  @override
+  String get backupPasswordSubmit => '继续';
+}

@@ -9,4 +9,12 @@ preferred-supported-locales:
   - fr
   - pl
   - uk
+  - de
+  - pt
+  - it
+  - tr
+  - ja
+  - ko
+  - zh
+  - ar
 nullable-getter: false

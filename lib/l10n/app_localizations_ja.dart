@@ -1,0 +1,755 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Japanese (`ja`).
+class AppLocalizationsJa extends AppLocalizations {
+  AppLocalizationsJa([String locale = 'ja']) : super(locale);
+
+  @override
+  String get yes => 'はい';
+
+  @override
+  String get no => 'いいえ';
+
+  @override
+  String get bottomSheetClose => '閉じる';
+
+  @override
+  String get light => 'ライト';
+
+  @override
+  String get dark => 'ダーク';
+
+  @override
+  String get homeButtonIncome => '収入';
+
+  @override
+  String get homeButtonExpense => '支出';
+
+  @override
+  String get profileTitle => '設定';
+
+  @override
+  String get profileTheme => 'テーマ';
+
+  @override
+  String get profileMainCurrency => 'メイン通貨';
+
+  @override
+  String get profileSupport => 'サポート';
+
+  @override
+  String get profileEdit => '編集';
+
+  @override
+  String get settingWalletTitleAdd => 'ウォレットを作成';
+
+  @override
+  String get settingWalletTitleUpdate => '現在のウォレット設定';
+
+  @override
+  String get settingWalletName => '名前*';
+
+  @override
+  String get settingWalletDescription => 'メモ';
+
+  @override
+  String get settingWalletCurrency => '通貨*';
+
+  @override
+  String get settingWalletShowBalance => 'ホーム画面に残高を表示';
+
+  @override
+  String get settingWalletIsRoundUp => '金額を整数に丸める';
+
+  @override
+  String get settingWalletButtonAdd => 'ウォレットを追加';
+
+  @override
+  String get settingWalletButtonSave => '保存';
+
+  @override
+  String get settingWalletErrorName => '名前を入力してください';
+
+  @override
+  String get settingWalletErrorCurrency => '通貨を選択してください';
+
+  @override
+  String get walletItemName => '名前';
+
+  @override
+  String get walletItemDescription => 'メモ';
+
+  @override
+  String get currentWalletBottomTitle => 'ウォレット一覧';
+
+  @override
+  String get tranItemToday => '今日';
+
+  @override
+  String get tranItemYesterday => '昨日';
+
+  @override
+  String get tranItemIncome => '収入:';
+
+  @override
+  String get tranItemExpense => '支出:';
+
+  @override
+  String get tranItemErrorAmount => '金額を入力してください';
+
+  @override
+  String get tranItemErrorCategory => 'カテゴリーを入力してください';
+
+  @override
+  String get dialogDeleteTitle => '確認';
+
+  @override
+  String get dialogDeleteContent => 'この項目を削除してもよろしいですか？';
+
+  @override
+  String get dialogDeleteDelete => '削除';
+
+  @override
+  String get dialogDeleteCancel => 'キャンセル';
+
+  @override
+  String get analyticsTitle => '分析';
+
+  @override
+  String get analyticsCategoryItemCount => '件の取引';
+
+  @override
+  String analyticsCategoryPeriod(String period) {
+    return '$period';
+  }
+
+  @override
+  String analyticsCategoryEmpty(String period) {
+    return '$period の分析データはありません';
+  }
+
+  @override
+  String get analyticsCategoryEmptyDesc =>
+      '詳細な分析グラフを表示するには、取引を追加するか別の期間を選択してください。';
+
+  @override
+  String get analyticsIncome => '収入';
+
+  @override
+  String get analyticsExpenses => '支出';
+
+  @override
+  String get analyticsTotal => '合計';
+
+  @override
+  String get analyticsTotalPeriod => '合計';
+
+  @override
+  String get walletFieldEmpty => 'ウォレットを選択';
+
+  @override
+  String get transferTitle => 'ウォレット間の送金';
+
+  @override
+  String get transferAmount => '金額';
+
+  @override
+  String get transferExchangeRate => '為替レート';
+
+  @override
+  String get transferTotal => '合計';
+
+  @override
+  String get transferDone => '完了';
+
+  @override
+  String get transferErrorWallet => '異なるウォレットを選択してください';
+
+  @override
+  String transferDescription(String from, String to, String rate) {
+    return '$from から $to への送金、為替レート $rate';
+  }
+
+  @override
+  String get from => '送金元';
+
+  @override
+  String get to => '送金先';
+
+  @override
+  String get rfcSalary => '給与';
+
+  @override
+  String get rfcBonuses => '賞与';
+
+  @override
+  String get rfcGifts => '贈り物';
+
+  @override
+  String get rfcSales => '売上';
+
+  @override
+  String get rfcInvestments => '投資';
+
+  @override
+  String get rfcRent => '家賃収入';
+
+  @override
+  String get rfcFreelance => 'フリーランス';
+
+  @override
+  String get rfcDividends => '配当';
+
+  @override
+  String get rfcTaxRefunds => '税金還付';
+
+  @override
+  String get rfcCashback => 'キャッシュバック';
+
+  @override
+  String get rfcOtherIncome => 'その他の収入';
+
+  @override
+  String get rfcFoodAndDrinks => '食費・飲料';
+
+  @override
+  String get rfcGroceries => '食料品';
+
+  @override
+  String get rfcRestaurantsAndCafes => '外食・カフェ';
+
+  @override
+  String get rfcTransport => '交通';
+
+  @override
+  String get rfcPublicTransport => '公共交通機関';
+
+  @override
+  String get rfcPrivateTransport => '自家用車・タクシー';
+
+  @override
+  String get rfcFuel => '燃料';
+
+  @override
+  String get rfcParking => '駐車場';
+
+  @override
+  String get rfcHousing => '住居';
+
+  @override
+  String get rfcRentExpenses => '家賃';
+
+  @override
+  String get rfcMortgage => '住宅ローン';
+
+  @override
+  String get rfcUtilities => '光熱費・水道';
+
+  @override
+  String get rfcRepairsAndMaintenance => '修理・メンテナンス';
+
+  @override
+  String get rfcClothingAndFootwear => '衣服・靴';
+
+  @override
+  String get rfcHealth => '健康・医療';
+
+  @override
+  String get rfcMedicine => '薬';
+
+  @override
+  String get rfcInsurance => '保険';
+
+  @override
+  String get rfcDoctorVisits => '通院';
+
+  @override
+  String get rfcEntertainment => '娯楽';
+
+  @override
+  String get rfcMoviesAndTheater => '映画・演劇';
+
+  @override
+  String get rfcTravelAndVacations => '旅行・休暇';
+
+  @override
+  String get rfcHobbies => '趣味';
+
+  @override
+  String get rfcSportsAndFitness => 'スポーツ・フィットネス';
+
+  @override
+  String get rfcGymMemberships => 'ジム会費';
+
+  @override
+  String get rfcSportsEvents => 'スポーツ観戦';
+
+  @override
+  String get rfcEducation => '教育';
+
+  @override
+  String get rfcCoursesAndTraining => '講座・研修';
+
+  @override
+  String get rfcLearningMaterials => '教材';
+
+  @override
+  String get rfcLoansAndDebts => 'ローン・借入';
+
+  @override
+  String get rfcLoanPayments => 'ローン返済';
+
+  @override
+  String get rfcLoanInterest => 'ローン利息';
+
+  @override
+  String get rfcPets => 'ペット';
+
+  @override
+  String get rfcFoodAndCare => 'フード・ケア';
+
+  @override
+  String get rfcVeterinary => '動物病院';
+
+  @override
+  String get rfcGiftsAndCharity => '贈答・寄付';
+
+  @override
+  String get rfcInternetAndCommunication => '通信費';
+
+  @override
+  String get rfcPersonalExpenses => '個人的な支出';
+
+  @override
+  String get rfcInvestmentsExpenses => '投資';
+
+  @override
+  String get rfcOtherExpenses => 'その他の支出';
+
+  @override
+  String get rfcTransfer => '振替';
+
+  @override
+  String get rfcAuto => '自動車';
+
+  @override
+  String get rfcAutoFuel => '燃料';
+
+  @override
+  String get rfcAutoMaintenance => 'メンテナンス';
+
+  @override
+  String get rfcAutoInsurance => '自動車保険';
+
+  @override
+  String get rfcAutoRepairs => '修理';
+
+  @override
+  String get rfcAutoParking => '駐車場';
+
+  @override
+  String get rfcAutoCarTolls => '通行料';
+
+  @override
+  String get rfcAutoCarWash => '洗車';
+
+  @override
+  String get rfcAutoTires => 'タイヤ';
+
+  @override
+  String get settingTranTitle => '編集';
+
+  @override
+  String get settingTranTitleNew => '新しい取引';
+
+  @override
+  String get settingTranSave => '保存';
+
+  @override
+  String get settingTranIncome => '収入';
+
+  @override
+  String get settingTranExpenses => '支出';
+
+  @override
+  String get settingTranDescription => 'メモ';
+
+  @override
+  String get totalSum => '残高';
+
+  @override
+  String get incomesSum => '収入';
+
+  @override
+  String get expensesSum => '支出';
+
+  @override
+  String get backupTitle => 'バックアップと復元';
+
+  @override
+  String get backupButton => 'バックアップと復元';
+
+  @override
+  String get backupFilename => 'ファイル名';
+
+  @override
+  String get backupSize => 'サイズ';
+
+  @override
+  String get backupArchiving => 'バックアップを作成';
+
+  @override
+  String get backupRecovery => 'バックアップから復元';
+
+  @override
+  String get walletsTitle => 'マイウォレット';
+
+  @override
+  String get walletsButton => 'マイウォレット';
+
+  @override
+  String get transactionsTitle => '取引';
+
+  @override
+  String get error => 'エラー';
+
+  @override
+  String get success => '成功';
+
+  @override
+  String get backupSavedSuccess => 'バックアップを保存しました';
+
+  @override
+  String get backupRestoredSuccess => 'データを復元しました';
+
+  @override
+  String get backupCancelled => 'バックアップの保存がキャンセルされました';
+
+  @override
+  String get backupErrorMsg => '選択されたファイルは有効な Pecunia バックアップではありません';
+
+  @override
+  String get backupRestoreConfirmTitle => 'データを復元しますか？';
+
+  @override
+  String get backupRestoreConfirmContent =>
+      '現在のデータは選択したバックアップファイルで完全に置き換えられます。この操作は元に戻せません。';
+
+  @override
+  String get appLockTitle => 'アプリはロックされています';
+
+  @override
+  String get appLockSubtitle => 'ロックを解除して家計を開く';
+
+  @override
+  String get appLockPinLabel => 'PIN';
+
+  @override
+  String get appLockPinError => 'PINが正しくありません';
+
+  @override
+  String get appLockUnlock => 'ロック解除';
+
+  @override
+  String get appLockUseBiometric => '生体認証を使用';
+
+  @override
+  String get appLockBiometricReason => 'Pecunia のロックを解除';
+
+  @override
+  String get appLockEnable => 'アプリロック';
+
+  @override
+  String get appLockSetPinTitle => 'アプリロック PIN を設定';
+
+  @override
+  String get appLockSetPinContent => '4桁以上の PIN を入力してください';
+
+  @override
+  String get appLockSavePin => 'PIN を保存';
+
+  @override
+  String get appLockBiometricEnable => '生体認証でロック解除';
+
+  @override
+  String get appLockChangePin => 'PIN を変更';
+
+  @override
+  String get appLockChangePinTitle => 'アプリロック PIN を変更';
+
+  @override
+  String get appLockBiometricError => '生体認証に失敗しました';
+
+  @override
+  String get labelSubcategory => 'サブカテゴリー';
+
+  @override
+  String get startupErrorTitle => 'アプリを起動できませんでした';
+
+  @override
+  String get startupErrorRetry => '再試行';
+
+  @override
+  String get dataLoadError => 'データを読み込めませんでした';
+
+  @override
+  String get routeErrorTitle => 'ページが見つかりません';
+
+  @override
+  String get routeErrorHome => 'ホームへ戻る';
+
+  @override
+  String get walletDeleteLastError => '最後のウォレットは削除できません';
+
+  @override
+  String get monthlySummary => '月次サマリー';
+
+  @override
+  String get searchPlaceholder => '説明、カテゴリー、金額で検索...';
+
+  @override
+  String get emptySearchTitle => '結果が見つかりません';
+
+  @override
+  String get emptySearchDesc => '検索キーワードを変更するか、フィルターをリセットしてください。';
+
+  @override
+  String get emptyTransactionsTitle => '取引がありません';
+
+  @override
+  String get emptyTransactionsDesc => '選択した期間において、このカテゴリーの取引は見つかりませんでした。';
+
+  @override
+  String get totalForPeriod => '期間の合計';
+
+  @override
+  String get dateToday => '今日';
+
+  @override
+  String get dateYesterday => '昨日';
+
+  @override
+  String get emptyHistoryTitle => '履歴は空です';
+
+  @override
+  String get emptyHistoryDesc => 'このウォレットの最近の取引がここに表示されます。';
+
+  @override
+  String get profileDonate => 'プロジェクトを支援';
+
+  @override
+  String get donateTitle => 'プロジェクトを支援';
+
+  @override
+  String get donateThanks => 'Pecunia をご利用いただきありがとうございます！';
+
+  @override
+  String get donateDescription =>
+      'アプリを気に入っていただけましたら、寄付による支援やメールでのご意見・ご要望をお寄せください。';
+
+  @override
+  String get donateContactAuthor => '作者に連絡';
+
+  @override
+  String get donateCrypto => '暗号資産で寄付';
+
+  @override
+  String get donateCopied => 'アドレスをクリップボードにコピーしました';
+
+  @override
+  String get categoriesTitle => 'カテゴリー';
+
+  @override
+  String get categoriesButton => 'カテゴリー';
+
+  @override
+  String get categoriesCustomSection => 'カスタムカテゴリー';
+
+  @override
+  String get categoriesBuiltInSection => '標準カテゴリー';
+
+  @override
+  String get categoriesAdd => '新しいカテゴリー';
+
+  @override
+  String get categoriesAddSubcategory => '新しいサブカテゴリー';
+
+  @override
+  String get categoriesEdit => 'カテゴリーを編集';
+
+  @override
+  String get categoriesEditSubcategory => 'サブカテゴリーを編集';
+
+  @override
+  String get categoriesNameHint => 'カテゴリー名';
+
+  @override
+  String get categoriesNameEmptyError => 'カテゴリー名を入力してください';
+
+  @override
+  String get categoriesIconLabel => 'アイコン';
+
+  @override
+  String get categoriesArchive => 'アーカイブ';
+
+  @override
+  String get categoriesRestore => '復元';
+
+  @override
+  String get categoriesArchivedBadge => 'アーカイブ済み';
+
+  @override
+  String get categoriesShowArchived => 'アーカイブ済みを表示';
+
+  @override
+  String get categoriesEmptyCustom => 'カスタムカテゴリーはまだありません';
+
+  @override
+  String get homeButtonTransfer => '送金';
+
+  @override
+  String get profileLanguage => '言語';
+
+  @override
+  String get profileAppearance => '外観';
+
+  @override
+  String get profileManagement => '管理';
+
+  @override
+  String get profileAbout => 'アプリについて';
+
+  @override
+  String get themeSystem => 'システム';
+
+  @override
+  String get analyticsPeriodYear => '年';
+
+  @override
+  String get analyticsPeriodMonth => '月';
+
+  @override
+  String get analyticsPeriodDay => '日';
+
+  @override
+  String get analyticsPrevPeriod => '前の期間';
+
+  @override
+  String get analyticsNextPeriod => '次の期間';
+
+  @override
+  String transactionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件の取引',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferNeedTwoWallets => '送金するには少なくとも2つのウォレットが必要です';
+
+  @override
+  String get swapWallets => 'ウォレットを入れ替え';
+
+  @override
+  String get transferRateDirection => '為替レートの向きを反転';
+
+  @override
+  String get backupDescription => 'データベースのコピーをデバイスに保存するか、.db ファイルからデータを復元します。';
+
+  @override
+  String get backupRestoreConfirmAction => '復元';
+
+  @override
+  String get balanceHidden => '非表示';
+
+  @override
+  String get categoryHide => 'カテゴリーを非表示';
+
+  @override
+  String get categoryShow => 'カテゴリーを表示';
+
+  @override
+  String get walletEdit => 'ウォレットを編集';
+
+  @override
+  String get searchClear => '検索をクリア';
+
+  @override
+  String get navHome => 'ホーム';
+
+  @override
+  String get periodThisMonth => '今月';
+
+  @override
+  String get periodLastMonth => '先月';
+
+  @override
+  String get periodCustom => 'カスタム';
+
+  @override
+  String get categoryAddShort => '追加';
+
+  @override
+  String get transactionDeleted => '取引を削除しました';
+
+  @override
+  String get undoAction => '元に戻す';
+
+  @override
+  String analyticsVsPrevious(String delta) {
+    return '前期比 $delta';
+  }
+
+  @override
+  String get analyticsAllWallets => 'すべてのウォレット';
+
+  @override
+  String budgetDialogTitle(String category) {
+    return '月間上限: $category';
+  }
+
+  @override
+  String get budgetMonthlyLimit => '月間上限';
+
+  @override
+  String get budgetClear => '削除';
+
+  @override
+  String get backupWrongPassword => 'バックアップのパスワードが正しくありません';
+
+  @override
+  String get backupPasswordCreateTitle => 'バックアップを保護';
+
+  @override
+  String get backupPasswordCreateHint =>
+      'パスワードを入力してください。別のデバイスや再インストール後にこのバックアップを復元する際に必要になります。';
+
+  @override
+  String get backupPasswordRestoreTitle => 'バックアップのパスワードを入力';
+
+  @override
+  String get backupPasswordRestoreHint => 'このバックアップを作成したときに使用したパスワードを入力してください。';
+
+  @override
+  String get backupPasswordLabel => 'パスワード';
+
+  @override
+  String get backupPasswordConfirmLabel => 'パスワードを確認';
+
+  @override
+  String get backupPasswordEmptyError => 'パスワードを入力してください';
+
+  @override
+  String get backupPasswordMismatchError => 'パスワードが一致しません';
+
+  @override
+  String get backupPasswordSubmit => '続行';
+}

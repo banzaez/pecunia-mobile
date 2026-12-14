@@ -1,0 +1,755 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Korean (`ko`).
+class AppLocalizationsKo extends AppLocalizations {
+  AppLocalizationsKo([String locale = 'ko']) : super(locale);
+
+  @override
+  String get yes => '예';
+
+  @override
+  String get no => '아니요';
+
+  @override
+  String get bottomSheetClose => '닫기';
+
+  @override
+  String get light => '라이트';
+
+  @override
+  String get dark => '다크';
+
+  @override
+  String get homeButtonIncome => '수입';
+
+  @override
+  String get homeButtonExpense => '지출';
+
+  @override
+  String get profileTitle => '설정';
+
+  @override
+  String get profileTheme => '테마';
+
+  @override
+  String get profileMainCurrency => '기본 통화';
+
+  @override
+  String get profileSupport => '지원';
+
+  @override
+  String get profileEdit => '편집';
+
+  @override
+  String get settingWalletTitleAdd => '지갑 만들기';
+
+  @override
+  String get settingWalletTitleUpdate => '현재 지갑 설정';
+
+  @override
+  String get settingWalletName => '이름*';
+
+  @override
+  String get settingWalletDescription => '설명';
+
+  @override
+  String get settingWalletCurrency => '통화*';
+
+  @override
+  String get settingWalletShowBalance => '홈 화면에 잔액 표시';
+
+  @override
+  String get settingWalletIsRoundUp => '금액을 정수로 반올림';
+
+  @override
+  String get settingWalletButtonAdd => '지갑 추가';
+
+  @override
+  String get settingWalletButtonSave => '저장';
+
+  @override
+  String get settingWalletErrorName => '이름을 입력하세요';
+
+  @override
+  String get settingWalletErrorCurrency => '통화를 선택하세요';
+
+  @override
+  String get walletItemName => '이름';
+
+  @override
+  String get walletItemDescription => '설명';
+
+  @override
+  String get currentWalletBottomTitle => '내 지갑';
+
+  @override
+  String get tranItemToday => '오늘';
+
+  @override
+  String get tranItemYesterday => '어제';
+
+  @override
+  String get tranItemIncome => '수입:';
+
+  @override
+  String get tranItemExpense => '지출:';
+
+  @override
+  String get tranItemErrorAmount => '금액을 입력하세요';
+
+  @override
+  String get tranItemErrorCategory => '카테고리를 입력하세요';
+
+  @override
+  String get dialogDeleteTitle => '확인';
+
+  @override
+  String get dialogDeleteContent => '이 항목을 삭제하시겠습니까?';
+
+  @override
+  String get dialogDeleteDelete => '삭제';
+
+  @override
+  String get dialogDeleteCancel => '취소';
+
+  @override
+  String get analyticsTitle => '분석';
+
+  @override
+  String get analyticsCategoryItemCount => '건의 거래';
+
+  @override
+  String analyticsCategoryPeriod(String period) {
+    return '$period';
+  }
+
+  @override
+  String analyticsCategoryEmpty(String period) {
+    return '$period 기간의 분석 데이터가 없습니다';
+  }
+
+  @override
+  String get analyticsCategoryEmptyDesc =>
+      '상세한 분석 차트를 보려면 거래를 추가하거나 다른 기간을 선택하세요.';
+
+  @override
+  String get analyticsIncome => '수입';
+
+  @override
+  String get analyticsExpenses => '지출';
+
+  @override
+  String get analyticsTotal => '합계';
+
+  @override
+  String get analyticsTotalPeriod => '합계';
+
+  @override
+  String get walletFieldEmpty => '지갑을 선택하세요';
+
+  @override
+  String get transferTitle => '지갑 간 이체';
+
+  @override
+  String get transferAmount => '금액';
+
+  @override
+  String get transferExchangeRate => '환율';
+
+  @override
+  String get transferTotal => '합계';
+
+  @override
+  String get transferDone => '완료';
+
+  @override
+  String get transferErrorWallet => '서로 다른 지갑을 선택하세요';
+
+  @override
+  String transferDescription(String from, String to, String rate) {
+    return '$from에서 $to(으)로 이체, 환율 $rate';
+  }
+
+  @override
+  String get from => '보내는 지갑';
+
+  @override
+  String get to => '받는 지갑';
+
+  @override
+  String get rfcSalary => '급여';
+
+  @override
+  String get rfcBonuses => '보너스';
+
+  @override
+  String get rfcGifts => '선물';
+
+  @override
+  String get rfcSales => '판매';
+
+  @override
+  String get rfcInvestments => '투자';
+
+  @override
+  String get rfcRent => '임대';
+
+  @override
+  String get rfcFreelance => '프리랜서';
+
+  @override
+  String get rfcDividends => '배당금';
+
+  @override
+  String get rfcTaxRefunds => '세금 환급';
+
+  @override
+  String get rfcCashback => '캐시백';
+
+  @override
+  String get rfcOtherIncome => '기타 수입';
+
+  @override
+  String get rfcFoodAndDrinks => '식음료';
+
+  @override
+  String get rfcGroceries => '식료품';
+
+  @override
+  String get rfcRestaurantsAndCafes => '레스토랑 및 카페';
+
+  @override
+  String get rfcTransport => '교통';
+
+  @override
+  String get rfcPublicTransport => '대중교통';
+
+  @override
+  String get rfcPrivateTransport => '개인 교통';
+
+  @override
+  String get rfcFuel => '주유';
+
+  @override
+  String get rfcParking => '주차';
+
+  @override
+  String get rfcHousing => '주거';
+
+  @override
+  String get rfcRentExpenses => '월세/임대료';
+
+  @override
+  String get rfcMortgage => '주택담보대출';
+
+  @override
+  String get rfcUtilities => '공과금';
+
+  @override
+  String get rfcRepairsAndMaintenance => '수리 및 유지보수';
+
+  @override
+  String get rfcClothingAndFootwear => '의류 및 신발';
+
+  @override
+  String get rfcHealth => '건강';
+
+  @override
+  String get rfcMedicine => '약품';
+
+  @override
+  String get rfcInsurance => '보험';
+
+  @override
+  String get rfcDoctorVisits => '병원 진료';
+
+  @override
+  String get rfcEntertainment => '여가';
+
+  @override
+  String get rfcMoviesAndTheater => '영화 및 공연';
+
+  @override
+  String get rfcTravelAndVacations => '여행 및 휴가';
+
+  @override
+  String get rfcHobbies => '취미';
+
+  @override
+  String get rfcSportsAndFitness => '스포츠 및 피트니스';
+
+  @override
+  String get rfcGymMemberships => '헬스장 회원권';
+
+  @override
+  String get rfcSportsEvents => '스포츠 경기';
+
+  @override
+  String get rfcEducation => '교육';
+
+  @override
+  String get rfcCoursesAndTraining => '강의 및 교육';
+
+  @override
+  String get rfcLearningMaterials => '학습 자료';
+
+  @override
+  String get rfcLoansAndDebts => '대출 및 부채';
+
+  @override
+  String get rfcLoanPayments => '대출 상환';
+
+  @override
+  String get rfcLoanInterest => '대출 이자';
+
+  @override
+  String get rfcPets => '반려동물';
+
+  @override
+  String get rfcFoodAndCare => '사료 및 돌봄';
+
+  @override
+  String get rfcVeterinary => '동물병원';
+
+  @override
+  String get rfcGiftsAndCharity => '선물 및 기부';
+
+  @override
+  String get rfcInternetAndCommunication => '인터넷 및 통신';
+
+  @override
+  String get rfcPersonalExpenses => '개인 지출';
+
+  @override
+  String get rfcInvestmentsExpenses => '투자';
+
+  @override
+  String get rfcOtherExpenses => '기타 지출';
+
+  @override
+  String get rfcTransfer => '이체';
+
+  @override
+  String get rfcAuto => '자동차';
+
+  @override
+  String get rfcAutoFuel => '주유';
+
+  @override
+  String get rfcAutoMaintenance => '정비';
+
+  @override
+  String get rfcAutoInsurance => '자동차 보험';
+
+  @override
+  String get rfcAutoRepairs => '수리';
+
+  @override
+  String get rfcAutoParking => '주차';
+
+  @override
+  String get rfcAutoCarTolls => '통행료';
+
+  @override
+  String get rfcAutoCarWash => '세차';
+
+  @override
+  String get rfcAutoTires => '타이어';
+
+  @override
+  String get settingTranTitle => '편집';
+
+  @override
+  String get settingTranTitleNew => '새 거래';
+
+  @override
+  String get settingTranSave => '저장';
+
+  @override
+  String get settingTranIncome => '수입';
+
+  @override
+  String get settingTranExpenses => '지출';
+
+  @override
+  String get settingTranDescription => '설명';
+
+  @override
+  String get totalSum => '잔액';
+
+  @override
+  String get incomesSum => '수입';
+
+  @override
+  String get expensesSum => '지출';
+
+  @override
+  String get backupTitle => '백업 및 복원';
+
+  @override
+  String get backupButton => '백업 및 복원';
+
+  @override
+  String get backupFilename => '파일 이름';
+
+  @override
+  String get backupSize => '크기';
+
+  @override
+  String get backupArchiving => '백업 만들기';
+
+  @override
+  String get backupRecovery => '백업에서 복원';
+
+  @override
+  String get walletsTitle => '내 지갑';
+
+  @override
+  String get walletsButton => '내 지갑';
+
+  @override
+  String get transactionsTitle => '거래 내역';
+
+  @override
+  String get error => '오류';
+
+  @override
+  String get success => '성공';
+
+  @override
+  String get backupSavedSuccess => '백업이 저장되었습니다';
+
+  @override
+  String get backupRestoredSuccess => '데이터가 복원되었습니다';
+
+  @override
+  String get backupCancelled => '백업 저장이 취소되었습니다';
+
+  @override
+  String get backupErrorMsg => '선택한 파일은 유효한 Pecunia 백업이 아닙니다';
+
+  @override
+  String get backupRestoreConfirmTitle => '데이터를 복원하시겠습니까?';
+
+  @override
+  String get backupRestoreConfirmContent =>
+      '현재 데이터가 선택한 백업 파일로 완전히 대체됩니다. 이 작업은 되돌릴 수 없습니다.';
+
+  @override
+  String get appLockTitle => '앱 잠김';
+
+  @override
+  String get appLockSubtitle => '재무 정보를 열려면 잠금을 해제하세요';
+
+  @override
+  String get appLockPinLabel => 'PIN';
+
+  @override
+  String get appLockPinError => '잘못된 PIN';
+
+  @override
+  String get appLockUnlock => '잠금 해제';
+
+  @override
+  String get appLockUseBiometric => '생체 인증 사용';
+
+  @override
+  String get appLockBiometricReason => 'Pecunia 잠금 해제';
+
+  @override
+  String get appLockEnable => '앱 잠금';
+
+  @override
+  String get appLockSetPinTitle => '앱 잠금 PIN 설정';
+
+  @override
+  String get appLockSetPinContent => '4자리 이상의 PIN을 선택하세요';
+
+  @override
+  String get appLockSavePin => 'PIN 저장';
+
+  @override
+  String get appLockBiometricEnable => '생체 인증으로 잠금 해제';
+
+  @override
+  String get appLockChangePin => 'PIN 변경';
+
+  @override
+  String get appLockChangePinTitle => '앱 잠금 PIN 변경';
+
+  @override
+  String get appLockBiometricError => '생체 인증에 실패했습니다';
+
+  @override
+  String get labelSubcategory => '하위 카테고리';
+
+  @override
+  String get startupErrorTitle => '앱을 시작하지 못했습니다';
+
+  @override
+  String get startupErrorRetry => '다시 시도';
+
+  @override
+  String get dataLoadError => '데이터를 불러오지 못했습니다';
+
+  @override
+  String get routeErrorTitle => '페이지를 찾을 수 없습니다';
+
+  @override
+  String get routeErrorHome => '홈으로 이동';
+
+  @override
+  String get walletDeleteLastError => '마지막 지갑은 삭제할 수 없습니다';
+
+  @override
+  String get monthlySummary => '월간 요약';
+
+  @override
+  String get searchPlaceholder => '설명, 카테고리 또는 금액으로 검색...';
+
+  @override
+  String get emptySearchTitle => '검색 결과 없음';
+
+  @override
+  String get emptySearchDesc => '검색어를 변경하거나 필터를 초기화해 보세요.';
+
+  @override
+  String get emptyTransactionsTitle => '거래 내역 없음';
+
+  @override
+  String get emptyTransactionsDesc => '선택한 기간에 이 카테고리의 거래가 없습니다.';
+
+  @override
+  String get totalForPeriod => '기간 합계';
+
+  @override
+  String get dateToday => '오늘';
+
+  @override
+  String get dateYesterday => '어제';
+
+  @override
+  String get emptyHistoryTitle => '기록이 비어 있습니다';
+
+  @override
+  String get emptyHistoryDesc => '이 지갑의 최근 거래가 여기에 표시됩니다.';
+
+  @override
+  String get profileDonate => '프로젝트 후원';
+
+  @override
+  String get donateTitle => '프로젝트 후원';
+
+  @override
+  String get donateThanks => 'Pecunia를 이용해 주셔서 감사합니다!';
+
+  @override
+  String get donateDescription =>
+      '앱이 마음에 드신다면 후원으로 개발자를 응원하거나 이메일로 의견과 제안을 보내주세요.';
+
+  @override
+  String get donateContactAuthor => '개발자에게 문의';
+
+  @override
+  String get donateCrypto => '암호화폐 후원';
+
+  @override
+  String get donateCopied => '주소가 클립보드에 복사되었습니다';
+
+  @override
+  String get categoriesTitle => '카테고리';
+
+  @override
+  String get categoriesButton => '카테고리';
+
+  @override
+  String get categoriesCustomSection => '사용자 지정 카테고리';
+
+  @override
+  String get categoriesBuiltInSection => '기본 카테고리';
+
+  @override
+  String get categoriesAdd => '새 카테고리';
+
+  @override
+  String get categoriesAddSubcategory => '새 하위 카테고리';
+
+  @override
+  String get categoriesEdit => '카테고리 편집';
+
+  @override
+  String get categoriesEditSubcategory => '하위 카테고리 편집';
+
+  @override
+  String get categoriesNameHint => '카테고리 이름';
+
+  @override
+  String get categoriesNameEmptyError => '카테고리 이름을 입력하세요';
+
+  @override
+  String get categoriesIconLabel => '아이콘';
+
+  @override
+  String get categoriesArchive => '보관';
+
+  @override
+  String get categoriesRestore => '복원';
+
+  @override
+  String get categoriesArchivedBadge => '보관됨';
+
+  @override
+  String get categoriesShowArchived => '보관된 항목 표시';
+
+  @override
+  String get categoriesEmptyCustom => '아직 사용자 지정 카테고리가 없습니다';
+
+  @override
+  String get homeButtonTransfer => '이체';
+
+  @override
+  String get profileLanguage => '언어';
+
+  @override
+  String get profileAppearance => '화면';
+
+  @override
+  String get profileManagement => '관리';
+
+  @override
+  String get profileAbout => '정보';
+
+  @override
+  String get themeSystem => '시스템';
+
+  @override
+  String get analyticsPeriodYear => '년';
+
+  @override
+  String get analyticsPeriodMonth => '월';
+
+  @override
+  String get analyticsPeriodDay => '일';
+
+  @override
+  String get analyticsPrevPeriod => '이전 기간';
+
+  @override
+  String get analyticsNextPeriod => '다음 기간';
+
+  @override
+  String transactionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count건의 거래',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferNeedTwoWallets => '이체하려면 최소 두 개의 지갑이 필요합니다';
+
+  @override
+  String get swapWallets => '지갑 바꾸기';
+
+  @override
+  String get transferRateDirection => '환율 방향 반전';
+
+  @override
+  String get backupDescription => '데이터베이스 사본을 기기에 저장하거나 .db 파일에서 데이터를 복원하세요.';
+
+  @override
+  String get backupRestoreConfirmAction => '복원';
+
+  @override
+  String get balanceHidden => '숨김';
+
+  @override
+  String get categoryHide => '카테고리 숨기기';
+
+  @override
+  String get categoryShow => '카테고리 표시';
+
+  @override
+  String get walletEdit => '지갑 편집';
+
+  @override
+  String get searchClear => '검색 지우기';
+
+  @override
+  String get navHome => '홈';
+
+  @override
+  String get periodThisMonth => '이번 달';
+
+  @override
+  String get periodLastMonth => '지난달';
+
+  @override
+  String get periodCustom => '사용자 지정';
+
+  @override
+  String get categoryAddShort => '추가';
+
+  @override
+  String get transactionDeleted => '거래가 삭제되었습니다';
+
+  @override
+  String get undoAction => '실행 취소';
+
+  @override
+  String analyticsVsPrevious(String delta) {
+    return '이전 대비 $delta';
+  }
+
+  @override
+  String get analyticsAllWallets => '모든 지갑';
+
+  @override
+  String budgetDialogTitle(String category) {
+    return '월간 한도: $category';
+  }
+
+  @override
+  String get budgetMonthlyLimit => '월간 한도';
+
+  @override
+  String get budgetClear => '제거';
+
+  @override
+  String get backupWrongPassword => '백업 비밀번호가 올바르지 않습니다';
+
+  @override
+  String get backupPasswordCreateTitle => '백업 보호';
+
+  @override
+  String get backupPasswordCreateHint =>
+      '비밀번호를 입력하세요. 다른 기기나 재설치 후 이 백업을 복원할 때 필요합니다.';
+
+  @override
+  String get backupPasswordRestoreTitle => '백업 비밀번호 입력';
+
+  @override
+  String get backupPasswordRestoreHint => '이 백업을 만들 때 사용한 비밀번호를 입력하세요.';
+
+  @override
+  String get backupPasswordLabel => '비밀번호';
+
+  @override
+  String get backupPasswordConfirmLabel => '비밀번호 확인';
+
+  @override
+  String get backupPasswordEmptyError => '비밀번호를 입력하세요';
+
+  @override
+  String get backupPasswordMismatchError => '비밀번호가 일치하지 않습니다';
+
+  @override
+  String get backupPasswordSubmit => '계속';
+}

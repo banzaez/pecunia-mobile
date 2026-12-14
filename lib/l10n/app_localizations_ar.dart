@@ -1,0 +1,764 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get yes => 'نعم';
+
+  @override
+  String get no => 'لا';
+
+  @override
+  String get bottomSheetClose => 'إغلاق';
+
+  @override
+  String get light => 'فاتح';
+
+  @override
+  String get dark => 'داكن';
+
+  @override
+  String get homeButtonIncome => 'دخل';
+
+  @override
+  String get homeButtonExpense => 'مصروف';
+
+  @override
+  String get profileTitle => 'الإعدادات';
+
+  @override
+  String get profileTheme => 'المظهر';
+
+  @override
+  String get profileMainCurrency => 'العملة الرئيسية';
+
+  @override
+  String get profileSupport => 'الدعم';
+
+  @override
+  String get profileEdit => 'تعديل';
+
+  @override
+  String get settingWalletTitleAdd => 'إنشاء محفظة';
+
+  @override
+  String get settingWalletTitleUpdate => 'إعدادات المحفظة الحالية';
+
+  @override
+  String get settingWalletName => 'الاسم*';
+
+  @override
+  String get settingWalletDescription => 'الوصف';
+
+  @override
+  String get settingWalletCurrency => 'العملة*';
+
+  @override
+  String get settingWalletShowBalance => 'إظهار الرصيد في الرئيسية';
+
+  @override
+  String get settingWalletIsRoundUp => 'تقريب المبالغ إلى أعداد صحيحة';
+
+  @override
+  String get settingWalletButtonAdd => 'إضافة محفظة';
+
+  @override
+  String get settingWalletButtonSave => 'حفظ';
+
+  @override
+  String get settingWalletErrorName => 'أدخل الاسم';
+
+  @override
+  String get settingWalletErrorCurrency => 'اختر عملة';
+
+  @override
+  String get walletItemName => 'الاسم';
+
+  @override
+  String get walletItemDescription => 'الوصف';
+
+  @override
+  String get currentWalletBottomTitle => 'محافظك';
+
+  @override
+  String get tranItemToday => 'اليوم';
+
+  @override
+  String get tranItemYesterday => 'أمس';
+
+  @override
+  String get tranItemIncome => 'دخل من';
+
+  @override
+  String get tranItemExpense => 'مصروف على';
+
+  @override
+  String get tranItemErrorAmount => 'أدخل المبلغ';
+
+  @override
+  String get tranItemErrorCategory => 'أدخل الفئة';
+
+  @override
+  String get dialogDeleteTitle => 'تأكيد';
+
+  @override
+  String get dialogDeleteContent => 'هل أنت متأكد أنك تريد حذف هذا العنصر؟';
+
+  @override
+  String get dialogDeleteDelete => 'حذف';
+
+  @override
+  String get dialogDeleteCancel => 'إلغاء';
+
+  @override
+  String get analyticsTitle => 'التحليلات';
+
+  @override
+  String get analyticsCategoryItemCount => 'معاملات';
+
+  @override
+  String analyticsCategoryPeriod(String period) {
+    return '$period';
+  }
+
+  @override
+  String analyticsCategoryEmpty(String period) {
+    return 'لا توجد تحليلات للفترة $period';
+  }
+
+  @override
+  String get analyticsCategoryEmptyDesc =>
+      'أضف معاملات أو اختر فترة أخرى لعرض رسوم التحليلات التفصيلية.';
+
+  @override
+  String get analyticsIncome => 'الدخل';
+
+  @override
+  String get analyticsExpenses => 'المصاريف';
+
+  @override
+  String get analyticsTotal => 'الإجمالي';
+
+  @override
+  String get analyticsTotalPeriod => 'الإجمالي';
+
+  @override
+  String get walletFieldEmpty => 'اختر محفظة';
+
+  @override
+  String get transferTitle => 'تحويل بين المحافظ';
+
+  @override
+  String get transferAmount => 'المبلغ';
+
+  @override
+  String get transferExchangeRate => 'سعر الصرف';
+
+  @override
+  String get transferTotal => 'الإجمالي';
+
+  @override
+  String get transferDone => 'تم';
+
+  @override
+  String get transferErrorWallet => 'اختر محافظ مختلفة';
+
+  @override
+  String transferDescription(String from, String to, String rate) {
+    return 'تحويل من $from إلى $to، سعر الصرف $rate';
+  }
+
+  @override
+  String get from => 'من';
+
+  @override
+  String get to => 'إلى';
+
+  @override
+  String get rfcSalary => 'الراتب';
+
+  @override
+  String get rfcBonuses => 'المكافآت';
+
+  @override
+  String get rfcGifts => 'الهدايا';
+
+  @override
+  String get rfcSales => 'المبيعات';
+
+  @override
+  String get rfcInvestments => 'الاستثمارات';
+
+  @override
+  String get rfcRent => 'الإيجار';
+
+  @override
+  String get rfcFreelance => 'العمل الحر';
+
+  @override
+  String get rfcDividends => 'توزيعات الأرباح';
+
+  @override
+  String get rfcTaxRefunds => 'استرداد الضرائب';
+
+  @override
+  String get rfcCashback => 'استرداد نقدي';
+
+  @override
+  String get rfcOtherIncome => 'دخل آخر';
+
+  @override
+  String get rfcFoodAndDrinks => 'الطعام والمشروبات';
+
+  @override
+  String get rfcGroceries => 'البقالة';
+
+  @override
+  String get rfcRestaurantsAndCafes => 'المطاعم والمقاهي';
+
+  @override
+  String get rfcTransport => 'المواصلات';
+
+  @override
+  String get rfcPublicTransport => 'المواصلات العامة';
+
+  @override
+  String get rfcPrivateTransport => 'المواصلات الخاصة';
+
+  @override
+  String get rfcFuel => 'الوقود';
+
+  @override
+  String get rfcParking => 'مواقف السيارات';
+
+  @override
+  String get rfcHousing => 'السكن';
+
+  @override
+  String get rfcRentExpenses => 'الإيجار';
+
+  @override
+  String get rfcMortgage => 'الرهن العقاري';
+
+  @override
+  String get rfcUtilities => 'المرافق';
+
+  @override
+  String get rfcRepairsAndMaintenance => 'الإصلاحات والصيانة';
+
+  @override
+  String get rfcClothingAndFootwear => 'الملابس والأحذية';
+
+  @override
+  String get rfcHealth => 'الصحة';
+
+  @override
+  String get rfcMedicine => 'الأدوية';
+
+  @override
+  String get rfcInsurance => 'التأمين';
+
+  @override
+  String get rfcDoctorVisits => 'زيارات الطبيب';
+
+  @override
+  String get rfcEntertainment => 'الترفيه';
+
+  @override
+  String get rfcMoviesAndTheater => 'السينما والمسرح';
+
+  @override
+  String get rfcTravelAndVacations => 'السفر والإجازات';
+
+  @override
+  String get rfcHobbies => 'الهوايات';
+
+  @override
+  String get rfcSportsAndFitness => 'الرياضة واللياقة';
+
+  @override
+  String get rfcGymMemberships => 'اشتراكات النادي الرياضي';
+
+  @override
+  String get rfcSportsEvents => 'الفعاليات الرياضية';
+
+  @override
+  String get rfcEducation => 'التعليم';
+
+  @override
+  String get rfcCoursesAndTraining => 'الدورات والتدريب';
+
+  @override
+  String get rfcLearningMaterials => 'المواد التعليمية';
+
+  @override
+  String get rfcLoansAndDebts => 'القروض والديون';
+
+  @override
+  String get rfcLoanPayments => 'أقساط القروض';
+
+  @override
+  String get rfcLoanInterest => 'فوائد القروض';
+
+  @override
+  String get rfcPets => 'الحيوانات الأليفة';
+
+  @override
+  String get rfcFoodAndCare => 'الطعام والعناية';
+
+  @override
+  String get rfcVeterinary => 'الطبيب البيطري';
+
+  @override
+  String get rfcGiftsAndCharity => 'الهدايا والصدقات';
+
+  @override
+  String get rfcInternetAndCommunication => 'الإنترنت والاتصالات';
+
+  @override
+  String get rfcPersonalExpenses => 'المصاريف الشخصية';
+
+  @override
+  String get rfcInvestmentsExpenses => 'الاستثمارات';
+
+  @override
+  String get rfcOtherExpenses => 'مصاريف أخرى';
+
+  @override
+  String get rfcTransfer => 'تحويل';
+
+  @override
+  String get rfcAuto => 'السيارة';
+
+  @override
+  String get rfcAutoFuel => 'الوقود';
+
+  @override
+  String get rfcAutoMaintenance => 'الصيانة';
+
+  @override
+  String get rfcAutoInsurance => 'التأمين';
+
+  @override
+  String get rfcAutoRepairs => 'الإصلاحات';
+
+  @override
+  String get rfcAutoParking => 'مواقف السيارات';
+
+  @override
+  String get rfcAutoCarTolls => 'رسوم الطرق';
+
+  @override
+  String get rfcAutoCarWash => 'غسيل السيارة';
+
+  @override
+  String get rfcAutoTires => 'الإطارات';
+
+  @override
+  String get settingTranTitle => 'تعديل';
+
+  @override
+  String get settingTranTitleNew => 'معاملة جديدة';
+
+  @override
+  String get settingTranSave => 'حفظ';
+
+  @override
+  String get settingTranIncome => 'دخل';
+
+  @override
+  String get settingTranExpenses => 'مصروف';
+
+  @override
+  String get settingTranDescription => 'الوصف';
+
+  @override
+  String get totalSum => 'الرصيد';
+
+  @override
+  String get incomesSum => 'الدخل';
+
+  @override
+  String get expensesSum => 'المصاريف';
+
+  @override
+  String get backupTitle => 'النسخ الاحتياطي والاستعادة';
+
+  @override
+  String get backupButton => 'النسخ الاحتياطي والاستعادة';
+
+  @override
+  String get backupFilename => 'اسم الملف';
+
+  @override
+  String get backupSize => 'الحجم';
+
+  @override
+  String get backupArchiving => 'إنشاء نسخة احتياطية';
+
+  @override
+  String get backupRecovery => 'استعادة من نسخة احتياطية';
+
+  @override
+  String get walletsTitle => 'محافظي';
+
+  @override
+  String get walletsButton => 'محافظي';
+
+  @override
+  String get transactionsTitle => 'المعاملات';
+
+  @override
+  String get error => 'خطأ';
+
+  @override
+  String get success => 'تم بنجاح';
+
+  @override
+  String get backupSavedSuccess => 'تم حفظ النسخة الاحتياطية بنجاح';
+
+  @override
+  String get backupRestoredSuccess => 'تمت استعادة البيانات بنجاح';
+
+  @override
+  String get backupCancelled => 'تم إلغاء حفظ النسخة الاحتياطية';
+
+  @override
+  String get backupErrorMsg =>
+      'الملف المحدد ليس نسخة احتياطية صالحة لـ Pecunia';
+
+  @override
+  String get backupRestoreConfirmTitle => 'استعادة البيانات؟';
+
+  @override
+  String get backupRestoreConfirmContent =>
+      'سيتم استبدال البيانات الحالية بالكامل بملف النسخة الاحتياطية المحدد. لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get appLockTitle => 'التطبيق مقفل';
+
+  @override
+  String get appLockSubtitle => 'افتح القفل للوصول إلى أموالك';
+
+  @override
+  String get appLockPinLabel => 'رمز PIN';
+
+  @override
+  String get appLockPinError => 'رمز PIN غير صحيح';
+
+  @override
+  String get appLockUnlock => 'فتح القفل';
+
+  @override
+  String get appLockUseBiometric => 'استخدام القياسات الحيوية';
+
+  @override
+  String get appLockBiometricReason => 'فتح قفل Pecunia';
+
+  @override
+  String get appLockEnable => 'قفل التطبيق';
+
+  @override
+  String get appLockSetPinTitle => 'تعيين رمز PIN للتطبيق';
+
+  @override
+  String get appLockSetPinContent => 'اختر رمز PIN مكوّن من 4 أرقام على الأقل';
+
+  @override
+  String get appLockSavePin => 'حفظ رمز PIN';
+
+  @override
+  String get appLockBiometricEnable => 'الفتح بالقياسات الحيوية';
+
+  @override
+  String get appLockChangePin => 'تغيير رمز PIN';
+
+  @override
+  String get appLockChangePinTitle => 'تغيير رمز PIN للتطبيق';
+
+  @override
+  String get appLockBiometricError => 'فشل التحقق البيومتري';
+
+  @override
+  String get labelSubcategory => 'فئة فرعية';
+
+  @override
+  String get startupErrorTitle => 'فشل تشغيل التطبيق';
+
+  @override
+  String get startupErrorRetry => 'إعادة المحاولة';
+
+  @override
+  String get dataLoadError => 'فشل تحميل البيانات';
+
+  @override
+  String get routeErrorTitle => 'الصفحة غير موجودة';
+
+  @override
+  String get routeErrorHome => 'العودة إلى الرئيسية';
+
+  @override
+  String get walletDeleteLastError => 'لا يمكن حذف المحفظة الأخيرة';
+
+  @override
+  String get monthlySummary => 'الملخص الشهري';
+
+  @override
+  String get searchPlaceholder => 'ابحث حسب الوصف أو الفئة أو المبلغ...';
+
+  @override
+  String get emptySearchTitle => 'لا توجد نتائج';
+
+  @override
+  String get emptySearchDesc => 'جرّب تغيير عبارة البحث أو مسح الفلتر.';
+
+  @override
+  String get emptyTransactionsTitle => 'لا توجد معاملات';
+
+  @override
+  String get emptyTransactionsDesc =>
+      'لم يتم العثور على عمليات في هذه الفئة للفترة المحددة.';
+
+  @override
+  String get totalForPeriod => 'إجمالي الفترة';
+
+  @override
+  String get dateToday => 'اليوم';
+
+  @override
+  String get dateYesterday => 'أمس';
+
+  @override
+  String get emptyHistoryTitle => 'السجل فارغ';
+
+  @override
+  String get emptyHistoryDesc => 'ستظهر معاملاتك الأخيرة لهذه المحفظة هنا.';
+
+  @override
+  String get profileDonate => 'دعم المشروع';
+
+  @override
+  String get donateTitle => 'دعم المشروع';
+
+  @override
+  String get donateThanks => 'شكراً لاستخدامك Pecunia!';
+
+  @override
+  String get donateDescription =>
+      'إذا أعجبك التطبيق، يمكنك دعم المطور بتبرع أو إرسال ملاحظاتك واقتراحاتك عبر البريد الإلكتروني.';
+
+  @override
+  String get donateContactAuthor => 'تواصل مع المطور';
+
+  @override
+  String get donateCrypto => 'التبرع بالعملات الرقمية';
+
+  @override
+  String get donateCopied => 'تم نسخ العنوان إلى الحافظة';
+
+  @override
+  String get categoriesTitle => 'الفئات';
+
+  @override
+  String get categoriesButton => 'الفئات';
+
+  @override
+  String get categoriesCustomSection => 'فئات مخصصة';
+
+  @override
+  String get categoriesBuiltInSection => 'فئات مدمجة';
+
+  @override
+  String get categoriesAdd => 'فئة جديدة';
+
+  @override
+  String get categoriesAddSubcategory => 'فئة فرعية جديدة';
+
+  @override
+  String get categoriesEdit => 'تعديل الفئة';
+
+  @override
+  String get categoriesEditSubcategory => 'تعديل الفئة الفرعية';
+
+  @override
+  String get categoriesNameHint => 'اسم الفئة';
+
+  @override
+  String get categoriesNameEmptyError => 'أدخل اسم الفئة';
+
+  @override
+  String get categoriesIconLabel => 'الأيقونة';
+
+  @override
+  String get categoriesArchive => 'أرشفة';
+
+  @override
+  String get categoriesRestore => 'استعادة';
+
+  @override
+  String get categoriesArchivedBadge => 'مؤرشفة';
+
+  @override
+  String get categoriesShowArchived => 'إظهار المؤرشفة';
+
+  @override
+  String get categoriesEmptyCustom => 'لا توجد فئات مخصصة بعد';
+
+  @override
+  String get homeButtonTransfer => 'تحويل';
+
+  @override
+  String get profileLanguage => 'اللغة';
+
+  @override
+  String get profileAppearance => 'المظهر';
+
+  @override
+  String get profileManagement => 'الإدارة';
+
+  @override
+  String get profileAbout => 'حول التطبيق';
+
+  @override
+  String get themeSystem => 'النظام';
+
+  @override
+  String get analyticsPeriodYear => 'سنة';
+
+  @override
+  String get analyticsPeriodMonth => 'شهر';
+
+  @override
+  String get analyticsPeriodDay => 'يوم';
+
+  @override
+  String get analyticsPrevPeriod => 'الفترة السابقة';
+
+  @override
+  String get analyticsNextPeriod => 'الفترة التالية';
+
+  @override
+  String transactionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count معاملة',
+      many: '$count معاملة',
+      few: '$count معاملات',
+      two: 'معاملتان',
+      one: 'معاملة واحدة',
+      zero: '0 معاملة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferNeedTwoWallets => 'يلزم وجود محفظتين على الأقل للتحويل';
+
+  @override
+  String get swapWallets => 'تبديل المحافظ';
+
+  @override
+  String get transferRateDirection => 'عكس اتجاه سعر الصرف';
+
+  @override
+  String get backupDescription =>
+      'احفظ نسخة من قاعدة البيانات على جهازك أو استعد البيانات من ملف .db.';
+
+  @override
+  String get backupRestoreConfirmAction => 'استعادة';
+
+  @override
+  String get balanceHidden => 'مخفي';
+
+  @override
+  String get categoryHide => 'إخفاء الفئة';
+
+  @override
+  String get categoryShow => 'إظهار الفئة';
+
+  @override
+  String get walletEdit => 'تعديل المحفظة';
+
+  @override
+  String get searchClear => 'مسح البحث';
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get periodThisMonth => 'هذا الشهر';
+
+  @override
+  String get periodLastMonth => 'الشهر الماضي';
+
+  @override
+  String get periodCustom => 'مخصص';
+
+  @override
+  String get categoryAddShort => 'إضافة';
+
+  @override
+  String get transactionDeleted => 'تم حذف المعاملة';
+
+  @override
+  String get undoAction => 'تراجع';
+
+  @override
+  String analyticsVsPrevious(String delta) {
+    return '$delta عن السابق';
+  }
+
+  @override
+  String get analyticsAllWallets => 'جميع المحافظ';
+
+  @override
+  String budgetDialogTitle(String category) {
+    return 'الحد الشهري: $category';
+  }
+
+  @override
+  String get budgetMonthlyLimit => 'الحد الشهري';
+
+  @override
+  String get budgetClear => 'إزالة';
+
+  @override
+  String get backupWrongPassword => 'كلمة مرور النسخة الاحتياطية غير صحيحة';
+
+  @override
+  String get backupPasswordCreateTitle => 'حماية النسخة الاحتياطية';
+
+  @override
+  String get backupPasswordCreateHint =>
+      'أدخل كلمة مرور. ستحتاج إليها لاستعادة هذه النسخة الاحتياطية على جهاز آخر أو بعد إعادة التثبيت.';
+
+  @override
+  String get backupPasswordRestoreTitle => 'أدخل كلمة مرور النسخة الاحتياطية';
+
+  @override
+  String get backupPasswordRestoreHint =>
+      'أدخل كلمة المرور التي استخدمتها عند إنشاء هذه النسخة الاحتياطية.';
+
+  @override
+  String get backupPasswordLabel => 'كلمة المرور';
+
+  @override
+  String get backupPasswordConfirmLabel => 'تأكيد كلمة المرور';
+
+  @override
+  String get backupPasswordEmptyError => 'أدخل كلمة مرور';
+
+  @override
+  String get backupPasswordMismatchError => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get backupPasswordSubmit => 'متابعة';
+}
