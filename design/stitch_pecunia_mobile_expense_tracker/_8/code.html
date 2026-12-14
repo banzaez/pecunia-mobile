@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pecunia — Поддержка проекта</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'income': '#006A63',
+        'on-income': '#FFFFFF',
+        'income-container': '#D8F5F1',
+        'on-income-container': '#003733',
+        'expense': '#C2410C',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FFEDE8',
+        'on-expense-container': '#5D1800',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#9B2F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C2410C',
+        'light-on-primary-container': '#FFECE7',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#004F49',
+        'light-tertiary': '#0051AF',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0069DE',
+        'light-on-tertiary-container': '#ECF0FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F6',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FCF9F6',
+        'light-surface-dim': '#DCDAD7',
+        'light-surface-bright': '#FCF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F0',
+        'light-surface-container': '#F0EDEA',
+        'light-surface-container-high': '#EAE8E5',
+        'light-surface-container-highest': '#E5E2DF',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#FFDBD0',
+        'light-on-surface-variant': '#59413A',
+        'light-outline': '#8D7168',
+        'light-outline-variant': '#E6DDD8',
+        'light-inverse-surface': '#31302F',
+        'light-inverse-on-surface': '#F3F0ED',
+        'light-inverse-primary': '#FFB59D',
+        'dark-primary': '#FFB59D',
+        'dark-on-primary': '#5D1800',
+        'dark-primary-container': '#C2410C',
+        'dark-on-primary-container': '#FFECE7',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E69',
+        'dark-tertiary-container': '#0069DE',
+        'dark-on-tertiary-container': '#ECF0FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131312',
+        'dark-on-background': '#E5E2DF',
+        'dark-surface': '#131312',
+        'dark-surface-dim': '#131312',
+        'dark-surface-bright': '#393937',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#20201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-surface-container-highest': '#353533',
+        'dark-on-surface': '#E5E2DF',
+        'dark-surface-variant': '#59413A',
+        'dark-on-surface-variant': '#E1BFB5',
+        'dark-outline': '#A88A81',
+        'dark-outline-variant': '#412B24',
+        'dark-inverse-surface': '#E5E2DF',
+        'dark-inverse-on-surface': '#31302F',
+        'dark-inverse-primary': '#AC3400',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- AppBar -->
+    <header class="sticky top-0 z-20 bg-light-surface/95 backdrop-blur-md px-page-margin pt-gutter-lg pb-gutter-md">
+      <div class="grid grid-cols-[40px_1fr_40px] items-center gap-gutter-sm">
+        <a href="../profile/Profile.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Назад в профиль" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-title-lg text-light-on-surface text-center truncate" data-design-text-token="title-lg">Поддержать проект</h1>
+        <div aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pb-20 flex flex-col gap-gutter-lg">
+
+      <!-- Thank You Hero Card -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl shadow-sm flex flex-col items-center text-center gap-gutter-md">
+        <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-expense-container text-expense" aria-hidden="true">
+          <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+        </span>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md text-light-on-surface text-balance" data-design-text-token="headline-md">Спасибо, что пользуетесь Pecunia</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Приложение развивается независимо, без рекламы и подписок. Любая поддержка помогает выпускать обновления быстрее.
+          </p>
+        </div>
+
+        <a href="mailto:support@pecunia.app" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">mail</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Написать автору</span>
+        </a>
+      </article>
+
+      <!-- Crypto Wallets -->
+      <section aria-label="Крипто-реквизиты" class="flex flex-col gap-gutter-sm">
+        <h2 class="font-label text-label-md text-light-on-surface-variant px-gutter-xs" data-design-text-token="label-md">Крипто-реквизиты</h2>
+
+        <div class="flex flex-col gap-gutter-md">
+          <!-- BTC -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Bitcoin (BTC)</span>
+              <button type="button" data-address="bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" class="copy-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-primary hover:bg-light-surface-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+                <span class="copy-label" data-design-text-token="label-sm">Копировать</span>
+              </button>
+            </div>
+            <p class="font-mono text-body-sm text-light-on-surface-variant break-all" data-design-text-token="body-sm">bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh</p>
+          </article>
+
+          <!-- ETH (ERC-20) -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Ethereum (ETH · ERC-20)</span>
+              <button type="button" data-address="0x71C7656EC7ab88b098defB751B7401B5f6d8976F" class="copy-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-primary hover:bg-light-surface-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+                <span class="copy-label" data-design-text-token="label-sm">Копировать</span>
+              </button>
+            </div>
+            <p class="font-mono text-body-sm text-light-on-surface-variant break-all" data-design-text-token="body-sm">0x71C7656EC7ab88b098defB751B7401B5f6d8976F</p>
+          </article>
+
+          <!-- USDT (TRC-20) -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">USDT (TRC-20)</span>
+              <button type="button" data-address="TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL" class="copy-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-primary hover:bg-light-surface-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+                <span class="copy-label" data-design-text-token="label-sm">Копировать</span>
+              </button>
+            </div>
+            <p class="font-mono text-body-sm text-light-on-surface-variant break-all" data-design-text-token="body-sm">TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL</p>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const addr = btn.dataset.address || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(addr).catch(() => {});
+          }
+          const label = btn.querySelector('.copy-label');
+          if (label) {
+            label.textContent = 'Скопировано';
+            setTimeout(() => { label.textContent = 'Копировать'; }, 1600);
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

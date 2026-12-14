@@ -31,7 +31,7 @@ void main() {
     expect(prefs.getString('themeMode'), ThemeMode.light.name);
   });
 
-  test('reads string themeMode and defaults to dark on unknown value', () async {
+  test('reads string themeMode and defaults to light on unknown value', () async {
     final container = await createContainer({'themeMode': 'system'});
     addTearDown(container.dispose);
 
@@ -47,7 +47,7 @@ void main() {
 
     expect(
       fallbackContainer.read(settingsNotifierProvider).themeMode,
-      ThemeMode.dark,
+      ThemeMode.light,
     );
   });
 

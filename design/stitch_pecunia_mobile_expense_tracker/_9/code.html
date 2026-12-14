@@ -1,0 +1,269 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pecunia — Экран блокировки</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'income': '#006A63',
+        'on-income': '#FFFFFF',
+        'income-container': '#D8F5F1',
+        'on-income-container': '#003733',
+        'expense': '#C2410C',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FFEDE8',
+        'on-expense-container': '#5D1800',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#9B2F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C2410C',
+        'light-on-primary-container': '#FFECE7',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#004F49',
+        'light-tertiary': '#0051AF',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0069DE',
+        'light-on-tertiary-container': '#ECF0FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F6',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FCF9F6',
+        'light-surface-dim': '#DCDAD7',
+        'light-surface-bright': '#FCF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F0',
+        'light-surface-container': '#F0EDEA',
+        'light-surface-container-high': '#EAE8E5',
+        'light-surface-container-highest': '#E5E2DF',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#FFDBD0',
+        'light-on-surface-variant': '#59413A',
+        'light-outline': '#8D7168',
+        'light-outline-variant': '#E6DDD8',
+        'light-inverse-surface': '#31302F',
+        'light-inverse-on-surface': '#F3F0ED',
+        'light-inverse-primary': '#FFB59D',
+        'dark-primary': '#FFB59D',
+        'dark-on-primary': '#5D1800',
+        'dark-primary-container': '#C2410C',
+        'dark-on-primary-container': '#FFECE7',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E69',
+        'dark-tertiary-container': '#0069DE',
+        'dark-on-tertiary-container': '#ECF0FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131312',
+        'dark-on-background': '#E5E2DF',
+        'dark-surface': '#131312',
+        'dark-surface-dim': '#131312',
+        'dark-surface-bright': '#393937',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#20201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-surface-container-highest': '#353533',
+        'dark-on-surface': '#E5E2DF',
+        'dark-surface-variant': '#59413A',
+        'dark-on-surface-variant': '#E1BFB5',
+        'dark-outline': '#A88A81',
+        'dark-outline-variant': '#412B24',
+        'dark-inverse-surface': '#E5E2DF',
+        'dark-inverse-on-surface': '#31302F',
+        'dark-inverse-primary': '#AC3400',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface px-page-margin py-gutter-xl flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Lock Header -->
+    <header class="pt-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+      <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-expense-container text-light-primary" aria-hidden="true">
+        <span class="material-symbols-outlined text-headline-lg">lock</span>
+      </span>
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Введите PIN-код</h1>
+        <p id="lock-hint" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Разблокируйте доступ к Pecunia</p>
+      </div>
+
+      <!-- 4 PIN Dots -->
+      <div id="pin-dots" class="flex items-center justify-center gap-gutter-lg pt-gutter-md" aria-label="Индикатор PIN-кода">
+        <span class="pin-dot w-4 h-4 rounded-full bg-light-primary transition-colors duration-state-change ease-state-change"></span>
+        <span class="pin-dot w-4 h-4 rounded-full bg-light-primary transition-colors duration-state-change ease-state-change"></span>
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-light-outline-variant bg-transparent transition-colors duration-state-change ease-state-change"></span>
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-light-outline-variant bg-transparent transition-colors duration-state-change ease-state-change"></span>
+      </div>
+    </header>
+
+    <!-- Numeric Keypad -->
+    <main class="pb-gutter-lg flex flex-col items-center gap-gutter-xl">
+      <div class="grid grid-cols-3 gap-gutter-lg w-72">
+        <button type="button" data-digit="1" class="num-btn h-16 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-headline text-headline-md text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change"><span data-design-text-token="headline-md">1</span></button>
+        <button type="button" data-digit="2" class="num-btn h-16 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-headline text-headline-md text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change"><span data-design-text-token="headline-md">2</span></button>
+        <button type="button" data-digit="3" class="num-btn h-16 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-headline text-headline-md text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change"><span data-design-text-token="headline-md">3</span></button>
+
+        <button type="button" data-digit="4" class="num-btn h-16 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-headline text-headline-md text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change"><span data-design-text-token="headline-md">4</span></button>
+        <button type="button" data-digit="5" class="num-btn h-16 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-headline text-headline-md text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change"><span data-design-text-token="headline-md">5</span></button>
+        <button type="button" data-digit="6" class="num-btn h-16 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-headline text-headline-md text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change"><span data-design-text-token="headline-md">6</span></button>
+
+        <button type="button" data-digit="7" class="num-btn h-16 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-headline text-headline-md text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change"><span data-design-text-token="headline-md">7</span></button>
+        <button type="button" data-digit="8" class="num-btn h-16 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-headline text-headline-md text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change"><span data-design-text-token="headline-md">8</span></button>
+        <button type="button" data-digit="9" class="num-btn h-16 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-headline text-headline-md text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change"><span data-design-text-token="headline-md">9</span></button>
+
+        <!-- Biometrics Button -->
+        <button id="bio-unlock-btn" type="button" aria-label="Разблокировать по биометрии" class="h-16 rounded-full bg-income-container text-on-income-container hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">fingerprint</span>
+        </button>
+
+        <button type="button" data-digit="0" class="num-btn h-16 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-headline text-headline-md text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change"><span data-design-text-token="headline-md">0</span></button>
+
+        <!-- Backspace -->
+        <button id="backspace-btn" type="button" aria-label="Удалить цифру" class="h-16 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">backspace</span>
+        </button>
+      </div>
+
+      <button id="bio-text-btn" type="button" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-secondary hover:underline">
+        <span class="material-symbols-outlined text-body-lg" aria-hidden="true">face</span>
+        <span data-design-text-token="label-md">Войти по биометрии</span>
+      </button>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      let pin = '12';
+      const dots = document.querySelectorAll('.pin-dot');
+      const hint = document.getElementById('lock-hint');
+
+      function renderDots() {
+        dots.forEach((dot, idx) => {
+          const filled = idx < pin.length;
+          dot.classList.toggle('bg-light-primary', filled);
+          dot.classList.toggle('border-2', !filled);
+          dot.classList.toggle('border-light-outline-variant', !filled);
+          dot.classList.toggle('bg-transparent', !filled);
+        });
+      }
+
+      document.querySelectorAll('.num-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (pin.length < 4) {
+            pin += btn.dataset.digit;
+            renderDots();
+            if (pin.length === 4 && hint) {
+              hint.textContent = 'Проверка PIN-кода...';
+            }
+          }
+        });
+      });
+
+      const backBtn = document.getElementById('backspace-btn');
+      if (backBtn) {
+        backBtn.addEventListener('click', () => {
+          if (pin.length > 0) {
+            pin = pin.slice(0, -1);
+            renderDots();
+            if (hint) hint.textContent = 'Разблокируйте доступ к Pecunia';
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

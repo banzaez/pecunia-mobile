@@ -17,19 +17,16 @@ import 'package:pecunia/widgets/skeleton_loader.dart';
 import 'package:pecunia/widgets/staggered_fade_in.dart';
 import 'package:pecunia/widgets/transaction_item.dart';
 
-sealed class HomeListItem {}
+class DayGroup {
+  DayGroup({
+    required this.date,
+    required this.dayTotal,
+    required this.transactions,
+  });
 
-class DateHeaderItem extends HomeListItem {
   final DateTime date;
   final double dayTotal;
-
-  DateHeaderItem(this.date, this.dayTotal);
-}
-
-class TransactionItemWrapper extends HomeListItem {
-  final Transaction transaction;
-
-  TransactionItemWrapper(this.transaction);
+  final List<Transaction> transactions;
 }
 
 class HomeTransactionList extends ConsumerStatefulWidget {
@@ -38,11 +35,13 @@ class HomeTransactionList extends ConsumerStatefulWidget {
     required this.isRoundUp,
     required this.topPadding,
     required this.bottomPadding,
+    this.topHeader,
   });
 
   final bool isRoundUp;
   final double topPadding;
   final double bottomPadding;
+  final Widget? topHeader;
 
   @override
   ConsumerState<HomeTransactionList> createState() =>
@@ -52,15 +51,15 @@ class HomeTransactionList extends ConsumerStatefulWidget {
 class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
   final _scrollController = ScrollController();
   List<Transaction>? _cachedTransactions;
-  List<HomeListItem> _cachedListItems = const [];
+  List<DayGroup> _cachedGroups = const [];
 
-  List<HomeListItem> _getListItems(List<Transaction> transactions) {
+  List<DayGroup> _getGroups(List<Transaction> transactions) {
     if (identical(_cachedTransactions, transactions)) {
-      return _cachedListItems;
+      return _cachedGroups;
     }
     _cachedTransactions = transactions;
-    _cachedListItems = _buildHomeList(transactions);
-    return _cachedListItems;
+    _cachedGroups = _buildDayGroups(transactions);
+    return _cachedGroups;
   }
 
   @override
@@ -127,9 +126,9 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     }).toList();
   }
 
-  List<HomeListItem> _buildHomeList(List<Transaction> transactions) {
-    final list = <HomeListItem>[];
-    if (transactions.isEmpty) return list;
+  List<DayGroup> _buildDayGroups(List<Transaction> transactions) {
+    final groups = <DayGroup>[];
+    if (transactions.isEmpty) return groups;
 
     DateTime? currentDay;
     final dayTransactions = <Transaction>[];
@@ -140,10 +139,13 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
         0,
         (sum, t) => sum + t.amount,
       );
-      list.add(DateHeaderItem(currentDay, dayTotal));
-      for (final t in dayTransactions) {
-        list.add(TransactionItemWrapper(t));
-      }
+      groups.add(
+        DayGroup(
+          date: currentDay,
+          dayTotal: dayTotal,
+          transactions: List<Transaction>.unmodifiable(dayTransactions),
+        ),
+      );
       dayTransactions.clear();
     }
 
@@ -166,7 +168,7 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     }
     addCurrentGroup();
 
-    return list;
+    return groups;
   }
 
   String _formatHeaderDate(
@@ -175,26 +177,13 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     String locale,
   ) {
     if (date.isToday) {
-      return l10n.dateToday;
+      return '${l10n.dateToday}, ${date.formatDDMMM}';
     }
     if (date.isYesterday) {
-      return l10n.dateYesterday;
+      return '${l10n.dateYesterday}, ${date.formatDDMMM}';
     }
-
-    final pattern = switch (locale) {
-      'ru' => 'd MMMM, EEEE',
-      'uk' => 'd MMMM, EEEE',
-      'pl' => 'd MMMM, EEEE',
-      'es' => 'd MMMM, EEEE',
-      'fr' => 'd MMMM, EEEE',
-      _ => 'EEEE, MMMM d',
-    };
     try {
-      final formatted = date.toFormat(pattern, locale: locale);
-      if (formatted.isNotEmpty) {
-        return formatted[0].toUpperCase() + formatted.substring(1);
-      }
-      return formatted;
+      return date.formatDDMMM;
     } catch (_) {
       return date.formatDDMMSYYYY;
     }
@@ -204,59 +193,13 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     final absFormatted = dayTotal.abs().formatSumCustom(
       roundUp: widget.isRoundUp,
     );
-    final sign = dayTotal > 0 ? '+ ' : '- ';
+    final sign = dayTotal > 0 ? '+' : '−';
     final sym = currencySymbol;
     if (sym == null || sym.isEmpty) return '$sign$absFormatted';
     if (sym == '\$' || sym == '€' || sym == '£') {
       return '$sign$sym$absFormatted';
     }
     return '$sign$absFormatted $sym';
-  }
-
-  Widget _dateHeaderWidget(
-    BuildContext context,
-    DateTime date,
-    double dayTotal,
-    AppLocalizations l10n,
-    String locale,
-    bool isDark,
-    String? currencySymbol,
-  ) {
-    final formattedDate = _formatHeaderDate(date, l10n, locale);
-    final totalText = _formatDayTotal(dayTotal, currencySymbol);
-    final accentColor = dayTotal > 0
-        ? AppColors.incomeOnSurface(context)
-        : dayTotal < 0
-        ? AppColors.expenseAccent(context)
-        : AppColors.neutralMuted(context);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
-
-    return Semantics(
-      header: true,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 6),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                formattedDate,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.text15w600(color: titleColor),
-              ),
-            ),
-            if (dayTotal != 0) ...[
-              const SizedBox(width: 8),
-              Text(
-                totalText,
-                style: AppTextStyle.text14w600(color: accentColor),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
   }
 
   Widget _emptyState(
@@ -267,7 +210,7 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     icon: isFiltered ? Icons.search_off_rounded : Icons.receipt_long_rounded,
     title: isFiltered ? l10n.emptySearchTitle : l10n.emptyHistoryTitle,
     subtitle: isFiltered ? l10n.emptySearchDesc : l10n.emptyHistoryDesc,
-    accentColor: AppColors.brandAccent(context),
+    accentColor: AppColors.primary(context),
     actionLabel: isFiltered ? null : l10n.settingTranTitleNew,
     actionIcon: isFiltered ? null : Icons.add_rounded,
     onAction: isFiltered
@@ -321,12 +264,26 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
 
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+
+    final hasTopHeader = widget.topHeader != null;
 
     if ((isLoading || isPeriodLoading || (isSearchingActive && isSearchLoading)) &&
         rawTransactions.isEmpty) {
-      return TransactionsSkeletonList(topPadding: widget.topPadding);
+      if (!hasTopHeader) {
+        return TransactionsSkeletonList(topPadding: widget.topPadding);
+      }
+      return ListView(
+        controller: _scrollController,
+        padding: EdgeInsets.only(
+          top: widget.topPadding,
+          bottom: widget.bottomPadding,
+        ),
+        children: [
+          widget.topHeader!,
+          const SizedBox(height: 12),
+          const TransactionsSkeletonList(topPadding: 0, shrinkWrap: true),
+        ],
+      );
     }
 
     final transactions = _applyFilters(
@@ -338,19 +295,23 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     final isFiltered = searchQuery.trim().isNotEmpty || typeFilter != null;
 
     if (transactions.isEmpty) {
-      return Padding(
+      return ListView(
+        controller: _scrollController,
         padding: EdgeInsets.only(
           top: widget.topPadding,
           bottom: widget.bottomPadding,
         ),
-        child: _emptyState(context, l10n, isFiltered: isFiltered),
+        children: [
+          if (hasTopHeader) widget.topHeader!,
+          const SizedBox(height: 24),
+          _emptyState(context, l10n, isFiltered: isFiltered),
+        ],
       );
     }
 
-    final listItems = _getListItems(transactions);
-
+    final groups = _getGroups(transactions);
     final showBanner = !isFiltered;
-    final bannerOffset = showBanner ? 1 : 0;
+    final headerOffset = (hasTopHeader ? 1 : 0) + (showBanner ? 1 : 0);
 
     return ListView.builder(
       controller: _scrollController,
@@ -359,38 +320,86 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
         bottom: widget.bottomPadding,
       ),
       clipBehavior: Clip.none,
-      itemCount: listItems.length + bannerOffset,
+      itemCount: groups.length + headerOffset,
       itemBuilder: (_, index) {
-        if (showBanner && index == 0) {
-          return const HomeTipBanner();
+        var cursor = index;
+        if (hasTopHeader) {
+          if (cursor == 0) return widget.topHeader!;
+          cursor -= 1;
         }
-        final item = listItems[index - bannerOffset];
+        if (showBanner) {
+          if (cursor == 0) return const HomeTipBanner();
+          cursor -= 1;
+        }
 
-        if (item is DateHeaderItem) {
-          return _dateHeaderWidget(
-            context,
-            item.date,
-            item.dayTotal,
-            l10n,
-            locale,
-            isDark,
-            currencySymbol,
-          );
-        } else if (item is TransactionItemWrapper) {
-          final transaction = item.transaction;
-          return StaggeredFadeIn(
-            key: ValueKey(transaction.id),
-            index: index,
-            child: TransactionItem(
-              key: ValueKey(transaction.id),
-              transaction: transaction,
-              isRoundUp: widget.isRoundUp,
-              currencySymbol: currencySymbol,
-              onDelete: () => _deleteTransaction(transaction),
+        final group = groups[cursor];
+        final formattedDate = _formatHeaderDate(group.date, l10n, locale);
+        final totalText = _formatDayTotal(group.dayTotal, currencySymbol);
+        final dayTotalColor = group.dayTotal > 0
+            ? AppColors.incomeOnSurface(context)
+            : AppColors.onSurfaceVariant(context);
+
+        return StaggeredFadeIn(
+          key: ValueKey(group.date.millisecondsSinceEpoch),
+          index: cursor,
+          child: Container(
+            margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceContainerLowest(context),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.outlineVariant(context)),
             ),
-          );
-        }
-        return const SizedBox.shrink();
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          formattedDate,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyle.labelMd(
+                            color: AppColors.onSurfaceVariant(context),
+                          ),
+                        ),
+                      ),
+                      if (group.dayTotal != 0) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          totalText,
+                          style: AppTextStyle.monoMd(color: dayTotalColor),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (var i = 0; i < group.transactions.length; i++) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: AppColors.outlineVariant(context),
+                    ),
+                  TransactionItem(
+                    key: ValueKey(group.transactions[i].id),
+                    transaction: group.transactions[i],
+                    isRoundUp: widget.isRoundUp,
+                    currencySymbol: currencySymbol,
+                    groupedInCard: true,
+                    onDelete: () => _deleteTransaction(group.transactions[i]),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
       },
     );
   }

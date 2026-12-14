@@ -1,0 +1,596 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pecunia — Главный экран</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'income': '#006A63',
+        'on-income': '#FFFFFF',
+        'income-container': '#D8F5F1',
+        'on-income-container': '#003733',
+        'expense': '#C2410C',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FFEDE8',
+        'on-expense-container': '#5D1800',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#9B2F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C2410C',
+        'light-on-primary-container': '#FFECE7',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#004F49',
+        'light-tertiary': '#0051AF',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0069DE',
+        'light-on-tertiary-container': '#ECF0FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F6',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FCF9F6',
+        'light-surface-dim': '#DCDAD7',
+        'light-surface-bright': '#FCF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F0',
+        'light-surface-container': '#F0EDEA',
+        'light-surface-container-high': '#EAE8E5',
+        'light-surface-container-highest': '#E5E2DF',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#FFDBD0',
+        'light-on-surface-variant': '#59413A',
+        'light-outline': '#8D7168',
+        'light-outline-variant': '#E6DDD8',
+        'light-inverse-surface': '#31302F',
+        'light-inverse-on-surface': '#F3F0ED',
+        'light-inverse-primary': '#FFB59D',
+        'dark-primary': '#FFB59D',
+        'dark-on-primary': '#5D1800',
+        'dark-primary-container': '#C2410C',
+        'dark-on-primary-container': '#FFECE7',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E69',
+        'dark-tertiary-container': '#0069DE',
+        'dark-on-tertiary-container': '#ECF0FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131312',
+        'dark-on-background': '#E5E2DF',
+        'dark-surface': '#131312',
+        'dark-surface-dim': '#131312',
+        'dark-surface-bright': '#393937',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#20201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-surface-container-highest': '#353533',
+        'dark-on-surface': '#E5E2DF',
+        'dark-surface-variant': '#59413A',
+        'dark-on-surface-variant': '#E1BFB5',
+        'dark-outline': '#A88A81',
+        'dark-outline-variant': '#412B24',
+        'dark-inverse-surface': '#E5E2DF',
+        'dark-inverse-on-surface': '#31302F',
+        'dark-inverse-primary': '#AC3400',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- AppBar -->
+    <header class="sticky top-0 z-20 bg-light-surface/95 backdrop-blur-md px-page-margin pt-gutter-lg pb-gutter-md">
+      <div id="appbar-default" class="flex items-center justify-between gap-gutter-sm">
+        <!-- SettingWallet -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Настройки кошелька" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span>
+        </button>
+
+        <!-- CurrentWallet -->
+        <button type="button" aria-label="Выбрать кошелёк" class="flex flex-col items-center justify-center px-gutter-md py-gutter-xs rounded-lg hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change min-w-0">
+          <span class="flex items-center gap-gutter-xs">
+            <span class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">Семейный</span>
+            <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </span>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Декабрь 2026</span>
+        </button>
+
+        <!-- HomeHeaderButton (Поиск) -->
+        <button id="search-open-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Поиск транзакций" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+        </button>
+      </div>
+
+      <!-- Inline Search Bar (toggled by Search button) -->
+      <div id="appbar-search" hidden class="flex items-center gap-gutter-sm">
+        <div class="flex-1 flex items-center gap-gutter-sm bg-light-surface-container-lowest border border-light-outline-variant rounded-full px-gutter-md py-gutter-sm">
+          <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">search</span>
+          <input id="search-input" type="search" placeholder="Категория, описание или сумма..." class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+        </div>
+        <button id="search-close-btn" type="button" class="px-gutter-md py-gutter-sm rounded-full font-label text-label-md text-light-primary hover:bg-light-surface-container-low">
+          <span data-design-text-token="label-md">Отмена</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 px-page-margin pb-36 flex flex-col gap-gutter-lg">
+
+      <!-- HomeTopOverlay: TotalHeader + HomePeriodFilter -->
+      <section aria-label="Сводка баланса и фильтры" class="flex flex-col gap-gutter-md">
+
+        <!-- TotalHeader Card -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative overflow-hidden rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl shadow-sm">
+          <!-- Subtle Sparkline Background -->
+          <svg aria-hidden="true" viewBox="0 0 320 96" preserveAspectRatio="none" class="absolute inset-x-0 bottom-0 w-full h-24 opacity-15 pointer-events-none">
+            <defs>
+              <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#006A63" stop-opacity="0.45"></stop>
+                <stop offset="100%" stop-color="#006A63" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M0,74 C40,68 65,42 105,48 C145,54 175,26 215,30 C255,34 285,14 320,18 L320,96 L0,96 Z" fill="url(#sparkFill)"></path>
+            <path d="M0,74 C40,68 65,42 105,48 C145,54 175,26 215,30 C255,34 285,14 320,18" fill="none" stroke="#006A63" stroke-width="2.5" stroke-linecap="round"></path>
+          </svg>
+
+          <div class="relative z-10 flex flex-col gap-gutter-lg">
+            <!-- Top Row: Balance Label + Hide Toggle + Analytics Link -->
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Общий баланс</span>
+                <button id="toggle-balance-btn" type="button" aria-label="Скрыть или показать баланс" class="inline-flex items-center justify-center w-7 h-7 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+                  <span id="toggle-balance-icon" class="material-symbols-outlined text-body-lg" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <a href="#analytics" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary hover:underline">
+                <span data-design-text-token="label-md">Аналитика</span>
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+
+            <!-- Hero Balance -->
+            <div>
+              <p id="balance-amount" class="font-headline text-display-lg-mobile text-light-on-surface tabular-nums" data-design-text-token="display-lg-mobile">148 520 ₽</p>
+            </div>
+
+            <!-- Income & Expense Summary -->
+            <div class="grid grid-cols-2 gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-income-container text-on-income-container shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-body-lg">south_west</span>
+                </span>
+                <div class="min-w-0">
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Доходы</p>
+                  <p id="income-amount" class="font-mono text-mono-md text-income tabular-nums truncate" data-design-text-token="mono-md">+125 000 ₽</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-expense-container text-on-expense-container shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-body-lg">north_east</span>
+                </span>
+                <div class="min-w-0">
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Расходы</p>
+                  <p id="expense-amount" class="font-mono text-mono-md text-expense tabular-nums truncate" data-design-text-token="mono-md">−48 920 ₽</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- HomePeriodFilter -->
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar py-gutter-xs">
+            <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="true" class="period-chip shrink-0 inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-full bg-light-inverse-surface text-light-inverse-on-surface transition-colors duration-state-change ease-state-change">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Этот месяц</span>
+            </button>
+            <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" class="period-chip shrink-0 inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Прошлый месяц</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="period-chip shrink-0 inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Свой период</span>
+            </button>
+          </div>
+
+          <!-- Cyclic Type Filter Button -->
+          <button id="type-filter-btn" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" aria-label="Фильтр по типу транзакций" class="shrink-0 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">filter_list</span>
+            <span id="type-filter-label" class="font-label text-label-md" data-design-text-token="label-md">Все</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- HomeTipBanner -->
+      <aside id="tip-banner" data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="rounded-lg bg-light-surface-container-low p-gutter-lg flex items-start justify-between gap-gutter-md">
+        <div class="flex items-start gap-gutter-md min-w-0">
+          <span class="material-symbols-outlined text-title-lg text-light-primary shrink-0" aria-hidden="true">tips_and_updates</span>
+          <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            Зажмите кнопку +, чтобы быстро добавить доход или перевод между кошельками.
+          </p>
+        </div>
+        <button id="dismiss-tip-btn" type="button" aria-label="Скрыть подсказку" class="inline-flex items-center justify-center w-6 h-6 rounded-full text-light-on-surface-variant hover:bg-light-surface-container shrink-0">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">close</span>
+        </button>
+      </aside>
+
+      <!-- HomeTransactionList (grouped by day) -->
+      <section aria-label="Список транзакций" class="flex flex-col gap-gutter-lg">
+
+        <!-- Day Group 1: Сегодня, 14 дек -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="day-group rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-baseline justify-between gap-gutter-sm">
+            <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Сегодня, 14 дек</h2>
+            <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">−3 280 ₽</span>
+          </header>
+
+          <ul data-component-id="list-transaction" data-component-type="list" data-component-variant="two-line" class="divide-y divide-light-outline-variant">
+            <li class="tx-row py-gutter-md first:pt-0 last:pb-0" data-tx-type="expense" data-tx-search="продукты перекрёсток супермаркет 2450">
+              <button type="button" class="w-full flex items-center justify-between gap-gutter-md text-left hover:bg-light-surface-container-low rounded-md p-gutter-xs -m-gutter-xs transition-colors duration-state-change ease-state-change">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-expense-container text-on-expense-container shrink-0" aria-hidden="true">
+                    <span class="material-symbols-outlined text-title-lg">shopping_basket</span>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Продукты</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Перекрёсток · Супермаркет</p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="font-mono text-mono-md text-expense tabular-nums" data-design-text-token="mono-md">−2 450 ₽</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">18:40</p>
+                </div>
+              </button>
+            </li>
+
+            <li class="tx-row py-gutter-md first:pt-0 last:pb-0" data-tx-type="expense" data-tx-search="здоровье аптека 36.6 витамины 830">
+              <button type="button" class="w-full flex items-center justify-between gap-gutter-md text-left hover:bg-light-surface-container-low rounded-md p-gutter-xs -m-gutter-xs transition-colors duration-state-change ease-state-change">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-expense-container text-on-expense-container shrink-0" aria-hidden="true">
+                    <span class="material-symbols-outlined text-title-lg">medication</span>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Здоровье</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Аптека 36.6 · Витамины</p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="font-mono text-mono-md text-expense tabular-nums" data-design-text-token="mono-md">−830 ₽</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">14:15</p>
+                </div>
+              </button>
+            </li>
+          </ul>
+        </article>
+
+        <!-- Day Group 2: Вчера, 13 дек -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="day-group rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-baseline justify-between gap-gutter-sm">
+            <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Вчера, 13 дек</h2>
+            <span class="font-mono text-mono-md text-income tabular-nums" data-design-text-token="mono-md">+41 200 ₽</span>
+          </header>
+
+          <ul data-component-id="list-transaction" data-component-type="list" data-component-variant="two-line" class="divide-y divide-light-outline-variant">
+            <li class="tx-row py-gutter-md first:pt-0 last:pb-0" data-tx-type="income" data-tx-search="премия квартальная 45000">
+              <button type="button" class="w-full flex items-center justify-between gap-gutter-md text-left hover:bg-light-surface-container-low rounded-md p-gutter-xs -m-gutter-xs transition-colors duration-state-change ease-state-change">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-income-container text-on-income-container shrink-0" aria-hidden="true">
+                    <span class="material-symbols-outlined text-title-lg">payments</span>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Премия</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Квартальная премия</p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="font-mono text-mono-md text-income tabular-nums" data-design-text-token="mono-md">+45 000 ₽</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">17:00</p>
+                </div>
+              </button>
+            </li>
+
+            <li class="tx-row py-gutter-md first:pt-0 last:pb-0" data-tx-type="expense" data-tx-search="дети детский сад питание 3800">
+              <button type="button" class="w-full flex items-center justify-between gap-gutter-md text-left hover:bg-light-surface-container-low rounded-md p-gutter-xs -m-gutter-xs transition-colors duration-state-change ease-state-change">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-expense-container text-on-expense-container shrink-0" aria-hidden="true">
+                    <span class="material-symbols-outlined text-title-lg">child_care</span>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Дети</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Детский сад · Питание</p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="font-mono text-mono-md text-expense tabular-nums" data-design-text-token="mono-md">−3 800 ₽</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">10:20</p>
+                </div>
+              </button>
+            </li>
+          </ul>
+        </article>
+
+        <!-- Day Group 3: 12 дек -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="day-group rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-baseline justify-between gap-gutter-sm">
+            <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">12 дек</h2>
+            <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">−1 490 ₽</span>
+          </header>
+
+          <ul data-component-id="list-transaction" data-component-type="list" data-component-variant="two-line" class="divide-y divide-light-outline-variant">
+            <li class="tx-row py-gutter-md first:pt-0 last:pb-0" data-tx-type="expense" data-tx-search="кафе рестораны кофейня завтрак 1490">
+              <button type="button" class="w-full flex items-center justify-between gap-gutter-md text-left hover:bg-light-surface-container-low rounded-md p-gutter-xs -m-gutter-xs transition-colors duration-state-change ease-state-change">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-expense-container text-on-expense-container shrink-0" aria-hidden="true">
+                    <span class="material-symbols-outlined text-title-lg">local_cafe</span>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Кафе</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Кофейня · Семейный завтрак</p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="font-mono text-mono-md text-expense tabular-nums" data-design-text-token="mono-md">−1 490 ₽</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">09:35</p>
+                </div>
+              </button>
+            </li>
+          </ul>
+        </article>
+
+      </section>
+    </main>
+
+    <!-- HomeBottomOverlay -->
+    <div class="fixed inset-x-0 bottom-0 z-30 pointer-events-none pb-gutter-lg px-page-margin">
+      <div class="max-w-md mx-auto flex flex-col items-center gap-gutter-sm">
+
+        <!-- WalletDots -->
+        <div class="pointer-events-auto inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest/90 backdrop-blur-md border border-light-outline-variant shadow-sm" aria-label="Переключение кошельков">
+          <button type="button" aria-label="Предыдущий кошелёк" class="inline-flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_left</span>
+          </button>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-4 h-1.5 rounded-full bg-light-primary"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-outline-variant"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-outline-variant"></span>
+          </div>
+          <button type="button" aria-label="Следующий кошелёк" class="inline-flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        <!-- Floating Blurred Pill Navigation -->
+        <nav aria-label="Основная навигация" class="pointer-events-auto w-full rounded-full bg-light-surface-container-lowest/90 backdrop-blur-md border border-light-outline-variant shadow-lg px-gutter-sm py-gutter-xs grid grid-cols-5 items-center">
+          <!-- Tab 1: Главная (active) -->
+          <a href="#home" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-primary">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Главная</span>
+          </a>
+
+          <!-- Tab 2: Аналитика -->
+          <a href="#analytics" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">donut_large</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Аналитика</span>
+          </a>
+
+          <!-- Center FAB (+) -->
+          <div class="flex items-center justify-center">
+            <button data-component-id="button-fab" data-component-type="button" data-component-variant="icon" type="button" aria-label="Добавить транзакцию" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-primary text-light-on-primary shadow-md hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+            </button>
+          </div>
+
+          <!-- Tab 3: Категории -->
+          <a href="#categories" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">category</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Категории</span>
+          </a>
+
+          <!-- Tab 4: Профиль -->
+          <a href="#profile" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Профиль</span>
+          </a>
+        </nav>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      // Toggle balance visibility
+      const toggleBtn = document.getElementById('toggle-balance-btn');
+      const toggleIcon = document.getElementById('toggle-balance-icon');
+      const balanceEl = document.getElementById('balance-amount');
+      const incomeEl = document.getElementById('income-amount');
+      const expenseEl = document.getElementById('expense-amount');
+      let hiddenBalance = false;
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          hiddenBalance = !hiddenBalance;
+          balanceEl.textContent = hiddenBalance ? '•••• ₽' : '148 520 ₽';
+          incomeEl.textContent = hiddenBalance ? '•••• ₽' : '+125 000 ₽';
+          expenseEl.textContent = hiddenBalance ? '•••• ₽' : '−48 920 ₽';
+          toggleIcon.textContent = hiddenBalance ? 'visibility_off' : 'visibility';
+        });
+      }
+
+      // Toggle search bar
+      const appbarDefault = document.getElementById('appbar-default');
+      const appbarSearch = document.getElementById('appbar-search');
+      const searchOpenBtn = document.getElementById('search-open-btn');
+      const searchCloseBtn = document.getElementById('search-close-btn');
+      const searchInput = document.getElementById('search-input');
+
+      if (searchOpenBtn && searchCloseBtn) {
+        searchOpenBtn.addEventListener('click', () => {
+          appbarDefault.hidden = true;
+          appbarSearch.hidden = false;
+          searchInput.focus();
+        });
+        searchCloseBtn.addEventListener('click', () => {
+          searchInput.value = '';
+          filterTransactions();
+          appbarSearch.hidden = true;
+          appbarDefault.hidden = false;
+        });
+      }
+
+      // Dismiss tip banner
+      const tipBanner = document.getElementById('tip-banner');
+      const dismissTipBtn = document.getElementById('dismiss-tip-btn');
+      if (dismissTipBtn && tipBanner) {
+        dismissTipBtn.addEventListener('click', () => {
+          tipBanner.hidden = true;
+        });
+      }
+
+      // Cyclic transaction type filter
+      const typeStates = [
+        { key: 'all', label: 'Все' },
+        { key: 'expense', label: 'Расходы' },
+        { key: 'income', label: 'Доходы' },
+      ];
+      let typeIndex = 0;
+      const typeFilterBtn = document.getElementById('type-filter-btn');
+      const typeFilterLabel = document.getElementById('type-filter-label');
+
+      function filterTransactions() {
+        const activeType = typeStates[typeIndex].key;
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        document.querySelectorAll('.day-group').forEach((group) => {
+          let visibleCount = 0;
+          group.querySelectorAll('.tx-row').forEach((row) => {
+            const matchesType = activeType === 'all' || row.dataset.txType === activeType;
+            const matchesQuery = !query || (row.dataset.txSearch || '').includes(query);
+            const show = matchesType && matchesQuery;
+            row.hidden = !show;
+            if (show) visibleCount++;
+          });
+          group.hidden = visibleCount === 0;
+        });
+      }
+
+      if (typeFilterBtn) {
+        typeFilterBtn.addEventListener('click', () => {
+          typeIndex = (typeIndex + 1) % typeStates.length;
+          typeFilterLabel.textContent = typeStates[typeIndex].label;
+          filterTransactions();
+        });
+      }
+      if (searchInput) {
+        searchInput.addEventListener('input', filterTransactions);
+      }
+
+      // Period chip selection
+      const periodChips = document.querySelectorAll('.period-chip');
+      periodChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          periodChips.forEach((c) => {
+            c.setAttribute('aria-pressed', 'false');
+            c.classList.remove('bg-light-inverse-surface', 'text-light-inverse-on-surface');
+            c.classList.add('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant', 'text-light-on-surface-variant');
+          });
+          chip.setAttribute('aria-pressed', 'true');
+          chip.classList.remove('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant', 'text-light-on-surface-variant');
+          chip.classList.add('bg-light-inverse-surface', 'text-light-inverse-on-surface');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

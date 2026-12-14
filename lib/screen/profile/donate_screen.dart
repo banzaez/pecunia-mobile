@@ -18,162 +18,128 @@ class DonateScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final cardBgColor = isDark
-        ? Colors.white.withValues(alpha: 0.015)
-        : Colors.white.withValues(alpha: 0.7);
-
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.05)
-        : Colors.black.withValues(alpha: 0.04);
+    final onSurface = AppColors.onSurface(context);
+    final onSurfaceVariant = AppColors.onSurfaceVariant(context);
+    final primary = AppColors.primary(context);
+    final outlineVariant = AppColors.outlineVariant(context);
 
     return Scaffold(
       appBar: CustomAppBar(title: l10n.donateTitle),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 16),
+              // Thank You Hero Card
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: AppColors.accentIndigo.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.favorite_rounded,
-                  color: AppColors.accentIndigo,
-                  size: 64,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                l10n.donateThanks,
-                style: AppTextStyle.text18w700(
-                  color: isDark ? Colors.white : Colors.black87,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.donateDescription,
-                style: AppTextStyle.text14w400(
-                  color: isDark ? Colors.white60 : Colors.black54,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 32),
-
-              // Почта
-              _buildSectionTitle(context, l10n.donateContactAuthor),
-              const SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: cardBgColor,
+                  color: AppColors.surfaceContainerLowest(context),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: borderColor),
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () => _launchMail(context),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.email_outlined,
-                            color: AppColors.accentIndigo,
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Email',
-                                  style: AppTextStyle.text12w600(
-                                    color: AppColors.neutralSecondary(context),
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  AppConstants.supportEmail,
-                                  style: AppTextStyle.text14w600(
-                                    color: isDark
-                                        ? Colors.white70
-                                        : Colors.black87,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: isDark ? Colors.white38 : Colors.black38,
+                  border: Border.all(color: outlineVariant),
+                  boxShadow: isDark
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.03),
+                            blurRadius: 10,
+                            offset: const Offset(0, 2),
                           ),
                         ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Реквизиты
-              _buildSectionTitle(context, l10n.donateCrypto),
-              const SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: cardBgColor,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: borderColor),
                 ),
                 child: Column(
                   children: [
-                    _buildCryptoItem(
-                      context: context,
-                      name: 'BTC',
-                      address: btcAddress,
-                      leading: _buildCryptoBadge(
-                        symbol: '₿',
-                        color: const Color(0xFFF7931A),
-                        icon: Icons.currency_bitcoin_rounded,
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: AppColors.expenseContainerColor(context),
+                        shape: BoxShape.circle,
                       ),
-                      isDark: isDark,
-                      l10n: l10n,
+                      child: Icon(
+                        Icons.favorite_rounded,
+                        color: AppColors.expenseAccent(context),
+                        size: 28,
+                      ),
                     ),
-                    _buildDivider(isDark),
-                    _buildCryptoItem(
-                      context: context,
-                      name: 'ETH (ERC-20)',
-                      address: ethAddress,
-                      leading: _buildCryptoBadge(
-                        symbol: 'Ξ',
-                        color: const Color(0xFF627EEA),
-                      ),
-                      isDark: isDark,
-                      l10n: l10n,
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.donateThanks,
+                      style: AppTextStyle.headlineMd(color: onSurface),
+                      textAlign: TextAlign.center,
                     ),
-                    _buildDivider(isDark),
-                    _buildCryptoItem(
-                      context: context,
-                      name: 'USDT (TRC-20)',
-                      address: usdtAddress,
-                      leading: _buildCryptoBadge(
-                        symbol: '₮',
-                        color: const Color(0xFF26A17B),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.donateDescription,
+                      style: AppTextStyle.bodyMd(color: onSurfaceVariant),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    Material(
+                      color: AppColors.surfaceContainerLow(context),
+                      shape: StadiumBorder(
+                        side: BorderSide(color: outlineVariant),
                       ),
-                      isDark: isDark,
-                      l10n: l10n,
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => _launchMail(context),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.mail_outline_rounded,
+                                size: 18,
+                                color: primary,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                l10n.donateContactAuthor,
+                                style: AppTextStyle.labelMd(color: onSurface),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(height: 20),
+
+              // Crypto Wallets
+              Semantics(
+                header: true,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Text(
+                    l10n.donateCrypto,
+                    style: AppTextStyle.labelMd(color: onSurfaceVariant),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              _CryptoCard(
+                name: 'Bitcoin (BTC)',
+                address: btcAddress,
+                onCopy: () => _copyToClipboard(context, btcAddress),
+              ),
+              const SizedBox(height: 12),
+              _CryptoCard(
+                name: 'Ethereum (ETH · ERC-20)',
+                address: ethAddress,
+                onCopy: () => _copyToClipboard(context, ethAddress),
+              ),
+              const SizedBox(height: 12),
+              _CryptoCard(
+                name: 'USDT (TRC-20)',
+                address: usdtAddress,
+                onCopy: () => _copyToClipboard(context, usdtAddress),
               ),
             ],
           ),
@@ -182,113 +148,8 @@ class DonateScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionTitle(BuildContext context, String title) {
-    return Semantics(
-      header: true,
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          title.toUpperCase(),
-          style: AppTextStyle.text12w600(
-            color: AppColors.neutralSecondary(context),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDivider(bool isDark) {
-    return Divider(
-      height: 1,
-      thickness: 0.5,
-      color: isDark
-          ? Colors.white.withValues(alpha: 0.08)
-          : Colors.black.withValues(alpha: 0.06),
-    );
-  }
-
-  Widget _buildCryptoBadge({
-    required String symbol,
-    required Color color,
-    IconData? icon,
-  }) {
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        shape: BoxShape.circle,
-      ),
-      child: Center(
-        child: icon != null
-            ? Icon(icon, color: color, size: 20)
-            : ExcludeSemantics(
-                child: Text(
-                  symbol,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-      ),
-    );
-  }
-
-  Widget _buildCryptoItem({
-    required BuildContext context,
-    required String name,
-    required String address,
-    required Widget leading,
-    required bool isDark,
-    required AppLocalizations l10n,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-      child: Row(
-        children: [
-          leading,
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: AppTextStyle.text14w700(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.87)
-                        : Colors.black87,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                SelectableText(
-                  address,
-                  style: AppTextStyle.text12w600(
-                    color: isDark ? Colors.white54 : Colors.black54,
-                  ).copyWith(fontFamily: 'monospace'),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          IconButton(
-            onPressed: () => _copyToClipboard(context, address),
-            tooltip: name,
-            icon: const Icon(Icons.copy_rounded, size: 20),
-            style: IconButton.styleFrom(
-              padding: const EdgeInsets.all(10),
-              minimumSize: const Size(44, 44),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _launchMail(BuildContext context) async {
-    final Uri url = Uri.parse("mailto:${AppConstants.supportEmail}");
+    final Uri url = Uri.parse('mailto:${AppConstants.supportEmail}');
     if (!await launchUrl(url) && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).error)),
@@ -304,6 +165,86 @@ class DonateScreen extends StatelessWidget {
         content: Text(l10n.donateCopied),
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+}
+
+class _CryptoCard extends StatelessWidget {
+  const _CryptoCard({
+    required this.name,
+    required this.address,
+    required this.onCopy,
+  });
+
+  final String name;
+  final String address;
+  final VoidCallback onCopy;
+
+  @override
+  Widget build(BuildContext context) {
+    final onSurface = AppColors.onSurface(context);
+    final onSurfaceVariant = AppColors.onSurfaceVariant(context);
+    final primary = AppColors.primary(context);
+    final outlineVariant = AppColors.outlineVariant(context);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest(context),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  name,
+                  style: AppTextStyle.titleMd(color: onSurface),
+                ),
+              ),
+              Material(
+                color: AppColors.surfaceContainerLow(context),
+                shape: StadiumBorder(
+                  side: BorderSide(color: outlineVariant),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onCopy,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.content_copy_rounded,
+                          size: 14,
+                          color: primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          MaterialLocalizations.of(context).copyButtonLabel,
+                          style: AppTextStyle.labelSm(color: primary),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SelectableText(
+            address,
+            style: AppTextStyle.monoSm(color: onSurfaceVariant),
+          ),
+        ],
       ),
     );
   }

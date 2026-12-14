@@ -7,34 +7,38 @@ class HomeHeaderButton extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     this.tooltip,
+    this.backgroundColor,
+    this.iconColor,
+    this.borderColor,
   });
 
   final IconData icon;
   final VoidCallback onPressed;
   final String? tooltip;
+  final Color? backgroundColor;
+  final Color? iconColor;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fillColor = AppColors.surfaceElevated(context);
-    final borderColor = AppColors.cardBorder(context);
-    final iconColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final fillColor =
+        backgroundColor ?? AppColors.surfaceContainerLowest(context);
+    final border = borderColor ?? AppColors.outlineVariant(context);
+    final fgColor = iconColor ?? AppColors.onSurface(context);
 
     final button = SizedBox(
-      width: 48,
-      height: 48,
-      child: Center(
-        child: Material(
-          color: fillColor,
-          shape: CircleBorder(side: BorderSide(color: borderColor)),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onPressed,
-            child: SizedBox(
-              width: 42,
-              height: 42,
-              child: Icon(icon, size: 20, color: iconColor),
-            ),
+      width: 40,
+      height: 40,
+      child: Material(
+        color: fillColor,
+        shape: CircleBorder(
+          side: BorderSide(color: border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: Center(
+            child: Icon(icon, size: 20, color: fgColor),
           ),
         ),
       ),

@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pecunia — Форма кошелька</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'income': '#006A63',
+        'on-income': '#FFFFFF',
+        'income-container': '#D8F5F1',
+        'on-income-container': '#003733',
+        'expense': '#C2410C',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FFEDE8',
+        'on-expense-container': '#5D1800',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#9B2F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C2410C',
+        'light-on-primary-container': '#FFECE7',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#004F49',
+        'light-tertiary': '#0051AF',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0069DE',
+        'light-on-tertiary-container': '#ECF0FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F6',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FCF9F6',
+        'light-surface-dim': '#DCDAD7',
+        'light-surface-bright': '#FCF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F0',
+        'light-surface-container': '#F0EDEA',
+        'light-surface-container-high': '#EAE8E5',
+        'light-surface-container-highest': '#E5E2DF',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#FFDBD0',
+        'light-on-surface-variant': '#59413A',
+        'light-outline': '#8D7168',
+        'light-outline-variant': '#E6DDD8',
+        'light-inverse-surface': '#31302F',
+        'light-inverse-on-surface': '#F3F0ED',
+        'light-inverse-primary': '#FFB59D',
+        'dark-primary': '#FFB59D',
+        'dark-on-primary': '#5D1800',
+        'dark-primary-container': '#C2410C',
+        'dark-on-primary-container': '#FFECE7',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E69',
+        'dark-tertiary-container': '#0069DE',
+        'dark-on-tertiary-container': '#ECF0FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131312',
+        'dark-on-background': '#E5E2DF',
+        'dark-surface': '#131312',
+        'dark-surface-dim': '#131312',
+        'dark-surface-bright': '#393937',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#20201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-surface-container-highest': '#353533',
+        'dark-on-surface': '#E5E2DF',
+        'dark-surface-variant': '#59413A',
+        'dark-on-surface-variant': '#E1BFB5',
+        'dark-outline': '#A88A81',
+        'dark-outline-variant': '#412B24',
+        'dark-inverse-surface': '#E5E2DF',
+        'dark-inverse-on-surface': '#31302F',
+        'dark-inverse-primary': '#AC3400',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- AppBar (Back + Title + Delete Wallet) -->
+    <header class="sticky top-0 z-20 bg-light-surface/95 backdrop-blur-md px-page-margin pt-gutter-lg pb-gutter-md">
+      <div class="grid grid-cols-[40px_1fr_40px] items-center gap-gutter-sm">
+        <a href="../wallets/Wallets.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Назад к списку кошельков" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+
+        <h1 class="font-headline text-title-lg text-light-on-surface text-center truncate" data-design-text-token="title-lg">Кошелёк</h1>
+
+        <button type="button" aria-label="Удалить кошелёк" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-error hover:bg-light-error-container hover:text-light-on-error-container active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">delete_outline</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Form -->
+    <main class="flex-1 px-page-margin pb-28 flex flex-col gap-gutter-lg">
+
+      <!-- Wallet Fields -->
+      <section aria-label="Основные поля кошелька" class="flex flex-col gap-gutter-md">
+        <!-- Название -->
+        <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg focus-within:border-light-primary transition-colors duration-state-change ease-state-change">
+          <label for="wallet-name" class="block font-body text-body-sm text-light-on-surface-variant mb-gutter-xs" data-design-text-token="body-sm">Название</label>
+          <input id="wallet-name" type="text" value="Семейный" placeholder="Например, Основная карта" class="w-full bg-transparent border-0 p-0 font-title text-title-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+        </div>
+
+        <!-- Описание -->
+        <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg focus-within:border-light-primary transition-colors duration-state-change ease-state-change">
+          <label for="wallet-desc" class="block font-body text-body-sm text-light-on-surface-variant mb-gutter-xs" data-design-text-token="body-sm">Описание</label>
+          <input id="wallet-desc" type="text" value="Общий бюджет и покупки" placeholder="Назначение кошелька..." class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+        </div>
+
+        <!-- Валюта (CurrencyField) -->
+        <button type="button" class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md text-left hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-low text-light-primary shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-title-lg">currency_ruble</span>
+            </span>
+            <div class="min-w-0">
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Валюта</p>
+              <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Российский рубль (RUB · ₽)</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </button>
+      </section>
+
+      <!-- Wallet Toggles (showBalance & isRoundUp) -->
+      <section aria-label="Параметры отображения" class="flex flex-col gap-gutter-sm">
+        <h2 class="font-label text-label-md text-light-on-surface-variant px-gutter-xs" data-design-text-token="label-md">Отображение и расчёт</h2>
+
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant">
+          <!-- Показывать баланс (showBalance) -->
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="material-symbols-outlined text-title-lg text-light-primary shrink-0" aria-hidden="true">visibility</span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Показывать баланс</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Отображать суммы на главном экране</p>
+              </div>
+            </div>
+            <button id="show-balance-toggle" type="button" role="switch" aria-checked="true" aria-label="Показывать баланс" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-light-primary p-0.5 transition-colors duration-state-change ease-state-change">
+              <span class="toggle-knob inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary shadow-sm transition-transform duration-state-change ease-state-change"></span>
+            </button>
+          </div>
+
+          <!-- Округлять суммы (isRoundUp) -->
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="material-symbols-outlined text-title-lg text-light-secondary shrink-0" aria-hidden="true">exposure_zero</span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Округлять суммы</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Показывать баланс без копеек</p>
+              </div>
+            </div>
+            <button id="roundup-toggle" type="button" role="switch" aria-checked="true" aria-label="Округлять суммы" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-light-secondary p-0.5 transition-colors duration-state-change ease-state-change">
+              <span class="toggle-knob inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-secondary shadow-sm transition-transform duration-state-change ease-state-change"></span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom Save CTA -->
+    <div class="fixed inset-x-0 bottom-0 z-30 bg-light-surface/95 backdrop-blur-md border-t border-light-outline-variant px-page-margin py-gutter-md">
+      <div class="max-w-md mx-auto">
+        <a href="../wallets/Wallets.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary shadow-sm hover:bg-light-primary-container active:scale-[0.98] transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">check</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Сохранить кошелёк</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      function bindSwitch(btnId, activeColorClass) {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        const knob = btn.querySelector('.toggle-knob');
+        btn.addEventListener('click', () => {
+          const isOn = btn.getAttribute('aria-checked') === 'true';
+          const next = !isOn;
+          btn.setAttribute('aria-checked', String(next));
+          btn.classList.toggle(activeColorClass, next);
+          btn.classList.toggle('bg-light-surface-container-highest', !next);
+          if (knob) {
+            knob.classList.toggle('translate-x-5', next);
+            knob.classList.toggle('translate-x-0', !next);
+          }
+        });
+      }
+      bindSwitch('show-balance-toggle', 'bg-light-primary');
+      bindSwitch('roundup-toggle', 'bg-light-secondary');
+    })();
+  </script>
+
+
+</body></html>

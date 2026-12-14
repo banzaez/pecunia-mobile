@@ -233,51 +233,48 @@ class _CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isExpense = accentColor == AppColors.expenseAccent(context);
     final borderColor = hasError
         ? AppColors.errorOnSurface(context)
         : isSelected
-        ? accentColor
-        : AppColors.cardBorder(context);
+        ? AppColors.primary(context)
+        : AppColors.outlineVariant(context);
 
     final bgColor = isSelected
-        ? accentColor.withValues(alpha: isDark ? 0.18 : 0.12)
-        : AppColors.surfaceElevated(context);
+        ? (isExpense
+            ? AppColors.expenseContainerColor(context)
+            : AppColors.incomeContainerColor(context))
+        : AppColors.surfaceContainerLowest(context);
 
     final iconColor = isSelected
-        ? (isDark ? Colors.white : accentColor)
+        ? (isExpense
+            ? AppColors.onExpenseContainerColor(context)
+            : AppColors.onIncomeContainerColor(context))
         : isMuted
-        ? AppColors.neutralSecondary(context)
-        : (isDark ? Colors.white.withValues(alpha: 0.85) : const Color(0xFF1E293B));
+        ? AppColors.onSurfaceVariant(context)
+        : AppColors.onSurface(context);
 
     final textColor = isSelected
-        ? (isDark ? Colors.white : accentColor)
-        : AppColors.neutralSecondary(context);
+        ? iconColor
+        : AppColors.onSurface(context);
 
     return Semantics(
       button: true,
       selected: isSelected,
       label: label,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
+        duration: const Duration(milliseconds: 120),
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: borderColor,
             width: isSelected ? 1.5 : 1.0,
           ),
-          boxShadow: isSelected && isDark
-              ? [
-                  BoxShadow(
-                    color: accentColor.withValues(alpha: 0.28),
-                    blurRadius: 12,
-                  ),
-                ]
-              : null,
         ),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
@@ -293,10 +290,7 @@ class _CategoryTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: AppTextStyle.text10w600(color: textColor).copyWith(
-                      fontSize: 11,
-                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    ),
+                    style: AppTextStyle.labelSm(color: textColor),
                   ),
                 ],
               ),

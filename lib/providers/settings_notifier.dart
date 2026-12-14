@@ -19,7 +19,7 @@ class SettingsState {
     this.locale,
     this.currency,
     this.isRoundUp = false,
-    this.themeMode = ThemeMode.dark,
+    this.themeMode = ThemeMode.light,
   });
 
   SettingsState copyWith({
@@ -95,7 +95,7 @@ class SettingsNotifier extends _$SettingsNotifier {
     if (raw is String) {
       return ThemeMode.values.firstWhere(
         (mode) => mode.name == raw,
-        orElse: () => ThemeMode.dark,
+        orElse: () => ThemeMode.light,
       );
     }
 
@@ -105,7 +105,7 @@ class SettingsNotifier extends _$SettingsNotifier {
       return mode;
     }
 
-    return ThemeMode.dark;
+    return ThemeMode.light;
   }
 
   // -----------LOCALE----------------------------------------------------------

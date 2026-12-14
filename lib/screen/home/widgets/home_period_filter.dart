@@ -32,22 +32,23 @@ class HomePeriodFilter extends ConsumerWidget {
     final typeFilter = ref.watch(
       homeNotifierProvider.select((s) => s.typeFilter),
     );
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = AppColors.brandAccent(context);
-    final surface = AppColors.surfaceElevated(context);
-    final border = AppColors.cardBorder(context);
+
+    final primary = AppColors.primary(context);
+    final onSurface = AppColors.onSurface(context);
+    final surfaceLowest = AppColors.surfaceContainerLowest(context);
+    final outlineVariant = AppColors.outlineVariant(context);
 
     final filterColor = switch (typeFilter) {
       TransactionType.expense => AppColors.expenseAccent(context),
       TransactionType.income => AppColors.incomeOnSurface(context),
-      null => isDark ? Colors.white70 : const Color(0xFF334155),
+      null => primary,
     };
     final filterIcon = switch (typeFilter) {
-      TransactionType.expense => Icons.arrow_downward_rounded,
-      TransactionType.income => Icons.arrow_upward_rounded,
+      TransactionType.expense => Icons.north_east_rounded,
+      TransactionType.income => Icons.south_west_rounded,
       null => Icons.filter_list_rounded,
     };
-    final filterTooltip = switch (typeFilter) {
+    final filterLabel = switch (typeFilter) {
       TransactionType.expense => l10n.homeButtonExpense,
       TransactionType.income => l10n.homeButtonIncome,
       null => l10n.analyticsTotal,
@@ -58,75 +59,66 @@ class HomePeriodFilter extends ConsumerWidget {
       child: Row(
         children: [
           Expanded(
-            child: Container(
-              height: 40,
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                color: surface,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: border),
-              ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  Expanded(
-                    child: _PeriodPill(
-                      label: l10n.periodThisMonth,
-                      isSelected: period == HomePeriodType.thisMonth,
-                      accent: accent,
-                      isDark: isDark,
-                      onTap: () => ref
-                          .read(homeNotifierProvider.notifier)
-                          .setPeriod(HomePeriodType.thisMonth),
-                    ),
+                  _PeriodChip(
+                    label: l10n.periodThisMonth,
+                    isSelected: period == HomePeriodType.thisMonth,
+                    onTap: () => ref
+                        .read(homeNotifierProvider.notifier)
+                        .setPeriod(HomePeriodType.thisMonth),
                   ),
-                  Expanded(
-                    child: _PeriodPill(
-                      label: l10n.periodLastMonth,
-                      isSelected: period == HomePeriodType.lastMonth,
-                      accent: accent,
-                      isDark: isDark,
-                      onTap: () => ref
-                          .read(homeNotifierProvider.notifier)
-                          .setPeriod(HomePeriodType.lastMonth),
-                    ),
+                  const SizedBox(width: 8),
+                  _PeriodChip(
+                    label: l10n.periodLastMonth,
+                    isSelected: period == HomePeriodType.lastMonth,
+                    onTap: () => ref
+                        .read(homeNotifierProvider.notifier)
+                        .setPeriod(HomePeriodType.lastMonth),
                   ),
-                  Expanded(
-                    child: _PeriodPill(
-                      label: l10n.periodCustom,
-                      isSelected: period == HomePeriodType.custom,
-                      accent: accent,
-                      isDark: isDark,
-                      onTap: () => _pickCustomRange(context, ref),
-                    ),
+                  const SizedBox(width: 8),
+                  _PeriodChip(
+                    label: l10n.periodCustom,
+                    isSelected: period == HomePeriodType.custom,
+                    onTap: () => _pickCustomRange(context, ref),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Tooltip(
-            message: filterTooltip,
+            message: filterLabel,
             child: Material(
-              color: typeFilter != null
-                  ? filterColor.withValues(alpha: isDark ? 0.18 : 0.12)
-                  : surface,
-              shape: CircleBorder(
+              color: surfaceLowest,
+              shape: StadiumBorder(
                 side: BorderSide(
-                  color: typeFilter != null ? filterColor : border,
+                  color: typeFilter != null ? filterColor : outlineVariant,
                 ),
               ),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: () => ref
-                    .read(homeNotifierProvider.notifier)
-                    .cycleTypeFilter(),
-                child: SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Icon(
-                    filterIcon,
-                    size: 18,
-                    color: filterColor,
+                onTap: () =>
+                    ref.read(homeNotifierProvider.notifier).cycleTypeFilter(),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(filterIcon, size: 16, color: filterColor),
+                      const SizedBox(width: 4),
+                      Text(
+                        filterLabel,
+                        style: AppTextStyle.labelMd(
+                          color: typeFilter != null ? filterColor : onSurface,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -138,59 +130,48 @@ class HomePeriodFilter extends ConsumerWidget {
   }
 }
 
-class _PeriodPill extends StatelessWidget {
-  const _PeriodPill({
+class _PeriodChip extends StatelessWidget {
+  const _PeriodChip({
     required this.label,
     required this.isSelected,
-    required this.accent,
-    required this.isDark,
     required this.onTap,
   });
 
   final String label;
   final bool isSelected;
-  final Color accent;
-  final bool isDark;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final activeText = isDark ? Colors.white : accent;
-    final inactiveText = AppColors.neutralSecondary(context);
+    final bgColor = isSelected
+        ? AppColors.inverseSurface(context)
+        : AppColors.surfaceContainerLowest(context);
+    final fgColor = isSelected
+        ? AppColors.inverseOnSurface(context)
+        : AppColors.onSurfaceVariant(context);
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
+      duration: const Duration(milliseconds: 120),
       curve: Curves.easeOut,
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.activePillFill(context) : Colors.transparent,
-        borderRadius: BorderRadius.circular(20),
-        border: isSelected ? Border.all(color: accent, width: 1.3) : null,
-        boxShadow: isSelected && isDark
-            ? [
-                BoxShadow(
-                  color: accent.withValues(alpha: 0.25),
-                  blurRadius: 10,
-                ),
-              ]
-            : null,
+        color: bgColor,
+        borderRadius: BorderRadius.circular(9999),
+        border: isSelected
+            ? null
+            : Border.all(color: AppColors.outlineVariant(context)),
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(9999),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.text12w600(
-                  color: isSelected ? activeText : inactiveText,
-                ),
-              ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Text(
+              label,
+              maxLines: 1,
+              style: AppTextStyle.labelMd(color: fgColor),
             ),
           ),
         ),

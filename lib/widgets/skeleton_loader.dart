@@ -57,14 +57,17 @@ class TransactionsSkeletonList extends StatelessWidget {
     super.key,
     this.itemCount = 6,
     this.topPadding = 12,
+    this.shrinkWrap = false,
   });
 
   final int itemCount;
   final double topPadding;
+  final bool shrinkWrap;
 
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
+      shrinkWrap: shrinkWrap,
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(16, topPadding, 16, 24),
       itemCount: itemCount,

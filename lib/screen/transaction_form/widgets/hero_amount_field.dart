@@ -34,22 +34,34 @@ class HeroAmountField extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final hasError = errorText != null;
     final errorColor = AppColors.errorOnSurface(context);
-    final borderColor = hasError ? errorColor : AppColors.cardBorder(context);
-    final fillColor = AppColors.surfaceElevated(context);
+    final borderColor =
+        hasError ? errorColor : AppColors.outlineVariant(context);
+    final fillColor = AppColors.surfaceContainerLowest(context);
+    final onSurface = AppColors.onSurface(context);
+    final onSurfaceVariant = AppColors.onSurfaceVariant(context);
     final sign = isExpense ? '−' : '+';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: fillColor,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: borderColor,
-              width: hasError ? 1.4 : 1.0,
+              width: hasError ? 1.5 : 1.0,
             ),
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -57,14 +69,10 @@ class HeroAmountField extends StatelessWidget {
               ExcludeSemantics(
                 child: Text(
                   sign,
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w700,
-                    color: accentColor,
-                  ),
+                  style: AppTextStyle.displayLgMobile(color: accentColor),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Flexible(
                 child: IntrinsicWidth(
                   child: ConstrainedBox(
@@ -86,24 +94,11 @@ class HeroAmountField extends StatelessWidget {
                         ],
                         textInputAction: TextInputAction.next,
                         onSubmitted: (_) => onSubmitted(),
-                        style: TextStyle(
-                          fontSize: 36,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.5,
-                          color: isDark
-                              ? Colors.white
-                              : const Color(0xFF0F172A),
-                        ),
+                        style: AppTextStyle.displayLgMobile(color: onSurface),
                         decoration: InputDecoration(
                           hintText: '0.00',
-                          hintStyle: TextStyle(
-                            fontSize: 36,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.5,
-                            color: (isDark
-                                    ? Colors.white
-                                    : const Color(0xFF0F172A))
-                                .withValues(alpha: 0.35),
+                          hintStyle: AppTextStyle.displayLgMobile(
+                            color: onSurfaceVariant.withValues(alpha: 0.4),
                           ),
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,

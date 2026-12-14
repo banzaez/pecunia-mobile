@@ -123,31 +123,35 @@ class _BannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: accent.withValues(alpha: 0.25)),
+        color: AppColors.surfaceContainerLow(context),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: 1),
             child: Icon(icon, size: 20, color: accent),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTextStyle.text14w600()),
-                const SizedBox(height: 3),
+                Text(
+                  title,
+                  style: AppTextStyle.titleMd(
+                    color: AppColors.onSurface(context),
+                  ),
+                ),
+                const SizedBox(height: 2),
                 Text(
                   body,
-                  style: AppTextStyle.text12w400(
-                    color: AppColors.neutralSecondary(context),
+                  style: AppTextStyle.bodySm(
+                    color: AppColors.onSurfaceVariant(context),
                   ),
                 ),
                 if (actionLabel != null && onAction != null) ...[
@@ -156,22 +160,26 @@ class _BannerCard extends StatelessWidget {
                     onTap: onAction,
                     child: Text(
                       actionLabel!,
-                      style: AppTextStyle.text12w600(color: accent),
+                      style: AppTextStyle.labelMd(color: accent),
                     ),
                   ),
                 ],
               ],
             ),
           ),
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-            icon: Icon(
-              Icons.close_rounded,
-              size: 16,
-              color: AppColors.neutralSecondary(context),
+          const SizedBox(width: 4),
+          InkWell(
+            onTap: onDismiss,
+            borderRadius: BorderRadius.circular(9999),
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: Icon(
+                Icons.close_rounded,
+                size: 16,
+                color: AppColors.onSurfaceVariant(context),
+              ),
             ),
-            onPressed: onDismiss,
           ),
         ],
       ),

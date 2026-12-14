@@ -13,6 +13,8 @@ import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/widgets/fields/app_switch.dart';
 import 'package:pecunia/widgets/fields/currency_field.dart';
+import 'package:pecunia/widgets/floating_bottom_nav.dart';
+import 'package:pecunia/widgets/list_edge_fade.dart';
 import 'package:pecunia/widgets/switch_language.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -26,219 +28,326 @@ class ProfileScreen extends ConsumerWidget {
     final systemBottom = MediaQuery.paddingOf(context).bottom;
     final appLock = ref.watch(appLockNotifierProvider);
     final appLockEnabled = appLock.enabled;
+    final primary = AppColors.primary(context);
+    final secondary = AppColors.secondary(context);
+    final onSurfaceVariant = AppColors.onSurfaceVariant(context);
 
     return Scaffold(
       appBar: CustomAppBar(title: l10n.profileTitle),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 12, 16, systemBottom + 24),
+      body: Stack(
         children: [
-          _sectionHeader(context, l10n.profileAppearance),
-          AppSpaces.v10,
-          _settingsCard(
-            context,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          Positioned.fill(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(16, 12, 16, systemBottom + 116),
               children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    16,
-                    16,
-                    appLockEnabled ? 8 : 16,
-                  ),
+                _sectionHeader(context, l10n.profileAppearance),
+                const SizedBox(height: 8),
+                _settingsCard(
+                  context,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        l10n.profileTheme,
-                        style: AppTextStyle.text12w600(
-                          color: AppColors.neutralSecondary(context),
-                        ),
-                      ),
-                      AppSpaces.v10,
-                      AppSwitch<ThemeMode>(
-                        outlinedActive: true,
-                        onChange: (value) => ref
-                            .read(settingsNotifierProvider.notifier)
-                            .setThemeMode(value),
-                        values: [
-                          AppSwitchValue(
-                            label: l10n.light,
-                            value: ThemeMode.light,
-                            icon: Icons.light_mode_outlined,
-                          ),
-                          AppSwitchValue(
-                            label: l10n.dark,
-                            value: ThemeMode.dark,
-                            icon: Icons.dark_mode_rounded,
-                          ),
-                          AppSwitchValue(
-                            label: l10n.themeSystem,
-                            value: ThemeMode.system,
-                            icon: Icons.brightness_auto_outlined,
-                          ),
-                        ],
-                        value: settings.themeMode,
-                      ),
-                      AppSpaces.v16,
-                      Text(
-                        l10n.profileMainCurrency,
-                        style: AppTextStyle.text12w600(
-                          color: AppColors.neutralSecondary(context),
-                        ),
-                      ),
-                      AppSpaces.v8,
-                      CurrencyField(
-                        semanticLabel: l10n.profileMainCurrency,
-                        onChange: (value) => ref
-                            .read(settingsNotifierProvider.notifier)
-                            .setCurrency(value),
-                        currency: settings.currency,
-                      ),
-                      AppSpaces.v12,
-                      Divider(
-                        height: 1,
-                        thickness: 0.6,
-                        color: AppColors.cardBorder(context),
-                      ),
-                      AppSpaces.v8,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              l10n.profileLanguage,
-                              style: AppTextStyle.text14w600(),
-                            ),
-                          ),
-                          const SwitchLanguage(),
-                        ],
-                      ),
-                      AppSpaces.v8,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              l10n.appLockEnable,
-                              style: AppTextStyle.text14w600(),
-                            ),
-                          ),
-                          Switch.adaptive(
-                            value: appLockEnabled,
-                            onChanged: (enabled) =>
-                                _onAppLockChanged(context, ref, l10n, enabled),
-                          ),
-                        ],
-                      ),
-                      if (appLockEnabled && appLock.biometricAvailable) ...[
-                        AppSpaces.v8,
-                        _divider(context),
-                        AppSpaces.v8,
-                        Row(
+                      // Theme Selector
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.palette_outlined,
+                                  size: 20,
+                                  color: primary,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    l10n.profileTheme,
+                                    style: AppTextStyle.titleMd(
+                                      color: AppColors.onSurface(context),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            AppSwitch<ThemeMode>(
+                              onChange: (value) => ref
+                                  .read(settingsNotifierProvider.notifier)
+                                  .setThemeMode(value),
+                              values: [
+                                AppSwitchValue(
+                                  label: l10n.light,
+                                  value: ThemeMode.light,
+                                ),
+                                AppSwitchValue(
+                                  label: l10n.dark,
+                                  value: ThemeMode.dark,
+                                ),
+                                AppSwitchValue(
+                                  label: l10n.themeSystem,
+                                  value: ThemeMode.system,
+                                ),
+                              ],
+                              value: settings.themeMode,
+                            ),
+                          ],
+                        ),
+                      ),
+                      _divider(context),
+                      // Primary Currency
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.currency_exchange_rounded,
+                                  size: 20,
+                                  color: primary,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    l10n.profileMainCurrency,
+                                    style: AppTextStyle.titleMd(
+                                      color: AppColors.onSurface(context),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            CurrencyField(
+                              semanticLabel: l10n.profileMainCurrency,
+                              onChange: (value) => ref
+                                  .read(settingsNotifierProvider.notifier)
+                                  .setCurrency(value),
+                              currency: settings.currency,
+                            ),
+                          ],
+                        ),
+                      ),
+                      _divider(context),
+                      // Language
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.language_rounded,
+                              size: 20,
+                              color: primary,
+                            ),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                l10n.appLockBiometricEnable,
-                                style: AppTextStyle.text14w600(),
+                                l10n.profileLanguage,
+                                style: AppTextStyle.titleMd(
+                                  color: AppColors.onSurface(context),
+                                ),
+                              ),
+                            ),
+                            const SwitchLanguage(),
+                          ],
+                        ),
+                      ),
+                      _divider(context),
+                      // App Lock Toggle
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.lock_outline_rounded,
+                              size: 20,
+                              color: primary,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                l10n.appLockEnable,
+                                style: AppTextStyle.titleMd(
+                                  color: AppColors.onSurface(context),
+                                ),
                               ),
                             ),
                             Switch.adaptive(
-                              value: appLock.biometricEnabled,
-                              onChanged: (value) => ref
-                                  .read(appLockNotifierProvider.notifier)
-                                  .setBiometricEnabled(
-                                    value,
-                                    verifyReason: value
-                                        ? l10n.appLockBiometricReason
-                                        : null,
-                                  ),
+                              value: appLockEnabled,
+                              activeTrackColor: primary,
+                              onChanged: (enabled) => _onAppLockChanged(
+                                context,
+                                ref,
+                                l10n,
+                                enabled,
+                              ),
                             ),
                           ],
+                        ),
+                      ),
+                      if (appLockEnabled) ...[
+                        _divider(context),
+                        ColoredBox(
+                          color: AppColors.surfaceContainerLow(
+                            context,
+                          ).withValues(alpha: 0.5),
+                          child: Column(
+                            children: [
+                              if (appLock.biometricAvailable) ...[
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 10,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.fingerprint_rounded,
+                                        size: 20,
+                                        color: secondary,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          l10n.appLockBiometricEnable,
+                                          style: AppTextStyle.titleMd(
+                                            color: AppColors.onSurface(context),
+                                          ),
+                                        ),
+                                      ),
+                                      Switch.adaptive(
+                                        value: appLock.biometricEnabled,
+                                        activeTrackColor: secondary,
+                                        onChanged: (value) => ref
+                                            .read(
+                                              appLockNotifierProvider.notifier,
+                                            )
+                                            .setBiometricEnabled(
+                                              value,
+                                              verifyReason: value
+                                                  ? l10n.appLockBiometricReason
+                                                  : null,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                _divider(context),
+                              ],
+                              _navTile(
+                                context,
+                                icon: Icons.pin_outlined,
+                                iconColor: onSurfaceVariant,
+                                title: l10n.appLockChangePin,
+                                onTap: () => _onChangePin(context, ref, l10n),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ],
                   ),
                 ),
-                if (appLockEnabled) ...[
-                  _divider(context),
-                  _navTile(
-                    context,
-                    icon: Icons.lock_reset_rounded,
-                    title: l10n.appLockChangePin,
-                    onTap: () => _onChangePin(context, ref, l10n),
+                const SizedBox(height: 20),
+                _sectionHeader(context, l10n.profileManagement),
+                const SizedBox(height: 8),
+                _settingsCard(
+                  context,
+                  child: Column(
+                    children: [
+                      _navTile(
+                        context,
+                        icon: Icons.account_balance_wallet_outlined,
+                        iconColor: primary,
+                        title: l10n.walletsButton,
+                        onTap: () => context.push(AppRoute.wallets.path),
+                      ),
+                      _divider(context),
+                      _navTile(
+                        context,
+                        icon: Icons.category_outlined,
+                        iconColor: primary,
+                        title: l10n.categoriesButton,
+                        onTap: () => context.push(AppRoute.categories.path),
+                      ),
+                      _divider(context),
+                      _navTile(
+                        context,
+                        icon: Icons.backup_outlined,
+                        iconColor: primary,
+                        title: l10n.backupButton,
+                        onTap: () => context.push(AppRoute.backup.path),
+                      ),
+                    ],
                   ),
-                ],
-              ],
-            ),
-          ),
-          AppSpaces.v24,
-          _sectionHeader(context, l10n.profileManagement),
-          AppSpaces.v10,
-          _settingsCard(
-            context,
-            child: Column(
-              children: [
-                _navTile(
-                  context,
-                  icon: Icons.account_balance_wallet_outlined,
-                  title: l10n.walletsButton,
-                  onTap: () => context.push(AppRoute.wallets.path),
                 ),
-                _divider(context),
-                _navTile(
+                const SizedBox(height: 20),
+                _sectionHeader(context, l10n.profileAbout),
+                const SizedBox(height: 8),
+                _settingsCard(
                   context,
-                  icon: Icons.category_outlined,
-                  title: l10n.categoriesButton,
-                  onTap: () => context.push(AppRoute.categories.path),
-                ),
-                _divider(context),
-                _navTile(
-                  context,
-                  icon: Icons.cloud_download_outlined,
-                  title: l10n.backupButton,
-                  onTap: () => context.push(AppRoute.backup.path),
-                ),
-              ],
-            ),
-          ),
-          AppSpaces.v24,
-          _sectionHeader(context, l10n.profileAbout),
-          AppSpaces.v10,
-          _settingsCard(
-            context,
-            child: Column(
-              children: [
-                _navTile(
-                  context,
-                  icon: Icons.favorite_outline_rounded,
-                  title: l10n.profileDonate,
-                  onTap: () => context.push(AppRoute.donate.path),
-                ),
-                _divider(context),
-                _navTile(
-                  context,
-                  icon: Icons.email_outlined,
-                  title: l10n.profileSupport,
-                  subtitle: AppConstants.supportEmail,
-                  onTap: () => _launchUrl(context),
-                ),
-              ],
-            ),
-          ),
-          AppSpaces.v24,
-          Center(
-            child: FutureBuilder<PackageInfo>(
-              future: PackageInfo.fromPlatform(),
-              builder: (context, snapshot) {
-                final version =
-                    snapshot.data?.version ?? AppConstants.appVersion;
-                return Text(
-                  '${AppConstants.appName} $version',
-                  style: AppTextStyle.text12w400(
-                    color: AppColors.neutralMuted(context),
+                  child: Column(
+                    children: [
+                      _navTile(
+                        context,
+                        icon: Icons.favorite_rounded,
+                        iconColor: AppColors.expenseAccent(context),
+                        title: l10n.profileDonate,
+                        onTap: () => context.push(AppRoute.donate.path),
+                      ),
+                      _divider(context),
+                      _navTile(
+                        context,
+                        icon: Icons.mail_outline_rounded,
+                        iconColor: onSurfaceVariant,
+                        title: l10n.profileSupport,
+                        subtitle: AppConstants.supportEmail,
+                        trailingIcon: Icons.open_in_new_rounded,
+                        onTap: () => _launchUrl(context),
+                      ),
+                    ],
                   ),
-                );
-              },
+                ),
+                const SizedBox(height: 16),
+                Center(
+                  child: FutureBuilder<PackageInfo>(
+                    future: PackageInfo.fromPlatform(),
+                    builder: (context, snapshot) {
+                      final version =
+                          snapshot.data?.version ?? AppConstants.appVersion;
+                      return Text(
+                        '${AppConstants.appName} · $version',
+                        style: AppTextStyle.bodySm(
+                          color: onSurfaceVariant,
+                        ).copyWith(fontFeatures: AppTextStyle.tabularFigures),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
+          ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 110,
+            child: ListEdgeFade(height: 110, forBottomNav: true),
+          ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: FloatingBottomNav(activeTab: FloatingNavTab.profile),
           ),
         ],
       ),
@@ -284,34 +393,24 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Widget _sectionHeader(BuildContext context, String title) => Semantics(
-    header: true,
-    child: Padding(
-      padding: const EdgeInsets.only(left: 4),
-      child: Text(
-        title,
-        style: AppTextStyle.text15w600(
-          color: AppColors.neutralSecondary(context),
+        header: true,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: Text(
+            title,
+            style: AppTextStyle.labelMd(
+              color: AppColors.onSurfaceVariant(context),
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   Widget _settingsCard(BuildContext context, {required Widget child}) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface(context),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.cardBorder(context)),
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.025),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+        color: AppColors.surfaceContainerLowest(context),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.outlineVariant(context)),
       ),
       clipBehavior: Clip.antiAlias,
       child: child,
@@ -321,57 +420,54 @@ class ProfileScreen extends ConsumerWidget {
   Widget _divider(BuildContext context) {
     return Divider(
       height: 1,
-      thickness: 0.6,
-      indent: 52,
-      color: AppColors.cardBorder(context),
+      thickness: 1,
+      color: AppColors.outlineVariant(context),
     );
   }
 
   Widget _navTile(
     BuildContext context, {
     required IconData icon,
+    required Color iconColor,
     required String title,
     String? subtitle,
+    IconData trailingIcon = Icons.chevron_right_rounded,
     required VoidCallback onTap,
   }) {
-    final iconColor = AppColors.settingsIcon(context);
-    final secondary = AppColors.neutralSecondary(context);
+    final onSurface = AppColors.onSurface(context);
+    final secondary = AppColors.onSurfaceVariant(context);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Icon(icon, size: 22, color: iconColor),
-                AppSpaces.h16,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(title, style: AppTextStyle.text15w600()),
-                      if (subtitle != null) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          style: AppTextStyle.text12w400(color: secondary),
-                        ),
-                      ],
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: iconColor),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTextStyle.titleMd(color: onSurface),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: AppTextStyle.bodySm(color: secondary),
+                      ),
                     ],
-                  ),
+                  ],
                 ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppColors.neutralMuted(context),
-                  size: 20,
-                ),
-              ],
-            ),
+              ),
+              Icon(trailingIcon, color: secondary, size: 20),
+            ],
           ),
         ),
       ),
@@ -379,7 +475,7 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Future<void> _launchUrl(BuildContext context) async {
-    final Uri url = Uri.parse("mailto:${AppConstants.supportEmail}");
+    final Uri url = Uri.parse('mailto:${AppConstants.supportEmail}');
     if (!await launchUrl(url) && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).error)),

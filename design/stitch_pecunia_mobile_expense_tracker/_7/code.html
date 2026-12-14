@@ -1,0 +1,312 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pecunia — Резервное копирование</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'income': '#006A63',
+        'on-income': '#FFFFFF',
+        'income-container': '#D8F5F1',
+        'on-income-container': '#003733',
+        'expense': '#C2410C',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FFEDE8',
+        'on-expense-container': '#5D1800',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#9B2F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C2410C',
+        'light-on-primary-container': '#FFECE7',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#004F49',
+        'light-tertiary': '#0051AF',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0069DE',
+        'light-on-tertiary-container': '#ECF0FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F6',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FCF9F6',
+        'light-surface-dim': '#DCDAD7',
+        'light-surface-bright': '#FCF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F0',
+        'light-surface-container': '#F0EDEA',
+        'light-surface-container-high': '#EAE8E5',
+        'light-surface-container-highest': '#E5E2DF',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#FFDBD0',
+        'light-on-surface-variant': '#59413A',
+        'light-outline': '#8D7168',
+        'light-outline-variant': '#E6DDD8',
+        'light-inverse-surface': '#31302F',
+        'light-inverse-on-surface': '#F3F0ED',
+        'light-inverse-primary': '#FFB59D',
+        'dark-primary': '#FFB59D',
+        'dark-on-primary': '#5D1800',
+        'dark-primary-container': '#C2410C',
+        'dark-on-primary-container': '#FFECE7',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E69',
+        'dark-tertiary-container': '#0069DE',
+        'dark-on-tertiary-container': '#ECF0FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131312',
+        'dark-on-background': '#E5E2DF',
+        'dark-surface': '#131312',
+        'dark-surface-dim': '#131312',
+        'dark-surface-bright': '#393937',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#20201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-surface-container-highest': '#353533',
+        'dark-on-surface': '#E5E2DF',
+        'dark-surface-variant': '#59413A',
+        'dark-on-surface-variant': '#E1BFB5',
+        'dark-outline': '#A88A81',
+        'dark-outline-variant': '#412B24',
+        'dark-inverse-surface': '#E5E2DF',
+        'dark-inverse-on-surface': '#31302F',
+        'dark-inverse-primary': '#AC3400',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- AppBar -->
+    <header class="sticky top-0 z-20 bg-light-surface/95 backdrop-blur-md px-page-margin pt-gutter-lg pb-gutter-md">
+      <div class="grid grid-cols-[40px_1fr_40px] items-center gap-gutter-sm">
+        <a href="../profile/Profile.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Назад в профиль" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-title-lg text-light-on-surface text-center truncate" data-design-text-token="title-lg">Резервное копирование</h1>
+        <div aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pb-24 flex flex-col gap-gutter-lg">
+
+      <!-- Local Database Info Card -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl shadow-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <span class="inline-flex items-center justify-center w-12 h-12 rounded-md bg-income-container text-on-income-container shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-headline-md">database</span>
+          </span>
+          <div class="min-w-0">
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Локальная база данных</p>
+            <p class="font-mono text-title-md text-light-on-surface truncate" data-design-text-token="title-md">pecunia_local.db</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Обновлена сегодня, 18:40</p>
+          </div>
+        </div>
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-label-md text-light-on-surface tabular-nums shrink-0" data-design-text-token="label-md">142 КБ</span>
+      </article>
+
+      <!-- BackupLocalSection Actions -->
+      <section aria-label="Операции с резервной копией" class="flex flex-col gap-gutter-md">
+
+        <!-- 1. Создать зашифрованный бэкап -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-expense-container text-on-expense-container shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-title-lg">enhanced_encryption</span>
+            </span>
+            <div class="min-w-0">
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Зашифрованный бэкап</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Сохраните копию всех кошельков, категорий и транзакций под паролем.</p>
+            </div>
+          </div>
+
+          <button id="open-archive-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container active:scale-[0.98] transition-transform duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">archive</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Создать бэкап</span>
+          </button>
+        </article>
+
+        <!-- 2. Восстановить из бэкапа -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-low text-light-primary shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-title-lg">restore_page</span>
+            </span>
+            <div class="min-w-0">
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Восстановление из файла</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Заменит текущие данные на записи из выбранного зашифрованного архива.</p>
+            </div>
+          </div>
+
+          <button id="open-restore-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container active:scale-[0.98] transition-transform duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">upload_file</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Выбрать файл и восстановить</span>
+          </button>
+        </article>
+
+        <!-- 3. Экспорт в CSV -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-income-container text-on-income-container shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-title-lg">table_view</span>
+            </span>
+            <div class="min-w-0">
+              <h2 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Экспорт в CSV</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Таблица для Excel и Google Таблиц</p>
+            </div>
+          </div>
+          <button type="button" class="shrink-0 px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-md">
+            <span data-design-text-token="label-md">Экспорт</span>
+          </button>
+        </article>
+
+      </section>
+    </main>
+
+    <!-- Password Modal Sheet (for Archive / Restore) -->
+    <div id="password-modal" hidden class="fixed inset-0 z-40 bg-light-on-surface/40 backdrop-blur-sm flex items-end justify-center p-page-margin">
+      <div class="w-full max-w-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl shadow-xl flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h3 id="modal-title" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Пароль для архива</h3>
+          <button id="close-modal-btn" type="button" aria-label="Закрыть окно" class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-light-surface-container-low text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <p id="modal-desc" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Придумайте пароль для шифрования резервной копии. Без него восстановление невозможно.</p>
+        <input type="password" placeholder="Введите пароль..." class="w-full rounded-lg bg-light-surface-container-low border border-light-outline-variant px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0">
+        <button id="confirm-modal-btn" type="button" class="w-full py-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">
+          <span data-design-text-token="label-lg">Продолжить</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const modal = document.getElementById('password-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalDesc = document.getElementById('modal-desc');
+      const openArchive = document.getElementById('open-archive-btn');
+      const openRestore = document.getElementById('open-restore-btn');
+      const closeModal = document.getElementById('close-modal-btn');
+      const confirmModal = document.getElementById('confirm-modal-btn');
+
+      if (openArchive && modal) {
+        openArchive.addEventListener('click', () => {
+          modalTitle.textContent = 'Пароль для архива';
+          modalDesc.textContent = 'Придумайте пароль для шифрования резервной копии. Без него восстановление невозможно.';
+          modal.hidden = false;
+        });
+      }
+      if (openRestore && modal) {
+        openRestore.addEventListener('click', () => {
+          modalTitle.textContent = 'Восстановление базы';
+          modalDesc.textContent = 'Текущие данные будут заменены. Введите пароль от выбранного файла резервной копии.';
+          modal.hidden = false;
+        });
+      }
+      if (closeModal && modal) {
+        closeModal.addEventListener('click', () => { modal.hidden = true; });
+      }
+      if (confirmModal && modal) {
+        confirmModal.addEventListener('click', () => { modal.hidden = true; });
+      }
+    })();
+  </script>
+
+
+</body></html>

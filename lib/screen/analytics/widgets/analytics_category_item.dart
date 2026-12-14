@@ -79,43 +79,29 @@ class AnalyticsCategoryItem extends ConsumerWidget {
 
     final displayColor = categoryColor ?? accentColor;
 
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final titleColor = AppColors.onSurface(context);
 
     double percentage = 0.0;
     if (totalSum != null && totalSum! > 0) {
       percentage = (analytics.total.abs() / totalSum!) * 100;
     }
 
-    final cardBgColor = isSelected
-        ? displayColor.withValues(alpha: isDark ? 0.12 : 0.06)
-        : AppColors.surface(context);
-
+    final cardBgColor = AppColors.surfaceContainerLowest(context);
     final borderColor = isSelected
-        ? displayColor.withValues(alpha: 0.6)
-        : AppColors.cardBorder(context);
-
-    final borderWidth = isSelected ? 1.4 : 1.0;
+        ? AppColors.primary(context)
+        : AppColors.outlineVariant(context);
+    final borderWidth = isSelected ? 1.5 : 1.0;
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
         color: cardBgColor,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: borderColor, width: borderWidth),
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.025),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         child: Material(
           color: Colors.transparent,
           child: Semantics(
@@ -156,77 +142,93 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                       children: [
                         // Rounded square category icon
                         Container(
-                          width: 42,
-                          height: 42,
+                          width: 40,
+                          height: 40,
                           decoration: BoxDecoration(
-                            color: displayColor.withValues(
-                              alpha: isDark ? 0.18 : 0.12,
-                            ),
+                            color: isIncome
+                                ? AppColors.incomeContainerColor(context)
+                                : AppColors.expenseContainerColor(context),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: displayColor.withValues(
-                                alpha: isDark ? 0.3 : 0.18,
-                              ),
-                            ),
                           ),
                           child: Icon(
                             CategoryIconHelper.getCategoryIcon(
                               analytics.category,
                             ),
-                            color: displayColor,
+                            color: isIncome
+                                ? AppColors.onIncomeContainerColor(context)
+                                : AppColors.onExpenseContainerColor(context),
                             size: 20,
                           ),
                         ),
                         AppSpaces.h12,
-                        // Category title & transaction count
+                        // Category title & percentage pill + transaction count
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                analytics.category?.localizedName(l10n) ?? "",
-                                style: AppTextStyle.text15w600(
-                                  color: titleColor,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      analytics.category?.localizedName(l10n) ??
+                                          '',
+                                      style: AppTextStyle.titleMd(
+                                        color: titleColor,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  if (percentage > 0) ...[
+                                    const SizedBox(width: 6),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.surfaceContainer(
+                                          context,
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          9999,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        '${percentage.round()}%',
+                                        style: AppTextStyle.labelSm(
+                                          color: AppColors.onSurfaceVariant(
+                                            context,
+                                          ),
+                                        ).copyWith(
+                                          fontFeatures:
+                                              AppTextStyle.tabularFigures,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 l10n.transactionsCount(analytics.count),
-                                style: AppTextStyle.text12w400(
-                                  color: AppColors.neutralSecondary(context),
+                                style: AppTextStyle.bodySm(
+                                  color: AppColors.onSurfaceVariant(context),
                                 ),
                               ),
                             ],
                           ),
                         ),
                         AppSpaces.h12,
-                        // Amount & Percentage
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              _formatAmount(
-                                analytics.total,
-                                isIncome,
-                                isRoundUp,
-                                currencySymbol,
-                              ),
-                              style: AppTextStyle.text15w600(
-                                color: accentColor,
-                              ),
-                            ),
-                            if (percentage > 0) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                "${percentage.toStringAsFixed(1)}%",
-                                style: AppTextStyle.text12w400(
-                                  color: AppColors.neutralSecondary(context),
-                                ),
-                              ),
-                            ],
-                          ],
+                        // Amount in IBM Plex Mono
+                        Text(
+                          _formatAmount(
+                            analytics.total,
+                            isIncome,
+                            isRoundUp,
+                            currencySymbol,
+                          ),
+                          style: AppTextStyle.monoMd(color: accentColor),
                         ),
                         if (hasSubcategories) ...[
                           const SizedBox(width: 4),
@@ -271,22 +273,20 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                       Stack(
                         children: [
                           Container(
-                            height: 4,
+                            height: 6,
                             width: double.infinity,
                             decoration: BoxDecoration(
-                              color: isDark
-                                  ? Colors.white.withValues(alpha: 0.08)
-                                  : Colors.black.withValues(alpha: 0.06),
-                              borderRadius: BorderRadius.circular(2),
+                              color: AppColors.surfaceContainer(context),
+                              borderRadius: BorderRadius.circular(9999),
                             ),
                           ),
                           FractionallySizedBox(
                             widthFactor: (percentage / 100).clamp(0.02, 1.0),
                             child: Container(
-                              height: 4,
+                              height: 6,
                               decoration: BoxDecoration(
                                 color: displayColor,
-                                borderRadius: BorderRadius.circular(2),
+                                borderRadius: BorderRadius.circular(9999),
                               ),
                             ),
                           ),

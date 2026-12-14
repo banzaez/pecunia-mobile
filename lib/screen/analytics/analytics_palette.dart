@@ -3,31 +3,31 @@ import 'package:pecunia/models/analytics_filter.dart';
 
 abstract final class AnalyticsPalette {
   static const total = [
-    Color(0xFF22C55E),
-    Color(0xFF7C3AED),
-    Color(0xFF3B82F6),
-    Color(0xFF14B8A6),
-    Color(0xFFA855F7),
-    Color(0xFFF43F5E),
-    Color(0xFFF59E0B),
+    Color(0xFFC2410C),
+    Color(0xFF006A63),
+    Color(0xFFB45309),
+    Color(0xFF0051AF),
+    Color(0xFF8D7168),
+    Color(0xFF9B2F00),
+    Color(0xFF0F766E),
   ];
 
   static const income = [
-    Color(0xFF22C55E),
-    Color(0xFF10B981),
+    Color(0xFF006A63),
+    Color(0xFF0D9488),
+    Color(0xFF0051AF),
     Color(0xFF14B8A6),
-    Color(0xFF34D399),
-    Color(0xFF059669),
-    Color(0xFF4ADE80),
+    Color(0xFF047857),
+    Color(0xFF2DD4BF),
   ];
 
   static const expense = [
-    Color(0xFF8B5CF6),
-    Color(0xFFF43F5E),
-    Color(0xFFEC4899),
-    Color(0xFFF97316),
-    Color(0xFFEF4444),
-    Color(0xFFA855F7),
+    Color(0xFFC2410C),
+    Color(0xFF006A63),
+    Color(0xFFB45309),
+    Color(0xFF0051AF),
+    Color(0xFF8D7168),
+    Color(0xFF9B2F00),
   ];
 
   static List<Color> forFilter(AnalyticsFilter filter) {

@@ -3,8 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/screen/wallet_form/wallet_form_arguments.dart';
-import 'package:pecunia/styles/app_border_style.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_spaces.dart';
@@ -54,29 +54,41 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
     final title = isCreating
         ? l10n.settingWalletTitleAdd
         : l10n.settingWalletTitleUpdate;
-    final brightness = Theme.of(context).brightness;
 
     return ListenableBuilder(
       listenable: _ctrl,
       builder: (context, _) => Scaffold(
         resizeToAvoidBottomInset: true,
         appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(Icons.close_rounded),
-            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-            onPressed: () => context.pop(),
+          toolbarHeight: 64,
+          leadingWidth: 64,
+          leading: Padding(
+            padding: const EdgeInsets.only(left: 16),
+            child: Center(
+              child: HomeHeaderButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => context.pop(),
+              ),
+            ),
           ),
           centerTitle: true,
-          title: Text(title, style: Theme.of(context).textTheme.titleMedium),
+          title: Text(
+            title,
+            style: AppTextStyle.titleLg(color: AppColors.onSurface(context)),
+          ),
           actions: [
             if (canDelete)
-              IconButton(
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  color: AppColors.errorOnSurface(context),
+              Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: Center(
+                  child: HomeHeaderButton(
+                    icon: Icons.delete_outline_rounded,
+                    tooltip: l10n.dialogDeleteDelete,
+                    iconColor: AppColors.errorOnSurface(context),
+                    onPressed: _delete,
+                  ),
                 ),
-                tooltip: l10n.dialogDeleteDelete,
-                onPressed: _delete,
               ),
           ],
         ),
@@ -85,7 +97,7 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -97,7 +109,7 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
                   textInputAction: TextInputAction.next,
                   onFieldSubmitted: (_) => _descriptionFocus.requestFocus(),
                 ),
-                AppSpaces.v16,
+                AppSpaces.v12,
                 BaseField(
                   focusNode: _descriptionFocus,
                   controller: _ctrl.descriptionController,
@@ -106,27 +118,27 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
                   maxLines: 3,
                   textInputAction: TextInputAction.done,
                 ),
-                AppSpaces.v20,
+                AppSpaces.v16,
                 Text(
                   l10n.settingWalletCurrency,
-                  style: AppTextStyle.text12w600(
-                    color: AppColors.neutralSecondary(context),
+                  style: AppTextStyle.labelMd(
+                    color: AppColors.onSurfaceVariant(context),
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 CurrencyField(
                   semanticLabel: l10n.settingWalletCurrency,
                   onChange: (value) => _ctrl.currency = value,
                   currency: _ctrl.currency,
                   errorText: _ctrl.errorCurrency,
                 ),
-                AppSpaces.v24,
+                AppSpaces.v20,
                 Material(
-                  color: AppBorderStyle.fillColor(brightness),
+                  color: AppColors.surfaceContainerLowest(context),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
-                      color: AppBorderStyle.borderColor(brightness),
+                      color: AppColors.outlineVariant(context),
                     ),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -135,21 +147,27 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
                       SwitchListTile(
                         title: Text(
                           l10n.settingWalletShowBalance,
-                          style: AppTextStyle.text14w600(),
+                          style: AppTextStyle.titleMd(
+                            color: AppColors.onSurface(context),
+                          ),
                         ),
+                        activeTrackColor: AppColors.primary(context),
                         value: _ctrl.showBalance,
                         onChanged: (value) => _ctrl.showBalance = value,
                       ),
                       Divider(
                         height: 1,
-                        thickness: 0.5,
-                        color: AppBorderStyle.borderColor(brightness),
+                        thickness: 1,
+                        color: AppColors.outlineVariant(context),
                       ),
                       SwitchListTile(
                         title: Text(
                           l10n.settingWalletIsRoundUp,
-                          style: AppTextStyle.text14w600(),
+                          style: AppTextStyle.titleMd(
+                            color: AppColors.onSurface(context),
+                          ),
                         ),
+                        activeTrackColor: AppColors.secondary(context),
                         value: _ctrl.isRoundUp,
                         onChanged: (value) => _ctrl.isRoundUp = value,
                       ),
@@ -160,18 +178,27 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
             ),
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minWidth: double.infinity,
-                minHeight: 50,
-              ),
-              child: ElevatedButton(
-                onPressed: _save,
-                child: Text(l10n.settingWalletButtonSave),
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface(context).withValues(alpha: 0.95),
+            border: Border(
+              top: BorderSide(color: AppColors.outlineVariant(context)),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: double.infinity,
+                  minHeight: 50,
+                ),
+                child: ElevatedButton.icon(
+                  onPressed: _save,
+                  icon: const Icon(Icons.check_rounded, size: 20),
+                  label: Text(l10n.settingWalletButtonSave),
+                ),
               ),
             ),
           ),

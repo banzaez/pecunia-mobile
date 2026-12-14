@@ -3,10 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/screen/backup/backup_controller.dart';
 import 'package:pecunia/screen/backup/widgets/backup_password_dialog.dart';
-import 'package:pecunia/styles/app_border_style.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
-import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 
 class BackupLocalSection extends ConsumerWidget {
@@ -17,89 +15,273 @@ class BackupLocalSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(backupNotifierProvider);
     final isBusy = state.isLoading;
-    final brightness = Theme.of(context).brightness;
-    final accent = AppColors.accentOnSurface(context);
-    final secondary = AppColors.neutralSecondary(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final onSurface = AppColors.onSurface(context);
+    final onSurfaceVariant = AppColors.onSurfaceVariant(context);
+    final primary = AppColors.primary(context);
+    final outlineVariant = AppColors.outlineVariant(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Center(
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.storage_rounded, color: accent, size: 40),
-          ),
-        ),
-        AppSpaces.v16,
-        Text(
-          l10n.backupDescription,
-          style: AppTextStyle.text14w400(color: secondary),
-          textAlign: TextAlign.center,
-        ),
-        AppSpaces.v24,
+        // Local Database Info Card
         Container(
+          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppBorderStyle.fillColor(brightness),
+            color: AppColors.surfaceContainerLowest(context),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppBorderStyle.borderColor(brightness)),
+            border: Border.all(color: outlineVariant),
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
           ),
-          padding: const EdgeInsets.all(16),
-          child: Column(
+          child: Row(
             children: [
-              _InfoRow(label: l10n.backupFilename, value: state.filename),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Divider(
-                  height: 1,
-                  thickness: 0.5,
-                  color: AppBorderStyle.borderColor(brightness),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.incomeContainerColor(context),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.storage_rounded,
+                  color: AppColors.onIncomeContainerColor(context),
+                  size: 24,
                 ),
               ),
-              _InfoRow(label: l10n.backupSize, value: '${state.sizeKb} KB'),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.backupFilename,
+                      style: AppTextStyle.bodySm(color: onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      state.filename.isEmpty ? '—' : state.filename,
+                      style: AppTextStyle.monoTitleMd(color: onSurface),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainerLow(context),
+                  borderRadius: BorderRadius.circular(9999),
+                  border: Border.all(color: outlineVariant),
+                ),
+                child: Text(
+                  '${state.sizeKb} KB',
+                  style: AppTextStyle.monoSm(color: onSurface),
+                ),
+              ),
             ],
           ),
         ),
-        AppSpaces.v24,
-        ElevatedButton.icon(
-          onPressed: isBusy ? null : () => _archiveWithPassword(context, ref),
-          icon: const Icon(Icons.download_rounded, size: 20),
-          label: Text(l10n.backupArchiving),
-        ),
-        AppSpaces.v12,
-        OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 48),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            side: BorderSide(color: AppBorderStyle.borderColor(brightness)),
+        const SizedBox(height: 16),
+
+        // 1. Encrypted Backup Card
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceContainerLowest(context),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: outlineVariant),
           ),
-          onPressed: isBusy ? null : () => _confirmAndRecover(context, ref),
-          icon: const Icon(Icons.restore_rounded, size: 20),
-          label: Text(l10n.backupRecovery),
-        ),
-        AppSpaces.v12,
-        OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 48),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            side: BorderSide(color: AppBorderStyle.borderColor(brightness)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.expenseContainerColor(context),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.enhanced_encryption_outlined,
+                      color: AppColors.onExpenseContainerColor(context),
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.backupArchiving,
+                          style: AppTextStyle.titleMd(color: onSurface),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.backupDescription,
+                          style: AppTextStyle.bodySm(color: onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              ElevatedButton.icon(
+                onPressed: isBusy
+                    ? null
+                    : () => _archiveWithPassword(context, ref),
+                icon: const Icon(Icons.archive_outlined, size: 18),
+                label: Text(l10n.backupArchiving),
+              ),
+            ],
           ),
-          onPressed: isBusy
-              ? null
-              : () => ref.read(backupNotifierProvider.notifier).exportCsv(l10n),
-          icon: const Icon(Icons.table_chart_outlined, size: 20),
-          label: Text(l10n.backupExportCsv),
+        ),
+        const SizedBox(height: 12),
+
+        // 2. Restore from file Card
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceContainerLowest(context),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: outlineVariant),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceContainerLow(context),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.restore_page_outlined,
+                      color: primary,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.backupRecovery,
+                          style: AppTextStyle.titleMd(color: onSurface),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.backupRestoreConfirmContent,
+                          style: AppTextStyle.bodySm(color: onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  backgroundColor: AppColors.surfaceContainerLow(context),
+                  foregroundColor: onSurface,
+                  shape: const StadiumBorder(),
+                  side: BorderSide(color: outlineVariant),
+                ),
+                onPressed: isBusy
+                    ? null
+                    : () => _confirmAndRecover(context, ref),
+                icon: Icon(Icons.upload_file_outlined, size: 18, color: primary),
+                label: Text(
+                  l10n.backupRecovery,
+                  style: AppTextStyle.labelLg(color: onSurface),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // 3. Export CSV Card
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceContainerLowest(context),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: outlineVariant),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.incomeContainerColor(context),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.table_view_outlined,
+                  color: AppColors.onIncomeContainerColor(context),
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.backupExportCsv,
+                  style: AppTextStyle.titleMd(color: onSurface),
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceContainerLow(context),
+                  foregroundColor: onSurface,
+                  shape: const StadiumBorder(),
+                  side: BorderSide(color: outlineVariant),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                ),
+                onPressed: isBusy
+                    ? null
+                    : () => ref
+                        .read(backupNotifierProvider.notifier)
+                        .exportCsv(l10n),
+                child: Text(
+                  l10n.backupExportCsv,
+                  style: AppTextStyle.labelMd(color: onSurface),
+                ),
+              ),
+            ],
+          ),
         ),
         if (isBusy) ...[
-          AppSpaces.v20,
+          const SizedBox(height: 20),
           const Center(child: CircularProgressIndicator()),
         ],
       ],
@@ -126,38 +308,8 @@ class BackupLocalSection extends ConsumerWidget {
     );
     if (confirmed != true || !context.mounted) return;
     await ref.read(backupNotifierProvider.notifier).recovery(
-      onPasswordRequired: () =>
-          showBackupPasswordDialog(context, isCreate: false),
-    );
+          onPasswordRequired: () =>
+              showBackupPasswordDialog(context, isCreate: false),
+        );
   }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-      Text(
-        label,
-        style: AppTextStyle.text14w400(
-          color: AppColors.neutralSecondary(context),
-        ),
-      ),
-      AppSpaces.h12,
-      Flexible(
-        child: Text(
-          value.isEmpty ? '—' : value,
-          style: AppTextStyle.text14w600(),
-          textAlign: TextAlign.end,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-    ],
-  );
 }

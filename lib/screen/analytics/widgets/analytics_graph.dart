@@ -56,8 +56,6 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     final selectedIndex = ref.watch(selectedCategoryIndexProvider);
     final isRoundUp = ref.watch(
@@ -101,7 +99,7 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
             PieChartData(
               borderData: FlBorderData(show: false),
               sectionsSpace: 3,
-              centerSpaceRadius: 68,
+              centerSpaceRadius: 62,
               startDegreeOffset: -90,
               pieTouchData: PieTouchData(
                 touchCallback: (FlTouchEvent event, pieTouchResponse) {
@@ -140,22 +138,22 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
                   }
                 : null,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: SizedBox(
-                width: 118,
+                width: 112,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       centerLabel,
-                      style: AppTextStyle.text12w400(
-                        color: AppColors.neutralSecondary(context),
+                      style: AppTextStyle.bodySm(
+                        color: AppColors.onSurfaceVariant(context),
                       ),
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 2),
                     TweenAnimationBuilder<double>(
                       key: ValueKey(centerLabel),
                       duration: const Duration(milliseconds: 350),
@@ -166,13 +164,8 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
                           fit: BoxFit.scaleDown,
                           child: Text(
                             _formatAmount(value, isRoundUp, currencySymbol),
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.5,
-                              color: isDark
-                                  ? Colors.white
-                                  : const Color(0xFF0F172A),
+                            style: AppTextStyle.headlineMd(
+                              color: AppColors.onSurface(context),
                             ),
                             textAlign: TextAlign.center,
                             maxLines: 1,
@@ -189,11 +182,11 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
                         ),
                         decoration: BoxDecoration(
                           color: selectedColor.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(9999),
                         ),
                         child: Text(
                           '${selectedPercent.toStringAsFixed(1)}%',
-                          style: AppTextStyle.text12w600(color: selectedColor),
+                          style: AppTextStyle.labelSm(color: selectedColor),
                         ),
                       ),
                     ],

@@ -220,7 +220,11 @@ void main() {
     );
     await tester.pump();
 
-    await tester.enterText(find.byType(TextField), '1234');
+    await tester.tap(find.text('1'));
+    await tester.tap(find.text('2'));
+    await tester.tap(find.text('3'));
+    await tester.tap(find.text('4'));
+    await tester.pump();
     await tester.tap(find.byType(ElevatedButton));
     await tester.pump();
     await tester.pump();

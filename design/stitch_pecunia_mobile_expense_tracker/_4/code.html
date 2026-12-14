@@ -1,0 +1,479 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pecunia — Категории</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'income': '#006A63',
+        'on-income': '#FFFFFF',
+        'income-container': '#D8F5F1',
+        'on-income-container': '#003733',
+        'expense': '#C2410C',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FFEDE8',
+        'on-expense-container': '#5D1800',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#9B2F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C2410C',
+        'light-on-primary-container': '#FFECE7',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#004F49',
+        'light-tertiary': '#0051AF',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0069DE',
+        'light-on-tertiary-container': '#ECF0FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F6',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FCF9F6',
+        'light-surface-dim': '#DCDAD7',
+        'light-surface-bright': '#FCF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F0',
+        'light-surface-container': '#F0EDEA',
+        'light-surface-container-high': '#EAE8E5',
+        'light-surface-container-highest': '#E5E2DF',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#FFDBD0',
+        'light-on-surface-variant': '#59413A',
+        'light-outline': '#8D7168',
+        'light-outline-variant': '#E6DDD8',
+        'light-inverse-surface': '#31302F',
+        'light-inverse-on-surface': '#F3F0ED',
+        'light-inverse-primary': '#FFB59D',
+        'dark-primary': '#FFB59D',
+        'dark-on-primary': '#5D1800',
+        'dark-primary-container': '#C2410C',
+        'dark-on-primary-container': '#FFECE7',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E69',
+        'dark-tertiary-container': '#0069DE',
+        'dark-on-tertiary-container': '#ECF0FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131312',
+        'dark-on-background': '#E5E2DF',
+        'dark-surface': '#131312',
+        'dark-surface-dim': '#131312',
+        'dark-surface-bright': '#393937',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#20201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-surface-container-highest': '#353533',
+        'dark-on-surface': '#E5E2DF',
+        'dark-surface-variant': '#59413A',
+        'dark-on-surface-variant': '#E1BFB5',
+        'dark-outline': '#A88A81',
+        'dark-outline-variant': '#412B24',
+        'dark-inverse-surface': '#E5E2DF',
+        'dark-inverse-on-surface': '#31302F',
+        'dark-inverse-primary': '#AC3400',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- AppBar -->
+    <header class="sticky top-0 z-20 bg-light-surface/95 backdrop-blur-md px-page-margin pt-gutter-lg pb-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Категории</h1>
+
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-primary text-light-on-primary shadow-sm hover:bg-light-primary-container active:scale-[0.98] transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Создать</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pb-32 flex flex-col gap-gutter-lg">
+
+      <!-- Type Switcher: Расходы / Доходы -->
+      <div class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant" role="tablist" aria-label="Тип категорий">
+        <button type="button" role="tab" aria-selected="true" data-cat-tab="expense" class="cat-tab-btn py-gutter-sm px-gutter-md rounded-full bg-light-inverse-surface text-light-inverse-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Расходы</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-cat-tab="income" class="cat-tab-btn py-gutter-sm px-gutter-md rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Доходы</span>
+        </button>
+      </div>
+
+      <!-- Custom Categories (Пользовательские категории) -->
+      <section id="expense-section" aria-label="Пользовательские категории расходов" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Мои категории</h2>
+          <button id="toggle-archive-btn" type="button" aria-pressed="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">inventory_2</span>
+            <span id="archive-btn-label" data-design-text-token="label-sm">Архив (1)</span>
+          </button>
+        </div>
+
+        <!-- Custom Category 1: Дети -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-income-container text-on-income-container shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-title-lg">child_care</span>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Дети</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">2 подкатегории</p>
+              </div>
+            </div>
+            <button type="button" aria-label="Редактировать категорию Дети" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Детский сад</span>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Секция</span>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-dashed border-light-outline text-light-primary hover:bg-light-surface-container-low font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-sm">Подкатегория</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Custom Category 2: Хобби -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-expense-container text-on-expense-container shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-title-lg">palette</span>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Хобби и книги</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Нет подкатегорий</p>
+              </div>
+            </div>
+            <button type="button" aria-label="Редактировать категорию Хобби и книги" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-dashed border-light-outline text-light-primary hover:bg-light-surface-container-low font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-sm">Подкатегория</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Archived Custom Category (toggled by Архив button) -->
+        <article id="archived-category" hidden data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md opacity-75">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container text-light-on-surface-variant shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-title-lg">flight</span>
+            </span>
+            <div class="min-w-0">
+              <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Отпуск 2025</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">В архиве</p>
+            </div>
+          </div>
+          <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-primary">
+            <span data-design-text-token="label-sm">Вернуть</span>
+          </button>
+        </article>
+
+        <!-- Built-in Categories (Встроенные категории) -->
+        <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm">
+          <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Встроенные</h2>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Можно скрыть</span>
+        </div>
+
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant">
+          <!-- Built-in 1: Продукты -->
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-expense-container text-on-expense-container shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-title-lg">shopping_basket</span>
+                </span>
+                <div class="min-w-0">
+                  <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Продукты</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Перекрёсток · ВкусВилл</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <button type="button" aria-label="Добавить подкатегорию в Продукты" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-primary hover:bg-light-surface-container-low">
+                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
+                </button>
+                <button type="button" aria-label="Скрыть категорию Продукты" class="vis-toggle-btn inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low">
+                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Built-in 2: Здоровье -->
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-low text-light-on-surface shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-title-lg">medication</span>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Здоровье</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Аптека 36.6</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button type="button" aria-label="Добавить подкатегорию в Здоровье" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-primary hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
+              </button>
+              <button type="button" aria-label="Скрыть категорию Здоровье" class="vis-toggle-btn inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Built-in 3: Кафе -->
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-expense-container text-on-expense-container shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-title-lg">local_cafe</span>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Кафе и рестораны</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Кофейня</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button type="button" aria-label="Добавить подкатегорию в Кафе и рестораны" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-primary hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
+              </button>
+              <button type="button" aria-label="Скрыть категорию Кафе и рестораны" class="vis-toggle-btn inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Built-in 4: Переводы (System, cannot hide) -->
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-income-container text-on-income-container shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-title-lg">swap_horiz</span>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Переводы</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Между кошельками</p>
+              </div>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Системная</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Income Categories Section (toggled when Доходы tab active) -->
+      <section id="income-section" hidden aria-label="Категории доходов" class="flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Категории доходов</h2>
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant">
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-income-container text-on-income-container shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-title-lg">payments</span>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Зарплата и премия</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Аванс · Основная</p>
+              </div>
+            </div>
+            <button type="button" aria-label="Редактировать категорию Зарплата и премия" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span>
+            </button>
+          </div>
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-income-container text-on-income-container shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-title-lg">savings</span>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Проценты и кэшбэк</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Встроенная</p>
+              </div>
+            </div>
+            <button type="button" aria-label="Скрыть категорию Проценты и кэшбэк" class="vis-toggle-btn inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Shared Floating Blurred Pill Navigation (Категории active) -->
+    <div class="fixed inset-x-0 bottom-0 z-30 pointer-events-none pb-gutter-lg px-page-margin">
+      <div class="max-w-md mx-auto">
+        <nav aria-label="Основная навигация" class="pointer-events-auto w-full rounded-full bg-light-surface-container-lowest/90 backdrop-blur-md border border-light-outline-variant shadow-lg px-gutter-sm py-gutter-xs grid grid-cols-5 items-center">
+          <a href="../home/Home.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Главная</span>
+          </a>
+
+          <a href="../analytics/Analytics.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">donut_large</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Аналитика</span>
+          </a>
+
+          <div class="flex items-center justify-center">
+            <a href="../transaction-form/TransactionForm.html" data-component-id="button-fab" data-component-type="button" data-component-variant="icon" aria-label="Добавить транзакцию" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-primary text-light-on-primary shadow-md hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+            </a>
+          </div>
+
+          <a href="#categories" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-primary">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">category</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Категории</span>
+          </a>
+
+          <a href="#profile" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Профиль</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const tabBtns = document.querySelectorAll('.cat-tab-btn');
+      const expSec = document.getElementById('expense-section');
+      const incSec = document.getElementById('income-section');
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isIncome = btn.dataset.catTab === 'income';
+          tabBtns.forEach((b) => {
+            b.setAttribute('aria-selected', 'false');
+            b.classList.remove('bg-light-inverse-surface', 'text-light-inverse-on-surface');
+            b.classList.add('text-light-on-surface-variant');
+          });
+          btn.setAttribute('aria-selected', 'true');
+          btn.classList.remove('text-light-on-surface-variant');
+          btn.classList.add('bg-light-inverse-surface', 'text-light-inverse-on-surface');
+          if (expSec) expSec.hidden = isIncome;
+          if (incSec) incSec.hidden = !isIncome;
+        });
+      });
+
+      const archiveBtn = document.getElementById('toggle-archive-btn');
+      const archivedCard = document.getElementById('archived-category');
+      if (archiveBtn && archivedCard) {
+        archiveBtn.addEventListener('click', () => {
+          const nextShow = archivedCard.hidden;
+          archivedCard.hidden = !nextShow;
+          archiveBtn.setAttribute('aria-pressed', String(nextShow));
+        });
+      }
+
+      document.querySelectorAll('.vis-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const icon = btn.querySelector('.material-symbols-outlined');
+          if (!icon) return;
+          const isHidden = icon.textContent.trim() === 'visibility_off';
+          icon.textContent = isHidden ? 'visibility' : 'visibility_off';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

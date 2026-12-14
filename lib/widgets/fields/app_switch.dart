@@ -23,7 +23,7 @@ class AppSwitch<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(24);
+    final radius = BorderRadius.circular(9999);
     return ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: 44,
@@ -31,12 +31,12 @@ class AppSwitch<T> extends StatelessWidget {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surfaceElevated(context),
+          color: AppColors.surfaceContainerLow(context),
           borderRadius: radius,
-          border: Border.all(color: AppColors.cardBorder(context)),
+          border: Border.all(color: AppColors.outlineVariant(context)),
         ),
         width: width ?? double.infinity,
-        padding: const EdgeInsets.all(3),
+        padding: const EdgeInsets.all(4),
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -54,32 +54,28 @@ class AppSwitch<T> extends StatelessWidget {
 
   Widget _button(BuildContext context, AppSwitchValue<T> item) {
     final isActive = item.value == value;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeAccent = item.color ?? AppColors.brandAccent(context);
-    final pillRadius = BorderRadius.circular(21);
+    final activeBg = item.color ?? AppColors.inverseSurface(context);
+    final activeFg = item.color != null
+        ? Colors.white
+        : AppColors.inverseOnSurface(context);
+    final pillRadius = BorderRadius.circular(9999);
 
     final Color bgColor;
     final BoxBorder? border;
-    final List<BoxShadow>? shadow;
     final Color fgColor;
 
     if (!isActive) {
       bgColor = Colors.transparent;
       border = null;
-      shadow = null;
-      fgColor = AppColors.neutralSecondary(context);
+      fgColor = AppColors.onSurfaceVariant(context);
     } else if (outlinedActive) {
-      bgColor = AppColors.activePillFill(context);
-      border = Border.all(color: activeAccent, width: 1.4);
-      shadow = isDark
-          ? [BoxShadow(color: activeAccent.withValues(alpha: 0.28), blurRadius: 10)]
-          : null;
-      fgColor = isDark ? Colors.white : activeAccent;
+      bgColor = AppColors.surfaceContainerLowest(context);
+      border = Border.all(color: AppColors.primary(context), width: 1.2);
+      fgColor = AppColors.onSurface(context);
     } else {
-      bgColor = activeAccent;
+      bgColor = activeBg;
       border = null;
-      shadow = null;
-      fgColor = Colors.white;
+      fgColor = activeFg;
     }
 
     return Semantics(
@@ -87,13 +83,12 @@ class AppSwitch<T> extends StatelessWidget {
       selected: isActive,
       label: item.label,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: const Duration(milliseconds: 120),
         curve: Curves.easeOut,
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: pillRadius,
           border: border,
-          boxShadow: shadow,
         ),
         child: Material(
           color: Colors.transparent,

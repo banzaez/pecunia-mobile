@@ -1,0 +1,384 @@
+import 'dart:ui';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/transaction_type.dart';
+import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/router/app_router.dart';
+import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/app_haptics.dart';
+import 'package:pecunia/widgets/app_bottom_sheet.dart';
+import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
+import 'package:pecunia/widgets/transfer/transfer_sheet.dart';
+
+enum FloatingNavTab { home, categories, profile }
+
+class FloatingBottomNav extends ConsumerWidget {
+  const FloatingBottomNav({
+    super.key,
+    required this.activeTab,
+    this.topWidget,
+  });
+
+  final FloatingNavTab activeTab;
+  final Widget? topWidget;
+
+  static const double _barRadius = 9999;
+
+  void _navigateToTab(BuildContext context, FloatingNavTab target) {
+    if (target == activeTab) return;
+    final router = GoRouter.maybeOf(context);
+    if (router == null) return;
+
+    final targetPath = switch (target) {
+      FloatingNavTab.home => AppRoute.home.path,
+      FloatingNavTab.categories => AppRoute.categories.path,
+      FloatingNavTab.profile => AppRoute.profile.path,
+    };
+
+    if (target == FloatingNavTab.home) {
+      router.go(targetPath);
+    } else if (activeTab == FloatingNavTab.home) {
+      router.push(targetPath);
+    } else {
+      router.pushReplacement(targetPath);
+    }
+  }
+
+  void _showQuickAddMenu(BuildContext context, WidgetRef ref) {
+    final hasMultipleWallets =
+        ref.read(walletNotifierProvider).wallets.length > 1;
+    AppHaptics.medium();
+    appBottomSheet(
+      context,
+      _QuickAddMenuSheet(
+        hasMultipleWallets: hasMultipleWallets,
+        onExpense: () {
+          Navigator.of(context).pop();
+          SettingTransaction.setting(context, TransactionType.expense);
+        },
+        onIncome: () {
+          Navigator.of(context).pop();
+          SettingTransaction.setting(context, TransactionType.income);
+        },
+        onTransfer: () {
+          Navigator.of(context).pop();
+          appBottomSheet(context, const TransferSheet());
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final primary = AppColors.primary(context);
+    final onPrimary = AppColors.onPrimary(context);
+    final barBg = AppColors.surfaceContainerLowest(
+      context,
+    ).withValues(alpha: 0.90);
+    final borderColor = AppColors.outlineVariant(context);
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        0,
+        16,
+        (bottomPadding > 0 ? bottomPadding : 8) + 8,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (topWidget != null) ...[
+            topWidget!,
+            const SizedBox(height: 8),
+          ],
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(_barRadius),
+              border: Border.all(color: borderColor),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.36 : 0.08),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(_barRadius),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                child: ColoredBox(
+                  color: barBg,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _NavTabItem(
+                            icon: activeTab == FloatingNavTab.home
+                                ? Icons.home_rounded
+                                : Icons.home_outlined,
+                            label: l10n.navHome,
+                            isActive: activeTab == FloatingNavTab.home,
+                            activeColor: primary,
+                            onTap: () =>
+                                _navigateToTab(context, FloatingNavTab.home),
+                          ),
+                        ),
+                        Expanded(
+                          child: _NavTabItem(
+                            icon: Icons.donut_large_rounded,
+                            label: l10n.analyticsTitle,
+                            isActive: false,
+                            activeColor: primary,
+                            onTap: () =>
+                                GoRouter.maybeOf(context)?.push(
+                                  AppRoute.analytics.path,
+                                ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Center(
+                            child: Tooltip(
+                              message: l10n.settingTranTitleNew,
+                              child: Material(
+                                color: primary,
+                                shape: const CircleBorder(),
+                                elevation: 2,
+                                shadowColor: primary.withValues(alpha: 0.35),
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
+                                  onTap: () {
+                                    AppHaptics.medium();
+                                    SettingTransaction.setting(
+                                      context,
+                                      TransactionType.expense,
+                                    );
+                                  },
+                                  onLongPress: () =>
+                                      _showQuickAddMenu(context, ref),
+                                  child: SizedBox(
+                                    width: 48,
+                                    height: 48,
+                                    child: Icon(
+                                      Icons.add_rounded,
+                                      size: 26,
+                                      color: onPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: _NavTabItem(
+                            icon: activeTab == FloatingNavTab.categories
+                                ? Icons.category_rounded
+                                : Icons.category_outlined,
+                            label: l10n.categoriesTitle,
+                            isActive: activeTab == FloatingNavTab.categories,
+                            activeColor: primary,
+                            onTap: () => _navigateToTab(
+                              context,
+                              FloatingNavTab.categories,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: _NavTabItem(
+                            icon: activeTab == FloatingNavTab.profile
+                                ? Icons.person_rounded
+                                : Icons.person_outlined,
+                            label: l10n.profileTitle,
+                            isActive: activeTab == FloatingNavTab.profile,
+                            activeColor: primary,
+                            onTap: () =>
+                                _navigateToTab(context, FloatingNavTab.profile),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NavTabItem extends StatelessWidget {
+  const _NavTabItem({
+    required this.icon,
+    required this.label,
+    required this.isActive,
+    required this.activeColor,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool isActive;
+  final Color activeColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isActive
+        ? activeColor
+        : AppColors.onSurfaceVariant(context);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 22, color: color),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.labelSm(color: color),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickAddMenuSheet extends StatelessWidget {
+  const _QuickAddMenuSheet({
+    required this.hasMultipleWallets,
+    required this.onExpense,
+    required this.onIncome,
+    required this.onTransfer,
+  });
+
+  final bool hasMultipleWallets;
+  final VoidCallback onExpense;
+  final VoidCallback onIncome;
+  final VoidCallback onTransfer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _QuickAddTile(
+            icon: Icons.north_east_rounded,
+            iconBg: AppColors.expenseContainerColor(context),
+            iconColor: AppColors.onExpenseContainerColor(context),
+            title: l10n.homeButtonExpense,
+            onTap: onExpense,
+          ),
+          const SizedBox(height: 8),
+          _QuickAddTile(
+            icon: Icons.south_west_rounded,
+            iconBg: AppColors.incomeContainerColor(context),
+            iconColor: AppColors.onIncomeContainerColor(context),
+            title: l10n.homeButtonIncome,
+            onTap: onIncome,
+          ),
+          if (hasMultipleWallets) ...[
+            const SizedBox(height: 8),
+            _QuickAddTile(
+              icon: Icons.swap_horiz_rounded,
+              iconBg: AppColors.surfaceContainer(context),
+              iconColor: AppColors.primary(context),
+              title: l10n.transferTitle,
+              onTap: onTransfer,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickAddTile extends StatelessWidget {
+  const _QuickAddTile({
+    required this.icon,
+    required this.iconBg,
+    required this.iconColor,
+    required this.title,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color iconBg;
+  final Color iconColor;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceContainerLow(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: AppColors.outlineVariant(context)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: iconColor, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTextStyle.titleMd(
+                    color: AppColors.onSurface(context),
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.onSurfaceVariant(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

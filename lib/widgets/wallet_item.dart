@@ -15,6 +15,7 @@ class WalletItem extends ConsumerWidget {
     this.onTap,
     this.showChevron = false,
     this.isSelected = false,
+    this.balanceText,
   });
 
   final Wallet wallet;
@@ -22,97 +23,150 @@ class WalletItem extends ConsumerWidget {
   final VoidCallback? onTap;
   final bool showChevron;
   final bool isSelected;
+  final String? balanceText;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final accent = AppColors.brandAccent(context);
-    final secondary = AppColors.neutralSecondary(context);
+    final primary = AppColors.primary(context);
+    final onSurface = AppColors.onSurface(context);
+    final secondary = AppColors.onSurfaceVariant(context);
 
-    final bgColor = isSelected
-        ? AppColors.activePillFill(context)
-        : AppColors.surfaceElevated(context);
-    final borderColor = isSelected ? accent : AppColors.cardBorder(context);
+    final bgColor = AppColors.surfaceContainerLowest(context);
+    final borderColor =
+        isSelected ? primary : AppColors.outlineVariant(context);
+
+    final iconBg = isSelected
+        ? AppColors.expenseContainerColor(context)
+        : AppColors.surfaceContainerLow(context);
+    final iconFg = isSelected
+        ? AppColors.onExpenseContainerColor(context)
+        : primary;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Container(
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: borderColor,
-            width: isSelected ? 1.4 : 1.0,
+            width: isSelected ? 1.5 : 1.0,
           ),
         ),
         clipBehavior: Clip.antiAlias,
         child: Material(
           color: Colors.transparent,
-          child: ListTile(
+          child: InkWell(
             onTap: onTap,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 4,
-            ),
-            leading: Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
-              ),
-              padding: const EdgeInsets.all(4),
-              child: Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    wallet.currency?.code ?? '',
-                    maxLines: 1,
-                    style: AppTextStyle.text12w600(color: accent),
-                  ),
-                ),
-              ),
-            ),
-            title: Text(
-              wallet.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyle.text15w600(),
-            ),
-            subtitle: wallet.description.isNotEmpty
-                ? Text(
-                    wallet.description,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.text12w400(color: secondary),
-                  )
-                : null,
-            trailing: isEditing
-                ? IconButton(
-                    tooltip: l10n.dialogDeleteDelete,
-                    onPressed: () => _onDelete(context, ref),
-                    icon: Icon(
-                      Icons.delete_outline_rounded,
-                      color: AppColors.errorOnSurface(context),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: iconBg,
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                  )
-                : isSelected
-                ? Icon(Icons.check_circle_rounded, color: accent, size: 22)
-                : showChevron
-                ? Icon(Icons.chevron_right_rounded, color: secondary, size: 20)
-                : null,
+                    padding: const EdgeInsets.all(4),
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          wallet.currency?.code ?? '',
+                          maxLines: 1,
+                          style: AppTextStyle.labelMd(color: iconFg),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                wallet.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyle.titleMd(color: onSurface)
+                                    .copyWith(fontFamily: AppTextStyle.onest),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (wallet.description.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            wallet.description,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyle.bodySm(color: secondary),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  if (isEditing)
+                    IconButton(
+                      tooltip: l10n.dialogDeleteDelete,
+                      onPressed: () => _onDelete(context, ref),
+                      icon: Icon(
+                        Icons.delete_outline_rounded,
+                        color: AppColors.errorOnSurface(context),
+                      ),
+                    )
+                  else if (balanceText != null)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          balanceText!,
+                          style: AppTextStyle.monoTitleMd(color: onSurface),
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.edit_outlined, size: 14, color: secondary),
+                            const SizedBox(width: 3),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              size: 16,
+                              color: secondary,
+                            ),
+                          ],
+                        ),
+                      ],
+                    )
+                  else if (isSelected)
+                    Icon(Icons.check_circle_rounded, color: primary, size: 22)
+                  else if (showChevron)
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: secondary,
+                      size: 20,
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  // --------------------------------------------------------------------------------------------
-
-  Future<bool> _onDelete(BuildContext context, WidgetRef ref) async {
+  Future<void> _onDelete(BuildContext context, WidgetRef ref) async {
     final confirmed = await showConfirmDeleteDialog(context);
-    if (!confirmed) return false;
+    if (!confirmed || !context.mounted) return;
     await ref.read(walletNotifierProvider.notifier).deleteSQL(wallet.id);
-    return true;
   }
 }

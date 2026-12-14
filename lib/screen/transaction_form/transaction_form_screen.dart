@@ -204,7 +204,6 @@ class _TransactionFormContentState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isEditing = _ctrl.transaction.id != 0;
     final title = isEditing ? l10n.settingTranTitle : l10n.settingTranTitleNew;
 
@@ -220,7 +219,7 @@ class _TransactionFormContentState
         final currencySymbol = activeWallet?.currency?.symbol;
         final accent = _accentColor(context);
         final isExpense = _ctrl.type == TransactionType.expense;
-        final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
+        final titleColor = AppColors.onSurface(context);
 
         return Column(
           mainAxisSize: widget.isSheet ? MainAxisSize.min : MainAxisSize.max,
@@ -229,54 +228,61 @@ class _TransactionFormContentState
               const SizedBox(height: 10),
               const BottomSheetHandle(),
             ],
-            // Header row
+            // Header row (40x40 close left, centered titleLg, 40x40 delete right)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: Row(
                 children: [
-                  SizedBox(
-                    width: 36,
-                    height: 36,
-                    child: isEditing
-                        ? IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: Icon(
-                              Icons.delete_outline_rounded,
-                              size: 20,
-                              color: AppColors.errorOnSurface(context),
-                            ),
-                            tooltip: l10n.dialogDeleteDelete,
-                            onPressed: _delete,
-                          )
-                        : null,
-                  ),
-                  Expanded(
-                    child: Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyle.text18w700(
-                        color: titleColor,
-                      ).copyWith(fontWeight: FontWeight.w600),
-                    ),
-                  ),
                   Material(
-                    color: AppColors.surfaceElevated(context),
+                    color: AppColors.surfaceContainerLowest(context),
                     shape: CircleBorder(
-                      side: BorderSide(color: AppColors.cardBorder(context)),
+                      side: BorderSide(
+                        color: AppColors.outlineVariant(context),
+                      ),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () => _close(),
                       child: SizedBox(
-                        width: 36,
-                        height: 36,
+                        width: 40,
+                        height: 40,
                         child: Icon(
                           Icons.close_rounded,
-                          size: 18,
+                          size: 20,
                           color: titleColor,
                         ),
                       ),
                     ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyle.titleLg(color: titleColor),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: isEditing
+                        ? Material(
+                            color: AppColors.surfaceContainerLowest(context),
+                            shape: CircleBorder(
+                              side: BorderSide(
+                                color: AppColors.outlineVariant(context),
+                              ),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: _delete,
+                              child: Icon(
+                                Icons.delete_outline_rounded,
+                                size: 20,
+                                color: AppColors.errorOnSurface(context),
+                              ),
+                            ),
+                          )
+                        : null,
                   ),
                 ],
               ),
@@ -386,46 +392,38 @@ class _TransactionFormContentState
                         ),
                       ],
                       AppSpaces.v10,
-                      // Description pill field
-                      TextField(
-                        focusNode: _descriptionFocus,
-                        controller: _ctrl.description,
-                        minLines: 1,
-                        maxLines: 3,
-                        textInputAction: TextInputAction.done,
-                        onSubmitted: (_) => _save(),
-                        style: AppTextStyle.text14w400(color: titleColor),
-                        decoration: InputDecoration(
-                          hintText: l10n.settingTranDescription,
-                          hintStyle: AppTextStyle.text14w400(
-                            color: AppColors.neutralMuted(context),
+                      // Description outlined card
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLowest(context),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: AppColors.outlineVariant(context),
                           ),
-                          prefixIcon: Icon(
-                            Icons.chat_bubble_outline_rounded,
-                            size: 18,
-                            color: AppColors.neutralSecondary(context),
-                          ),
-                          filled: true,
-                          fillColor: AppColors.surfaceElevated(context),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(
-                              color: AppColors.cardBorder(context),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: TextField(
+                          focusNode: _descriptionFocus,
+                          controller: _ctrl.description,
+                          minLines: 1,
+                          maxLines: 3,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _save(),
+                          style: AppTextStyle.bodyMd(color: titleColor),
+                          decoration: InputDecoration(
+                            labelText: l10n.settingTranDescription,
+                            labelStyle: AppTextStyle.bodySm(
+                              color: AppColors.onSurfaceVariant(context),
                             ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(
-                              color: AppColors.cardBorder(context),
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: accent, width: 1.4),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: EdgeInsets.zero,
+                            isDense: true,
                           ),
                         ),
                       ),
@@ -434,25 +432,33 @@ class _TransactionFormContentState
                 ),
               ),
             ),
-            // Full-width Save pill button
-            Padding(
+            // Sticky Bottom Save CTA
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.surface(context).withValues(alpha: 0.95),
+                border: Border(
+                  top: BorderSide(color: AppColors.outlineVariant(context)),
+                ),
+              ),
               padding: EdgeInsets.fromLTRB(
                 16,
-                8,
+                12,
                 16,
                 widget.isSheet ? (systemBottom > 0 ? systemBottom : 16) : 14,
               ),
               child: SizedBox(
                 width: double.infinity,
-                height: 52,
+                height: 50,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.brandAccent(context),
-                    foregroundColor: Colors.white,
+                    backgroundColor: isExpense
+                        ? AppColors.primary(context)
+                        : AppColors.incomeOnSurface(context),
+                    foregroundColor: isExpense
+                        ? AppColors.onPrimary(context)
+                        : AppColors.onIncome,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(26),
-                    ),
+                    shape: const StadiumBorder(),
                   ),
                   onPressed: _save,
                   icon: const Icon(Icons.check_rounded, size: 20),
@@ -761,16 +767,16 @@ class _TypeSegmentedControl extends StatelessWidget {
   Widget build(BuildContext context) {
     final isExpense = value == TransactionType.expense;
     final isIncome = value == TransactionType.income;
-    final expenseColor = AppColors.expenseAccent(context);
-    final incomeColor = AppColors.brandAccent(context);
+    const expenseColor = AppColors.expense;
+    final incomeColor = AppColors.incomeOnSurface(context);
 
     return Container(
       height: 44,
-      padding: const EdgeInsets.all(3),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.surfaceElevated(context),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.cardBorder(context)),
+        color: AppColors.surfaceContainerLow(context),
+        borderRadius: BorderRadius.circular(9999),
+        border: Border.all(color: AppColors.outlineVariant(context)),
       ),
       child: Row(
         children: [
@@ -858,26 +864,25 @@ class _DateTimePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fg = isDark ? Colors.white : const Color(0xFF0F172A);
+    final fg = AppColors.onSurface(context);
 
     return Material(
-      color: AppColors.surfaceElevated(context),
+      color: AppColors.surfaceContainerLowest(context),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: AppColors.cardBorder(context)),
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: AppColors.outlineVariant(context)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           child: Row(
             children: [
               Icon(
                 icon,
-                size: 16,
-                color: AppColors.neutralSecondary(context),
+                size: 18,
+                color: AppColors.primary(context),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -885,7 +890,7 @@ class _DateTimePill extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.text14w400(color: fg),
+                  style: AppTextStyle.titleMd(color: fg),
                 ),
               ),
             ],

@@ -9,6 +9,7 @@ import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_bottom_overlay.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_category_list.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_top_overlay.dart';
+import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
@@ -51,8 +52,9 @@ class AnalyticsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final walletName = ref.watch(
+      homeNotifierProvider.select((s) => s.currentWallet?.name),
+    );
 
     listenProviderError(
       ref,
@@ -68,28 +70,42 @@ class AnalyticsScreen extends ConsumerWidget {
         toolbarHeight: 64,
         leadingWidth: 64,
         leading: Padding(
-          padding: const EdgeInsets.only(left: 10),
+          padding: const EdgeInsets.only(left: 16),
           child: Center(
             child: HomeHeaderButton(
-              icon: Icons.chevron_left_rounded,
+              icon: Icons.arrow_back_rounded,
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               onPressed: () => context.pop(),
             ),
           ),
         ),
-        title: Text(
-          l10n.analyticsTitle,
-          style: AppTextStyle.text18w700(color: titleColor).copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.analyticsTitle,
+              style: AppTextStyle.titleLg(
+                color: AppColors.onSurface(context),
+              ),
+            ),
+            if (walletName != null && walletName.isNotEmpty)
+              Text(
+                walletName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.bodySm(
+                  color: AppColors.onSurfaceVariant(context),
+                ),
+              ),
+          ],
         ),
         centerTitle: true,
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 10),
+            padding: const EdgeInsets.only(right: 16),
             child: Center(
               child: HomeHeaderButton(
-                icon: Icons.calendar_today_rounded,
+                icon: Icons.date_range_rounded,
                 tooltip: l10n.periodCustom,
                 onPressed: () => pickAnalyticsDate(context, ref),
               ),
@@ -197,9 +213,6 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
         : isExpenses
             ? delta <= 0
             : delta >= 0;
-    final deltaColor = isGood
-        ? AppColors.incomeOnSurface(context)
-        : AppColors.expenseAccent(context);
     final sign = (delta ?? 0) >= 0 ? '+' : '−';
     final deltaText = delta != null
         ? '$sign${delta.abs().toStringAsFixed(1)}%'
@@ -227,56 +240,14 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
         spacing: 8,
         runSpacing: 8,
         children: [
-          if (customRange != null)
-            InkWell(
-              onTap: () => ref
-                  .read(analyticsNotifierProvider.notifier)
-                  .clearCustomRange(),
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.brandAccent(context).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.brandAccent(context).withValues(alpha: 0.3),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.date_range_rounded,
-                      size: 14,
-                      color: AppColors.brandAccent(context),
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      '${customRange.start.formatDDMMM} – ${customRange.end.formatDDMMM}',
-                      style: AppTextStyle.text12w600(
-                        color: AppColors.brandAccent(context),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.close_rounded,
-                      size: 14,
-                      color: AppColors.brandAccent(context),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           if (deltaText != null)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: deltaColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: deltaColor.withValues(alpha: 0.3)),
+                color: isGood
+                    ? AppColors.incomeContainerColor(context)
+                    : AppColors.expenseContainerColor(context),
+                borderRadius: BorderRadius.circular(9999),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -285,24 +256,30 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
                     (delta ?? 0) >= 0
                         ? Icons.trending_up_rounded
                         : Icons.trending_down_rounded,
-                    size: 15,
-                    color: deltaColor,
+                    size: 14,
+                    color: isGood
+                        ? AppColors.onIncomeContainerColor(context)
+                        : AppColors.onExpenseContainerColor(context),
                   ),
-                  const SizedBox(width: 5),
+                  const SizedBox(width: 4),
                   Text(
                     l10n.analyticsVsPrevious(deltaText),
-                    style: AppTextStyle.text12w600(color: deltaColor),
+                    style: AppTextStyle.labelMd(
+                      color: isGood
+                          ? AppColors.onIncomeContainerColor(context)
+                          : AppColors.onExpenseContainerColor(context),
+                    ).copyWith(fontFeatures: AppTextStyle.tabularFigures),
                   ),
                 ],
               ),
             ),
           if (totalsSummary.isNotEmpty)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.surfaceElevated(context),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.cardBorder(context)),
+                color: AppColors.surfaceContainerLow(context),
+                borderRadius: BorderRadius.circular(9999),
+                border: Border.all(color: AppColors.outlineVariant(context)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -310,20 +287,57 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
                   Icon(
                     Icons.account_balance_wallet_outlined,
                     size: 14,
-                    color: AppColors.neutralSecondary(context),
+                    color: AppColors.primary(context),
                   ),
                   const SizedBox(width: 5),
                   Flexible(
                     child: Text(
                       '${l10n.analyticsAllWallets}: $totalsSummary${netWorthSuffix ?? ''}',
-                      style: AppTextStyle.text12w600(
-                        color: AppColors.neutralSecondary(context),
+                      style: AppTextStyle.labelMd(
+                        color: AppColors.onSurface(context),
+                      ).copyWith(
+                        fontFamily: AppTextStyle.ibmPlexMono,
+                        fontFeatures: AppTextStyle.tabularFigures,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
+              ),
+            ),
+          if (customRange != null)
+            InkWell(
+              onTap: () => ref
+                  .read(analyticsNotifierProvider.notifier)
+                  .clearCustomRange(),
+              borderRadius: BorderRadius.circular(9999),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryContainer(context),
+                  borderRadius: BorderRadius.circular(9999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${customRange.start.formatDDMMM} – ${customRange.end.formatDDMMM}',
+                      style: AppTextStyle.labelMd(
+                        color: AppColors.onPrimaryContainer(context),
+                      ).copyWith(fontFeatures: AppTextStyle.tabularFigures),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.close_rounded,
+                      size: 14,
+                      color: AppColors.onPrimaryContainer(context),
+                    ),
+                  ],
+                ),
               ),
             ),
         ],

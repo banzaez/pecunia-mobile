@@ -3,7 +3,7 @@ description: "Personal finance and expense tracking app."
 
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
-version: 2.4.0+41 # check version in const folder
+version: 2.5.0+42 # check version in const folder
 
 environment:
   sdk: ^3.14.0
@@ -64,16 +64,37 @@ flutter_launcher_icons:
   adaptive_icon_foreground: "assets/app_icon/ic_launcher_foreground.png"
 
 flutter_native_splash:
-  color: "#000000"
+  color: "#BB400A"
   image: assets/app_icon/splash_icon.png
   android: true
   ios: true
   ios_content_mode: center
   android_gravity: center
   android_12:
-    color: "#000000"
+    color: "#BB400A"
     image: assets/app_icon/splash_icon.png
 
 flutter:
   uses-material-design: true
   generate: true
+  fonts:
+    - family: Onest
+      fonts:
+        - asset: assets/fonts/Onest-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Onest-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Onest-Bold.ttf
+          weight: 700
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+    - family: IBMPlexMono
+      fonts:
+        - asset: assets/fonts/IBMPlexMono-Medium.ttf
+          weight: 500

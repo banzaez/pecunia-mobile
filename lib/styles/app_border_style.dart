@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/styles/app_colors.dart';
 
 abstract class AppBorderStyle {
-  static const borderRadius = BorderRadius.all(Radius.circular(14));
+  static const borderRadius = BorderRadius.all(Radius.circular(16));
 
   static const contentPadding = EdgeInsets.symmetric(
     vertical: 14,
@@ -11,12 +11,12 @@ abstract class AppBorderStyle {
 
   static Color borderColor(Brightness brightness) =>
       brightness == Brightness.dark
-      ? Colors.white.withValues(alpha: 0.1)
-      : Colors.black.withValues(alpha: 0.09);
+      ? AppColors.darkOutlineVariant
+      : AppColors.lightOutlineVariant;
 
   static Color fillColor(Brightness brightness) => brightness == Brightness.dark
-      ? AppColors.darkSurfaceElevated
-      : AppColors.lightSurfaceElevated;
+      ? AppColors.darkSurfaceContainerLowest
+      : AppColors.lightSurfaceContainerLowest;
 
   static OutlineInputBorder outline(
     Brightness brightness, {
@@ -32,9 +32,9 @@ abstract class AppBorderStyle {
 
   static InputDecorationTheme decorationTheme(Brightness brightness) {
     final enabled = borderColor(brightness);
-    final focusColor = brightness == Brightness.dark
-        ? AppColors.brandGreenDark
-        : AppColors.brandGreenLight;
+    final isDark = brightness == Brightness.dark;
+    final focusColor = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
+    final errorColor = isDark ? AppColors.darkError : AppColors.lightError;
     return InputDecorationTheme(
       alignLabelWithHint: true,
       contentPadding: contentPadding,
@@ -47,10 +47,10 @@ abstract class AppBorderStyle {
         brightness,
         color: enabled.withValues(alpha: 0.45),
       ),
-      errorBorder: outline(brightness, color: AppColors.error),
+      errorBorder: outline(brightness, color: errorColor),
       focusedErrorBorder: outline(
         brightness,
-        color: AppColors.error,
+        color: errorColor,
         width: 1.5,
       ),
     );

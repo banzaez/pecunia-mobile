@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.0
+
+- Complete visual redesign with warm light and dark themes
+- New app icon, splash screen, and custom typography (`Onest`, `Inter`, `IBMPlexMono`)
+- Redesigned floating bottom navigation bar, home cards, analytics charts, and category grids
+- Updated Google Play store screenshots and feature graphic
+
 ## 2.4.0
 
 - Monthly category budgets with alert notifications and analytics progress

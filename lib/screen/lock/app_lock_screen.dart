@@ -4,7 +4,7 @@ import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/providers/app_lock_notifier.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
-import 'package:pecunia/util/app_spaces.dart';
+import 'package:pecunia/util/app_haptics.dart';
 
 class AppLockScreen extends ConsumerStatefulWidget {
   const AppLockScreen({super.key});
@@ -14,8 +14,7 @@ class AppLockScreen extends ConsumerStatefulWidget {
 }
 
 class _AppLockScreenState extends ConsumerState<AppLockScreen> {
-  final _pinController = TextEditingController();
-  final _pinFocusNode = FocusNode();
+  String _pin = '';
   var _busy = false;
   var _biometricAutoPrompted = false;
 
@@ -23,13 +22,6 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _autoPromptBiometric());
-  }
-
-  @override
-  void dispose() {
-    _pinController.dispose();
-    _pinFocusNode.dispose();
-    super.dispose();
   }
 
   void _autoPromptBiometric() {
@@ -52,31 +44,43 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
     } finally {
       if (mounted) {
         setState(() => _busy = false);
-        if (!ref.read(appLockNotifierProvider).unlocked) {
-          _pinFocusNode.requestFocus();
-        }
       }
     }
   }
 
-  Future<void> _submitPin() async {
+  void _onDigit(String digit) {
     if (_busy) return;
+    AppHaptics.selection();
+    setState(() => _pin += digit);
+  }
+
+  void _onBackspace() {
+    if (_busy || _pin.isEmpty) return;
+    AppHaptics.selection();
+    setState(() => _pin = _pin.substring(0, _pin.length - 1));
+  }
+
+  Future<void> _submitPin() async {
+    if (_busy || _pin.isEmpty) return;
     setState(() => _busy = true);
     try {
-      await ref
+      final ok = await ref
           .read(appLockNotifierProvider.notifier)
-          .unlockWithPin(_pinController.text.trim());
+          .unlockWithPin(_pin);
+      if (!ok && mounted) {
+        setState(() => _pin = '');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   String? _errorText(AppLockError? error, AppLocalizations l10n) => switch (error) {
-    AppLockError.badPin => l10n.appLockPinError,
-    AppLockError.biometricFailed => l10n.appLockBiometricError,
-    AppLockError.pinRequired => l10n.appLockSetPinContent,
-    null => null,
-  };
+        AppLockError.badPin => l10n.appLockPinError,
+        AppLockError.biometricFailed => l10n.appLockBiometricError,
+        AppLockError.pinRequired => l10n.appLockSetPinContent,
+        null => null,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -91,76 +95,251 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
 
     final l10n = AppLocalizations.of(context);
     final lock = ref.watch(appLockNotifierProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final errorMessage = _errorText(lock.error, l10n);
+    final primary = AppColors.primary(context);
+    final secondary = AppColors.secondary(context);
+    final onSurface = AppColors.onSurface(context);
+    final onSurfaceVariant = AppColors.onSurfaceVariant(context);
+    final outlineVariant = AppColors.outlineVariant(context);
 
     return Scaffold(
+      backgroundColor: AppColors.surface(context),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Spacer(),
-              Icon(
-                Icons.lock_rounded,
-                size: 64,
-                color: AppColors.accentIndigo,
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: (constraints.maxWidth - 32).clamp(0, double.infinity),
+                minHeight: (constraints.maxHeight - 40).clamp(0, double.infinity),
               ),
-              AppSpaces.v24,
-              Text(
-                l10n.appLockTitle,
-                textAlign: TextAlign.center,
-                style: AppTextStyle.text18w700(
-                  color: isDark ? Colors.white : Colors.black87,
-                ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Top Lock Header
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: AppColors.expenseContainerColor(context),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.lock_rounded,
+                            size: 28,
+                            color: primary,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.appLockTitle,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyle.headlineMd(color: onSurface),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          errorMessage ?? l10n.appLockSubtitle,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyle.bodyMd(
+                            color: errorMessage != null
+                                ? AppColors.errorOnSurface(context)
+                                : onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 20),
+                            child: _pin.isEmpty
+                                ? Center(
+                                    child: Container(
+                                      width: 32,
+                                      height: 2,
+                                      decoration: BoxDecoration(
+                                        color: outlineVariant,
+                                        borderRadius:
+                                            BorderRadius.circular(9999),
+                                      ),
+                                    ),
+                                  )
+                                : Wrap(
+                                    alignment: WrapAlignment.center,
+                                    spacing: 12,
+                                    runSpacing: 8,
+                                    children: List.generate(
+                                      _pin.length,
+                                      (_) => Container(
+                                        width: 14,
+                                        height: 14,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: primary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Numeric Keypad + Confirm Button
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 264,
+                        child: Column(
+                          children: [
+                            for (final row in const [
+                              ['1', '2', '3'],
+                              ['4', '5', '6'],
+                              ['7', '8', '9'],
+                            ]) ...[
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  for (final digit in row)
+                                    _KeypadDigitButton(
+                                      digit: digit,
+                                      onTap: _busy
+                                          ? null
+                                          : () => _onDigit(digit),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                            ],
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                SizedBox(
+                                  width: 64,
+                                  height: 64,
+                                  child: lock.canUseBiometrics
+                                      ? Material(
+                                          color: AppColors.incomeContainerColor(
+                                            context,
+                                          ),
+                                          shape: const CircleBorder(),
+                                          clipBehavior: Clip.antiAlias,
+                                          child: InkWell(
+                                            onTap:
+                                                _busy ? null : _tryBiometric,
+                                            child: Icon(
+                                              Icons.fingerprint_rounded,
+                                              size: 26,
+                                              color: AppColors
+                                                  .onIncomeContainerColor(
+                                                    context,
+                                                  ),
+                                            ),
+                                          ),
+                                        )
+                                      : null,
+                                ),
+                                _KeypadDigitButton(
+                                  digit: '0',
+                                  onTap: _busy ? null : () => _onDigit('0'),
+                                ),
+                                SizedBox(
+                                  width: 64,
+                                  height: 64,
+                                  child: Material(
+                                    color: Colors.transparent,
+                                    shape: const CircleBorder(),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: InkWell(
+                                      onTap: _busy ? null : _onBackspace,
+                                      child: Icon(
+                                        Icons.backspace_outlined,
+                                        size: 24,
+                                        color: onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: (_busy || _pin.isEmpty)
+                                    ? null
+                                    : _submitPin,
+                                child: Text(l10n.appLockUnlock),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (lock.canUseBiometrics) ...[
+                        const SizedBox(height: 12),
+                        TextButton.icon(
+                          onPressed: _busy ? null : _tryBiometric,
+                          icon: Icon(
+                            Icons.face_rounded,
+                            size: 18,
+                            color: secondary,
+                          ),
+                          label: Text(
+                            l10n.appLockUseBiometric,
+                            style: AppTextStyle.labelMd(color: secondary),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
               ),
-              AppSpaces.v12,
-              Text(
-                l10n.appLockSubtitle,
-                textAlign: TextAlign.center,
-                style: AppTextStyle.text14w400(
-                  color: isDark ? Colors.white60 : Colors.black54,
-                ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _KeypadDigitButton extends StatelessWidget {
+  const _KeypadDigitButton({
+    required this.digit,
+    required this.onTap,
+  });
+
+  final String digit;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 64,
+      height: 64,
+      child: Material(
+        color: AppColors.surfaceContainerLowest(context),
+        shape: CircleBorder(
+          side: BorderSide(color: AppColors.outlineVariant(context)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Center(
+            child: Text(
+              digit,
+              style: AppTextStyle.headlineMd(
+                color: AppColors.onSurface(context),
               ),
-              AppSpaces.v32,
-              TextField(
-                controller: _pinController,
-                focusNode: _pinFocusNode,
-                autofocus: true,
-                obscureText: true,
-                textAlign: TextAlign.center,
-                keyboardType: TextInputType.number,
-                enabled: !_busy,
-                decoration: InputDecoration(
-                  labelText: l10n.appLockPinLabel,
-                  floatingLabelAlignment: FloatingLabelAlignment.center,
-                ),
-                onSubmitted: (_) => _submitPin(),
-              ),
-              if (errorMessage != null) ...[
-                AppSpaces.v12,
-                Text(
-                  errorMessage,
-                  style: AppTextStyle.text14w400(color: Colors.redAccent),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-              AppSpaces.v24,
-              ElevatedButton(
-                onPressed: _busy ? null : _submitPin,
-                child: Text(l10n.appLockUnlock),
-              ),
-              if (lock.canUseBiometrics) ...[
-                AppSpaces.v12,
-                TextButton.icon(
-                  onPressed: _busy ? null : _tryBiometric,
-                  icon: const Icon(Icons.fingerprint_rounded),
-                  label: Text(l10n.appLockUseBiometric),
-                ),
-              ],
-              const Spacer(),
-            ],
+            ),
           ),
         ),
       ),

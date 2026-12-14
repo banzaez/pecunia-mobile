@@ -55,12 +55,11 @@ class CurrentWallet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final homeState = ref.watch(homeNotifierProvider);
     final currentWallet = homeState.currentWallet;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final locale = Localizations.localeOf(context).toString();
     final name = currentWallet?.name ?? '—';
     final subtitle = _periodSubtitle(homeState, locale);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final muted = AppColors.neutralSecondary(context);
+    final titleColor = AppColors.onSurface(context);
+    final muted = AppColors.onSurfaceVariant(context);
 
     return DialogChooseWallet(
       selectedWalletId: currentWallet?.id,
@@ -71,7 +70,7 @@ class CurrentWallet extends ConsumerWidget {
       },
       onCreateWallet: () => _createAndSelectWallet(context, ref),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -83,26 +82,24 @@ class CurrentWallet extends ConsumerWidget {
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.text18w700(
-                      color: titleColor,
-                    ).copyWith(fontWeight: FontWeight.w600),
+                    style: AppTextStyle.titleLg(color: titleColor),
                   ),
                 ),
                 const SizedBox(width: 4),
                 Icon(
-                  Icons.keyboard_arrow_down_rounded,
+                  Icons.expand_more_rounded,
                   size: 18,
                   color: muted,
                 ),
               ],
             ),
             if (subtitle.isNotEmpty) ...[
-              const SizedBox(height: 2),
+              const SizedBox(height: 1),
               Text(
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.text12w400(color: muted),
+                style: AppTextStyle.bodySm(color: muted),
               ),
             ],
           ],

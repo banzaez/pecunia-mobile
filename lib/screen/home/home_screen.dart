@@ -3,18 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
+import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/screen/home/widgets/current_wallet.dart';
 import 'package:pecunia/screen/home/widgets/home_bottom_overlay.dart';
 import 'package:pecunia/screen/home/widgets/home_error_listener.dart';
-import 'package:pecunia/screen/home/widgets/home_top_overlay.dart';
+import 'package:pecunia/screen/home/widgets/home_header_button.dart';
+import 'package:pecunia/screen/home/widgets/home_period_filter.dart';
 import 'package:pecunia/screen/home/widgets/home_transaction_list.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
-import 'package:pecunia/widgets/setting_wallet/setting_wallet.dart';
-import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/widgets/list_edge_fade.dart';
+import 'package:pecunia/widgets/setting_wallet/setting_wallet.dart';
 import 'package:pecunia/widgets/skeleton_loader.dart';
+import 'package:pecunia/widgets/total_header.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -68,53 +70,96 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   ) {
     final l10n = AppLocalizations.of(context);
 
-    return AppBar(
-      toolbarHeight: 66,
-      leadingWidth: 64,
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 10),
-        child: Center(child: SettingWallet(update: currentWallet)),
-      ),
-      title: isSearching
-          ? TextField(
-              controller: _searchController,
-              autofocus: true,
-              onChanged: (value) => ref
-                  .read(homeNotifierProvider.notifier)
-                  .setSearchQuery(value, l10n: l10n),
-              style: AppTextStyle.text15w600(),
-              decoration: InputDecoration(
-                hintText: l10n.searchPlaceholder,
-                hintStyle: AppTextStyle.text14w400(
-                  color: AppColors.neutralMuted(context),
+    if (isSearching) {
+      return AppBar(
+        toolbarHeight: 64,
+        automaticallyImplyLeading: false,
+        titleSpacing: 16,
+        title: Row(
+          children: [
+            Expanded(
+              child: Container(
+                height: 42,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainerLowest(context),
+                  borderRadius: BorderRadius.circular(9999),
+                  border: Border.all(
+                    color: AppColors.outlineVariant(context),
+                  ),
                 ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 10,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.search_rounded,
+                      size: 18,
+                      color: AppColors.onSurfaceVariant(context),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: _searchController,
+                        autofocus: true,
+                        onChanged: (value) => ref
+                            .read(homeNotifierProvider.notifier)
+                            .setSearchQuery(value, l10n: l10n),
+                        style: AppTextStyle.bodyMd(
+                          color: AppColors.onSurface(context),
+                        ),
+                        decoration: InputDecoration(
+                          hintText: l10n.searchPlaceholder,
+                          hintStyle: AppTextStyle.bodyMd(
+                            color: AppColors.onSurfaceVariant(context),
+                          ),
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          isDense: true,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            )
-          : const CurrentWallet(),
+            ),
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: () {
+                _searchController.clear();
+                ref.read(homeNotifierProvider.notifier).toggleSearch();
+              },
+              child: Text(
+                l10n.bottomSheetClose,
+                style: AppTextStyle.labelMd(
+                  color: AppColors.primary(context),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return AppBar(
+      toolbarHeight: 64,
+      leadingWidth: 64,
+      leading: Padding(
+        padding: const EdgeInsets.only(left: 16),
+        child: Center(child: SettingWallet(update: currentWallet)),
+      ),
+      title: const CurrentWallet(),
       centerTitle: true,
       actions: [
         Padding(
-          padding: const EdgeInsets.only(right: 10),
+          padding: const EdgeInsets.only(right: 16),
           child: Center(
             child: HomeHeaderButton(
-              icon: isSearching ? Icons.close_rounded : Icons.search_rounded,
-              tooltip: isSearching
-                  ? l10n.bottomSheetClose
-                  : l10n.searchPlaceholder,
-              onPressed: () {
-                if (isSearching) {
-                  _searchController.clear();
-                }
-                ref.read(homeNotifierProvider.notifier).toggleSearch();
-              },
+              icon: Icons.search_rounded,
+              tooltip: l10n.searchPlaceholder,
+              onPressed: () =>
+                  ref.read(homeNotifierProvider.notifier).toggleSearch(),
             ),
           ),
         ),
@@ -133,16 +178,51 @@ class HomeScreenBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const topFadeHeight = 20.0;
-    const listInsetTrim = 8.0;
-
-    // TotalHeader (~104) + gap (12) + HomePeriodFilter (40) + vertical padding (16)
-    const topContentHeight = 172.0;
-    const topOverlayHeight = topContentHeight + topFadeHeight * 0.5;
+    final currentWallet = ref.watch(
+      homeNotifierProvider.select((s) => s.currentWallet),
+    );
+    final showBalance = currentWallet?.showBalance ?? false;
+    final currencySymbol = currentWallet?.currency?.symbol;
+    final periodTotal = ref.watch(
+      homeNotifierProvider.select((s) => s.periodTotal),
+    );
+    final fallbackTotal = ref.watch(
+      transactionNotifierProvider.select((s) => s.analyticsTotal),
+    );
+    final balanceHistory = ref.watch(
+      homeNotifierProvider.select((s) => s.balanceHistory),
+    );
+    final total = periodTotal ?? fallbackTotal;
 
     final systemBottom = MediaQuery.viewPaddingOf(context).bottom;
     final bottomPadding = 132.0 + systemBottom;
     const bottomFadeHeight = 140.0;
+
+    final topHeader = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragEnd: (details) {
+            final velocity = details.primaryVelocity ?? 0;
+            if (velocity.abs() < 200) return;
+            ref
+                .read(homeNotifierProvider.notifier)
+                .stepWallet(velocity < 0 ? 1 : -1);
+          },
+          child: TotalHeader(
+            total: total,
+            isRoundUp: isRoundUp,
+            showBalance: showBalance,
+            currencySymbol: currencySymbol,
+            balanceHistory: balanceHistory ?? const [],
+          ),
+        ),
+        const SizedBox(height: 12),
+        const HomePeriodFilter(),
+        const SizedBox(height: 8),
+      ],
+    );
 
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(),
@@ -156,44 +236,36 @@ class HomeScreenBody extends ConsumerWidget {
               .stepWallet(velocity < 0 ? 1 : -1);
         },
         child: Stack(
-        children: [
-          Positioned.fill(
-            child: FocusTraversalOrder(
-              order: const NumericFocusOrder(2),
-              child: HomeTransactionList(
-                isRoundUp: isRoundUp,
-                topPadding: topOverlayHeight - listInsetTrim,
-                bottomPadding: bottomPadding,
+          children: [
+            Positioned.fill(
+              child: FocusTraversalOrder(
+                order: const NumericFocusOrder(1),
+                child: HomeTransactionList(
+                  isRoundUp: isRoundUp,
+                  topPadding: 8,
+                  bottomPadding: bottomPadding,
+                  topHeader: topHeader,
+                ),
               ),
             ),
-          ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: bottomFadeHeight,
-            child: ListEdgeFade(height: bottomFadeHeight, forBottomNav: true),
-          ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: FocusTraversalOrder(
-              order: NumericFocusOrder(3),
-              child: HomeBottomOverlay(),
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: bottomFadeHeight,
+              child: ListEdgeFade(height: bottomFadeHeight, forBottomNav: true),
             ),
-          ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            child: FocusTraversalOrder(
-              order: NumericFocusOrder(1),
-              child: HomeTopOverlay(fadeHeight: topFadeHeight),
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: FocusTraversalOrder(
+                order: NumericFocusOrder(2),
+                child: HomeBottomOverlay(),
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
