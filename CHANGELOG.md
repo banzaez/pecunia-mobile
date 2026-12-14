@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.4.0
+
+- Monthly category budgets with alert notifications and analytics progress
+- Recurring transactions support
+- Custom date range filtering in analytics
+- Balance sparklines, transaction undo, amount expression calculator, and haptic feedback
+- Added 8 new languages: Arabic, German, Italian, Japanese, Korean, Portuguese, Turkish, and Chinese
+- Backup password validation, SQL initialization, and UI/UX improvements
+
+## 2.3.1
+
+- Improved analytics scrolling: the chart now scrolls smoothly with the category list while keeping the period selector pinned
+- Stability and usability improvements
+
 ## 2.2.0
 
 - SQLCipher at-rest encryption with automatic migration from plaintext DB

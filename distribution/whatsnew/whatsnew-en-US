@@ -1,3 +1,6 @@
-Version 2.3.1:
-• Improved analytics scrolling: the chart now scrolls smoothly with the category list while keeping the period selector pinned
-• Stability and usability improvements
+Version 2.4.0:
+• Monthly category budgets with alerts and analytics progress
+• Recurring transactions and quick undo for deleted items
+• Custom date range picker and balance sparklines
+• Added 8 new languages (AR, DE, IT, JA, KO, PT, TR, ZH)
+• Calculator input, haptic feedback, and UI improvements
