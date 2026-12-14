@@ -198,6 +198,7 @@
   "categoriesAdd": "Nueva categoría",
   "categoriesAddSubcategory": "Nueva subcategoría",
   "categoriesEdit": "Editar categoría",
+  "categoriesEditSubcategory": "Editar subcategoría",
   "categoriesNameHint": "Nombre de la categoría",
   "categoriesNameEmptyError": "Introduce el nombre de la categoría",
   "categoriesIconLabel": "Icono",

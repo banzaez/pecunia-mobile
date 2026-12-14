@@ -577,6 +577,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesEdit => 'Edit category';
 
   @override
+  String get categoriesEditSubcategory => 'Edit subcategory';
+
+  @override
   String get categoriesNameHint => 'Category name';
 
   @override

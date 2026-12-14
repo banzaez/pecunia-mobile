@@ -575,6 +575,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get categoriesEdit => 'Редактировать категорию';
 
   @override
+  String get categoriesEditSubcategory => 'Редактировать подкатегорию';
+
+  @override
   String get categoriesNameHint => 'Название категории';
 
   @override

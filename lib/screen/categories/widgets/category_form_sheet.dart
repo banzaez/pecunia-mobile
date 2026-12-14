@@ -137,7 +137,9 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
     final brightness = Theme.of(context).brightness;
 
     final title = _isEditing
-        ? l10n.categoriesEdit
+        ? (widget.parentId != null
+              ? l10n.categoriesEditSubcategory
+              : l10n.categoriesEdit)
         : widget.parentId != null
         ? l10n.categoriesAddSubcategory
         : l10n.categoriesAdd;
@@ -207,6 +209,22 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: _isSaving ? null : _toggleArchive,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 50),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      textStyle: AppTextStyle.text16w600(),
+                      foregroundColor: Theme.of(context).colorScheme.onSurface,
+                      backgroundColor: AppBorderStyle.fillColor(brightness),
+                      side: BorderSide(
+                        color: AppBorderStyle.borderColor(brightness),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppBorderStyle.borderRadius,
+                      ),
+                    ),
                     icon: Icon(
                       widget.existing!.isArchived
                           ? Icons.unarchive_rounded
@@ -217,6 +235,8 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
                       widget.existing!.isArchived
                           ? l10n.categoriesRestore
                           : l10n.categoriesArchive,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),

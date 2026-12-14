@@ -198,6 +198,7 @@
   "categoriesAdd": "Новая категория",
   "categoriesAddSubcategory": "Новая подкатегория",
   "categoriesEdit": "Редактировать категорию",
+  "categoriesEditSubcategory": "Редактировать подкатегорию",
   "categoriesNameHint": "Название категории",
   "categoriesNameEmptyError": "Введите название категории",
   "categoriesIconLabel": "Иконка",

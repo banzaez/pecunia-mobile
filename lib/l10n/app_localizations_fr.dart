@@ -579,6 +579,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get categoriesEdit => 'Modifier la catégorie';
 
   @override
+  String get categoriesEditSubcategory => 'Modifier la sous-catégorie';
+
+  @override
   String get categoriesNameHint => 'Nom de la catégorie';
 
   @override

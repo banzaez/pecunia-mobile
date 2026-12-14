@@ -396,41 +396,97 @@ class _CategoryCard extends StatelessWidget {
                   runSpacing: 6,
                   children: [
                     for (final sub in customSubs)
-                      InkWell(
-                        onTap: () => onEditSubcategory(sub),
-                        borderRadius: BorderRadius.circular(10),
-                        child: Opacity(
-                          opacity: sub.isArchived ? 0.5 : 1,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: accentColor.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: accentColor.withValues(alpha: 0.2),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  CategoryIconHelper.getCategoryIcon(sub),
-                                  size: 14,
-                                  color: accentColor,
+                      Tooltip(
+                        message: l10n.categoriesEditSubcategory,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => onEditSubcategory(sub),
+                            borderRadius: BorderRadius.circular(10),
+                            child: Opacity(
+                              opacity: sub.isArchived ? 0.5 : 1,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
                                 ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  sub.localizedName(l10n),
-                                  style: AppTextStyle.text12w600(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
+                                decoration: BoxDecoration(
+                                  color: accentColor.withValues(alpha: 0.08),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: accentColor.withValues(alpha: 0.2),
                                   ),
                                 ),
-                              ],
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      CategoryIconHelper.getCategoryIcon(sub),
+                                      size: 14,
+                                      color: accentColor,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      sub.localizedName(l10n),
+                                      style: AppTextStyle.text12w600(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Icon(
+                                      Icons.edit_outlined,
+                                      size: 13,
+                                      color: AppColors.neutralSecondary(
+                                        context,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (canAddSubcategory)
+                      Tooltip(
+                        message: l10n.categoriesAddSubcategory,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: onAddSubcategory,
+                            borderRadius: BorderRadius.circular(10),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: AppBorderStyle.borderColor(brightness),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.add_rounded,
+                                    size: 14,
+                                    color: accentColor,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    l10n.categoriesAddSubcategory,
+                                    style: AppTextStyle.text12w600(
+                                      color: AppColors.neutralSecondary(
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),

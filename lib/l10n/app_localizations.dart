@@ -1207,6 +1207,12 @@ abstract class AppLocalizations {
   /// **'Edit category'**
   String get categoriesEdit;
 
+  /// No description provided for @categoriesEditSubcategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit subcategory'**
+  String get categoriesEditSubcategory;
+
   /// No description provided for @categoriesNameHint.
   ///
   /// In en, this message translates to:
