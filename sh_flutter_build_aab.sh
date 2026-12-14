@@ -15,4 +15,4 @@ if [[ "$PUBSPEC_VERSION" != "$CONST_VERSION" ]]; then
 fi
 
 echo "Версия проверена: $PUBSPEC_VERSION"
-flutter build appbundle --release --obfuscate --split-debug-info=symbols/android
+flutter build appbundle --release --obfuscate --split-debug-info=symbols/android "$@"
