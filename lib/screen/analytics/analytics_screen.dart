@@ -97,15 +97,9 @@ class AnalyticsScreenBody extends ConsumerWidget {
       analyticsNotifierProvider.select((s) => s.category.isNotEmpty),
     );
 
-    const topFadeHeight = 20.0;
+    const topFadeHeight = 16.0;
     const graphHeight = 216.0;
-    const topTextHeight = 52.0;
-    const listInsetTrim = 8.0;
-
-    final topContentHeight = hasCategories
-        ? topTextHeight + graphHeight + 16
-        : topTextHeight + 12;
-    final topOverlayHeight = topContentHeight + topFadeHeight * 0.5;
+    const topBarHeight = 52.0;
 
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(),
@@ -117,9 +111,22 @@ class AnalyticsScreenBody extends ConsumerWidget {
                 Positioned.fill(
                   child: FocusTraversalOrder(
                     order: const NumericFocusOrder(2),
-                    child: AnalyticsCategoryList(
-                      topPadding: topOverlayHeight - listInsetTrim,
-                      bottomPadding: 12,
+                    child: CustomScrollView(
+                      clipBehavior: Clip.none,
+                      slivers: [
+                        const SliverToBoxAdapter(
+                          child: SizedBox(height: topBarHeight),
+                        ),
+                        if (hasCategories)
+                          const SliverToBoxAdapter(
+                            child: AnalyticsGraphSection(
+                              graphHeight: graphHeight,
+                            ),
+                          ),
+                        const AnalyticsCategoryList(
+                          bottomPadding: 12,
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -131,7 +138,6 @@ class AnalyticsScreenBody extends ConsumerWidget {
                     order: NumericFocusOrder(1),
                     child: AnalyticsTopOverlay(
                       fadeHeight: topFadeHeight,
-                      graphHeight: graphHeight,
                     ),
                   ),
                 ),

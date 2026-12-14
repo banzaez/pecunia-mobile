@@ -13,11 +13,9 @@ import 'package:pecunia/widgets/empty_state_view.dart';
 class AnalyticsCategoryList extends ConsumerWidget {
   const AnalyticsCategoryList({
     super.key,
-    required this.topPadding,
     required this.bottomPadding,
   });
 
-  final double topPadding;
   final double bottomPadding;
 
   @override
@@ -36,13 +34,16 @@ class AnalyticsCategoryList extends ConsumerWidget {
     );
 
     if (category.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.only(top: topPadding, bottom: bottomPadding),
-        child: EmptyStateView(
-          icon: Icons.analytics_outlined,
-          title: l10n.analyticsCategoryEmpty(periodStr),
-          subtitle: l10n.analyticsCategoryEmptyDesc,
-          accentColor: AppColors.brandAccent(context),
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: bottomPadding),
+          child: EmptyStateView(
+            icon: Icons.analytics_outlined,
+            title: l10n.analyticsCategoryEmpty(periodStr),
+            subtitle: l10n.analyticsCategoryEmptyDesc,
+            accentColor: AppColors.brandAccent(context),
+          ),
         ),
       );
     }
@@ -52,30 +53,31 @@ class AnalyticsCategoryList extends ConsumerWidget {
     final palette = AnalyticsPalette.forFilter(filter);
     final subcategoryByParent = _groupSubcategories(subcategory);
 
-    return ListView.builder(
-      padding: EdgeInsets.only(top: topPadding, bottom: bottomPadding),
-      clipBehavior: Clip.none,
-      itemCount: category.length,
-      itemBuilder: (_, index) {
-        final analytics = category[index];
-        return AnalyticsCategoryItem(
-          onTap: analytics.category?.id == null
-              ? null
-              : () {
-                  final args = ref
-                      .read(analyticsNotifierProvider.notifier)
-                      .buildDetailsArgs(analytics.category!.id);
-                  if (args == null) return;
-                  context.push(AppRoute.transactions.path, extra: args);
-                },
-          analytics: analytics,
-          index: index,
-          totalSum: totalSum,
-          categoryColor: AnalyticsPalette.colorAt(palette, index),
-          matchingSubcategories:
-              subcategoryByParent[analytics.category?.id] ?? const [],
-        );
-      },
+    return SliverPadding(
+      padding: EdgeInsets.only(bottom: bottomPadding),
+      sliver: SliverList.builder(
+        itemCount: category.length,
+        itemBuilder: (_, index) {
+          final analytics = category[index];
+          return AnalyticsCategoryItem(
+            onTap: analytics.category?.id == null
+                ? null
+                : () {
+                    final args = ref
+                        .read(analyticsNotifierProvider.notifier)
+                        .buildDetailsArgs(analytics.category!.id);
+                    if (args == null) return;
+                    context.push(AppRoute.transactions.path, extra: args);
+                  },
+            analytics: analytics,
+            index: index,
+            totalSum: totalSum,
+            categoryColor: AnalyticsPalette.colorAt(palette, index),
+            matchingSubcategories:
+                subcategoryByParent[analytics.category?.id] ?? const [],
+          );
+        },
+      ),
     );
   }
 

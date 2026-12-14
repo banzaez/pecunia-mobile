@@ -5,17 +5,14 @@ import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_graph.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
-import 'package:pecunia/util/app_spaces.dart';
 
 class AnalyticsTopOverlay extends ConsumerWidget {
   const AnalyticsTopOverlay({
     super.key,
     required this.fadeHeight,
-    this.graphHeight = 216,
   });
 
   final double fadeHeight;
-  final double graphHeight;
 
   String _capitalize(String s) =>
       s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
@@ -24,21 +21,11 @@ class AnalyticsTopOverlay extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final category = ref.watch(
-      analyticsNotifierProvider.select((s) => s.category),
-    );
-    final filter = ref.watch(analyticsNotifierProvider.select((s) => s.filter));
-    final total = ref.watch(analyticsNotifierProvider.select((s) => s.total));
-    final isLoading = ref.watch(
-      analyticsNotifierProvider.select((s) => s.isLoading),
-    );
     final periodStr = _capitalize(
       ref.watch(analyticsNotifierProvider.select((s) => s.periodStr(locale))),
     );
     final baseColor = AppColors.overlayBase(context);
     final panelColor = AppColors.panel(context);
-    final accent = AppColors.brandAccent(context);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -47,156 +34,180 @@ class AnalyticsTopOverlay extends ConsumerWidget {
           color: panelColor,
           child: Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Period Pill Selector: <  2026  >
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Center(
-                    child: Container(
-                      height: 40,
-                      constraints: const BoxConstraints(
-                        minWidth: 210,
-                        maxWidth: 260,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Center(
+                child: Container(
+                  height: 40,
+                  constraints: const BoxConstraints(
+                    minWidth: 210,
+                    maxWidth: 260,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceElevated(context),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: AppColors.cardBorder(context),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        constraints: const BoxConstraints(
+                          minWidth: 40,
+                          minHeight: 40,
+                        ),
+                        icon: const Icon(
+                          Icons.chevron_left_rounded,
+                          size: 20,
+                        ),
+                        tooltip: l10n.analyticsPrevPeriod,
+                        onPressed: () => ref
+                            .read(analyticsNotifierProvider.notifier)
+                            .shiftPeriod(-1),
                       ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceElevated(context),
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(
-                          color: AppColors.cardBorder(context),
+                      Expanded(
+                        child: Text(
+                          l10n.analyticsCategoryPeriod(periodStr),
+                          style: AppTextStyle.text15w600(),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            constraints: const BoxConstraints(
-                              minWidth: 40,
-                              minHeight: 40,
-                            ),
-                            icon: const Icon(
-                              Icons.chevron_left_rounded,
-                              size: 20,
-                            ),
-                            tooltip: l10n.analyticsPrevPeriod,
-                            onPressed: () => ref
-                                .read(analyticsNotifierProvider.notifier)
-                                .shiftPeriod(-1),
-                          ),
-                          Expanded(
-                            child: Text(
-                              l10n.analyticsCategoryPeriod(periodStr),
-                              style: AppTextStyle.text15w600(),
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          IconButton(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            constraints: const BoxConstraints(
-                              minWidth: 40,
-                              minHeight: 40,
-                            ),
-                            icon: const Icon(
-                              Icons.chevron_right_rounded,
-                              size: 20,
-                            ),
-                            tooltip: l10n.analyticsNextPeriod,
-                            onPressed: () => ref
-                                .read(analyticsNotifierProvider.notifier)
-                                .shiftPeriod(1),
-                          ),
-                        ],
+                      IconButton(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        constraints: const BoxConstraints(
+                          minWidth: 40,
+                          minHeight: 40,
+                        ),
+                        icon: const Icon(
+                          Icons.chevron_right_rounded,
+                          size: 20,
+                        ),
+                        tooltip: l10n.analyticsNextPeriod,
+                        onPressed: () => ref
+                            .read(analyticsNotifierProvider.notifier)
+                            .shiftPeriod(1),
                       ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [panelColor, baseColor.withValues(alpha: 0.0)],
+              ),
+            ),
+            child: SizedBox(height: fadeHeight, width: double.infinity),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class AnalyticsGraphSection extends ConsumerWidget {
+  const AnalyticsGraphSection({
+    super.key,
+    this.graphHeight = 216,
+  });
+
+  final double graphHeight;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final category = ref.watch(
+      analyticsNotifierProvider.select((s) => s.category),
+    );
+    if (category.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final filter = ref.watch(analyticsNotifierProvider.select((s) => s.filter));
+    final total = ref.watch(analyticsNotifierProvider.select((s) => s.total));
+    final isLoading = ref.watch(
+      analyticsNotifierProvider.select((s) => s.isLoading),
+    );
+    final accent = AppColors.brandAccent(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 12),
+      child: SizedBox(
+        height: graphHeight,
+        width: double.infinity,
+        child: Stack(
+          children: [
+            // Full-width ambient wave with soft top & bottom fade
+            Positioned.fill(
+              child: ShaderMask(
+                shaderCallback: (bounds) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.white,
+                    Colors.white,
+                    Colors.transparent,
+                  ],
+                  stops: [0.0, 0.22, 0.78, 1.0],
+                ).createShader(bounds),
+                blendMode: BlendMode.dstIn,
+                child: CustomPaint(
+                  painter: _AmbientWavePainter(
+                    accentColor: accent,
+                    isDark: isDark,
+                  ),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onHorizontalDragEnd: (details) {
+                  if (details.primaryVelocity == null) return;
+                  if (details.primaryVelocity! < 0) {
+                    ref
+                        .read(analyticsNotifierProvider.notifier)
+                        .shiftPeriod(1);
+                  } else if (details.primaryVelocity! > 0) {
+                    ref
+                        .read(analyticsNotifierProvider.notifier)
+                        .shiftPeriod(-1);
+                  }
+                },
+                child: AnalyticsGraph(
+                  data: category,
+                  filter: filter,
+                  totalSum: total,
+                ),
+              ),
+            ),
+            if (isLoading)
+              const Positioned.fill(
+                child: Center(
+                  child: SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
                     ),
                   ),
                 ),
-                if (category.isNotEmpty) ...[
-                  AppSpaces.v8,
-                  SizedBox(
-                    height: graphHeight,
-                    width: double.infinity,
-                    child: Stack(
-                      children: [
-                        // Full-width ambient wave with soft top & bottom fade
-                        Positioned.fill(
-                          child: ShaderMask(
-                            shaderCallback: (bounds) => const LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.transparent,
-                                Colors.white,
-                                Colors.white,
-                                Colors.transparent,
-                              ],
-                              stops: [0.0, 0.22, 0.78, 1.0],
-                            ).createShader(bounds),
-                            blendMode: BlendMode.dstIn,
-                            child: CustomPaint(
-                              painter: _AmbientWavePainter(
-                                accentColor: accent,
-                                isDark: isDark,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Positioned.fill(
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.translucent,
-                            onHorizontalDragEnd: (details) {
-                              if (details.primaryVelocity == null) return;
-                              if (details.primaryVelocity! < 0) {
-                                ref
-                                    .read(analyticsNotifierProvider.notifier)
-                                    .shiftPeriod(1);
-                              } else if (details.primaryVelocity! > 0) {
-                                ref
-                                    .read(analyticsNotifierProvider.notifier)
-                                    .shiftPeriod(-1);
-                              }
-                            },
-                            child: AnalyticsGraph(
-                              data: category,
-                              filter: filter,
-                              totalSum: total,
-                            ),
-                          ),
-                        ),
-                        if (isLoading)
-                          const Positioned.fill(
-                            child: Center(
-                              child: SizedBox(
-                                width: 28,
-                                height: 28,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+              ),
+          ],
         ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [panelColor, baseColor.withValues(alpha: 0.0)],
-            ),
-          ),
-          child: SizedBox(height: fadeHeight, width: double.infinity),
-        ),
-      ],
+      ),
     );
   }
 }
