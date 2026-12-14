@@ -177,7 +177,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     );
     final isIncome = totalAmount != 0
         ? totalAmount > 0
-        : FinanceCategories.incomeCategories.any((c) => c.id == category?.id);
+        : FinanceCategories.isIncomeCategory(category);
 
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -233,7 +233,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      CategoryIconHelper.getIcon(category?.name),
+                      CategoryIconHelper.getCategoryIcon(category),
                       color: accentColor,
                       size: 24,
                     ),
@@ -321,6 +321,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear_rounded, size: 18),
+                        tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
                         color: isDark ? Colors.white54 : Colors.black54,
                         onPressed: () {
                           _searchController.clear();

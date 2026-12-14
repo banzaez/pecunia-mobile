@@ -50,6 +50,17 @@ void main() {
     expect(isValid, isFalse);
   });
 
+  test('validateBackupDatabase rejects db with empty wallets table', () async {
+    final emptyWalletsDbPath = '${tempDir.path}/empty_wallets.db';
+    final emptyProvider = SQLProvider(databasePath: emptyWalletsDbPath);
+    await emptyProvider.init();
+    await emptyProvider.database.execute('DELETE FROM wallets');
+    await emptyProvider.close();
+
+    final isValid = await SQLProvider.validateBackupDatabase(emptyWalletsDbPath);
+    expect(isValid, isFalse);
+  });
+
   test('restoreFromPath restores valid backup database', () async {
     final walletId = (await sqlProvider.wallets.selectAll()).first.id;
     await sqlProvider.transactions.add(

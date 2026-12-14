@@ -73,6 +73,7 @@ class AppThemes {
       ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.grey.shade300,
+          foregroundColor: Colors.black87,
           textStyle: AppTextStyle.text16w400(),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),

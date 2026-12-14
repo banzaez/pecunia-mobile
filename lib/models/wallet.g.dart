@@ -9,7 +9,10 @@ part of 'wallet.dart';
 Wallet _$WalletFromJson(Map<String, dynamic> json) => Wallet(
   id: (json['_id'] as num?)?.toInt() ?? 0,
   name: json['name'] as String,
-  currency: toCurrency(json['currency'] as String),
+  category: toCategory((json['category_id'] as num?)?.toInt()),
+  currency: json['currency'] == null
+      ? null
+      : toCurrency(json['currency'] as String),
   description: json['description'] as String,
   showBalance: json['showBalance'] == null
       ? true
@@ -17,7 +20,7 @@ Wallet _$WalletFromJson(Map<String, dynamic> json) => Wallet(
   isRoundUp: json['isRoundUp'] == null
       ? true
       : Wallet.boolFromSql(json['isRoundUp']),
-)..category = toCategory((json['category_id'] as num?)?.toInt());
+);
 
 Map<String, dynamic> _$WalletToJson(Wallet instance) => <String, dynamic>{
   '_id': instance.id,

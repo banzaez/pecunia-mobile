@@ -118,8 +118,8 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
-                            CategoryIconHelper.getIcon(
-                              analytics.category?.name,
+                            CategoryIconHelper.getCategoryIcon(
+                              analytics.category,
                             ),
                             color: displayColor,
                             size: 16,
@@ -175,12 +175,16 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                         AppSpaces.h12,
                         IconButton(
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
+                          constraints: const BoxConstraints(
+                            minWidth: 44,
+                            minHeight: 44,
+                          ),
+                          tooltip: l10n.transactionsTitle,
                           icon: const Icon(
                             Icons.arrow_forward_ios_rounded,
                             size: 14,
                           ),
-                          color: isDark ? Colors.white38 : Colors.black38,
+                          color: isDark ? Colors.white54 : Colors.black54,
                           onPressed: onTap,
                         ),
                       ],
@@ -232,8 +236,8 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                               children: [
                                 const SizedBox(width: 4),
                                 Icon(
-                                  CategoryIconHelper.getIcon(
-                                    subcat.category?.name,
+                                  CategoryIconHelper.getCategoryIcon(
+                                    subcat.category,
                                   ),
                                   color: displayColor.withValues(alpha: 0.7),
                                   size: 13,

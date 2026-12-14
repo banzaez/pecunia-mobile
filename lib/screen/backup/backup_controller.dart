@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
+import 'package:pecunia/providers/category_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
@@ -64,6 +65,7 @@ class BackupNotifier extends Notifier<BackupState> {
       try {
         final file = File(sqlProvider.databasePath);
         final sizeKb = await file.exists() ? (await file.length()) ~/ 1024 : 0;
+        if (!ref.mounted) return;
         state = state.copyWith(filename: sqlProvider.filename, sizeKb: sizeKb);
       } catch (_) {}
     });
@@ -74,13 +76,20 @@ class BackupNotifier extends Notifier<BackupState> {
     try {
       final file = File(ref.read(sqlProviderProvider).databasePath);
       final sizeKb = await file.exists() ? (await file.length()) ~/ 1024 : 0;
+      if (!ref.mounted) return;
       state = state.copyWith(sizeKb: sizeKb);
     } catch (_) {}
   }
 
   Future<void> _refreshAll() async {
+    final prevWalletId = ref.read(transactionNotifierProvider).walletId;
+    await ref.read(categoryNotifierProvider.notifier).refresh();
     await ref.read(walletNotifierProvider.notifier).refreshWallets();
-    await ref.read(transactionNotifierProvider.notifier).refreshAll();
+    if (!ref.mounted) return;
+    final currentWalletId = ref.read(transactionNotifierProvider).walletId;
+    if (currentWalletId == prevWalletId) {
+      await ref.read(transactionNotifierProvider.notifier).refreshAll();
+    }
   }
 
   // -----------BACKUP---------------------------------------------------------------------------
@@ -98,6 +107,7 @@ class BackupNotifier extends Notifier<BackupState> {
         bytes: await backupFile.readAsBytes(),
       );
 
+      if (!ref.mounted) return;
       if (savedPath == null) {
         state = state.copyWith(
           isLoading: false,
@@ -113,6 +123,7 @@ class BackupNotifier extends Notifier<BackupState> {
         isError: false,
       );
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(
         isLoading: false,
         snackType: BackupSnackType.error,
@@ -179,6 +190,7 @@ class BackupNotifier extends Notifier<BackupState> {
       await sqlProvider.init();
       await _refreshAll();
       await _refreshSize();
+      if (!ref.mounted) return true;
       state = state.copyWith(
         isLoading: false,
         snackType: BackupSnackType.restored,
@@ -194,7 +206,11 @@ class BackupNotifier extends Notifier<BackupState> {
       }
       try {
         await sqlProvider.init();
+        if (ref.mounted) {
+          await _refreshAll();
+        }
       } catch (_) {}
+      if (!ref.mounted) return false;
       state = state.copyWith(
         isLoading: false,
         snackType: BackupSnackType.error,

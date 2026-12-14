@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/screen/analytics/analytics_screen.dart';
 import 'package:pecunia/screen/backup/backup_screen.dart';
+import 'package:pecunia/screen/categories/categories_screen.dart';
 import 'package:pecunia/screen/home/home_screen.dart';
 import 'package:pecunia/screen/profile/profile_screen.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
@@ -18,6 +19,7 @@ enum AppRoute {
   home,
   analytics,
   backup,
+  categories,
   profile,
   transactions,
   transactionForm,
@@ -29,6 +31,7 @@ enum AppRoute {
         home => '/',
         analytics => '/analytics',
         backup => '/backup',
+        categories => '/categories',
         profile => '/profile',
         transactions => '/transactions',
         transactionForm => '/transaction-form',
@@ -41,6 +44,7 @@ enum AppRoute {
         home => 'home',
         analytics => 'analytics',
         backup => 'backup',
+        categories => 'categories',
         profile => 'profile',
         transactions => 'transactions',
         transactionForm => 'transactionForm',
@@ -68,6 +72,11 @@ final appRouter = GoRouter(
       path: AppRoute.backup.path,
       name: AppRoute.backup.name,
       builder: (context, state) => const BackupScreen(),
+    ),
+    GoRoute(
+      path: AppRoute.categories.path,
+      name: AppRoute.categories.name,
+      builder: (context, state) => const CategoriesScreen(),
     ),
     GoRoute(
       path: AppRoute.profile.path,

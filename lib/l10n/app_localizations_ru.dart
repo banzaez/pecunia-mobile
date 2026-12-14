@@ -512,4 +512,49 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get donateCopied => 'Адрес скопирован в буфер обмена';
+
+  @override
+  String get categoriesTitle => 'Категории';
+
+  @override
+  String get categoriesButton => 'категории';
+
+  @override
+  String get categoriesCustomSection => 'Мои категории';
+
+  @override
+  String get categoriesBuiltInSection => 'Встроенные категории';
+
+  @override
+  String get categoriesAdd => 'Новая категория';
+
+  @override
+  String get categoriesAddSubcategory => 'Новая подкатегория';
+
+  @override
+  String get categoriesEdit => 'Редактировать категорию';
+
+  @override
+  String get categoriesNameHint => 'Название категории';
+
+  @override
+  String get categoriesNameEmptyError => 'Введите название категории';
+
+  @override
+  String get categoriesIconLabel => 'Иконка';
+
+  @override
+  String get categoriesArchive => 'В архив';
+
+  @override
+  String get categoriesRestore => 'Восстановить';
+
+  @override
+  String get categoriesArchivedBadge => 'В архиве';
+
+  @override
+  String get categoriesShowArchived => 'Показать архив';
+
+  @override
+  String get categoriesEmptyCustom => 'Пользовательских категорий пока нет';
 }

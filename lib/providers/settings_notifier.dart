@@ -91,19 +91,16 @@ class SettingsNotifier extends _$SettingsNotifier {
   }
 
   ThemeMode _readThemeMode(SharedPreferences prefs) {
-    final themeName = prefs.getString(_themeModeKey);
-    if (themeName != null) {
+    final raw = prefs.get(_themeModeKey);
+    if (raw is String) {
       return ThemeMode.values.firstWhere(
-        (mode) => mode.name == themeName,
+        (mode) => mode.name == raw,
         orElse: () => ThemeMode.dark,
       );
     }
 
-    final legacyIndex = prefs.getInt(_themeModeKey);
-    if (legacyIndex != null &&
-        legacyIndex >= 0 &&
-        legacyIndex < ThemeMode.values.length) {
-      final mode = ThemeMode.values[legacyIndex];
+    if (raw is int && raw >= 0 && raw < ThemeMode.values.length) {
+      final mode = ThemeMode.values[raw];
       prefs.setString(_themeModeKey, mode.name);
       return mode;
     }

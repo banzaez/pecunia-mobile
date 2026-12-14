@@ -148,7 +148,7 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
       _ => 'EEEE, MMMM d',
     };
     try {
-      final formatted = date.toFormat(pattern);
+      final formatted = date.toFormat(pattern, locale: locale);
       if (formatted.isNotEmpty) {
         return formatted[0].toUpperCase() + formatted.substring(1);
       }

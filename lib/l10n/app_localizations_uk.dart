@@ -512,4 +512,49 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get donateCopied => 'Адресу скопійовано в буфер обміну';
+
+  @override
+  String get categoriesTitle => 'Категорії';
+
+  @override
+  String get categoriesButton => 'категорії';
+
+  @override
+  String get categoriesCustomSection => 'Мої категорії';
+
+  @override
+  String get categoriesBuiltInSection => 'Вбудовані категорії';
+
+  @override
+  String get categoriesAdd => 'Нова категорія';
+
+  @override
+  String get categoriesAddSubcategory => 'Нова підкатегорія';
+
+  @override
+  String get categoriesEdit => 'Редагувати категорію';
+
+  @override
+  String get categoriesNameHint => 'Назва категорії';
+
+  @override
+  String get categoriesNameEmptyError => 'Введіть назву категорії';
+
+  @override
+  String get categoriesIconLabel => 'Іконка';
+
+  @override
+  String get categoriesArchive => 'В архів';
+
+  @override
+  String get categoriesRestore => 'Відновити';
+
+  @override
+  String get categoriesArchivedBadge => 'В архіві';
+
+  @override
+  String get categoriesShowArchived => 'Показати архів';
+
+  @override
+  String get categoriesEmptyCustom => 'Користувацьких категорій поки немає';
 }

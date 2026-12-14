@@ -1,9 +1,64 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/models/finance_category.dart';
 
-/// Утилита для получения иконки по названию категории.
-/// Централизует логику, которая ранее дублировалась в 3 файлах:
-/// transaction_item.dart, transactions_screen.dart, analytics_category_item.dart
+/// Утилита для получения иконки по категории или её названию.
+/// Централизует логику и каталог иконок для пользовательских категорий.
 abstract final class CategoryIconHelper {
+  static const String defaultIconKey = 'category';
+
+  /// Курируемый каталог иконок для пользовательских категорий.
+  /// В БД сохраняется строковый ключ, чтобы иконки не ломались при обновлении шрифтов.
+  static const Map<String, IconData> iconCatalog = {
+    'category': Icons.category_rounded,
+    'shopping': Icons.shopping_bag_rounded,
+    'grocery': Icons.local_grocery_store_rounded,
+    'restaurant': Icons.restaurant_rounded,
+    'coffee': Icons.local_cafe_rounded,
+    'bar': Icons.local_bar_rounded,
+    'car': Icons.directions_car_rounded,
+    'bus': Icons.directions_bus_rounded,
+    'fuel': Icons.local_gas_station_rounded,
+    'flight': Icons.flight_takeoff_rounded,
+    'home': Icons.home_rounded,
+    'utilities': Icons.water_drop_rounded,
+    'repair': Icons.build_rounded,
+    'health': Icons.medical_services_rounded,
+    'fitness': Icons.fitness_center_rounded,
+    'clothing': Icons.checkroom_rounded,
+    'beauty': Icons.spa_rounded,
+    'education': Icons.school_rounded,
+    'games': Icons.sports_esports_rounded,
+    'music': Icons.music_note_rounded,
+    'movie': Icons.movie_rounded,
+    'pets': Icons.pets_rounded,
+    'kids': Icons.child_care_rounded,
+    'gift': Icons.card_giftcard_rounded,
+    'charity': Icons.favorite_rounded,
+    'phone': Icons.wifi_rounded,
+    'subscriptions': Icons.subscriptions_rounded,
+    'work': Icons.work_rounded,
+    'laptop': Icons.laptop_mac_rounded,
+    'payments': Icons.payments_rounded,
+    'trending': Icons.trending_up_rounded,
+    'savings': Icons.savings_rounded,
+    'wallet': Icons.account_balance_wallet_rounded,
+    'bank': Icons.account_balance_rounded,
+    'receipt': Icons.receipt_long_rounded,
+    'star': Icons.star_rounded,
+  };
+
+  static IconData getIconByKey(String? key) =>
+      iconCatalog[key] ?? Icons.category_rounded;
+
+  static IconData getCategoryIcon(FinanceCategory? category) {
+    if (category == null) return Icons.category_rounded;
+    final iconKey = category.iconKey;
+    if (iconKey != null && iconCatalog.containsKey(iconKey)) {
+      return iconCatalog[iconKey]!;
+    }
+    return getIcon(category.name);
+  }
+
   static IconData getIcon(String? name) {
     if (name == null) {
       return Icons.category_rounded;

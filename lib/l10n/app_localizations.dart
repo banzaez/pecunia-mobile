@@ -1086,6 +1086,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Address copied to clipboard'**
   String get donateCopied;
+
+  /// No description provided for @categoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categoriesTitle;
+
+  /// No description provided for @categoriesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'categories'**
+  String get categoriesButton;
+
+  /// No description provided for @categoriesCustomSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom categories'**
+  String get categoriesCustomSection;
+
+  /// No description provided for @categoriesBuiltInSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in categories'**
+  String get categoriesBuiltInSection;
+
+  /// No description provided for @categoriesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get categoriesAdd;
+
+  /// No description provided for @categoriesAddSubcategory.
+  ///
+  /// In en, this message translates to:
+  /// **'New subcategory'**
+  String get categoriesAddSubcategory;
+
+  /// No description provided for @categoriesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get categoriesEdit;
+
+  /// No description provided for @categoriesNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Category name'**
+  String get categoriesNameHint;
+
+  /// No description provided for @categoriesNameEmptyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter category name'**
+  String get categoriesNameEmptyError;
+
+  /// No description provided for @categoriesIconLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get categoriesIconLabel;
+
+  /// No description provided for @categoriesArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get categoriesArchive;
+
+  /// No description provided for @categoriesRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get categoriesRestore;
+
+  /// No description provided for @categoriesArchivedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get categoriesArchivedBadge;
+
+  /// No description provided for @categoriesShowArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Show archived'**
+  String get categoriesShowArchived;
+
+  /// No description provided for @categoriesEmptyCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom categories yet'**
+  String get categoriesEmptyCustom;
 }
 
 class _AppLocalizationsDelegate

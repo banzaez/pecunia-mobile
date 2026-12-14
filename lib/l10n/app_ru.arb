@@ -190,5 +190,20 @@
   "donateDescription": "Если вам нравится приложение, вы можете поддержать автора с помощью доната или написать свои отзывы и пожелания на почту.",
   "donateContactAuthor": "Связаться с автором",
   "donateCrypto": "Донат криптовалютой",
-  "donateCopied": "Адрес скопирован в буфер обмена"
+  "donateCopied": "Адрес скопирован в буфер обмена",
+  "categoriesTitle": "Категории",
+  "categoriesButton": "категории",
+  "categoriesCustomSection": "Мои категории",
+  "categoriesBuiltInSection": "Встроенные категории",
+  "categoriesAdd": "Новая категория",
+  "categoriesAddSubcategory": "Новая подкатегория",
+  "categoriesEdit": "Редактировать категорию",
+  "categoriesNameHint": "Название категории",
+  "categoriesNameEmptyError": "Введите название категории",
+  "categoriesIconLabel": "Иконка",
+  "categoriesArchive": "В архив",
+  "categoriesRestore": "Восстановить",
+  "categoriesArchivedBadge": "В архиве",
+  "categoriesShowArchived": "Показать архив",
+  "categoriesEmptyCustom": "Пользовательских категорий пока нет"
 }

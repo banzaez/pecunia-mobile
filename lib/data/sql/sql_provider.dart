@@ -1,7 +1,9 @@
 import 'package:pecunia/data/sql/sql_migrations.dart';
 import 'package:pecunia/data/sql/sql_analytics.dart';
+import 'package:pecunia/data/sql/sql_table_categories.dart';
 import 'package:pecunia/data/sql/sql_table_transactions.dart';
 import 'package:pecunia/data/sql/sql_table_wallets.dart';
+import 'package:pecunia/models/finance_categories.dart';
 import 'dart:io' as io;
 import 'package:sqflite/sqflite.dart' as sql;
 
@@ -13,6 +15,7 @@ class SQLProvider {
   sql.Database get database => _database;
 
   late SQLAnalytics analytics;
+  late SQLTableCategories categories;
   late SQLTableTransactions transactions;
   late SQLTableWallets wallets;
 
@@ -47,8 +50,16 @@ class SQLProvider {
 
     _database = db;
     analytics = SQLAnalytics(_database);
+    categories = SQLTableCategories(_database);
     transactions = SQLTableTransactions(_database);
     wallets = SQLTableWallets(_database);
+
+    FinanceCategories.setCustomCategories(
+      await categories.selectAll(includeArchived: true),
+    );
+    FinanceCategories.setHiddenBuiltInIds(
+      await categories.selectHiddenIds(),
+    );
 
     isLoading = false;
   }
@@ -85,7 +96,17 @@ class SQLProvider {
       final userVersion = versionResult.isNotEmpty
           ? (versionResult.first.values.first as int?) ?? 0
           : 0;
-      return userVersion >= 0 && userVersion <= SqlMigrations.currentVersion;
+      if (userVersion < 0 || userVersion > SqlMigrations.currentVersion) {
+        return false;
+      }
+
+      final walletCountResult = await db.rawQuery(
+        'SELECT COUNT(*) AS count FROM ${SQLTableWallets.tableName}',
+      );
+      final walletCount = walletCountResult.isNotEmpty
+          ? (walletCountResult.first['count'] as int?) ?? 0
+          : 0;
+      return walletCount > 0;
     } catch (_) {
       return false;
     } finally {

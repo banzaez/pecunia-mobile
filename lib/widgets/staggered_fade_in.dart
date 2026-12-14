@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,6 +32,7 @@ class _StaggeredFadeInState extends State<StaggeredFadeIn>
   AnimationController? _controller;
   Animation<double>? _opacityAnimation;
   Animation<Offset>? _slideAnimation;
+  Timer? _delayTimer;
 
   @override
   void initState() {
@@ -63,20 +65,21 @@ class _StaggeredFadeInState extends State<StaggeredFadeIn>
       rawDelay.inMilliseconds,
       widget.maxDelay.inMilliseconds,
     );
-    Future.delayed(Duration(milliseconds: clampedMs), () {
+    _delayTimer = Timer(Duration(milliseconds: clampedMs), () {
       if (mounted) _controller?.forward();
     });
   }
 
   @override
   void dispose() {
+    _delayTimer?.cancel();
     _controller?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_controller == null) {
+    if (_controller == null || MediaQuery.disableAnimationsOf(context)) {
       return widget.child;
     }
 

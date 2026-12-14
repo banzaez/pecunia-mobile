@@ -96,6 +96,14 @@ class ProfileScreen extends ConsumerWidget {
       SizedBox(
         width: 256,
         child: ElevatedButton(
+          onPressed: () => context.push(AppRoute.categories.path),
+          child: Text(l10n.categoriesButton),
+        ),
+      ),
+      AppSpaces.v16,
+      SizedBox(
+        width: 256,
+        child: ElevatedButton(
           onPressed: () => context.push(AppRoute.backup.path),
           child: Text(l10n.backupButton),
         ),

@@ -82,6 +82,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
           appBar: AppBar(
             leading: IconButton(
               icon: const Icon(Icons.close_rounded),
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
               onPressed: () => context.pop(),
             ),
             centerTitle: true,

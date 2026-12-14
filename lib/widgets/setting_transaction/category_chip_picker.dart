@@ -1,15 +1,18 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/finance_category.dart';
 import 'package:pecunia/models/transaction_type.dart';
+import 'package:pecunia/providers/category_notifier.dart';
+import 'package:pecunia/screen/categories/widgets/category_form_sheet.dart';
 import 'package:pecunia/styles/app_border_style.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
 
-/// Horizontal 1-tap chip selector for transaction categories and subcategories.
-class CategoryChipPicker extends StatelessWidget {
+/// 1-tap chip selector for transaction categories and subcategories.
+class CategoryChipPicker extends ConsumerWidget {
   const CategoryChipPicker({
     super.key,
     required this.type,
@@ -29,24 +32,44 @@ class CategoryChipPicker extends StatelessWidget {
   final String? errorText;
   final EdgeInsetsGeometry horizontalPadding;
 
-  List<FinanceCategory> get _categories => type == TransactionType.income
-      ? FinanceCategories.incomeCategories
-      : FinanceCategories.expenseCategories;
-
   Color get _accentColor =>
       type == TransactionType.income ? AppColors.income : AppColors.expense;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final subcategories = selectedCategory?.subcategories ?? const [];
+    final categoryState = ref.watch(categoryNotifierProvider);
+
+    final activeCategories = categoryState.activeCategories(type);
+    final resolvedSelected = categoryState.resolveCategory(selectedCategory);
+
+    // Если редактируется старая транзакция с архивной/скрытой категорией — показываем её,
+    // чтобы не потерять контекст выбора.
+    final categories = [
+      ...activeCategories,
+      if (resolvedSelected != null &&
+          !activeCategories.any((c) => c.id == resolvedSelected.id))
+        resolvedSelected,
+    ];
+
+    final rawSubcategories = resolvedSelected?.subcategories ?? const [];
+    final subcategories = [
+      ...rawSubcategories,
+      if (selectedSubcategory != null &&
+          !rawSubcategories.any((s) => s.id == selectedSubcategory!.id))
+        selectedSubcategory!,
+    ];
+    final canAddSubcategory =
+        resolvedSelected != null &&
+        resolvedSelected.id != FinanceCategories.transfer.id &&
+        !resolvedSelected.isArchived;
 
     Widget buildChip(FinanceCategory item) => _CategoryChip(
       label: item.localizedName(l10n),
-      icon: CategoryIconHelper.getIcon(item.name),
-      isSelected: selectedCategory == item,
+      icon: CategoryIconHelper.getCategoryIcon(item),
+      isSelected: resolvedSelected == item,
       accentColor: _accentColor,
-      hasError: errorText != null && selectedCategory == null,
+      hasError: errorText != null && resolvedSelected == null,
       onTap: () => onCategoryChanged(item),
     );
 
@@ -58,10 +81,25 @@ class CategoryChipPicker extends StatelessWidget {
           child: Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: [for (final item in _categories) buildChip(item)],
+            children: [
+              for (final item in categories) buildChip(item),
+              _AddChip(
+                label: l10n.categoriesAdd,
+                accentColor: _accentColor,
+                onTap: () async {
+                  final created = await CategoryFormSheet.show(
+                    context,
+                    type: type,
+                  );
+                  if (created != null) {
+                    onCategoryChanged(created);
+                  }
+                },
+              ),
+            ],
           ),
         ),
-        if (subcategories.isNotEmpty) ...[
+        if (subcategories.isNotEmpty || canAddSubcategory) ...[
           const SizedBox(height: 12),
           Padding(
             padding: horizontalPadding,
@@ -104,13 +142,30 @@ class CategoryChipPicker extends StatelessWidget {
                       for (final sub in subcategories)
                         _CategoryChip(
                           label: sub.localizedName(l10n),
-                          icon: CategoryIconHelper.getIcon(sub.name),
+                          icon: CategoryIconHelper.getCategoryIcon(sub),
                           isSelected: selectedSubcategory == sub,
                           accentColor: _accentColor,
                           compact: true,
                           onTap: () => onSubcategoryChanged(
                             selectedSubcategory == sub ? null : sub,
                           ),
+                        ),
+                      if (canAddSubcategory)
+                        _AddChip(
+                          label: l10n.categoriesAddSubcategory,
+                          accentColor: _accentColor,
+                          compact: true,
+                          onTap: () async {
+                            final created = await CategoryFormSheet.show(
+                              context,
+                              type: type,
+                              parentId: resolvedSelected.id,
+                              parentName: resolvedSelected.localizedName(l10n),
+                            );
+                            if (created != null) {
+                              onSubcategoryChanged(created);
+                            }
+                          },
                         ),
                     ],
                   ),
@@ -121,7 +176,9 @@ class CategoryChipPicker extends StatelessWidget {
         ],
         if (errorText != null)
           Padding(
-            padding: horizontalPadding.add(const EdgeInsets.only(left: 12, top: 6)),
+            padding: horizontalPadding.add(
+              const EdgeInsets.only(left: 12, top: 6),
+            ),
             child: Text(
               errorText!,
               style: Theme.of(
@@ -130,6 +187,63 @@ class CategoryChipPicker extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _AddChip extends StatelessWidget {
+  const _AddChip({
+    required this.label,
+    required this.accentColor,
+    required this.onTap,
+    this.compact = false,
+  });
+
+  final String label;
+  final Color accentColor;
+  final VoidCallback onTap;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppBorderStyle.borderRadius,
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 10 : 12,
+            vertical: compact ? 6 : 8,
+          ),
+          decoration: BoxDecoration(
+            color: accentColor.withValues(alpha: 0.06),
+            borderRadius: AppBorderStyle.borderRadius,
+            border: Border.all(
+              color: accentColor.withValues(alpha: 0.35),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.add_rounded,
+                size: compact ? 16 : 18,
+                color: accentColor,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                label,
+                style: AppTextStyle.text14w400(color: accentColor).copyWith(
+                  fontSize: compact ? 13 : 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

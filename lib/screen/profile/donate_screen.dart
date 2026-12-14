@@ -273,11 +273,11 @@ class DonateScreen extends StatelessWidget {
           const SizedBox(width: 8),
           IconButton(
             onPressed: () => _copyToClipboard(context, address),
+            tooltip: name,
             icon: const Icon(Icons.copy_rounded, size: 20),
             style: IconButton.styleFrom(
-              padding: const EdgeInsets.all(8),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              padding: const EdgeInsets.all(10),
+              minimumSize: const Size(44, 44),
             ),
           ),
         ],

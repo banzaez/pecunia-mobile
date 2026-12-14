@@ -190,5 +190,20 @@
   "donateDescription": "Jeśli podoba Ci się aplikacja, możesz wesprzeć autora darowizną lub napisać swoje opinie i sugestie na e-mail.",
   "donateContactAuthor": "Skontaktuj się z autorem",
   "donateCrypto": "Przekaż darowiznę w krypto",
-  "donateCopied": "Adres skopiowany do schowka"
+  "donateCopied": "Adres skopiowany do schowka",
+  "categoriesTitle": "Kategorie",
+  "categoriesButton": "kategorie",
+  "categoriesCustomSection": "Własne kategorie",
+  "categoriesBuiltInSection": "Wbudowane kategorie",
+  "categoriesAdd": "Nowa kategoria",
+  "categoriesAddSubcategory": "Nowa podkategoria",
+  "categoriesEdit": "Edytuj kategorię",
+  "categoriesNameHint": "Nazwa kategorii",
+  "categoriesNameEmptyError": "Wpisz nazwę kategorii",
+  "categoriesIconLabel": "Ikona",
+  "categoriesArchive": "Archiwizuj",
+  "categoriesRestore": "Przywróć",
+  "categoriesArchivedBadge": "W archiwum",
+  "categoriesShowArchived": "Pokaż zarchiwizowane",
+  "categoriesEmptyCustom": "Brak własnych kategorii"
 }

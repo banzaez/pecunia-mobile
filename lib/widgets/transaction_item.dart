@@ -97,7 +97,9 @@ class TransactionItem extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        CategoryIconHelper.getIcon(transaction.category?.name),
+                        CategoryIconHelper.getCategoryIcon(
+                          transaction.category,
+                        ),
                         color: iconColor,
                         size: 16,
                       ),

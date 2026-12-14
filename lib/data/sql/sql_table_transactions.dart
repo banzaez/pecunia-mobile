@@ -62,7 +62,7 @@ class SQLTableTransactions {
       columns: null,
       where: "$columnWalletId = ?",
       whereArgs: [walletId],
-      orderBy: "$columnCreatedAt DESC",
+      orderBy: "$columnCreatedAt DESC, $columnId DESC",
       limit: limit,
       offset: offset,
     );
@@ -89,7 +89,7 @@ class SQLTableTransactions {
       columns: null,
       where: "$columnWalletId = ? AND ($columnCategoryId = ? OR $columnSubCategoryId = ?) AND $columnCreatedAt BETWEEN ? AND ?",
       whereArgs: [walletId, categoryId, categoryId, fromDateTime(startDate), fromDateTime(endDate)],
-      orderBy: "$columnCreatedAt DESC",
+      orderBy: "$columnCreatedAt DESC, $columnId DESC",
     );
 
     return result.map((e) => Transaction.fromJson(e)).toList();
@@ -103,7 +103,7 @@ class SQLTableTransactions {
       "FROM $tableName WHERE $columnWalletId = ? ORDER BY y DESC",
       [walletId],
     );
-    return result.map((r) => r['y'] as int).toList();
+    return result.map((r) => r['y']).whereType<int>().toList();
   }
 
   Future<List<int>> availableMonths(int walletId, int year) async {
@@ -115,7 +115,7 @@ class SQLTableTransactions {
       "AND $columnCreatedAt >= ? AND $columnCreatedAt < ? ORDER BY m",
       [walletId, start, end],
     );
-    return result.map((r) => r['m'] as int).toList();
+    return result.map((r) => r['m']).whereType<int>().toList();
   }
 
   Future<List<int>> availableDays(int walletId, int year, int month) async {
@@ -129,7 +129,7 @@ class SQLTableTransactions {
       "AND $columnCreatedAt >= ? AND $columnCreatedAt < ? ORDER BY d",
       [walletId, start, end],
     );
-    return result.map((r) => r['d'] as int).toList();
+    return result.map((r) => r['d']).whereType<int>().toList();
   }
 
   // --------------------------------------------------------------------------------------------

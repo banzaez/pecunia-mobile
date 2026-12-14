@@ -84,9 +84,10 @@ class AnalyticsCategoryList extends ConsumerWidget {
   ) {
     final map = <int, List<Analytics>>{};
     for (final subcat in subcategories) {
-      final id = subcat.category?.id;
-      if (id == null) continue;
-      final parentId = _parentCategoryId(id);
+      final category = subcat.category;
+      if (category == null) continue;
+      final parentId =
+          category.parentId ?? _parentCategoryId(category.id);
       if (parentId == null) continue;
       map.putIfAbsent(parentId, () => []).add(subcat);
     }

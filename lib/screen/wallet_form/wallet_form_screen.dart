@@ -55,6 +55,7 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.close_rounded),
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
             onPressed: () => context.pop(),
           ),
           centerTitle: true,

@@ -10,7 +10,7 @@ class AppColors {
   static const Color income = Color(0xFF3D9A5F);
   static const Color expense = Color(0xFFC75C5C);
 
-  static const Color incomeBright = Color(0xFF34C759);
+  static const Color incomeBright = Color(0xFF1B7F3A);
   static const Color incomeBrightDark = Color(0xFF30D158);
   static const Color expenseBright = Color(0xFFC62828);
   static const Color expenseBrightDark = Color(0xFFC62828);

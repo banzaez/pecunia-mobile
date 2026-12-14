@@ -164,6 +164,7 @@ class TransactionNotifier extends _$TransactionNotifier {
         isLoadingMore: false,
       );
     } catch (e) {
+      if (state.walletId != walletId) return;
       state = state.copyWith(isLoadingMore: false, error: e.toString());
     } finally {
       _loadMoreInFlight = false;

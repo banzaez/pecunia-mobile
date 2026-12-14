@@ -190,5 +190,20 @@
   "donateDescription": "Якщо вам подобається додаток, ви можете підтримати автора за допомогою донату або написати свої відгуки та побажання на пошту.",
   "donateContactAuthor": "Зв'язатися з автором",
   "donateCrypto": "Донат криптовалютою",
-  "donateCopied": "Адресу скопійовано в буфер обміну"
+  "donateCopied": "Адресу скопійовано в буфер обміну",
+  "categoriesTitle": "Категорії",
+  "categoriesButton": "категорії",
+  "categoriesCustomSection": "Мої категорії",
+  "categoriesBuiltInSection": "Вбудовані категорії",
+  "categoriesAdd": "Нова категорія",
+  "categoriesAddSubcategory": "Нова підкатегорія",
+  "categoriesEdit": "Редагувати категорію",
+  "categoriesNameHint": "Назва категорії",
+  "categoriesNameEmptyError": "Введіть назву категорії",
+  "categoriesIconLabel": "Іконка",
+  "categoriesArchive": "В архів",
+  "categoriesRestore": "Відновити",
+  "categoriesArchivedBadge": "В архіві",
+  "categoriesShowArchived": "Показати архів",
+  "categoriesEmptyCustom": "Користувацьких категорій поки немає"
 }

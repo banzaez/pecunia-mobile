@@ -516,4 +516,50 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get donateCopied => 'Adresse copiée dans le presse-papiers';
+
+  @override
+  String get categoriesTitle => 'Catégories';
+
+  @override
+  String get categoriesButton => 'catégories';
+
+  @override
+  String get categoriesCustomSection => 'Catégories personnalisées';
+
+  @override
+  String get categoriesBuiltInSection => 'Catégories intégrées';
+
+  @override
+  String get categoriesAdd => 'Nouvelle catégorie';
+
+  @override
+  String get categoriesAddSubcategory => 'Nouvelle sous-catégorie';
+
+  @override
+  String get categoriesEdit => 'Modifier la catégorie';
+
+  @override
+  String get categoriesNameHint => 'Nom de la catégorie';
+
+  @override
+  String get categoriesNameEmptyError => 'Saisissez le nom de la catégorie';
+
+  @override
+  String get categoriesIconLabel => 'Icône';
+
+  @override
+  String get categoriesArchive => 'Archiver';
+
+  @override
+  String get categoriesRestore => 'Restaurer';
+
+  @override
+  String get categoriesArchivedBadge => 'Archivée';
+
+  @override
+  String get categoriesShowArchived => 'Afficher les archivées';
+
+  @override
+  String get categoriesEmptyCustom =>
+      'Aucune catégorie personnalisée pour le moment';
 }

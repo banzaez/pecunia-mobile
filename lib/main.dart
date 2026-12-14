@@ -79,7 +79,9 @@ class MyApp extends ConsumerWidget {
     final themeMode = ref.watch(
       settingsNotifierProvider.select((s) => s.themeMode),
     );
-    final resolvedLocale = locale ?? PlatformDispatcher.instance.locale;
+    final resolvedLocale = _resolveSupportedLocale(
+      locale ?? PlatformDispatcher.instance.locale,
+    );
     Intl.defaultLocale = resolvedLocale.toString();
 
     return MaterialApp.router(
@@ -100,14 +102,20 @@ class MyApp extends ConsumerWidget {
       localeResolutionCallback: (locale, supportedLocales) {
         final settingsLocale = ref.read(settingsNotifierProvider).locale;
         if (settingsLocale != null) return settingsLocale;
-
-        for (final supportedLocale in supportedLocales) {
-          if (supportedLocale.languageCode == locale?.languageCode) {
-            return supportedLocale;
-          }
-        }
-        return supportedLocales.first;
+        return _resolveSupportedLocale(locale, supportedLocales);
       },
     );
+  }
+
+  Locale _resolveSupportedLocale(
+    Locale? locale, [
+    Iterable<Locale> supportedLocales = AppLocalizations.supportedLocales,
+  ]) {
+    for (final supportedLocale in supportedLocales) {
+      if (supportedLocale.languageCode == locale?.languageCode) {
+        return supportedLocale;
+      }
+    }
+    return supportedLocales.first;
   }
 }

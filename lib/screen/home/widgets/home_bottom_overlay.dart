@@ -108,6 +108,7 @@ class HomeBottomOverlay extends ConsumerWidget {
                         Expanded(
                           child: _transferButton(
                             context,
+                            label: l10n.transferTitle,
                             isDark: isDark,
                             onTap: () =>
                                 appBottomSheet(context, const TransferSheet()),
@@ -186,6 +187,7 @@ class HomeBottomOverlay extends ConsumerWidget {
 
   Widget _transferButton(
     BuildContext context, {
+    required String label,
     required bool isDark,
     required VoidCallback onTap,
   }) {
@@ -193,46 +195,51 @@ class HomeBottomOverlay extends ConsumerWidget {
         ? [AppColors.accentIndigo, const Color(0xFF5C6BC0)]
         : [AppColors.accentIndigo, const Color(0xFF303F9F)];
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        splashColor: AppColors.accentIndigo.withValues(alpha: 0.12),
-        highlightColor: AppColors.accentIndigo.withValues(alpha: 0.06),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: _iconSize,
-                height: _iconSize,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: gradientColors,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.accentIndigo.withValues(alpha: 0.28),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          splashColor: AppColors.accentIndigo.withValues(alpha: 0.12),
+          highlightColor: AppColors.accentIndigo.withValues(alpha: 0.06),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: _iconSize,
+                  height: _iconSize,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: gradientColors,
                     ),
-                  ],
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.accentIndigo.withValues(alpha: 0.28),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.compare_arrows_rounded,
+                    color: Colors.white,
+                    size: 24,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.compare_arrows_rounded,
-                  color: Colors.white,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(height: 6),
-              // Заглушка под подпись — выравнивает ряд с боковыми кнопками.
-              const SizedBox(height: 16),
-            ],
+                const SizedBox(height: 6),
+                // Заглушка под подпись — выравнивает ряд с боковыми кнопками.
+                const SizedBox(height: 16),
+              ],
+            ),
           ),
         ),
       ),

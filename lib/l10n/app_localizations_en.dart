@@ -513,4 +513,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get donateCopied => 'Address copied to clipboard';
+
+  @override
+  String get categoriesTitle => 'Categories';
+
+  @override
+  String get categoriesButton => 'categories';
+
+  @override
+  String get categoriesCustomSection => 'Custom categories';
+
+  @override
+  String get categoriesBuiltInSection => 'Built-in categories';
+
+  @override
+  String get categoriesAdd => 'New category';
+
+  @override
+  String get categoriesAddSubcategory => 'New subcategory';
+
+  @override
+  String get categoriesEdit => 'Edit category';
+
+  @override
+  String get categoriesNameHint => 'Category name';
+
+  @override
+  String get categoriesNameEmptyError => 'Enter category name';
+
+  @override
+  String get categoriesIconLabel => 'Icon';
+
+  @override
+  String get categoriesArchive => 'Archive';
+
+  @override
+  String get categoriesRestore => 'Restore';
+
+  @override
+  String get categoriesArchivedBadge => 'Archived';
+
+  @override
+  String get categoriesShowArchived => 'Show archived';
+
+  @override
+  String get categoriesEmptyCustom => 'No custom categories yet';
 }
