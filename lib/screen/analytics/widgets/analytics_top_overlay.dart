@@ -5,14 +5,19 @@ import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_graph.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/app_haptics.dart';
 
 class AnalyticsTopOverlay extends ConsumerWidget {
   const AnalyticsTopOverlay({
     super.key,
     required this.fadeHeight,
+    this.onPeriodTap,
+    this.onPeriodLongPress,
   });
 
   final double fadeHeight;
+  final VoidCallback? onPeriodTap;
+  final VoidCallback? onPeriodLongPress;
 
   String _capitalize(String s) =>
       s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
@@ -26,6 +31,12 @@ class AnalyticsTopOverlay extends ConsumerWidget {
     );
     final baseColor = AppColors.overlayBase(context);
     final panelColor = AppColors.panel(context);
+    final isLoading = ref.watch(
+      analyticsNotifierProvider.select((s) => s.isLoading),
+    );
+    final isCustomRange = ref.watch(
+      analyticsNotifierProvider.select((s) => s.customRange != null),
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -40,14 +51,16 @@ class AnalyticsTopOverlay extends ConsumerWidget {
                 child: Container(
                   height: 40,
                   constraints: const BoxConstraints(
-                    minWidth: 210,
-                    maxWidth: 260,
+                    minWidth: 220,
+                    maxWidth: 300,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceElevated(context),
                     borderRadius: BorderRadius.circular(22),
                     border: Border.all(
-                      color: AppColors.cardBorder(context),
+                      color: isCustomRange
+                          ? AppColors.brandAccent(context).withValues(alpha: 0.45)
+                          : AppColors.cardBorder(context),
                     ),
                   ),
                   child: Row(
@@ -64,17 +77,34 @@ class AnalyticsTopOverlay extends ConsumerWidget {
                           size: 20,
                         ),
                         tooltip: l10n.analyticsPrevPeriod,
-                        onPressed: () => ref
-                            .read(analyticsNotifierProvider.notifier)
-                            .shiftPeriod(-1),
+                        onPressed: () {
+                          AppHaptics.selection();
+                          ref
+                              .read(analyticsNotifierProvider.notifier)
+                              .shiftPeriod(-1);
+                        },
                       ),
                       Expanded(
-                        child: Text(
-                          l10n.analyticsCategoryPeriod(periodStr),
-                          style: AppTextStyle.text15w600(),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        child: InkWell(
+                          onTap: onPeriodTap,
+                          onLongPress: onPeriodLongPress,
+                          borderRadius: BorderRadius.circular(14),
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              child: Text(
+                                l10n.analyticsCategoryPeriod(periodStr),
+                                style: AppTextStyle.text15w600(
+                                  color: isCustomRange
+                                      ? AppColors.brandAccent(context)
+                                      : null,
+                                ),
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                       IconButton(
@@ -88,9 +118,12 @@ class AnalyticsTopOverlay extends ConsumerWidget {
                           size: 20,
                         ),
                         tooltip: l10n.analyticsNextPeriod,
-                        onPressed: () => ref
-                            .read(analyticsNotifierProvider.notifier)
-                            .shiftPeriod(1),
+                        onPressed: () {
+                          AppHaptics.selection();
+                          ref
+                              .read(analyticsNotifierProvider.notifier)
+                              .shiftPeriod(1);
+                        },
                       ),
                     ],
                   ),
@@ -99,6 +132,12 @@ class AnalyticsTopOverlay extends ConsumerWidget {
             ),
           ),
         ),
+        if (isLoading)
+          LinearProgressIndicator(
+            minHeight: 2,
+            backgroundColor: Colors.transparent,
+            color: AppColors.brandAccent(context),
+          ),
         IgnorePointer(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -172,39 +211,33 @@ class AnalyticsGraphSection extends ConsumerWidget {
               ),
             ),
             Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onHorizontalDragEnd: (details) {
-                  if (details.primaryVelocity == null) return;
-                  if (details.primaryVelocity! < 0) {
-                    ref
-                        .read(analyticsNotifierProvider.notifier)
-                        .shiftPeriod(1);
-                  } else if (details.primaryVelocity! > 0) {
-                    ref
-                        .read(analyticsNotifierProvider.notifier)
-                        .shiftPeriod(-1);
-                  }
-                },
-                child: AnalyticsGraph(
-                  data: category,
-                  filter: filter,
-                  totalSum: total,
-                ),
-              ),
-            ),
-            if (isLoading)
-              const Positioned.fill(
-                child: Center(
-                  child: SizedBox(
-                    width: 28,
-                    height: 28,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                    ),
+              child: AnimatedOpacity(
+                opacity: isLoading ? 0.55 : 1.0,
+                duration: const Duration(milliseconds: 180),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onHorizontalDragEnd: (details) {
+                    if (details.primaryVelocity == null) return;
+                    if (details.primaryVelocity! < 0) {
+                      AppHaptics.selection();
+                      ref
+                          .read(analyticsNotifierProvider.notifier)
+                          .shiftPeriod(1);
+                    } else if (details.primaryVelocity! > 0) {
+                      AppHaptics.selection();
+                      ref
+                          .read(analyticsNotifierProvider.notifier)
+                          .shiftPeriod(-1);
+                    }
+                  },
+                  child: AnalyticsGraph(
+                    data: category,
+                    filter: filter,
+                    totalSum: total,
                   ),
                 ),
               ),
+            ),
           ],
         ),
       ),

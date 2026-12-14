@@ -357,6 +357,19 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
   }
 
   void shiftPeriod(int delta) {
+    final range = state.customRange;
+    if (range != null) {
+      final days = range.end.difference(range.start).inDays + 1;
+      final shift = Duration(days: days * delta);
+      setCustomRange(
+        DateTimeRange(
+          start: range.start.add(shift),
+          end: range.end.add(shift),
+        ),
+      );
+      return;
+    }
+
     final DateTime nextDate;
     switch (state.period) {
       case DateType.year:

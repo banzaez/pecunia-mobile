@@ -28,10 +28,25 @@ class AnalyticsCategoryList extends ConsumerWidget {
       analyticsNotifierProvider.select((s) => s.subcategory),
     );
     final filter = ref.watch(analyticsNotifierProvider.select((s) => s.filter));
+    final isLoading = ref.watch(
+      analyticsNotifierProvider.select((s) => s.isLoading),
+    );
     final locale = Localizations.localeOf(context).toString();
     final periodStr = ref.watch(
       analyticsNotifierProvider.select((s) => s.periodStr(locale)),
     );
+
+    if (category.isEmpty && isLoading) {
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: bottomPadding),
+          child: const Center(
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
+        ),
+      );
+    }
 
     if (category.isEmpty) {
       return SliverFillRemaining(
@@ -55,28 +70,32 @@ class AnalyticsCategoryList extends ConsumerWidget {
 
     return SliverPadding(
       padding: EdgeInsets.only(bottom: bottomPadding),
-      sliver: SliverList.builder(
-        itemCount: category.length,
-        itemBuilder: (_, index) {
-          final analytics = category[index];
-          return AnalyticsCategoryItem(
-            onTap: analytics.category?.id == null
-                ? null
-                : () {
-                    final args = ref
-                        .read(analyticsNotifierProvider.notifier)
-                        .buildDetailsArgs(analytics.category!.id);
-                    if (args == null) return;
-                    context.push(AppRoute.transactions.path, extra: args);
-                  },
-            analytics: analytics,
-            index: index,
-            totalSum: totalSum,
-            categoryColor: AnalyticsPalette.colorAt(palette, index),
-            matchingSubcategories:
-                subcategoryByParent[analytics.category?.id] ?? const [],
-          );
-        },
+      sliver: SliverAnimatedOpacity(
+        opacity: isLoading ? 0.55 : 1.0,
+        duration: const Duration(milliseconds: 180),
+        sliver: SliverList.builder(
+          itemCount: category.length,
+          itemBuilder: (_, index) {
+            final analytics = category[index];
+            return AnalyticsCategoryItem(
+              onTap: analytics.category?.id == null
+                  ? null
+                  : () {
+                      final args = ref
+                          .read(analyticsNotifierProvider.notifier)
+                          .buildDetailsArgs(analytics.category!.id);
+                      if (args == null) return;
+                      context.push(AppRoute.transactions.path, extra: args);
+                    },
+              analytics: analytics,
+              index: index,
+              totalSum: totalSum,
+              categoryColor: AnalyticsPalette.colorAt(palette, index),
+              matchingSubcategories:
+                  subcategoryByParent[analytics.category?.id] ?? const [],
+            );
+          },
+        ),
       ),
     );
   }

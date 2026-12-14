@@ -17,36 +17,36 @@ import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
 
-class AnalyticsScreen extends ConsumerWidget {
-  const AnalyticsScreen({super.key});
-
-  Future<void> _pickDate(BuildContext context, WidgetRef ref) async {
-    final state = ref.read(analyticsNotifierProvider);
-    final now = DateTime.now();
-    final initialRange = state.customRange ??
-        DateTimeRange(
-          start: state.interval.first,
-          end: state.interval.last.isAfter(DateTime(now.year + 5, 12, 31))
-              ? now
-              : state.interval.last,
-        );
-    final picked = await showDateRangePicker(
-      context: context,
-      initialDateRange: initialRange,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(now.year + 5, 12, 31),
-    );
-    if (picked != null && context.mounted) {
-      final notifier = ref.read(analyticsNotifierProvider.notifier);
-      if (picked.start.year == picked.end.year &&
-          picked.start.month == picked.end.month &&
-          picked.start.day == picked.end.day) {
-        notifier.setDate(picked.start, DateType.day);
-      } else {
-        notifier.setCustomRange(picked);
-      }
+Future<void> pickAnalyticsDate(BuildContext context, WidgetRef ref) async {
+  final state = ref.read(analyticsNotifierProvider);
+  final now = DateTime.now();
+  final initialRange = state.customRange ??
+      DateTimeRange(
+        start: state.interval.first,
+        end: state.interval.last.isAfter(DateTime(now.year + 5, 12, 31))
+            ? now
+            : state.interval.last,
+      );
+  final picked = await showDateRangePicker(
+    context: context,
+    initialDateRange: initialRange,
+    firstDate: DateTime(2000),
+    lastDate: DateTime(now.year + 5, 12, 31),
+  );
+  if (picked != null && context.mounted) {
+    final notifier = ref.read(analyticsNotifierProvider.notifier);
+    if (picked.start.year == picked.end.year &&
+        picked.start.month == picked.end.month &&
+        picked.start.day == picked.end.day) {
+      notifier.setDate(picked.start, DateType.day);
+    } else {
+      notifier.setCustomRange(picked);
     }
   }
+}
+
+class AnalyticsScreen extends ConsumerWidget {
+  const AnalyticsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -91,7 +91,7 @@ class AnalyticsScreen extends ConsumerWidget {
               child: HomeHeaderButton(
                 icon: Icons.calendar_today_rounded,
                 tooltip: l10n.periodCustom,
-                onPressed: () => _pickDate(context, ref),
+                onPressed: () => pickAnalyticsDate(context, ref),
               ),
             ),
           ),
@@ -110,10 +110,11 @@ class AnalyticsScreenBody extends ConsumerWidget {
     final hasCategories = ref.watch(
       analyticsNotifierProvider.select((s) => s.category.isNotEmpty),
     );
+    final isLoading = ref.watch(
+      analyticsNotifierProvider.select((s) => s.isLoading),
+    );
 
-    const topFadeHeight = 16.0;
     const graphHeight = 216.0;
-    const topBarHeight = 52.0;
 
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(),
@@ -124,12 +125,12 @@ class AnalyticsScreenBody extends ConsumerWidget {
               children: [
                 Positioned.fill(
                   child: FocusTraversalOrder(
-                    order: const NumericFocusOrder(2),
+                    order: const NumericFocusOrder(1),
                     child: CustomScrollView(
                       clipBehavior: Clip.none,
                       slivers: [
                         const SliverToBoxAdapter(
-                          child: SizedBox(height: topBarHeight),
+                          child: SizedBox(height: 8),
                         ),
                         const SliverToBoxAdapter(
                           child: _AnalyticsInsightsBar(),
@@ -147,22 +148,22 @@ class AnalyticsScreenBody extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  child: FocusTraversalOrder(
-                    order: NumericFocusOrder(1),
-                    child: AnalyticsTopOverlay(
-                      fadeHeight: topFadeHeight,
+                if (isLoading)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: LinearProgressIndicator(
+                      minHeight: 2,
+                      backgroundColor: Colors.transparent,
+                      color: AppColors.brandAccent(context),
                     ),
                   ),
-                ),
               ],
             ),
           ),
           const FocusTraversalOrder(
-            order: NumericFocusOrder(3),
+            order: NumericFocusOrder(2),
             child: AnalyticsBottomOverlay(),
           ),
         ],
@@ -312,10 +313,14 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
                     color: AppColors.neutralSecondary(context),
                   ),
                   const SizedBox(width: 5),
-                  Text(
-                    '${l10n.analyticsAllWallets}: $totalsSummary${netWorthSuffix ?? ''}',
-                    style: AppTextStyle.text12w600(
-                      color: AppColors.neutralSecondary(context),
+                  Flexible(
+                    child: Text(
+                      '${l10n.analyticsAllWallets}: $totalsSummary${netWorthSuffix ?? ''}',
+                      style: AppTextStyle.text12w600(
+                        color: AppColors.neutralSecondary(context),
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],

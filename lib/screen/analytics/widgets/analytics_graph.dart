@@ -10,6 +10,7 @@ import 'package:pecunia/screen/analytics/analytics_palette.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/ext_double.dart';
 
 class AnalyticsGraph extends ConsumerStatefulWidget {
@@ -81,12 +82,22 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
     final double beginValue =
         hasSelection ? targetValue : (_oldValue ?? targetValue);
 
+    final absTotal = widget.data.fold<double>(0.0, (s, e) => s + e.total.abs());
+    final selectedPercent = (hasSelection && absTotal > 0)
+        ? (widget.data[selectedIndex].total.abs() / absTotal) * 100
+        : null;
+    final selectedColor = hasSelection
+        ? AnalyticsPalette.colorAt(
+            AnalyticsPalette.forFilter(widget.filter),
+            selectedIndex,
+          )
+        : null;
+
     return RepaintBoundary(
       child: Stack(
         alignment: Alignment.center,
         children: [
           PieChart(
-            key: ValueKey(widget.data.length),
             PieChartData(
               borderData: FlBorderData(show: false),
               sectionsSpace: 3,
@@ -104,6 +115,7 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
                   if (touchedSectionIndex >= 0 &&
                       touchedSectionIndex < widget.data.length) {
                     if (event is FlTapUpEvent) {
+                      AppHaptics.selection();
                       final current = ref.read(selectedCategoryIndexProvider);
                       ref
                           .read(selectedCategoryIndexProvider.notifier)
@@ -119,48 +131,74 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
               sections: _graphItem(selectedIndex),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: SizedBox(
-              width: 118,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    centerLabel,
-                    style: AppTextStyle.text12w400(
-                      color: AppColors.neutralSecondary(context),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: hasSelection
+                ? () {
+                    AppHaptics.selection();
+                    ref.read(selectedCategoryIndexProvider.notifier).reset();
+                  }
+                : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: SizedBox(
+                width: 118,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      centerLabel,
+                      style: AppTextStyle.text12w400(
+                        color: AppColors.neutralSecondary(context),
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 3),
-                  TweenAnimationBuilder<double>(
-                    key: ValueKey(centerLabel),
-                    duration: const Duration(milliseconds: 350),
-                    curve: Curves.easeOutCubic,
-                    tween: Tween<double>(begin: beginValue, end: targetValue),
-                    builder: (context, value, child) {
-                      return FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          _formatAmount(value, isRoundUp, currencySymbol),
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.5,
-                            color: isDark
-                                ? Colors.white
-                                : const Color(0xFF0F172A),
+                    const SizedBox(height: 3),
+                    TweenAnimationBuilder<double>(
+                      key: ValueKey(centerLabel),
+                      duration: const Duration(milliseconds: 350),
+                      curve: Curves.easeOutCubic,
+                      tween: Tween<double>(begin: beginValue, end: targetValue),
+                      builder: (context, value, child) {
+                        return FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _formatAmount(value, isRoundUp, currencySymbol),
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.5,
+                              color: isDark
+                                  ? Colors.white
+                                  : const Color(0xFF0F172A),
+                            ),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
                           ),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
+                        );
+                      },
+                    ),
+                    if (selectedPercent != null && selectedColor != null) ...[
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
                         ),
-                      );
-                    },
-                  ),
-                ],
+                        decoration: BoxDecoration(
+                          color: selectedColor.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          '${selectedPercent.toStringAsFixed(1)}%',
+                          style: AppTextStyle.text12w600(color: selectedColor),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -172,14 +210,17 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
   List<PieChartSectionData> _graphItem(int? selectedIndex) {
     final palette = AnalyticsPalette.forFilter(widget.filter);
 
+    final hasSelection = selectedIndex != null;
+
     return List.generate(widget.data.length, (index) {
       final color = AnalyticsPalette.colorAt(palette, index);
       final item = widget.data[index];
       final isTouched = index == selectedIndex;
       final radius = isTouched ? 27.0 : 21.0;
+      final alpha = isTouched ? 1.0 : (hasSelection ? 0.45 : 0.92);
 
       return PieChartSectionData(
-        color: isTouched ? color : color.withValues(alpha: 0.92),
+        color: color.withValues(alpha: alpha),
         showTitle: false,
         radius: radius,
         value: item.total.abs(),

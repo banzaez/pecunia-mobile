@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/screen/analytics/analytics_controller.dart';
@@ -52,5 +53,33 @@ void main() {
     notifier.setDate(DateTime(2024, 2, 29), DateType.year);
     notifier.shiftPeriod(1);
     expect(container.read(analyticsNotifierProvider).date, DateTime(2025, 2, 28));
+  });
+
+  test('shiftPeriod shifts customRange by its duration', () {
+    final notifier = container.read(analyticsNotifierProvider.notifier);
+
+    notifier.setCustomRange(
+      DateTimeRange(
+        start: DateTime(2025, 3, 10),
+        end: DateTime(2025, 3, 14),
+      ),
+    );
+    notifier.shiftPeriod(1);
+    expect(
+      container.read(analyticsNotifierProvider).customRange,
+      DateTimeRange(
+        start: DateTime(2025, 3, 15),
+        end: DateTime(2025, 3, 19),
+      ),
+    );
+
+    notifier.shiftPeriod(-1);
+    expect(
+      container.read(analyticsNotifierProvider).customRange,
+      DateTimeRange(
+        start: DateTime(2025, 3, 10),
+        end: DateTime(2025, 3, 14),
+      ),
+    );
   });
 }

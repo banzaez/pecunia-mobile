@@ -139,6 +139,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                   onTap!();
                   return;
                 }
+                AppHaptics.selection();
                 final current = ref.read(selectedCategoryIndexProvider);
                 ref
                     .read(selectedCategoryIndexProvider.notifier)
@@ -216,16 +217,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                                 color: accentColor,
                               ),
                             ),
-                            if (budgetLimit != null && budgetLimit > 0) ...[
-                      const SizedBox(height: 10),
-                      _BudgetProgressRow(
-                        spent: analytics.total.abs(),
-                        limit: budgetLimit,
-                        isRoundUp: isRoundUp,
-                        currencySymbol: currencySymbol,
-                        isDark: isDark,
-                      ),
-                    ] else if (percentage > 0) ...[
+                            if (percentage > 0) ...[
                               const SizedBox(height: 2),
                               Text(
                                 "${percentage.toStringAsFixed(1)}%",
@@ -301,111 +293,137 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                         ],
                       ),
                     ],
-                    if (isSelected && matchingSubcategories.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      Divider(
-                        height: 1,
-                        thickness: 0.6,
-                        color: AppColors.cardBorder(context),
-                      ),
-                      const SizedBox(height: 8),
-                      ...matchingSubcategories.map((subcat) {
-                        final subcatPercentage = analytics.total.abs() > 0
-                            ? (subcat.total.abs() / analytics.total.abs()) * 100
-                            : 0.0;
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  const SizedBox(width: 4),
-                                  Icon(
-                                    CategoryIconHelper.getCategoryIcon(
-                                      subcat.category,
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.topCenter,
+                      child: (isSelected && matchingSubcategories.isNotEmpty)
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const SizedBox(height: 12),
+                                Divider(
+                                  height: 1,
+                                  thickness: 0.6,
+                                  color: AppColors.cardBorder(context),
+                                ),
+                                const SizedBox(height: 8),
+                                ...matchingSubcategories.map((subcat) {
+                                  final subcatPercentage =
+                                      analytics.total.abs() > 0
+                                          ? (subcat.total.abs() /
+                                                  analytics.total.abs()) *
+                                              100
+                                          : 0.0;
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 6,
                                     ),
-                                    color: displayColor.withValues(alpha: 0.8),
-                                    size: 14,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      subcat.category?.localizedName(l10n) ??
-                                          "",
-                                      style: AppTextStyle.text12w400(
-                                        color: isDark
-                                            ? Colors.white70
-                                            : const Color(0xFF334155),
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  Text(
-                                    subcat.total.formatSumCustom(
-                                      roundUp: isRoundUp,
-                                    ),
-                                    style: AppTextStyle.text12w600(
-                                      color: displayColor,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    "${subcatPercentage.toStringAsFixed(0)}%",
-                                    style: AppTextStyle.text12w600(
-                                      color: AppColors.neutralSecondary(
-                                        context,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 5),
-                              Padding(
-                                padding: const EdgeInsets.only(left: 4),
-                                child: Stack(
-                                  children: [
-                                    Container(
-                                      height: 2.5,
-                                      width: double.infinity,
-                                      decoration: BoxDecoration(
-                                        color: isDark
-                                            ? Colors.white.withValues(
-                                                alpha: 0.06,
-                                              )
-                                            : Colors.black.withValues(
-                                                alpha: 0.05,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            const SizedBox(width: 4),
+                                            Icon(
+                                              CategoryIconHelper
+                                                  .getCategoryIcon(
+                                                subcat.category,
                                               ),
-                                        borderRadius: BorderRadius.circular(2),
-                                      ),
-                                    ),
-                                    FractionallySizedBox(
-                                      widthFactor:
-                                          (subcatPercentage / 100).clamp(
-                                            0.02,
-                                            1.0,
-                                          ),
-                                      child: Container(
-                                        height: 2.5,
-                                        decoration: BoxDecoration(
-                                          color: displayColor.withValues(
-                                            alpha: 0.75,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            2,
+                                              color: displayColor.withValues(
+                                                alpha: 0.8,
+                                              ),
+                                              size: 14,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                subcat.category
+                                                        ?.localizedName(l10n) ??
+                                                    "",
+                                                style: AppTextStyle.text12w400(
+                                                  color: isDark
+                                                      ? Colors.white70
+                                                      : const Color(0xFF334155),
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                            Text(
+                                              _formatAmount(
+                                                subcat.total,
+                                                subcat.total > 0,
+                                                isRoundUp,
+                                                currencySymbol,
+                                              ),
+                                              style: AppTextStyle.text12w600(
+                                                color: displayColor,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              "${subcatPercentage.toStringAsFixed(0)}%",
+                                              style: AppTextStyle.text12w600(
+                                                color:
+                                                    AppColors.neutralSecondary(
+                                                  context,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 5),
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(left: 4),
+                                          child: Stack(
+                                            children: [
+                                              Container(
+                                                height: 2.5,
+                                                width: double.infinity,
+                                                decoration: BoxDecoration(
+                                                  color: isDark
+                                                      ? Colors.white.withValues(
+                                                          alpha: 0.06,
+                                                        )
+                                                      : Colors.black.withValues(
+                                                          alpha: 0.05,
+                                                        ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(2),
+                                                ),
+                                              ),
+                                              FractionallySizedBox(
+                                                widthFactor:
+                                                    (subcatPercentage / 100)
+                                                        .clamp(0.02, 1.0),
+                                                child: Container(
+                                                  height: 2.5,
+                                                  decoration: BoxDecoration(
+                                                    color:
+                                                        displayColor.withValues(
+                                                      alpha: 0.75,
+                                                    ),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      2,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }),
-                    ],
+                                  );
+                                }),
+                              ],
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                   ],
                 ),
               ),
