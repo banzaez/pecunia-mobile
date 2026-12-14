@@ -117,6 +117,10 @@ abstract final class SqlMigrations {
           "ON ${SQLTableTransactions.tableName} "
           "(${SQLTableTransactions.columnWalletId}, ${SQLTableTransactions.columnCreatedAt} DESC)",
         );
+        await db.execute(
+          "CREATE INDEX IF NOT EXISTS idx_transactions_created_at "
+          "ON ${SQLTableTransactions.tableName} (${SQLTableTransactions.columnCreatedAt})",
+        );
         await db.execute("DROP INDEX IF EXISTS idx_transactions_wallet_id");
       case 3:
         await _createCategoriesTables(db);

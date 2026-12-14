@@ -162,4 +162,22 @@ void main() {
     final versionRows = await reopened.database.rawQuery('PRAGMA user_version');
     expect(versionRows.first.values.first, greaterThan(0));
   });
+
+  test('onUpgrade from v1 creates idx_transactions_created_at index', () async {
+    await sqlProvider.database.execute(
+      'DROP INDEX IF EXISTS idx_transactions_created_at',
+    );
+    await sqlProvider.database.execute('PRAGMA user_version = 1');
+    final dbPath = sqlProvider.databasePath;
+    await sqlProvider.close();
+
+    final reopened = SQLProvider(encrypt: false, databasePath: dbPath);
+    await reopened.init();
+    addTearDown(reopened.close);
+
+    final indexes = await reopened.database.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_transactions_created_at'",
+    );
+    expect(indexes, hasLength(1));
+  });
 }
