@@ -10,7 +10,7 @@ import 'package:pecunia/styles/app_border_style.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_spaces.dart';
-import 'package:pecunia/util/ext_double.dart';
+import 'package:pecunia/util/exchange_rate_format.dart';
 import 'package:pecunia/util/sheet_save.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
@@ -129,13 +129,21 @@ Future<void> persistTransfer({
   if (from == null || to == null) return;
 
   final trimmed = customDescription?.trim() ?? '';
-  final description = trimmed.isNotEmpty
-      ? trimmed
-      : l10n.transferDescription(
-          from.name,
-          to.name,
-          ctrl.exchangeRate.number.toDouble().formatDouble,
-        );
+  final String description;
+  if (trimmed.isNotEmpty) {
+    description = trimmed;
+  } else if (!ctrl.differentCurrencies) {
+    description = l10n.transferDescriptionSameCurrency(from.name, to.name);
+  } else {
+    final rawRate = ctrl.exchangeRate.number.toDouble();
+    final effectiveRate =
+        ctrl.divisionSign && rawRate > 0 ? (1.0 / rawRate) : rawRate;
+    description = l10n.transferDescription(
+      from.name,
+      to.name,
+      formatExchangeRate(effectiveRate),
+    );
+  }
 
   final fromTransaction = Transaction.empty().copyWith(
     walletId: from.id,
@@ -270,7 +278,7 @@ class _TransferExchangeRateSection extends StatelessWidget {
     final fromCode = controller.from?.currency?.code ?? '';
     final toCode = controller.to?.currency?.code ?? '';
     final rateValue = controller.exchangeRate.number.toDouble();
-    final rateStr = rateValue > 0 ? rateValue.formatDouble : '?';
+    final rateStr = rateValue > 0 ? formatExchangeRate(rateValue) : '?';
     final formula = controller.divisionSign
         ? '1 $toCode = $rateStr $fromCode'
         : '1 $fromCode = $rateStr $toCode';
@@ -319,7 +327,7 @@ class _TransferExchangeRateSection extends StatelessWidget {
         const SizedBox(height: 6),
         NumberField(
           controller: controller.exchangeRate,
-          decimal: 5,
+          decimal: 8,
           enabled: controller.differentCurrencies,
           labelText: l10n.transferExchangeRate,
           prefixText: controller.divisionSign ? '÷ ' : '× ',

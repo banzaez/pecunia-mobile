@@ -972,4 +972,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String currencyRatesMarketHint(String from, String rate, String to) {
     return 'Marktkurs: 1 $from = $rate $to';
   }
+
+  @override
+  String transferDescriptionSameCurrency(String from, String to) {
+    return 'Überweisung von $from nach $to';
+  }
+
+  @override
+  String get currencyRatesUpdateErrorNoCache =>
+      'Kurse konnten nicht aktualisiert werden. Integrierte Kurse werden verwendet.';
+
+  @override
+  String get currencyRatesInvalidError => 'Gültigen positiven Kurs eingeben';
+
+  @override
+  String get currencyRatesNoRateBadge => 'Kein Kurs';
+
+  @override
+  String currencyRatesDefaultHint(String from, String rate, String to) {
+    return 'Integrierter Kurs: 1 $from = $rate $to';
+  }
 }

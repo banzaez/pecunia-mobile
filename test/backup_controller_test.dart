@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pecunia/data/currency_rates/currency_rate_api_client.dart';
+import 'package:pecunia/data/currency_rates/currency_rate_source.dart';
 import 'package:pecunia/data/sql/sql_migrations.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
 import 'package:pecunia/models/finance_categories.dart';
@@ -9,11 +11,19 @@ import 'package:pecunia/models/recurring_rule.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/providers/budget_notifier.dart';
 import 'package:pecunia/providers/currency_rate_notifier.dart';
+import 'package:pecunia/providers/currency_rate_sync_notifier.dart';
 import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/screen/backup/backup_controller.dart';
 import 'package:pecunia/util/backup_crypto.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart' hide Transaction;
+
+class _NoopRateFetcher implements CurrencyRateFetcher {
+  @override
+  Future<CurrencyRatesFetchResult> fetch(CurrencyRateSource source) async {
+    throw const CurrencyRateFetchException('Offline in test');
+  }
+}
 
 void main() {
   setUpAll(() {
@@ -30,7 +40,10 @@ void main() {
     sqlProvider = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
     await sqlProvider.init();
     container = ProviderContainer(
-      overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
+      overrides: [
+        sqlProviderProvider.overrideWithValue(sqlProvider),
+        currencyRateFetcherProvider.overrideWithValue(_NoopRateFetcher()),
+      ],
     );
   });
 

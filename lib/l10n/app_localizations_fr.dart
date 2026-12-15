@@ -974,4 +974,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String currencyRatesMarketHint(String from, String rate, String to) {
     return 'Taux du marché : 1 $from = $rate $to';
   }
+
+  @override
+  String transferDescriptionSameCurrency(String from, String to) {
+    return 'transfert de $from vers $to';
+  }
+
+  @override
+  String get currencyRatesUpdateErrorNoCache =>
+      'Impossible de mettre à jour les taux. Taux intégrés utilisés.';
+
+  @override
+  String get currencyRatesInvalidError => 'Entrez un taux positif valide';
+
+  @override
+  String get currencyRatesNoRateBadge => 'Sans taux';
+
+  @override
+  String currencyRatesDefaultHint(String from, String rate, String to) {
+    return 'Taux intégré : 1 $from = $rate $to';
+  }
 }

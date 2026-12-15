@@ -11,14 +11,21 @@ import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/exchange_rate_format.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/fields/currency_picker_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class CurrencyRatesScreen extends ConsumerWidget {
+class CurrencyRatesScreen extends ConsumerStatefulWidget {
   const CurrencyRatesScreen({super.key});
 
+  @override
+  ConsumerState<CurrencyRatesScreen> createState() =>
+      _CurrencyRatesScreenState();
+}
+
+class _CurrencyRatesScreenState extends ConsumerState<CurrencyRatesScreen> {
   static const _commonCodes = [
     'USD',
     'EUR',
@@ -45,7 +52,17 @@ class CurrencyRatesScreen extends ConsumerWidget {
   );
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(currencyRateSyncProvider.notifier).syncIfNeeded();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final baseCurrency = ref.watch(
       settingsNotifierProvider.select((s) => s.currency),
@@ -67,7 +84,12 @@ class CurrencyRatesScreen extends ConsumerWidget {
     final customCodes = <String>{
       for (final key in rates.keys)
         if (key.endsWith('_$baseCode') && key.length > baseCode.length + 1)
-          key.substring(0, key.length - baseCode.length - 1),
+          key.substring(0, key.length - baseCode.length - 1)
+        else if (key.startsWith('${baseCode}_') &&
+            key.length > baseCode.length + 1)
+          key.substring(baseCode.length + 1)
+        else if (!key.contains('_') && key != baseCode)
+          key,
     };
 
     final activeCodes = {...walletCodes, ...customCodes}.toList()..sort();
@@ -247,10 +269,23 @@ class CurrencyRatesScreen extends ConsumerWidget {
   }
 
   Future<void> _openAttribution(BuildContext context) async {
-    await launchUrl(
-      _exchangeRateAttributionUri,
-      mode: LaunchMode.externalApplication,
-    );
+    try {
+      final launched = await launchUrl(
+        _exchangeRateAttributionUri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).error)),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).error)),
+        );
+      }
+    }
   }
 
   Widget _ratesCard(
@@ -290,7 +325,8 @@ class CurrencyRatesScreen extends ConsumerWidget {
                 final rate = rateNotifier.rateToBase(code, baseCode);
                 final isCustom = rateNotifier.hasCustomRate(code, baseCode);
                 final isApi = rateNotifier.hasApiRate(code, baseCode);
-                final rateText = _formatRate(rate);
+                final hasKnown = rateNotifier.hasKnownRate(code, baseCode);
+                final rateText = formatExchangeRate(rate);
 
                 return InkWell(
                   onTap: () => onTapCode(code),
@@ -342,6 +378,19 @@ class CurrencyRatesScreen extends ConsumerWidget {
                                           ),
                                       textColor: onSurfaceVariant,
                                     ),
+                                  ] else if (!hasKnown) ...[
+                                    const SizedBox(width: 6),
+                                    _RateBadge(
+                                      label: l10n.currencyRatesNoRateBadge,
+                                      backgroundColor:
+                                          AppColors.expenseContainerColor(
+                                            context,
+                                          ),
+                                      textColor:
+                                          AppColors.onExpenseContainerColor(
+                                            context,
+                                          ),
+                                    ),
                                   ],
                                 ],
                               ),
@@ -382,39 +431,41 @@ class CurrencyRatesScreen extends ConsumerWidget {
     );
   }
 
-  static String _formatRate(double rate) {
-    if (!rate.isFinite || rate <= 0) return '1';
-    if (rate >= 100) return rate.toStringAsFixed(2);
-    if (rate >= 1) return rate.toStringAsFixed(3);
-    if (rate >= 0.01) return rate.toStringAsFixed(4);
-    final fixed = rate
-        .toStringAsFixed(8)
-        .replaceFirst(RegExp(r'0+$'), '')
-        .replaceFirst(RegExp(r'\.$'), '');
-    if (fixed == '0' || fixed.isEmpty) {
-      return rate.toStringAsPrecision(4);
-    }
-    return fixed;
-  }
-
   Future<void> _editRate(
     BuildContext context,
     WidgetRef ref, {
     required String code,
     required String baseCode,
   }) async {
+    final l10n = AppLocalizations.of(context);
     final notifier = ref.read(currencyRateNotifierProvider.notifier);
     final currentRate = notifier.rateToBase(code, baseCode);
     final marketRate = notifier.defaultRateToBase(code, baseCode);
     final hasCustom = notifier.hasCustomRate(code, baseCode);
+    final String? hintText;
+    if (notifier.hasApiDefaultRate(code, baseCode)) {
+      hintText = l10n.currencyRatesMarketHint(
+        code,
+        formatExchangeRate(marketRate),
+        baseCode,
+      );
+    } else if (notifier.hasKnownDefaultRate(code, baseCode)) {
+      hintText = l10n.currencyRatesDefaultHint(
+        code,
+        formatExchangeRate(marketRate),
+        baseCode,
+      );
+    } else {
+      hintText = null;
+    }
 
     final result = await showDialog<String?>(
       context: context,
       builder: (_) => _EditRateDialog(
         code: code,
         baseCode: baseCode,
-        initialText: _formatRate(currentRate),
-        marketRateText: _formatRate(marketRate),
+        initialText: formatExchangeRateInput(currentRate),
+        hintText: hintText,
         hasCustom: hasCustom,
       ),
     );
@@ -645,7 +696,9 @@ class _RateSourceCard extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              l10n.currencyRatesUpdateError,
+              syncState.hasCachedRates
+                  ? l10n.currencyRatesUpdateError
+                  : l10n.currencyRatesUpdateErrorNoCache,
               style: AppTextStyle.bodySm(
                 color: AppColors.errorOnSurface(context),
               ),
@@ -680,10 +733,12 @@ class _RateSourceCard extends StatelessWidget {
     }
 
     final fetchedAt = meta.lastFetchedAt;
+    final ratesDateSuffix =
+        (meta.ratesDate != null && meta.ratesDate!.isNotEmpty)
+            ? ' · ${meta.ratesDate}'
+            : '';
     final statusText = fetchedAt != null
-        ? l10n.currencyRatesUpdatedAt(
-            DateFormat.yMMMd().add_Hm().format(fetchedAt.toLocal()),
-          )
+        ? '${l10n.currencyRatesUpdatedAt(DateFormat.yMMMd().add_Hm().format(fetchedAt.toLocal()))}$ratesDateSuffix'
         : l10n.currencyRatesNeverUpdated;
 
     final fallbackSource = syncState.usedFallback ? meta.lastFetchedSource : null;
@@ -735,14 +790,14 @@ class _EditRateDialog extends StatefulWidget {
     required this.code,
     required this.baseCode,
     required this.initialText,
-    required this.marketRateText,
+    required this.hintText,
     required this.hasCustom,
   });
 
   final String code;
   final String baseCode;
   final String initialText;
-  final String marketRateText;
+  final String? hintText;
   final bool hasCustom;
 
   @override
@@ -769,7 +824,7 @@ class _EditRateDialogState extends State<_EditRateDialog> {
     final trimmed = _controller.text.trim();
     final parsed = double.tryParse(trimmed.replaceAll(',', '.'));
     if (parsed == null || !parsed.isFinite || parsed <= 0) {
-      setState(() => _errorText = l10n.tranItemErrorAmount);
+      setState(() => _errorText = l10n.currencyRatesInvalidError);
       return;
     }
     Navigator.of(context).pop(trimmed);
@@ -788,6 +843,7 @@ class _EditRateDialogState extends State<_EditRateDialog> {
             controller: _controller,
             autofocus: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            textInputAction: TextInputAction.done,
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
             ],
@@ -796,6 +852,7 @@ class _EditRateDialogState extends State<_EditRateDialog> {
                 setState(() => _errorText = null);
               }
             },
+            onSubmitted: (_) => _submit(l10n),
             decoration: InputDecoration(
               prefixText: '1 ${widget.code} = ',
               suffixText: ' ${widget.baseCode}',
@@ -803,17 +860,15 @@ class _EditRateDialogState extends State<_EditRateDialog> {
               border: const OutlineInputBorder(),
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.currencyRatesMarketHint(
-              widget.code,
-              widget.marketRateText,
-              widget.baseCode,
+          if (widget.hintText != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              widget.hintText!,
+              style: AppTextStyle.bodySm(
+                color: AppColors.onSurfaceVariant(context),
+              ),
             ),
-            style: AppTextStyle.bodySm(
-              color: AppColors.onSurfaceVariant(context),
-            ),
-          ),
+          ],
         ],
       ),
       actions: [

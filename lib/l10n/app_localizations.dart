@@ -1912,6 +1912,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Market rate: 1 {from} = {rate} {to}'**
   String currencyRatesMarketHint(String from, String rate, String to);
+
+  /// No description provided for @transferDescriptionSameCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'transfer from {from} to {to}'**
+  String transferDescriptionSameCurrency(String from, String to);
+
+  /// No description provided for @currencyRatesUpdateErrorNoCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update rates. Using built-in rates.'**
+  String get currencyRatesUpdateErrorNoCache;
+
+  /// No description provided for @currencyRatesInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid positive rate'**
+  String get currencyRatesInvalidError;
+
+  /// No description provided for @currencyRatesNoRateBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'No rate'**
+  String get currencyRatesNoRateBadge;
+
+  /// No description provided for @currencyRatesDefaultHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in rate: 1 {from} = {rate} {to}'**
+  String currencyRatesDefaultHint(String from, String rate, String to);
 }
 
 class _AppLocalizationsDelegate

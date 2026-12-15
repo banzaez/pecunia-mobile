@@ -325,5 +325,10 @@
   "currencyRatesFallbackNotice": "Actualizado vía fuente de respaldo ({source})",
   "currencyRatesApiBadge": "API",
   "currencyRatesAttribution": "Tipos por ExchangeRate-API",
-  "currencyRatesMarketHint": "Tipo de mercado: 1 {from} = {rate} {to}"
+  "currencyRatesMarketHint": "Tipo de mercado: 1 {from} = {rate} {to}",
+  "transferDescriptionSameCurrency": "transferencia de {from} a {to}",
+  "currencyRatesUpdateErrorNoCache": "No se pudieron actualizar los tipos. Usando tasas integradas.",
+  "currencyRatesInvalidError": "Introduce una tasa positiva válida",
+  "currencyRatesNoRateBadge": "Sin tasa",
+  "currencyRatesDefaultHint": "Tasa integrada: 1 {from} = {rate} {to}"
 }

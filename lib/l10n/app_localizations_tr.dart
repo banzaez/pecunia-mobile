@@ -967,4 +967,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String currencyRatesMarketHint(String from, String rate, String to) {
     return 'Piyasa kuru: 1 $from = $rate $to';
   }
+
+  @override
+  String transferDescriptionSameCurrency(String from, String to) {
+    return '$from cüzdanından $to cüzdanına transfer';
+  }
+
+  @override
+  String get currencyRatesUpdateErrorNoCache =>
+      'Kurlar güncellenemedi. Yerleşik kurlar kullanılıyor.';
+
+  @override
+  String get currencyRatesInvalidError => 'Geçerli bir pozitif kur girin';
+
+  @override
+  String get currencyRatesNoRateBadge => 'Kur yok';
+
+  @override
+  String currencyRatesDefaultHint(String from, String rate, String to) {
+    return 'Yerleşik kur: 1 $from = $rate $to';
+  }
 }

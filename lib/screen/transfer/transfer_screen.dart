@@ -13,6 +13,7 @@ import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
+import 'package:pecunia/util/exchange_rate_format.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/widgets/dialogs/dialog_choose_wallet.dart';
@@ -760,7 +761,7 @@ class _ExchangeRateRow extends StatelessWidget {
     final fromCode = controller.from?.currency?.code ?? '';
     final toCode = controller.to?.currency?.code ?? '';
     final rateValue = controller.exchangeRate.number.toDouble();
-    final rateStr = rateValue > 0 ? rateValue.formatDouble : '?';
+    final rateStr = rateValue > 0 ? formatExchangeRate(rateValue) : '?';
     final formula = controller.divisionSign
         ? '1 $toCode = $rateStr $fromCode'
         : '1 $fromCode = $rateStr $toCode';
@@ -809,7 +810,7 @@ class _ExchangeRateRow extends StatelessWidget {
         const SizedBox(height: 6),
         NumberField(
           controller: controller.exchangeRate,
-          decimal: 5,
+          decimal: 8,
           enabled: controller.differentCurrencies,
           labelText: l10n.transferExchangeRate,
           prefixText: controller.divisionSign ? '÷ ' : '× ',

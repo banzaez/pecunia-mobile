@@ -973,4 +973,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String currencyRatesMarketHint(String from, String rate, String to) {
     return 'Tipo de mercado: 1 $from = $rate $to';
   }
+
+  @override
+  String transferDescriptionSameCurrency(String from, String to) {
+    return 'transferencia de $from a $to';
+  }
+
+  @override
+  String get currencyRatesUpdateErrorNoCache =>
+      'No se pudieron actualizar los tipos. Usando tasas integradas.';
+
+  @override
+  String get currencyRatesInvalidError => 'Introduce una tasa positiva válida';
+
+  @override
+  String get currencyRatesNoRateBadge => 'Sin tasa';
+
+  @override
+  String currencyRatesDefaultHint(String from, String rate, String to) {
+    return 'Tasa integrada: 1 $from = $rate $to';
+  }
 }

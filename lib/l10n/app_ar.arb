@@ -325,5 +325,10 @@
   "currencyRatesFallbackNotice": "تم التحديث عبر المصدر الاحتياطي ({source})",
   "currencyRatesApiBadge": "API",
   "currencyRatesAttribution": "الأسعار بواسطة ExchangeRate-API",
-  "currencyRatesMarketHint": "سعر السوق: 1 {from} = {rate} {to}"
+  "currencyRatesMarketHint": "سعر السوق: 1 {from} = {rate} {to}",
+  "transferDescriptionSameCurrency": "تحويل من {from} إلى {to}",
+  "currencyRatesUpdateErrorNoCache": "تعذر تحديث الأسعار. يتم استخدام الأسعار المدمجة.",
+  "currencyRatesInvalidError": "أدخل سعر صرف موجبًا صالحًا",
+  "currencyRatesNoRateBadge": "لا يوجد سعر",
+  "currencyRatesDefaultHint": "السعر المدمج: 1 {from} = {rate} {to}"
 }

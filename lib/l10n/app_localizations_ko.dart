@@ -952,4 +952,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String currencyRatesMarketHint(String from, String rate, String to) {
     return '시장 환율: 1 $from = $rate $to';
   }
+
+  @override
+  String transferDescriptionSameCurrency(String from, String to) {
+    return '$from에서 $to(으)로 이체';
+  }
+
+  @override
+  String get currencyRatesUpdateErrorNoCache =>
+      '환율을 업데이트할 수 없습니다. 기본 환율을 사용합니다.';
+
+  @override
+  String get currencyRatesInvalidError => '유효한 양수 환율을 입력하세요';
+
+  @override
+  String get currencyRatesNoRateBadge => '환율 없음';
+
+  @override
+  String currencyRatesDefaultHint(String from, String rate, String to) {
+    return '기본 환율: 1 $from = $rate $to';
+  }
 }

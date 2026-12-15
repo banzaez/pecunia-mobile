@@ -325,5 +325,10 @@
   "currencyRatesFallbackNotice": "Atualizado via fonte alternativa ({source})",
   "currencyRatesApiBadge": "API",
   "currencyRatesAttribution": "Taxas por ExchangeRate-API",
-  "currencyRatesMarketHint": "Taxa de mercado: 1 {from} = {rate} {to}"
+  "currencyRatesMarketHint": "Taxa de mercado: 1 {from} = {rate} {to}",
+  "transferDescriptionSameCurrency": "transferência de {from} para {to}",
+  "currencyRatesUpdateErrorNoCache": "Não foi possível atualizar as taxas. Usando taxas integradas.",
+  "currencyRatesInvalidError": "Digite uma taxa positiva válida",
+  "currencyRatesNoRateBadge": "Sem taxa",
+  "currencyRatesDefaultHint": "Taxa integrada: 1 {from} = {rate} {to}"
 }

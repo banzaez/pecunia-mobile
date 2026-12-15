@@ -234,11 +234,15 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
 
     String? netWorthSuffix;
     if (allTotals.length > 1 && mainCurrency != null) {
-      final converted = ref
-          .read(currencyRateNotifierProvider.notifier)
-          .convertTotal(allTotals, mainCurrency.code);
-      final formattedNetWorth = converted.formatSumCustom(roundUp: isRoundUp);
-      netWorthSuffix = ' (≈ $formattedNetWorth ${mainCurrency.symbol})';
+      final rateNotifier = ref.read(currencyRateNotifierProvider.notifier);
+      if (!rateNotifier.hasMissingRates(allTotals, mainCurrency.code)) {
+        final converted = rateNotifier.convertTotal(
+          allTotals,
+          mainCurrency.code,
+        );
+        final formattedNetWorth = converted.formatSumCustom(roundUp: isRoundUp);
+        netWorthSuffix = ' (≈ $formattedNetWorth ${mainCurrency.symbol})';
+      }
     }
 
     return Padding(

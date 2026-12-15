@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/util/exchange_rate_format.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
 
 /// ChangeNotifier for the transfer form fields and validation.
@@ -71,7 +72,7 @@ class TransferController extends ChangeNotifier {
     if (currentRate > 0 && currentRate.isFinite) {
       _isUpdating = true;
       try {
-        exchangeRate.number = _formatExchangeRate(1.0 / currentRate);
+        _setExchangeRate(1.0 / currentRate);
       } finally {
         _isUpdating = false;
       }
@@ -85,6 +86,15 @@ class TransferController extends ChangeNotifier {
     final rounded = double.tryParse(value.toStringAsFixed(decimals));
     if (rounded != null && rounded.isFinite && rounded > 0) return rounded;
     return value;
+  }
+
+  void _setExchangeRate(double value) {
+    final formatted = formatExchangeRateInput(_formatExchangeRate(value));
+    if (formatted.isEmpty) {
+      exchangeRate.clear();
+    } else {
+      exchangeRate.text = formatted;
+    }
   }
 
   void changeWallet() {
@@ -105,11 +115,10 @@ class TransferController extends ChangeNotifier {
           toCode != null) {
         final rawRate = rateResolver!(fromCode, toCode);
         if (rawRate != null && rawRate.isFinite && rawRate > 0) {
-          final oriented = divisionSign ? (1.0 / rawRate) : rawRate;
-          resolvedRate = _formatExchangeRate(oriented);
+          resolvedRate = divisionSign ? (1.0 / rawRate) : rawRate;
         }
       }
-      exchangeRate.number = resolvedRate;
+      _setExchangeRate(resolvedRate);
 
       if (differentCurrencies) {
         if (amount.number <= 0 && total.number > 0) {
@@ -163,6 +172,13 @@ class TransferController extends ChangeNotifier {
     try {
       if (!differentCurrencies) {
         amount.number = total.number;
+      } else if (amount.number > 0 && total.number > 0) {
+        final implied = divisionSign
+            ? (amount.number / total.number)
+            : (total.number / amount.number);
+        if (implied.isFinite && implied > 0) {
+          _setExchangeRate(implied);
+        }
       }
       checkEnableDone();
     } finally {

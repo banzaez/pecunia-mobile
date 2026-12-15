@@ -325,5 +325,10 @@
   "currencyRatesFallbackNotice": "Über Ersatzquelle aktualisiert ({source})",
   "currencyRatesApiBadge": "API",
   "currencyRatesAttribution": "Kurse von ExchangeRate-API",
-  "currencyRatesMarketHint": "Marktkurs: 1 {from} = {rate} {to}"
+  "currencyRatesMarketHint": "Marktkurs: 1 {from} = {rate} {to}",
+  "transferDescriptionSameCurrency": "Überweisung von {from} nach {to}",
+  "currencyRatesUpdateErrorNoCache": "Kurse konnten nicht aktualisiert werden. Integrierte Kurse werden verwendet.",
+  "currencyRatesInvalidError": "Gültigen positiven Kurs eingeben",
+  "currencyRatesNoRateBadge": "Kein Kurs",
+  "currencyRatesDefaultHint": "Integrierter Kurs: 1 {from} = {rate} {to}"
 }

@@ -54,7 +54,7 @@ void main() {
       ctrl.dispose();
     });
 
-    test('preserves tiny exchange rates without resetting to 1.0', () {
+    test('preserves tiny exchange rates without resetting to 1.0 or scientific notation', () {
       final w1 = _wallet(1, 'LBP');
       final w2 = _wallet(2, 'KWD');
       final ctrl = TransferController(
@@ -63,7 +63,36 @@ void main() {
         rateResolver: (_, _) => 0.0000034,
       );
 
+      expect(ctrl.exchangeRate.text, '0.0000034');
       expect(ctrl.exchangeRate.number.toDouble(), closeTo(0.0000034, 1e-8));
+      ctrl.dispose();
+    });
+
+    test('editing total recalculates exchangeRate in both multiply and divide modes', () {
+      final w1 = _wallet(1, 'USD');
+      final w2 = _wallet(2, 'EUR');
+      final ctrl = TransferController(
+        initialFrom: w1,
+        initialTo: w2,
+        rateResolver: (_, _) => 0.92,
+      );
+
+      ctrl.amount.text = '100';
+      expect(ctrl.total.number, 92);
+
+      // User edits total directly to 90 -> rate updates to 0.9
+      ctrl.total.text = '90';
+      expect(ctrl.exchangeRate.number.toDouble(), closeTo(0.9, 0.0001));
+
+      // Toggling divisionSign keeps total at 90 and inverts rate to 100/90
+      ctrl.toggleDivisionSign();
+      expect(ctrl.total.number.toDouble(), closeTo(90.0, 0.05));
+      expect(ctrl.exchangeRate.number.toDouble(), closeTo(1.11111, 0.0001));
+
+      // Editing total in division mode updates rate = amount / total
+      ctrl.total.text = '80';
+      expect(ctrl.exchangeRate.number.toDouble(), closeTo(1.25, 0.0001));
+
       ctrl.dispose();
     });
 

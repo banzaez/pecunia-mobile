@@ -948,4 +948,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String currencyRatesMarketHint(String from, String rate, String to) {
     return '市场汇率: 1 $from = $rate $to';
   }
+
+  @override
+  String transferDescriptionSameCurrency(String from, String to) {
+    return '从 $from 转账至 $to';
+  }
+
+  @override
+  String get currencyRatesUpdateErrorNoCache => '无法更新汇率，正在使用内置汇率。';
+
+  @override
+  String get currencyRatesInvalidError => '请输入有效的正数汇率';
+
+  @override
+  String get currencyRatesNoRateBadge => '无汇率';
+
+  @override
+  String currencyRatesDefaultHint(String from, String rate, String to) {
+    return '内置汇率: 1 $from = $rate $to';
+  }
 }

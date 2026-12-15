@@ -970,4 +970,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String currencyRatesMarketHint(String from, String rate, String to) {
     return 'Tasso di mercato: 1 $from = $rate $to';
   }
+
+  @override
+  String transferDescriptionSameCurrency(String from, String to) {
+    return 'trasferimento da $from a $to';
+  }
+
+  @override
+  String get currencyRatesUpdateErrorNoCache =>
+      'Impossibile aggiornare i tassi. Uso dei tassi integrati.';
+
+  @override
+  String get currencyRatesInvalidError => 'Inserisci un tasso positivo valido';
+
+  @override
+  String get currencyRatesNoRateBadge => 'Nessun tasso';
+
+  @override
+  String currencyRatesDefaultHint(String from, String rate, String to) {
+    return 'Tasso integrato: 1 $from = $rate $to';
+  }
 }

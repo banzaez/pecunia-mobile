@@ -969,4 +969,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String currencyRatesMarketHint(String from, String rate, String to) {
     return 'Market rate: 1 $from = $rate $to';
   }
+
+  @override
+  String transferDescriptionSameCurrency(String from, String to) {
+    return 'transfer from $from to $to';
+  }
+
+  @override
+  String get currencyRatesUpdateErrorNoCache =>
+      'Could not update rates. Using built-in rates.';
+
+  @override
+  String get currencyRatesInvalidError => 'Enter a valid positive rate';
+
+  @override
+  String get currencyRatesNoRateBadge => 'No rate';
+
+  @override
+  String currencyRatesDefaultHint(String from, String rate, String to) {
+    return 'Built-in rate: 1 $from = $rate $to';
+  }
 }

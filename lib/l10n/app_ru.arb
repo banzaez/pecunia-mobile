@@ -325,5 +325,10 @@
   "currencyRatesFallbackNotice": "Обновлено через резервный источник ({source})",
   "currencyRatesApiBadge": "API",
   "currencyRatesAttribution": "Курсы от ExchangeRate-API",
-  "currencyRatesMarketHint": "Рыночный курс: 1 {from} = {rate} {to}"
+  "currencyRatesMarketHint": "Рыночный курс: 1 {from} = {rate} {to}",
+  "transferDescriptionSameCurrency": "перевод с {from} на {to}",
+  "currencyRatesUpdateErrorNoCache": "Не удалось обновить курсы. Используются встроенные курсы.",
+  "currencyRatesInvalidError": "Введите корректный курс",
+  "currencyRatesNoRateBadge": "Нет курса",
+  "currencyRatesDefaultHint": "Встроенный курс: 1 {from} = {rate} {to}"
 }

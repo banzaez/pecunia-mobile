@@ -9,6 +9,8 @@ import 'package:pecunia/data/sql/sql_migrations.dart';
 import 'package:pecunia/data/sql/sql_open.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/currency.dart';
+import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/currency_rate_notifier.dart';
 import 'package:pecunia/providers/currency_rate_sync_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
@@ -279,21 +281,24 @@ void main() {
       }
     });
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sqlProviderProvider.overrideWithValue(sql),
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          currencyRateFetcherProvider.overrideWithValue(fetcher),
-        ],
-        child: const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: Locale('en'),
-          home: CurrencyRatesScreen(),
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sqlProviderProvider.overrideWithValue(sql),
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            currencyRateFetcherProvider.overrideWithValue(fetcher),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: Locale('en'),
+            home: CurrencyRatesScreen(),
+          ),
         ),
-      ),
-    );
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
     await tester.pumpAndSettle();
 
     expect(find.text('Fawaz Ahmed API'), findsOneWidget);
@@ -306,7 +311,149 @@ void main() {
     });
     await tester.pumpAndSettle();
 
-    expect(fetcher.calls, [CurrencyRateSource.exchangeRateApi]);
+    expect(fetcher.calls, [
+      CurrencyRateSource.fawazAhmed,
+      CurrencyRateSource.exchangeRateApi,
+    ]);
     expect(find.text('Rates by ExchangeRate-API'), findsOneWidget);
+    expect(find.textContaining('2026-12-15'), findsOneWidget);
+  });
+
+  test('inverse custom rates stay consistent when base currency changes', () async {
+    final tempDir = await Directory.systemTemp.createTemp('pecunia_inv_rate_');
+    final sql = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
+    await sql.init();
+
+    final fetcher = _FakeFetcher(
+      (source) async => CurrencyRatesFetchResult(
+        source: source,
+        usdRates: _sampleRates(eur: 0.90),
+        ratesDate: '2026-12-15',
+      ),
+    );
+
+    final container = ProviderContainer(
+      overrides: [
+        sqlProviderProvider.overrideWithValue(sql),
+        currencyRateFetcherProvider.overrideWithValue(fetcher),
+      ],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await sql.close();
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
+    });
+
+    await container.read(currencyRateSyncProvider.notifier).syncIfNeeded(force: true);
+    final rateNotifier = container.read(currencyRateNotifierProvider.notifier);
+
+    await rateNotifier.setDirectRate('EUR', 'USD', 1.50);
+    expect(rateNotifier.hasCustomRate('USD', 'EUR'), isTrue);
+    expect(rateNotifier.hasApiRate('USD', 'EUR'), isFalse);
+    expect(rateNotifier.rateToBase('USD', 'EUR'), closeTo(1 / 1.50, 0.0001));
+
+    // Overwriting from the inverse side removes the old conflicting key
+    await rateNotifier.setDirectRate('USD', 'EUR', 0.80);
+    expect(sql.cachedCurrencyRates.containsKey('EUR_USD'), isFalse);
+    expect(rateNotifier.rateToBase('USD', 'EUR'), 0.80);
+
+    // Removing inverse rate also cleans up any remaining direct/inverse key
+    await rateNotifier.removeDirectRate('EUR', 'USD');
+    expect(rateNotifier.hasCustomRate('USD', 'EUR'), isFalse);
+    expect(rateNotifier.hasApiRate('USD', 'EUR'), isTrue);
+  });
+
+  test('hasKnownRate and hasMissingRates detect unknown currencies and empty codes', () async {
+    final tempDir = await Directory.systemTemp.createTemp('pecunia_known_rate_');
+    final sql = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
+    await sql.init();
+
+    final container = ProviderContainer(
+      overrides: [sqlProviderProvider.overrideWithValue(sql)],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await sql.close();
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
+    });
+
+    await container
+        .read(currencyRateSyncProvider.notifier)
+        .selectSource(CurrencyRateSource.manual);
+    final rateNotifier = container.read(currencyRateNotifierProvider.notifier);
+
+    expect(rateNotifier.hasKnownRate('EUR', 'USD'), isTrue);
+    expect(rateNotifier.hasKnownRate('KPW', 'USD'), isFalse);
+    expect(rateNotifier.hasMissingRates({'USD': 100, 'KPW': 5000}, 'USD'), isTrue);
+    expect(rateNotifier.hasMissingRates({'': 100, 'USD': 50}, 'USD'), isTrue);
+    expect(rateNotifier.hasMissingRates({'USD': 100, 'EUR': 50}, 'USD'), isFalse);
+
+    await rateNotifier.setDirectRate('KPW', 'USD', 0.0011);
+    expect(rateNotifier.hasKnownRate('KPW', 'USD'), isTrue);
+    expect(rateNotifier.hasMissingRates({'USD': 100, 'KPW': 5000}, 'USD'), isFalse);
+  });
+
+  testWidgets('CurrencyRatesScreen shows no-cache error and No rate badge for unknown currency', (tester) async {
+    late Directory tempDir;
+    late SQLProvider sql;
+    late SharedPreferences prefs;
+
+    await tester.runAsync(() async {
+      tempDir = await Directory.systemTemp.createTemp('pecunia_rates_err_');
+      sql = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
+      await sql.init();
+      SharedPreferences.setMockInitialValues({'currency': 'USD'});
+      prefs = await SharedPreferences.getInstance();
+      await sql.wallets.add(
+        value: Wallet(
+          name: 'KPW Wallet',
+          currency: const Currency(code: 'KPW', name: 'North Korean Won', symbol: '₩', flag: '🇰🇵'),
+          description: '',
+          showBalance: true,
+          isRoundUp: false,
+        ),
+      );
+    });
+
+    final failingFetcher = _FakeFetcher(
+      (_) async => throw const CurrencyRateFetchException('Offline'),
+    );
+
+    addTearDown(() async {
+      await sql.close();
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
+    });
+
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sqlProviderProvider.overrideWithValue(sql),
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            currencyRateFetcherProvider.overrideWithValue(failingFetcher),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: Locale('en'),
+            home: CurrencyRatesScreen(),
+          ),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Could not update rates. Using built-in rates.'),
+      findsOneWidget,
+    );
+    expect(find.text('No rate'), findsOneWidget);
   });
 }

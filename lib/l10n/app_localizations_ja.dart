@@ -952,4 +952,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String currencyRatesMarketHint(String from, String rate, String to) {
     return '市場レート: 1 $from = $rate $to';
   }
+
+  @override
+  String transferDescriptionSameCurrency(String from, String to) {
+    return '$from から $to への送金';
+  }
+
+  @override
+  String get currencyRatesUpdateErrorNoCache => '更新できませんでした。内蔵レートを使用します。';
+
+  @override
+  String get currencyRatesInvalidError => '有効な正のレートを入力してください';
+
+  @override
+  String get currencyRatesNoRateBadge => 'レートなし';
+
+  @override
+  String currencyRatesDefaultHint(String from, String rate, String to) {
+    return '内蔵レート: 1 $from = $rate $to';
+  }
 }

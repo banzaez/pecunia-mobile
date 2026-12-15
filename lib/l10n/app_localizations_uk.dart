@@ -968,4 +968,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String currencyRatesMarketHint(String from, String rate, String to) {
     return 'Ринковий курс: 1 $from = $rate $to';
   }
+
+  @override
+  String transferDescriptionSameCurrency(String from, String to) {
+    return 'переказ з $from до $to';
+  }
+
+  @override
+  String get currencyRatesUpdateErrorNoCache =>
+      'Не вдалося оновити курси. Використовуються вбудовані курси.';
+
+  @override
+  String get currencyRatesInvalidError => 'Введіть коректний курс';
+
+  @override
+  String get currencyRatesNoRateBadge => 'Немає курсу';
+
+  @override
+  String currencyRatesDefaultHint(String from, String rate, String to) {
+    return 'Вбудований курс: 1 $from = $rate $to';
+  }
 }

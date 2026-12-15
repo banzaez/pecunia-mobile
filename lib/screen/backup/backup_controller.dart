@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -589,6 +590,7 @@ class BackupNotifier extends Notifier<BackupState> {
         await _refreshAll();
         await _refreshSize();
         if (!ref.mounted) return true;
+        unawaited(ref.read(currencyRateSyncProvider.notifier).syncIfNeeded());
         state = state.copyWith(
           isLoading: false,
           snackType: BackupSnackType.restored,

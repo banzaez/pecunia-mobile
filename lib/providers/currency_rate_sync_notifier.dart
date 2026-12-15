@@ -16,6 +16,7 @@ class CurrencyRateSyncState {
     this.errorMessage,
     this.usedFallback = false,
     this.cachedCount = 0,
+    this.revision = 0,
   });
 
   final ExchangeRateSyncMeta meta;
@@ -23,6 +24,7 @@ class CurrencyRateSyncState {
   final String? errorMessage;
   final bool usedFallback;
   final int cachedCount;
+  final int revision;
 
   bool get hasCachedRates => cachedCount > 0;
 
@@ -33,6 +35,7 @@ class CurrencyRateSyncState {
     bool clearError = false,
     bool? usedFallback,
     int? cachedCount,
+    int? revision,
   }) {
     return CurrencyRateSyncState(
       meta: meta ?? this.meta,
@@ -40,6 +43,7 @@ class CurrencyRateSyncState {
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       usedFallback: usedFallback ?? this.usedFallback,
       cachedCount: cachedCount ?? this.cachedCount,
+      revision: revision ?? this.revision,
     );
   }
 }
@@ -134,6 +138,7 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
       clearError: true,
       usedFallback: usedFallback,
       cachedCount: persistedRates.length,
+      revision: state.revision + 1,
     );
     return true;
   }
@@ -162,6 +167,7 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
         clearError: true,
         usedFallback: false,
         cachedCount: 0,
+        revision: state.revision + 1,
       );
       return;
     }
@@ -176,6 +182,7 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
       isSyncing: false,
       clearError: true,
       usedFallback: false,
+      revision: state.revision + 1,
     );
 
     if (syncImmediately) {

@@ -325,5 +325,10 @@
   "currencyRatesFallbackNotice": "Оновлено через резервне джерело ({source})",
   "currencyRatesApiBadge": "API",
   "currencyRatesAttribution": "Курси від ExchangeRate-API",
-  "currencyRatesMarketHint": "Ринковий курс: 1 {from} = {rate} {to}"
+  "currencyRatesMarketHint": "Ринковий курс: 1 {from} = {rate} {to}",
+  "transferDescriptionSameCurrency": "переказ з {from} до {to}",
+  "currencyRatesUpdateErrorNoCache": "Не вдалося оновити курси. Використовуються вбудовані курси.",
+  "currencyRatesInvalidError": "Введіть коректний курс",
+  "currencyRatesNoRateBadge": "Немає курсу",
+  "currencyRatesDefaultHint": "Вбудований курс: 1 {from} = {rate} {to}"
 }

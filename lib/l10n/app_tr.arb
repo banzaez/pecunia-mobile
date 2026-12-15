@@ -325,5 +325,10 @@
   "currencyRatesFallbackNotice": "Yedek kaynak ile güncellendi ({source})",
   "currencyRatesApiBadge": "API",
   "currencyRatesAttribution": "Kurlar: ExchangeRate-API",
-  "currencyRatesMarketHint": "Piyasa kuru: 1 {from} = {rate} {to}"
+  "currencyRatesMarketHint": "Piyasa kuru: 1 {from} = {rate} {to}",
+  "transferDescriptionSameCurrency": "{from} cüzdanından {to} cüzdanına transfer",
+  "currencyRatesUpdateErrorNoCache": "Kurlar güncellenemedi. Yerleşik kurlar kullanılıyor.",
+  "currencyRatesInvalidError": "Geçerli bir pozitif kur girin",
+  "currencyRatesNoRateBadge": "Kur yok",
+  "currencyRatesDefaultHint": "Yerleşik kur: 1 {from} = {rate} {to}"
 }

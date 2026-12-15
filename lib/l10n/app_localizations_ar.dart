@@ -968,4 +968,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String currencyRatesMarketHint(String from, String rate, String to) {
     return 'سعر السوق: 1 $from = $rate $to';
   }
+
+  @override
+  String transferDescriptionSameCurrency(String from, String to) {
+    return 'تحويل من $from إلى $to';
+  }
+
+  @override
+  String get currencyRatesUpdateErrorNoCache =>
+      'تعذر تحديث الأسعار. يتم استخدام الأسعار المدمجة.';
+
+  @override
+  String get currencyRatesInvalidError => 'أدخل سعر صرف موجبًا صالحًا';
+
+  @override
+  String get currencyRatesNoRateBadge => 'لا يوجد سعر';
+
+  @override
+  String currencyRatesDefaultHint(String from, String rate, String to) {
+    return 'السعر المدمج: 1 $from = $rate $to';
+  }
 }

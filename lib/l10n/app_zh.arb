@@ -325,5 +325,10 @@
   "currencyRatesFallbackNotice": "已通过备用来源更新 ({source})",
   "currencyRatesApiBadge": "API",
   "currencyRatesAttribution": "汇率由 ExchangeRate-API 提供",
-  "currencyRatesMarketHint": "市场汇率: 1 {from} = {rate} {to}"
+  "currencyRatesMarketHint": "市场汇率: 1 {from} = {rate} {to}",
+  "transferDescriptionSameCurrency": "从 {from} 转账至 {to}",
+  "currencyRatesUpdateErrorNoCache": "无法更新汇率，正在使用内置汇率。",
+  "currencyRatesInvalidError": "请输入有效的正数汇率",
+  "currencyRatesNoRateBadge": "无汇率",
+  "currencyRatesDefaultHint": "内置汇率: 1 {from} = {rate} {to}"
 }

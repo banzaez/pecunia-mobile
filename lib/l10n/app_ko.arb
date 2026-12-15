@@ -325,5 +325,10 @@
   "currencyRatesFallbackNotice": "백업 출처로 업데이트됨 ({source})",
   "currencyRatesApiBadge": "API",
   "currencyRatesAttribution": "환율 제공: ExchangeRate-API",
-  "currencyRatesMarketHint": "시장 환율: 1 {from} = {rate} {to}"
+  "currencyRatesMarketHint": "시장 환율: 1 {from} = {rate} {to}",
+  "transferDescriptionSameCurrency": "{from}에서 {to}(으)로 이체",
+  "currencyRatesUpdateErrorNoCache": "환율을 업데이트할 수 없습니다. 기본 환율을 사용합니다.",
+  "currencyRatesInvalidError": "유효한 양수 환율을 입력하세요",
+  "currencyRatesNoRateBadge": "환율 없음",
+  "currencyRatesDefaultHint": "기본 환율: 1 {from} = {rate} {to}"
 }

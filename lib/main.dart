@@ -82,7 +82,6 @@ class MyApp extends ConsumerStatefulWidget {
 
 class _MyAppState extends ConsumerState<MyApp> {
   late final AppLifecycleListener _lifecycleListener;
-  var _rateSyncTriggered = false;
 
   @override
   void initState() {
@@ -90,15 +89,15 @@ class _MyAppState extends ConsumerState<MyApp> {
     _lifecycleListener = AppLifecycleListener(
       onInactive: () => ref.read(appLockNotifierProvider.notifier).lock(),
       onPause: () => ref.read(appLockNotifierProvider.notifier).lock(),
+      onResume: _triggerRateSyncIfUnlocked,
     );
     Future.microtask(_triggerRateSyncIfUnlocked);
   }
 
   void _triggerRateSyncIfUnlocked() {
-    if (_rateSyncTriggered || !mounted) return;
+    if (!mounted) return;
     final lock = ref.read(appLockNotifierProvider);
     if (!lock.enabled || lock.unlocked) {
-      _rateSyncTriggered = true;
       ref.read(currencyRateSyncProvider.notifier).syncIfNeeded();
     }
   }

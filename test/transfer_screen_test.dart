@@ -131,6 +131,7 @@ void main() {
     }))!;
     expect(fromTxs.length, 1);
     expect(fromTxs.first.amount, -150.0);
+    expect(fromTxs.first.description, isNot(contains('exchange rate')));
     expect(toTxs.length, 1);
     expect(toTxs.first.amount, 150.0);
   });
@@ -189,5 +190,67 @@ void main() {
     }))!;
     expect(fromTxs.single.amount, -100.0);
     expect(toTxs.single.amount, 90.0);
+    expect(fromTxs.single.description, contains('0.90'));
+  });
+
+  testWidgets('displays small rate accurately and saves effective rate in division mode', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
+    );
+    addTearDown(container.dispose);
+
+    final kzt = CurrencyService().findByCode('KZT');
+    final (fromId, toId) = (await tester.runAsync(() async {
+      await sqlProvider.userData.replaceApiRates(
+        {'USD': 1.0, 'KZT': 500.0},
+        const ExchangeRateSyncMeta(selectedSource: CurrencyRateSource.fawazAhmed),
+      );
+      await sqlProvider.reloadUserData();
+
+      final usdWallet = (await sqlProvider.wallets.selectAll()).first;
+      await container
+          .read(walletNotifierProvider.notifier)
+          .addSQL(Wallet.empty().copyWith(name: 'Tenge', currency: kzt));
+      final wallets = await sqlProvider.wallets.selectAll();
+      final kztWallet = wallets.firstWhere((w) => w.id != usdWallet.id);
+      await container
+          .read(transactionNotifierProvider.notifier)
+          .changeWallet(kztWallet.id);
+      return (kztWallet.id, usdWallet.id);
+    }))!;
+
+    await tester.pumpWidget(buildApp(container));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    // 1 KZT = 0.002 USD (must not truncate to 0.00)
+    expect(find.text('1 KZT = 0.002 USD'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, '5000');
+    await tester.pumpAndSettle();
+
+    // Toggle to division mode (1 USD = 500 KZT)
+    await tester.tap(find.byTooltip('Invert exchange rate direction'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 USD = 500.00 KZT'), findsOneWidget);
+
+    await tester.tap(find.text('Done'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pumpAndSettle();
+
+    final (fromTxs, toTxs) = (await tester.runAsync(() async {
+      final f = await sqlProvider.transactions.selectByWalletId(fromId);
+      final t = await sqlProvider.transactions.selectByWalletId(toId);
+      return (f, t);
+    }))!;
+    expect(fromTxs.single.amount, -5000.0);
+    expect(toTxs.single.amount, 10.0);
+    expect(fromTxs.single.description, contains('0.002'));
   });
 }
