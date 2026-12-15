@@ -1,4 +1,5 @@
-Version 2.5.0:
-• Complete visual redesign with warm light & dark themes
-• New app icon, splash screen, and refined typography
-• Redesigned floating navigation bar, balance cards, analytics & category pickers
+Version 2.6.0:
+• Currency rates synchronization & management screen
+• Wallet-to-wallet transfers with exchange rate support
+• Recurring transactions management & CSV import
+• Screenshot protection & backup exclusions

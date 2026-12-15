@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.6.0
+
+- Automatic currency rates synchronization and currency rates management screen
+- Wallet-to-wallet transfers with exchange rate support
+- Recurring transactions management screen and form
+- CSV transaction import support
+- New "Auto registration" finance category and updated localizations
+- Security hardening: screenshot protection and OS backup exclusions
+
 ## 2.5.0
 
 - Complete visual redesign with warm light and dark themes
