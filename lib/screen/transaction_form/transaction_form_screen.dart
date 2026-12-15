@@ -6,7 +6,9 @@ import 'package:pecunia/models/recurring_rule.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/providers/budget_notifier.dart';
 import 'package:pecunia/providers/recurring_notifier.dart';
+import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
@@ -106,6 +108,7 @@ class _TransactionFormContentState
   late SettingTransactionController _ctrl;
   final FocusNode _amountFocus = FocusNode();
   final FocusNode _descriptionFocus = FocusNode();
+  var _isSaving = false;
 
   @override
   void initState() {
@@ -168,11 +171,16 @@ class _TransactionFormContentState
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
+    final firstDate = DateTime(2000);
+    final lastDate = DateTime(now.year + 5, 12, 31);
+    var initial = DateTime(_ctrl.datetime.year, _ctrl.datetime.month, _ctrl.datetime.day);
+    if (initial.isBefore(firstDate)) initial = firstDate;
+    if (initial.isAfter(lastDate)) initial = lastDate;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _ctrl.datetime,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(now.year + 5, 12, 31),
+      initialDate: initial,
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
     if (picked != null && mounted) {
       _ctrl.setDatePreservingTime(picked);
@@ -566,7 +574,7 @@ class _TransactionFormContentState
       (RecurringFrequency.weekly, l10n.tranRepeatWeekly),
       (RecurringFrequency.monthly, l10n.tranRepeatMonthly),
     ];
-    final picked = await appBottomSheet<RecurringFrequency?>(
+    final picked = await appBottomSheet<(RecurringFrequency?,)>(
       context,
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -602,15 +610,15 @@ class _TransactionFormContentState
                         color: AppColors.brandAccent(context),
                       )
                     : null,
-                onTap: () => Navigator.of(context).pop(freq),
+                onTap: () => Navigator.of(context).pop((freq,)),
               ),
           ],
         ),
       ),
     );
-    if (mounted) {
+    if (picked != null && mounted) {
       AppHaptics.selection();
-      _ctrl.repeatFrequency = picked;
+      _ctrl.repeatFrequency = picked.$1;
     }
   }
 
@@ -634,69 +642,79 @@ class _TransactionFormContentState
   }
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final errorColor = AppColors.errorOnSurface(context);
-    final warningColor = AppColors.expenseAccent(context);
-    AppHaptics.light();
+    if (_isSaving) return;
+    _isSaving = true;
+    try {
+      final l10n = AppLocalizations.of(context);
+      final messenger = ScaffoldMessenger.of(context);
+      final errorColor = AppColors.errorOnSurface(context);
+      final warningColor = AppColors.expenseAccent(context);
+      final txNotifier = ref.read(transactionNotifierProvider.notifier);
+      final recurringNotifier = ref.read(recurringNotifierProvider.notifier);
+      final fallbackWalletId = ref.read(transactionNotifierProvider).walletId;
+      final budgets = ref.read(budgetNotifierProvider);
+      final sqlAnalytics = ref.read(sqlProviderProvider).analytics;
+      AppHaptics.light();
 
-    final isNew = _ctrl.transaction.id == 0;
-    final repeatFreq = _ctrl.repeatFrequency;
-    final updated = _ctrl.buildTransaction();
+      final isNew = _ctrl.transaction.id == 0;
+      final repeatFreq = _ctrl.repeatFrequency;
+      final updated = _ctrl.buildTransaction();
 
-    final saved = await saveSheetAndPop(
-      context: context,
-      validate: () =>
-          _ctrl.isOk(l10n.tranItemErrorAmount, l10n.tranItemErrorCategory),
-      applyChanges: () {},
-      persist: () async {
-        final tx = _ctrl.buildTransaction();
-        final notifier = ref.read(transactionNotifierProvider.notifier);
-        if (tx.id == 0) {
-          await notifier.addSQL(tx);
-        } else {
-          await notifier.updateSQL(tx);
-        }
-      },
-      hasError: () => ref.read(transactionNotifierProvider).error != null,
-      popResult: true,
-    );
-
-    if (saved) {
-      final walletId = updated.walletId != 0
-          ? updated.walletId
-          : ref.read(transactionNotifierProvider).walletId;
-      final savedTx = updated.copyWith(walletId: walletId);
-
-      if (isNew && repeatFreq != null && updated.category != null) {
-        final rule = RecurringRule(
-          id: DateTime.now().microsecondsSinceEpoch.toString(),
-          walletId: walletId,
-          amount: updated.amount,
-          categoryId: updated.category!.id,
-          subcategoryId: updated.subcategory?.id,
-          description: updated.description,
-          frequency: repeatFreq,
-          nextRunDate: DateTime(
-            updated.createdAt.year,
-            updated.createdAt.month,
-            updated.createdAt.day,
-          ),
-        );
-        await ref
-            .read(recurringNotifierProvider.notifier)
-            .addRule(rule.copyWith(nextRunDate: rule.advanceDate(rule.nextRunDate)));
-      }
-
-      await checkAndShowBudgetAlert(
-        messenger: messenger,
-        l10n: l10n,
-        ref: ref,
-        transaction: savedTx,
-        errorColor: errorColor,
-        warningColor: warningColor,
-        bottomMargin: widget.isSheet ? 108 : 16,
+      final saved = await saveSheetAndPop(
+        context: context,
+        validate: () =>
+            _ctrl.isOk(l10n.tranItemErrorAmount, l10n.tranItemErrorCategory),
+        applyChanges: () {},
+        persist: () async {
+          final tx = _ctrl.buildTransaction();
+          if (tx.id == 0) {
+            await txNotifier.addSQL(tx);
+          } else {
+            await txNotifier.updateSQL(tx);
+          }
+        },
+        hasError: () => ref.read(transactionNotifierProvider).error != null,
+        popResult: true,
       );
+
+      if (saved) {
+        final walletId =
+            updated.walletId != 0 ? updated.walletId : fallbackWalletId;
+        final savedTx = updated.copyWith(walletId: walletId);
+
+        if (isNew && repeatFreq != null && updated.category != null) {
+          final rule = RecurringRule(
+            id: DateTime.now().microsecondsSinceEpoch.toString(),
+            walletId: walletId,
+            amount: updated.amount,
+            categoryId: updated.category!.id,
+            subcategoryId: updated.subcategory?.id,
+            description: updated.description,
+            frequency: repeatFreq,
+            nextRunDate: DateTime(
+              updated.createdAt.year,
+              updated.createdAt.month,
+              updated.createdAt.day,
+            ),
+          );
+          await recurringNotifier.addRule(
+            rule.copyWith(nextRunDate: rule.advanceDate(rule.nextRunDate)),
+          );
+        }
+
+        await checkAndShowBudgetAlert(
+          messenger: messenger,
+          l10n: l10n,
+          budgets: budgets,
+          sqlAnalytics: sqlAnalytics,
+          transaction: savedTx,
+          errorColor: errorColor,
+          warningColor: warningColor,
+          bottomMargin: widget.isSheet ? 108 : 16,
+        );
+      }
+    } finally {
+      _isSaving = false;
     }
   }
 

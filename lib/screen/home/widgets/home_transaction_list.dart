@@ -85,9 +85,11 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
   }
 
   Future<bool> _deleteTransaction(Transaction transaction) async {
+    final homeNotifier = ref.read(homeNotifierProvider.notifier);
     await ref.read(transactionNotifierProvider.notifier).deleteSQL(transaction.id);
     final success = ref.read(transactionNotifierProvider).error == null;
     if (success && mounted) {
+      homeNotifier.removeTransactionOptimistically(transaction.id);
       showTransactionUndoSnackBar(
         context,
         ref,

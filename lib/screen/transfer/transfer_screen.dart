@@ -33,6 +33,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
   final TextEditingController _descriptionCtrl = TextEditingController();
   DateTime _transferDate = DateTime.now();
   Map<int, double> _balances = {};
+  var _isSaving = false;
 
   @override
   void initState() {
@@ -311,7 +312,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                       elevation: 0,
                       shape: const StadiumBorder(),
                     ),
-                    onPressed: _ctrl.enableDone
+                    onPressed: (_ctrl.enableDone && !_isSaving)
                         ? () => _onDone(context, l10n)
                         : null,
                     icon: const Icon(Icons.swap_horiz_rounded, size: 20),
@@ -329,8 +330,11 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     );
   }
 
-  Future<void> _onDone(BuildContext context, AppLocalizations l10n) =>
-      persistTransfer(
+  Future<void> _onDone(BuildContext context, AppLocalizations l10n) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      await persistTransfer(
         context: context,
         ref: ref,
         ctrl: _ctrl,
@@ -338,6 +342,12 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
         createdAt: _transferDate,
         customDescription: _descriptionCtrl.text,
       );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
 }
 
 class _WalletDirectionSection extends StatelessWidget {

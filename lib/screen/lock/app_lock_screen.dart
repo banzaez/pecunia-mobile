@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
@@ -17,11 +19,39 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
   String _pin = '';
   var _busy = false;
   var _biometricAutoPrompted = false;
+  Timer? _lockoutTimer;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _autoPromptBiometric());
+  }
+
+  @override
+  void dispose() {
+    _lockoutTimer?.cancel();
+    super.dispose();
+  }
+
+  void _syncLockoutTimer(DateTime? lockoutUntil) {
+    if (lockoutUntil == null || !DateTime.now().isBefore(lockoutUntil)) {
+      _lockoutTimer?.cancel();
+      _lockoutTimer = null;
+      return;
+    }
+    _lockoutTimer ??= Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) {
+        _lockoutTimer?.cancel();
+        _lockoutTimer = null;
+        return;
+      }
+      setState(() {});
+      final until = ref.read(appLockNotifierProvider).lockoutUntil;
+      if (until == null || !DateTime.now().isBefore(until)) {
+        _lockoutTimer?.cancel();
+        _lockoutTimer = null;
+      }
+    });
   }
 
   void _autoPromptBiometric() {
@@ -75,10 +105,19 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
     }
   }
 
-  String? _errorText(AppLockError? error, AppLocalizations l10n) => switch (error) {
+  String? _errorText(AppLockState lock, AppLocalizations l10n) =>
+      switch (lock.error) {
         AppLockError.badPin => l10n.appLockPinError,
         AppLockError.biometricFailed => l10n.appLockBiometricError,
         AppLockError.pinRequired => l10n.appLockSetPinContent,
+        AppLockError.lockedOut => () {
+          final until = lock.lockoutUntil;
+          if (until == null) return l10n.appLockPinError;
+          final secs = until.difference(DateTime.now()).inSeconds;
+          return secs > 0
+              ? '${l10n.appLockPinError} (${secs}s)'
+              : l10n.appLockPinError;
+        }(),
         null => null,
       };
 
@@ -95,14 +134,19 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
 
     final l10n = AppLocalizations.of(context);
     final lock = ref.watch(appLockNotifierProvider);
-    final errorMessage = _errorText(lock.error, l10n);
+    _syncLockoutTimer(lock.lockoutUntil);
+    final isLockedOut = lock.isLockedOut;
+    final controlsDisabled = _busy || isLockedOut;
+    final errorMessage = _errorText(lock, l10n);
     final primary = AppColors.primary(context);
     final secondary = AppColors.secondary(context);
     final onSurface = AppColors.onSurface(context);
     final onSurfaceVariant = AppColors.onSurfaceVariant(context);
     final outlineVariant = AppColors.outlineVariant(context);
 
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
       backgroundColor: AppColors.surface(context),
       body: SafeArea(
         child: LayoutBuilder(
@@ -212,7 +256,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                                   for (final digit in row)
                                     _KeypadDigitButton(
                                       digit: digit,
-                                      onTap: _busy
+                                      onTap: controlsDisabled
                                           ? null
                                           : () => _onDigit(digit),
                                     ),
@@ -250,7 +294,9 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                                 ),
                                 _KeypadDigitButton(
                                   digit: '0',
-                                  onTap: _busy ? null : () => _onDigit('0'),
+                                  onTap: controlsDisabled
+                                      ? null
+                                      : () => _onDigit('0'),
                                 ),
                                 SizedBox(
                                   width: 64,
@@ -260,7 +306,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                                     shape: const CircleBorder(),
                                     clipBehavior: Clip.antiAlias,
                                     child: InkWell(
-                                      onTap: _busy ? null : _onBackspace,
+                                      onTap: controlsDisabled ? null : _onBackspace,
                                       child: Icon(
                                         Icons.backspace_outlined,
                                         size: 24,
@@ -275,7 +321,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton(
-                                onPressed: (_busy || _pin.isEmpty)
+                                onPressed: (controlsDisabled || _pin.isEmpty)
                                     ? null
                                     : _submitPin,
                                 child: Text(l10n.appLockUnlock),
@@ -307,6 +353,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

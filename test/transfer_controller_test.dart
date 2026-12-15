@@ -47,8 +47,23 @@ void main() {
 
       ctrl.toggleDivisionSign();
       expect(ctrl.divisionSign, isTrue);
-      expect(ctrl.total.number, 90.91);
+      // Rate is inverted to 1 / 1.1 (~0.90909) so total stays ~110
+      expect(ctrl.exchangeRate.number.toDouble(), closeTo(0.90909, 0.0001));
+      expect(ctrl.total.number.toDouble(), closeTo(110.0, 0.05));
 
+      ctrl.dispose();
+    });
+
+    test('preserves tiny exchange rates without resetting to 1.0', () {
+      final w1 = _wallet(1, 'LBP');
+      final w2 = _wallet(2, 'KWD');
+      final ctrl = TransferController(
+        initialFrom: w1,
+        initialTo: w2,
+        rateResolver: (_, _) => 0.0000034,
+      );
+
+      expect(ctrl.exchangeRate.number.toDouble(), closeTo(0.0000034, 1e-8));
       ctrl.dispose();
     });
 

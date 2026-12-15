@@ -6,6 +6,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
+import 'package:pecunia/data/sql/sql_table_transactions.dart';
+import 'package:pecunia/data/sql/sql_table_wallets.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/currency.dart';
 import 'package:pecunia/models/finance_categories.dart';
@@ -73,6 +75,7 @@ class BackupState {
 }
 
 class BackupNotifier extends Notifier<BackupState> {
+  static const int maxImportFileBytes = 50 * 1024 * 1024;
   final BackupCrypto _crypto = BackupCrypto();
 
   @override
@@ -119,6 +122,15 @@ class BackupNotifier extends Notifier<BackupState> {
   }
 
   Future<void> archiving({String? password}) async {
+    if (state.isLoading) return;
+    if (password == null || password.isEmpty) {
+      state = state.copyWith(
+        snackType: BackupSnackType.error,
+        isError: true,
+      );
+      return;
+    }
+
     state = state.copyWith(isLoading: true, clearSnack: true);
     File? backupFile;
     try {
@@ -126,18 +138,14 @@ class BackupNotifier extends Notifier<BackupState> {
       final backupPath = await sqlProvider.createBackupSnapshot();
       backupFile = File(backupPath);
       final plainBytes = await backupFile.readAsBytes();
+      await _deleteTempParent(backupFile);
+      backupFile = null;
 
-      final passphrase = (password != null && password.isNotEmpty)
-          ? password
-          : sqlProvider.passphrase;
-      final outBytes = passphrase == null
-          ? plainBytes
-          : await _crypto.encrypt(plainBytes, passphrase: passphrase);
-      final extension = passphrase == null ? 'db' : 'pecunia';
+      final outBytes = await _crypto.encrypt(plainBytes, passphrase: password);
 
       final savedPath = await FilePicker.saveFile(
         fileName:
-            'pecunia_backup_${DateTime.now().toFormat("yyyyMMdd")}.$extension',
+            'pecunia_backup_${DateTime.now().toFormat("yyyyMMdd")}.pecunia',
         bytes: outBytes,
       );
 
@@ -166,10 +174,18 @@ class BackupNotifier extends Notifier<BackupState> {
         isError: true,
       );
     } finally {
-      if (backupFile != null && await backupFile.parent.exists()) {
-        await backupFile.parent.delete(recursive: true);
+      if (backupFile != null) {
+        await _deleteTempParent(backupFile);
       }
     }
+  }
+
+  Future<void> _deleteTempParent(File file) async {
+    try {
+      if (await file.parent.exists()) {
+        await file.parent.delete(recursive: true);
+      }
+    } catch (_) {}
   }
 
   static const lastBackupKey = 'last_backup_at_v1';
@@ -184,18 +200,23 @@ class BackupNotifier extends Notifier<BackupState> {
 
   /// Exports all transactions to a UTF-8 CSV file (with BOM for Excel).
   Future<void> exportCsv(AppLocalizations l10n) async {
+    if (state.isLoading) return;
     state = state.copyWith(isLoading: true, clearSnack: true);
     try {
       final sql = ref.read(sqlProviderProvider);
       final transactions = await sql.transactions.selectAll();
-      final wallets = ref.read(walletNotifierProvider).wallets;
+      final wallets = await sql.wallets.selectAll();
       final walletMap = {for (final w in wallets) w.id: w};
 
       final buffer = StringBuffer('\uFEFF');
       buffer.writeln('Date,Wallet,Currency,Type,Category,Subcategory,Amount,Description');
 
       String csvEscape(String raw) {
-        final escaped = raw.replaceAll('"', '""');
+        final trimmedLeft = raw.trimLeft();
+        final needsFormulaPrefix = trimmedLeft.isNotEmpty &&
+            const ['=', '+', '-', '@', '\t', '\r'].contains(trimmedLeft[0]);
+        final neutralized = needsFormulaPrefix ? "'$raw" : raw;
+        final escaped = neutralized.replaceAll('"', '""');
         return '"$escaped"';
       }
 
@@ -243,6 +264,7 @@ class BackupNotifier extends Notifier<BackupState> {
 
   /// Picks a CSV file and parses it into a preview without writing to DB.
   Future<CsvImportPreview?> pickAndParseCsv() async {
+    if (state.isLoading) return null;
     final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['csv'],
@@ -259,7 +281,15 @@ class BackupNotifier extends Notifier<BackupState> {
     }
 
     try {
-      final content = await File(path).readAsString();
+      final file = File(path);
+      if (await file.length() > maxImportFileBytes) {
+        state = state.copyWith(
+          snackType: BackupSnackType.formatError,
+          isError: true,
+        );
+        return null;
+      }
+      final content = await file.readAsString();
       final wallets = await ref.read(sqlProviderProvider).wallets.selectAll();
       final existingNames = wallets.map((w) => w.name).toSet();
       return CsvImportParser.parse(content, existingWalletNames: existingNames);
@@ -280,7 +310,7 @@ class BackupNotifier extends Notifier<BackupState> {
     CsvImportPreview preview,
     AppLocalizations l10n,
   ) async {
-    if (preview.rows.isEmpty) return 0;
+    if (preview.rows.isEmpty || state.isLoading) return 0;
     state = state.copyWith(isLoading: true, clearSnack: true);
     try {
       final sql = ref.read(sqlProviderProvider);
@@ -334,74 +364,88 @@ class BackupNotifier extends Notifier<BackupState> {
         return null;
       }
 
-      final transactions = <Transaction>[];
-      for (final row in preview.rows) {
-        Wallet? wallet;
-        if (row.walletName.isNotEmpty) {
-          final key = row.walletName.trim().toLowerCase();
-          wallet = walletByLower[key];
-          if (wallet == null) {
-            final currency =
-                currencyService.findByCode(row.currencyCode) ?? defaultCurrency;
-            final newWallet = Wallet(
-              name: row.walletName,
-              currency: currency,
-              description: '',
-              showBalance: true,
-              isRoundUp: false,
-            );
-            final newId = await sql.wallets.add(value: newWallet);
-            wallet = Wallet(
-              id: newId,
-              name: newWallet.name,
-              currency: newWallet.currency,
-              description: newWallet.description,
-              showBalance: newWallet.showBalance,
-              isRoundUp: newWallet.isRoundUp,
-            );
-            walletByLower[key] = wallet;
+      var importedCount = 0;
+      await sql.database.transaction((txn) async {
+        final transactions = <Transaction>[];
+        for (final row in preview.rows) {
+          Wallet? wallet;
+          if (row.walletName.isNotEmpty) {
+            final key = row.walletName.trim().toLowerCase();
+            wallet = walletByLower[key];
+            if (wallet == null) {
+              final currency =
+                  currencyService.findByCode(row.currencyCode) ?? defaultCurrency;
+              final newWallet = Wallet(
+                name: row.walletName,
+                currency: currency,
+                description: '',
+                showBalance: true,
+                isRoundUp: false,
+              );
+              final newId = await txn.insert(
+                SQLTableWallets.tableName,
+                newWallet.toJson()..remove(SQLTableWallets.columnId),
+              );
+              wallet = Wallet(
+                id: newId,
+                name: newWallet.name,
+                currency: newWallet.currency,
+                description: newWallet.description,
+                showBalance: newWallet.showBalance,
+                isRoundUp: newWallet.isRoundUp,
+              );
+              walletByLower[key] = wallet;
+            }
+          } else {
+            wallet = fallbackWallet;
           }
-        } else {
-          wallet = fallbackWallet;
+
+          if (wallet == null) continue;
+
+          final cat = matchCategory(
+            row.categoryName,
+            row.subcategoryName,
+            row.isIncome,
+          );
+          final sub = matchSubcategory(cat, row.subcategoryName);
+
+          transactions.add(
+            Transaction(
+              id: 0,
+              walletId: wallet.id,
+              amount: row.amount,
+              category: cat,
+              subcategory: sub,
+              description: row.description,
+              createdAt: row.date,
+            ),
+          );
         }
 
-        if (wallet == null) continue;
-
-        final cat = matchCategory(
-          row.categoryName,
-          row.subcategoryName,
-          row.isIncome,
-        );
-        final sub = matchSubcategory(cat, row.subcategoryName);
-
-        transactions.add(
-          Transaction(
-            id: 0,
-            walletId: wallet.id,
-            amount: row.amount,
-            category: cat,
-            subcategory: sub,
-            description: row.description,
-            createdAt: row.date,
-          ),
-        );
-      }
-
-      if (transactions.isNotEmpty) {
-        await sql.transactions.addBatch(values: transactions);
-      }
+        if (transactions.isNotEmpty) {
+          final batch = txn.batch();
+          for (final tx in transactions) {
+            batch.insert(
+              SQLTableTransactions.tableName,
+              tx.toJson()..remove(SQLTableTransactions.columnId),
+            );
+          }
+          await batch.commit(noResult: true);
+        }
+        importedCount = transactions.length;
+      });
 
       await _refreshAll();
       await _refreshSize();
-      if (!ref.mounted) return transactions.length;
+      if (!ref.mounted) return importedCount;
 
       state = state.copyWith(
         isLoading: false,
         snackType: BackupSnackType.imported,
-        importedCount: transactions.length,
+        importedCount: importedCount,
         isError: false,
       );
-      return transactions.length;
+      return importedCount;
     } catch (e, st) {
       debugPrint('CSV import failed: $e\n$st');
       if (ref.mounted) {
@@ -445,24 +489,41 @@ class BackupNotifier extends Notifier<BackupState> {
     String path, {
     Future<String?> Function()? onPasswordRequired,
   }) async {
+    if (state.isLoading) return false;
+    state = state.copyWith(isLoading: true, clearSnack: true);
+
     final sourceFile = File(path);
     Directory? tempDir;
     var sqlitePath = path;
 
     try {
+      if (!await sourceFile.exists() ||
+          await sourceFile.length() > maxImportFileBytes) {
+        state = state.copyWith(
+          isLoading: false,
+          snackType: BackupSnackType.formatError,
+          isError: true,
+        );
+        return false;
+      }
+
       final raw = await sourceFile.readAsBytes();
       final backupVer = _crypto.backupVersion(raw);
       if (backupVer != null) {
         final String? passphrase;
-        if (backupVer == BackupCrypto.version) {
+        if (BackupCrypto.requiresPassword(backupVer)) {
           passphrase = await onPasswordRequired?.call();
           if (passphrase == null || passphrase.isEmpty) {
+            if (ref.mounted) {
+              state = state.copyWith(isLoading: false);
+            }
             return false;
           }
         } else {
           passphrase = ref.read(sqlProviderProvider).passphrase;
           if (passphrase == null) {
             state = state.copyWith(
+              isLoading: false,
               snackType: BackupSnackType.formatError,
               isError: true,
             );
@@ -474,10 +535,13 @@ class BackupNotifier extends Notifier<BackupState> {
         try {
           plain = await _crypto.decrypt(raw, passphrase: passphrase);
         } on SecretBoxAuthenticationError {
-          state = state.copyWith(
-            snackType: BackupSnackType.wrongPassword,
-            isError: true,
-          );
+          if (ref.mounted) {
+            state = state.copyWith(
+              isLoading: false,
+              snackType: BackupSnackType.wrongPassword,
+              isError: true,
+            );
+          }
           return false;
         }
         tempDir = await Directory.systemTemp.createTemp('pecunia_restore_');
@@ -485,6 +549,7 @@ class BackupNotifier extends Notifier<BackupState> {
         await File(sqlitePath).writeAsBytes(plain, flush: true);
       } else if (!await isSqliteFile(sourceFile)) {
         state = state.copyWith(
+          isLoading: false,
           snackType: BackupSnackType.formatError,
           isError: true,
         );
@@ -493,27 +558,33 @@ class BackupNotifier extends Notifier<BackupState> {
 
       if (!await SQLProvider.validateBackupDatabase(sqlitePath)) {
         state = state.copyWith(
+          isLoading: false,
           snackType: BackupSnackType.formatError,
           isError: true,
         );
         return false;
       }
 
-      state = state.copyWith(isLoading: true, clearSnack: true);
       final sqlProvider = ref.read(sqlProviderProvider);
       final dbPath = sqlProvider.databasePath;
       final rollbackFile = File('$dbPath.rollback');
+      final incomingFile = File('$dbPath.incoming');
 
       try {
         await sqlProvider.close();
-        await _deleteWalSidecars(dbPath);
 
         final currentDb = File(dbPath);
         if (await currentDb.exists()) {
           await currentDb.copy(rollbackFile.path);
         }
+        await _deleteWalSidecars(dbPath);
 
-        await File(sqlitePath).copy(dbPath);
+        if (await incomingFile.exists()) {
+          await incomingFile.delete();
+        }
+        await File(sqlitePath).copy(incomingFile.path);
+        await incomingFile.rename(dbPath);
+
         await sqlProvider.init();
         await _refreshAll();
         await _refreshSize();
@@ -526,10 +597,22 @@ class BackupNotifier extends Notifier<BackupState> {
         return true;
       } catch (e, st) {
         debugPrint('Backup restore failed: $e\n$st');
+        try {
+          await sqlProvider.close();
+        } catch (_) {}
+        if (await incomingFile.exists()) {
+          try {
+            await incomingFile.delete();
+          } catch (_) {}
+        }
         if (await rollbackFile.exists()) {
           try {
             await _deleteWalSidecars(dbPath);
-            await rollbackFile.copy(dbPath);
+            final currentDb = File(dbPath);
+            if (await currentDb.exists()) {
+              await currentDb.delete();
+            }
+            await rollbackFile.rename(dbPath);
           } catch (rollbackError, rollbackSt) {
             debugPrint('Backup rollback failed: $rollbackError\n$rollbackSt');
           }
@@ -560,14 +643,19 @@ class BackupNotifier extends Notifier<BackupState> {
       }
     } catch (e, st) {
       debugPrint('Backup restore prepare failed: $e\n$st');
-      state = state.copyWith(
-        snackType: BackupSnackType.formatError,
-        isError: true,
-      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          isLoading: false,
+          snackType: BackupSnackType.formatError,
+          isError: true,
+        );
+      }
       return false;
     } finally {
       if (tempDir != null && await tempDir.exists()) {
-        await tempDir.delete(recursive: true);
+        try {
+          await tempDir.delete(recursive: true);
+        } catch (_) {}
       }
     }
   }

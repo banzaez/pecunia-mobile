@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/data/sql/sql_analytics.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/analytics_filter.dart';
 import 'package:pecunia/models/transaction.dart';
@@ -12,7 +13,9 @@ import 'package:pecunia/util/ext_datetime.dart';
 Future<void> checkAndShowBudgetAlert({
   required ScaffoldMessengerState messenger,
   required AppLocalizations l10n,
-  required WidgetRef ref,
+  WidgetRef? ref,
+  Map<int, double>? budgets,
+  SQLAnalytics? sqlAnalytics,
   required Transaction transaction,
   required Color errorColor,
   required Color warningColor,
@@ -21,14 +24,19 @@ Future<void> checkAndShowBudgetAlert({
   final category = transaction.category;
   if (transaction.amount >= 0 || category == null) return;
 
-  final Map<int, double> budgets;
-  try {
-    budgets = ref.read(budgetNotifierProvider);
-  } catch (_) {
-    return;
+  final Map<int, double> resolvedBudgets;
+  if (budgets != null) {
+    resolvedBudgets = budgets;
+  } else {
+    if (ref == null) return;
+    try {
+      resolvedBudgets = ref.read(budgetNotifierProvider);
+    } catch (_) {
+      return;
+    }
   }
-  final limit = budgets[category.id];
-  if (limit == null || limit <= 0) return;
+  final limit = resolvedBudgets[category.id];
+  if (limit == null || !limit.isFinite || limit <= 0) return;
 
   final now = DateTime.now();
   if (transaction.createdAt.year != now.year ||
@@ -39,16 +47,23 @@ Future<void> checkAndShowBudgetAlert({
   final walletId = transaction.walletId;
   if (walletId <= 0) return;
 
-  final analytics = await ref
-      .read(sqlProviderProvider)
-      .analytics
-      .selectByWalletId(
-        walletId: walletId,
-        filter: AnalyticsFilter.expenses,
-        detail: false,
-        startDate: now.startOfMonth,
-        endDate: now.endOfMonth,
-      );
+  SQLAnalytics? analyticsSource = sqlAnalytics;
+  if (analyticsSource == null) {
+    if (ref == null) return;
+    try {
+      analyticsSource = ref.read(sqlProviderProvider).analytics;
+    } catch (_) {
+      return;
+    }
+  }
+
+  final analytics = await analyticsSource.selectByWalletId(
+    walletId: walletId,
+    filter: AnalyticsFilter.expenses,
+    detail: false,
+    startDate: now.startOfMonth,
+    endDate: now.endOfMonth,
+  );
 
   final spent = analytics
       .where((a) => a.category?.id == category.id)

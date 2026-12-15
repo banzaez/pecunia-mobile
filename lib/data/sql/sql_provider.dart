@@ -64,6 +64,9 @@ class SQLProvider {
         _databasePath = '$dir/$filename';
       }
 
+      await _recoverRollbackIfNeeded(_databasePath);
+      await _sweepOrphanedTempDirs();
+
       if (encrypt) {
         _passphrase = await _keyStore.getOrCreateKey();
         await _migratePlaintextIfNeeded(_databasePath, _passphrase!);
@@ -142,8 +145,16 @@ class SQLProvider {
       plain = null;
 
       final verify = await sql.openDatabase(encryptedPath, password: password);
-      await verify.rawQuery('PRAGMA integrity_check');
-      await verify.close();
+      try {
+        final integrity = await verify.rawQuery('PRAGMA integrity_check');
+        final integrityOk =
+            integrity.isNotEmpty && integrity.first.values.first == 'ok';
+        if (!integrityOk) {
+          throw StateError('Encrypted database failed integrity check');
+        }
+      } finally {
+        await verify.close();
+      }
 
       await _deleteWalSidecars(path);
       if (await io.File(backupPath).exists()) {
@@ -168,7 +179,11 @@ class SQLProvider {
         await encryptedFile.delete();
       }
       final backup = io.File(backupPath);
-      if (await backup.exists() && !await file.exists()) {
+      if (await backup.exists()) {
+        if (await file.exists()) {
+          await file.delete();
+        }
+        await _deleteWalSidecars(path);
         await backup.rename(path);
       }
       Error.throwWithStackTrace(e, st);
@@ -206,7 +221,7 @@ class SQLProvider {
           for (final entry in decoded.entries) {
             final id = int.tryParse(entry.key);
             final val = (entry.value as num?)?.toDouble();
-            if (id != null && val != null && val > 0) {
+            if (id != null && val != null && val.isFinite && val > 0) {
               await userData.upsertBudget(id, val);
             }
           }
@@ -226,6 +241,7 @@ class SQLProvider {
             if (rule.id.isNotEmpty &&
                 rule.walletId > 0 &&
                 walletIds.contains(rule.walletId) &&
+                rule.amount.isFinite &&
                 rule.amount != 0) {
               await userData.upsertRecurringRule(rule);
             }
@@ -241,7 +257,7 @@ class SQLProvider {
           final decoded = jsonDecode(raw) as Map<String, dynamic>;
           for (final entry in decoded.entries) {
             final val = (entry.value as num?)?.toDouble();
-            if (val != null && val > 0) {
+            if (val != null && val.isFinite && val > 0) {
               await userData.upsertCurrencyRate(entry.key.toUpperCase(), val);
             }
           }
@@ -253,9 +269,50 @@ class SQLProvider {
     await prefs.setBool(migratedKey, true);
   }
 
+  Future<void> _recoverRollbackIfNeeded(String dbPath) async {
+    final rollback = io.File('$dbPath.rollback');
+    if (!await rollback.exists()) return;
+    final dbFile = io.File(dbPath);
+    final dbMissingOrEmpty = !await dbFile.exists() || await dbFile.length() == 0;
+    if (dbMissingOrEmpty) {
+      await _deleteWalSidecars(dbPath);
+      if (await dbFile.exists()) {
+        await dbFile.delete();
+      }
+      await rollback.rename(dbPath);
+    } else {
+      try {
+        await rollback.delete();
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _sweepOrphanedTempDirs() async {
+    try {
+      final cutoff = DateTime.now().subtract(const Duration(hours: 1));
+      await for (final entity in io.Directory.systemTemp.list()) {
+        if (entity is! io.Directory) continue;
+        final name = entity.path.split(io.Platform.pathSeparator).last;
+        if (name.startsWith('pecunia_backup_test_')) continue;
+        if (name.startsWith('pecunia_backup') ||
+            name.startsWith('pecunia_restore_')) {
+          try {
+            final stat = await entity.stat();
+            if (stat.modified.isBefore(cutoff)) {
+              await entity.delete(recursive: true);
+            }
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+  }
+
   Future<void> close() async {
     final db = _database;
     if (db == null) return;
+    try {
+      await db.rawQuery('PRAGMA wal_checkpoint(TRUNCATE)');
+    } catch (_) {}
     await db.close();
     _database = null;
   }
@@ -266,24 +323,40 @@ class SQLProvider {
     final backupPath = '${tempDir.path}/backup_export.db';
     final escapedPath = backupPath.replaceAll("'", "''");
     final db = database;
+    var attached = false;
 
-    if (encrypt && _passphrase != null) {
-      final versionRows = await db.rawQuery('PRAGMA user_version');
-      final userVersion = versionRows.isNotEmpty
-          ? (versionRows.first.values.first as int? ?? 0)
-          : 0;
-      await db.execute(
-        "ATTACH DATABASE '$escapedPath' AS plain_backup KEY ''",
-      );
-      await db.rawQuery("SELECT sqlcipher_export('plain_backup')");
-      if (userVersion > 0) {
-        await db.execute('PRAGMA plain_backup.user_version = $userVersion');
+    try {
+      if (encrypt && _passphrase != null) {
+        final versionRows = await db.rawQuery('PRAGMA user_version');
+        final userVersion = versionRows.isNotEmpty
+            ? (versionRows.first.values.first as int? ?? 0)
+            : 0;
+        await db.execute(
+          "ATTACH DATABASE '$escapedPath' AS plain_backup KEY ''",
+        );
+        attached = true;
+        await db.rawQuery("SELECT sqlcipher_export('plain_backup')");
+        if (userVersion > 0) {
+          await db.execute('PRAGMA plain_backup.user_version = $userVersion');
+        }
+      } else {
+        await db.execute("VACUUM INTO '$escapedPath'");
       }
-      await db.execute('DETACH DATABASE plain_backup');
-    } else {
-      await db.execute("VACUUM INTO '$escapedPath'");
+      return backupPath;
+    } catch (_) {
+      try {
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      } catch (_) {}
+      rethrow;
+    } finally {
+      if (attached) {
+        try {
+          await db.execute('DETACH DATABASE plain_backup');
+        } catch (_) {}
+      }
     }
-    return backupPath;
   }
 
   /// Validates integrity and required tables of a backup SQLite file.
@@ -328,6 +401,26 @@ class SQLProvider {
       );
       if (tables.length != requiredTables.length) return false;
 
+      final fkErrors = await db.rawQuery('PRAGMA foreign_key_check');
+      if (fkErrors.isNotEmpty) return false;
+
+      if (!await _hasColumns(db, SQLTableWallets.tableName, const [
+        SQLTableWallets.columnId,
+        SQLTableWallets.columnName,
+        SQLTableWallets.columnCurrency,
+      ])) {
+        return false;
+      }
+      if (!await _hasColumns(db, SQLTableTransactions.tableName, const [
+        SQLTableTransactions.columnId,
+        SQLTableTransactions.columnWalletId,
+        SQLTableTransactions.columnAmount,
+        SQLTableTransactions.columnCategoryId,
+        SQLTableTransactions.columnCreatedAt,
+      ])) {
+        return false;
+      }
+
       final walletCountResult = await db.rawQuery(
         'SELECT COUNT(*) AS count FROM ${SQLTableWallets.tableName}',
       );
@@ -340,5 +433,15 @@ class SQLProvider {
     } finally {
       await db?.close();
     }
+  }
+
+  static Future<bool> _hasColumns(
+    sql.Database db,
+    String table,
+    List<String> requiredColumns,
+  ) async {
+    final info = await db.rawQuery('PRAGMA table_info($table)');
+    final cols = info.map((r) => r['name']).whereType<String>().toSet();
+    return requiredColumns.every(cols.contains);
   }
 }

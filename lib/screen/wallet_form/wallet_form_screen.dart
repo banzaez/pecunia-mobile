@@ -26,6 +26,7 @@ class WalletFormScreen extends ConsumerStatefulWidget {
 class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
   late SettingWalletController _ctrl;
   final FocusNode _descriptionFocus = FocusNode();
+  var _isSaving = false;
 
   @override
   void initState() {
@@ -220,26 +221,32 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
   }
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context);
+    if (_isSaving) return;
+    _isSaving = true;
+    try {
+      final l10n = AppLocalizations.of(context);
 
-    await saveSheetAndPop(
-      context: context,
-      validate: () => _ctrl.isOk(
-        l10n.settingWalletErrorName,
-        l10n.settingWalletErrorCurrency,
-      ),
-      applyChanges: () {},
-      persist: () async {
-        final updated = _ctrl.buildWallet();
-        final notifier = ref.read(walletNotifierProvider.notifier);
-        if (updated.id == 0) {
-          await notifier.addSQL(updated);
-        } else {
-          await notifier.updateSQL(updated);
-        }
-      },
-      hasError: () => ref.read(walletNotifierProvider).error != null,
-      popResult: true,
-    );
+      await saveSheetAndPop(
+        context: context,
+        validate: () => _ctrl.isOk(
+          l10n.settingWalletErrorName,
+          l10n.settingWalletErrorCurrency,
+        ),
+        applyChanges: () {},
+        persist: () async {
+          final updated = _ctrl.buildWallet();
+          final notifier = ref.read(walletNotifierProvider.notifier);
+          if (updated.id == 0) {
+            await notifier.addSQL(updated);
+          } else {
+            await notifier.updateSQL(updated);
+          }
+        },
+        hasError: () => ref.read(walletNotifierProvider).error != null,
+        popResult: true,
+      );
+    } finally {
+      _isSaving = false;
+    }
   }
 }

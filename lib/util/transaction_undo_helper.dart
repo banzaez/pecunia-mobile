@@ -14,6 +14,7 @@ void showTransactionUndoSnackBar(
 }) {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
+  final txNotifier = ref.read(transactionNotifierProvider.notifier);
   messenger.clearSnackBars();
   messenger.showSnackBar(
     SnackBar(
@@ -25,9 +26,7 @@ void showTransactionUndoSnackBar(
         label: l10n.undoAction,
         onPressed: () {
           AppHaptics.selection();
-          ref
-              .read(transactionNotifierProvider.notifier)
-              .addSQL(transaction.copyWith(id: 0));
+          txNotifier.addSQL(transaction.copyWith(id: 0));
         },
       ),
     ),

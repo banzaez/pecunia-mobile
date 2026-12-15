@@ -1,6 +1,8 @@
 import 'package:pecunia/data/currency_rates/currency_rate_source.dart';
 import 'package:pecunia/data/currency_rates/exchange_rate_sync_meta.dart';
+import 'package:pecunia/data/sql/sql_table_transactions.dart';
 import 'package:pecunia/models/recurring_rule.dart';
+import 'package:pecunia/models/transaction.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
 
 /// SQLite storage for category budgets, recurring rules, and currency rates.
@@ -48,7 +50,7 @@ class SQLTableUserData {
     for (final row in rows) {
       final id = (row[columnCategoryId] as num?)?.toInt();
       final limit = (row[columnMonthlyLimit] as num?)?.toDouble();
-      if (id != null && limit != null && limit > 0) {
+      if (id != null && limit != null && limit.isFinite && limit > 0) {
         result[id] = limit;
       }
     }
@@ -96,7 +98,13 @@ class SQLTableUserData {
             isPaused: ((row[columnIsPaused] as num?)?.toInt() ?? 0) != 0,
           ),
         )
-        .where((r) => r.id.isNotEmpty && r.walletId > 0 && r.amount != 0)
+        .where(
+          (r) =>
+              r.id.isNotEmpty &&
+              r.walletId > 0 &&
+              r.amount.isFinite &&
+              r.amount != 0,
+        )
         .toList();
   }
 
@@ -126,6 +134,47 @@ class SQLTableUserData {
     );
   }
 
+  /// Atomically inserts generated recurring [transactions] and advances [dirtyRules].
+  Future<void> commitRecurringRun(
+    List<Transaction> transactions,
+    List<RecurringRule> dirtyRules,
+  ) async {
+    if (transactions.isEmpty && dirtyRules.isEmpty) return;
+    await _database.transaction((txn) async {
+      if (transactions.isNotEmpty) {
+        final batch = txn.batch();
+        for (final tx in transactions) {
+          batch.insert(
+            SQLTableTransactions.tableName,
+            tx.toJson()..remove(SQLTableTransactions.columnId),
+          );
+        }
+        await batch.commit(noResult: true);
+      }
+      if (dirtyRules.isNotEmpty) {
+        final ruleBatch = txn.batch();
+        for (final rule in dirtyRules) {
+          ruleBatch.insert(
+            recurringTableName,
+            {
+              columnRuleId: rule.id,
+              columnWalletId: rule.walletId,
+              columnAmount: rule.amount,
+              columnRuleCategoryId: rule.categoryId,
+              columnSubcategoryId: rule.subcategoryId,
+              columnDescription: rule.description,
+              columnFrequency: rule.frequency.name,
+              columnNextRunDate: rule.nextRunDate.toIso8601String(),
+              columnIsPaused: rule.isPaused ? 1 : 0,
+            },
+            conflictAlgorithm: sql.ConflictAlgorithm.replace,
+          );
+        }
+        await ruleBatch.commit(noResult: true);
+      }
+    });
+  }
+
   // --- Currency Rates ---
 
   Future<Map<String, double>> selectAllCurrencyRates() async {
@@ -134,7 +183,11 @@ class SQLTableUserData {
     for (final row in rows) {
       final key = (row[columnRateKey] as String?)?.toUpperCase();
       final rate = (row[columnRate] as num?)?.toDouble();
-      if (key != null && key.isNotEmpty && rate != null && rate > 0) {
+      if (key != null &&
+          key.isNotEmpty &&
+          rate != null &&
+          rate.isFinite &&
+          rate > 0) {
         result[key] = rate;
       }
     }

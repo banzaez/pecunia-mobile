@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/analytics_filter.dart';
+import 'package:pecunia/models/currency.dart';
 import 'package:pecunia/providers/currency_rate_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/screen/analytics/analytics_controller.dart';
@@ -21,18 +22,22 @@ import 'package:pecunia/widgets/provider_error_listener.dart';
 Future<void> pickAnalyticsDate(BuildContext context, WidgetRef ref) async {
   final state = ref.read(analyticsNotifierProvider);
   final now = DateTime.now();
-  final initialRange = state.customRange ??
-      DateTimeRange(
-        start: state.interval.first,
-        end: state.interval.last.isAfter(DateTime(now.year + 5, 12, 31))
-            ? now
-            : state.interval.last,
-      );
+  final firstDate = DateTime(2000);
+  final lastDate = DateTime(now.year + 5, 12, 31);
+  final rawRange = state.customRange ??
+      DateTimeRange(start: state.interval.first, end: state.interval.last);
+  var start = DateTime(rawRange.start.year, rawRange.start.month, rawRange.start.day);
+  var end = DateTime(rawRange.end.year, rawRange.end.month, rawRange.end.day);
+  if (start.isBefore(firstDate)) start = firstDate;
+  if (start.isAfter(lastDate)) start = lastDate;
+  if (end.isAfter(lastDate)) end = lastDate;
+  if (end.isBefore(start)) end = start;
+  final initialRange = DateTimeRange(start: start, end: end);
   final picked = await showDateRangePicker(
     context: context,
     initialDateRange: initialRange,
-    firstDate: DateTime(2000),
-    lastDate: DateTime(now.year + 5, 12, 31),
+    firstDate: firstDate,
+    lastDate: lastDate,
   );
   if (picked != null && context.mounted) {
     final notifier = ref.read(analyticsNotifierProvider.notifier);
@@ -218,10 +223,12 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
         ? '$sign${delta.abs().toStringAsFixed(1)}%'
         : null;
 
+    const currencyService = CurrencyService();
     final totalsSummary = allTotals.entries
         .map((e) {
           final formatted = e.value.formatSumCustom(roundUp: isRoundUp);
-          return e.key.isEmpty ? formatted : '$formatted ${e.key}';
+          final sym = currencyService.findByCode(e.key)?.symbol ?? e.key;
+          return sym.isEmpty ? formatted : '$formatted $sym';
         })
         .join(' · ');
 

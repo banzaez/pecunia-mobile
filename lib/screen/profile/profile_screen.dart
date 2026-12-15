@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -370,6 +371,31 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
+  Future<bool> _verifyAccess(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final lock = ref.read(appLockNotifierProvider);
+    final notifier = ref.read(appLockNotifierProvider.notifier);
+    if (lock.canUseBiometrics) {
+      final ok = await notifier.verifyBiometrics(
+        reason: l10n.appLockBiometricReason,
+      );
+      if (ok) return true;
+      if (!context.mounted) return false;
+    }
+    final verified = await showDialog<bool>(
+      context: context,
+      builder: (_) => _VerifyPinDialog(
+        title: l10n.appLockTitle,
+        l10n: l10n,
+        verify: notifier.verifyCurrentPin,
+      ),
+    );
+    return verified == true;
+  }
+
   Future<void> _onAppLockChanged(
     BuildContext context,
     WidgetRef ref,
@@ -377,6 +403,8 @@ class ProfileScreen extends ConsumerWidget {
     bool enabled,
   ) async {
     if (!enabled) {
+      final verified = await _verifyAccess(context, ref, l10n);
+      if (!verified || !context.mounted) return;
       await ref.read(appLockNotifierProvider.notifier).setEnabled(false);
       return;
     }
@@ -388,7 +416,8 @@ class ProfileScreen extends ConsumerWidget {
         l10n: l10n,
       ),
     );
-    if (pin == null || pin.length < 4) return;
+    if (pin == null || !AppLockNotifier.pinPattern.hasMatch(pin)) return;
+    if (!context.mounted) return;
     await ref.read(appLockNotifierProvider.notifier).setEnabled(true, pin: pin);
   }
 
@@ -397,6 +426,9 @@ class ProfileScreen extends ConsumerWidget {
     WidgetRef ref,
     AppLocalizations l10n,
   ) async {
+    final verified = await _verifyAccess(context, ref, l10n);
+    if (!verified || !context.mounted) return;
+
     final pin = await showDialog<String>(
       context: context,
       builder: (_) => _SetPinDialog(
@@ -404,7 +436,8 @@ class ProfileScreen extends ConsumerWidget {
         l10n: l10n,
       ),
     );
-    if (pin == null || pin.length < 4) return;
+    if (pin == null || !AppLockNotifier.pinPattern.hasMatch(pin)) return;
+    if (!context.mounted) return;
     await ref.read(appLockNotifierProvider.notifier).changePin(pin);
   }
 
@@ -512,18 +545,28 @@ class _SetPinDialog extends StatefulWidget {
 
 class _SetPinDialogState extends State<_SetPinDialog> {
   final _pinController = TextEditingController();
+  final _confirmController = TextEditingController();
   var _canSave = false;
+  var _mismatch = false;
 
   @override
   void dispose() {
     _pinController.dispose();
+    _confirmController.dispose();
     super.dispose();
   }
 
-  void _onChanged(String value) {
-    final valid = value.trim().length >= 4;
-    if (valid != _canSave) {
-      setState(() => _canSave = valid);
+  void _onChanged() {
+    final pin = _pinController.text.trim();
+    final confirm = _confirmController.text.trim();
+    final validPin = AppLockNotifier.pinPattern.hasMatch(pin);
+    final mismatch = confirm.isNotEmpty && pin != confirm;
+    final canSave = validPin && pin == confirm;
+    if (canSave != _canSave || mismatch != _mismatch) {
+      setState(() {
+        _canSave = canSave;
+        _mismatch = mismatch;
+      });
     }
   }
 
@@ -540,14 +583,44 @@ class _SetPinDialogState extends State<_SetPinDialog> {
           TextField(
             controller: _pinController,
             obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
             autofocus: true,
+            maxLength: 12,
             textAlign: TextAlign.center,
             keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            textInputAction: TextInputAction.next,
             decoration: InputDecoration(
               labelText: l10n.appLockPinLabel,
+              counterText: '',
               floatingLabelAlignment: FloatingLabelAlignment.center,
             ),
-            onChanged: _onChanged,
+            onChanged: (_) => _onChanged(),
+          ),
+          AppSpaces.v12,
+          TextField(
+            controller: _confirmController,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            maxLength: 12,
+            textAlign: TextAlign.center,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              labelText: l10n.backupPasswordConfirmLabel,
+              counterText: '',
+              errorText: _mismatch ? l10n.backupPasswordMismatchError : null,
+              floatingLabelAlignment: FloatingLabelAlignment.center,
+            ),
+            onChanged: (_) => _onChanged(),
+            onSubmitted: (_) {
+              if (_canSave) {
+                Navigator.of(context).pop(_pinController.text.trim());
+              }
+            },
           ),
         ],
       ),
@@ -561,6 +634,91 @@ class _SetPinDialogState extends State<_SetPinDialog> {
               ? () => Navigator.of(context).pop(_pinController.text.trim())
               : null,
           child: Text(l10n.appLockSavePin),
+        ),
+      ],
+    );
+  }
+}
+
+class _VerifyPinDialog extends StatefulWidget {
+  const _VerifyPinDialog({
+    required this.title,
+    required this.l10n,
+    required this.verify,
+  });
+
+  final String title;
+  final AppLocalizations l10n;
+  final Future<bool> Function(String pin) verify;
+
+  @override
+  State<_VerifyPinDialog> createState() => _VerifyPinDialogState();
+}
+
+class _VerifyPinDialogState extends State<_VerifyPinDialog> {
+  final _pinController = TextEditingController();
+  var _checking = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _pinController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final pin = _pinController.text.trim();
+    if (_checking || pin.isEmpty) return;
+    setState(() {
+      _checking = true;
+      _error = null;
+    });
+    final ok = await widget.verify(pin);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() {
+        _checking = false;
+        _error = widget.l10n.appLockPinError;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = widget.l10n;
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _pinController,
+        obscureText: true,
+        autocorrect: false,
+        enableSuggestions: false,
+        autofocus: true,
+        maxLength: 12,
+        textAlign: TextAlign.center,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: InputDecoration(
+          labelText: l10n.appLockPinLabel,
+          counterText: '',
+          errorText: _error,
+          floatingLabelAlignment: FloatingLabelAlignment.center,
+        ),
+        onChanged: (_) {
+          if (_error != null) setState(() => _error = null);
+        },
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _checking ? null : () => Navigator.of(context).pop(false),
+          child: Text(l10n.dialogDeleteCancel),
+        ),
+        TextButton(
+          onPressed: _checking ? null : _submit,
+          child: Text(l10n.appLockUnlock),
         ),
       ],
     );

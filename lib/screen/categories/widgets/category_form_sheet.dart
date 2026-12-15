@@ -74,6 +74,7 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
   }
 
   Future<void> _save() async {
+    if (_isSaving) return;
     final l10n = AppLocalizations.of(context);
     final trimmed = _nameController.text.trim();
     if (trimmed.isEmpty) {
@@ -117,6 +118,7 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
   }
 
   Future<void> _toggleArchive() async {
+    if (_isSaving) return;
     final existing = widget.existing;
     if (existing == null) return;
 

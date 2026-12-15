@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:pecunia/models/analytics_filter.dart';
 import 'package:pecunia/models/analytics_total.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
@@ -64,6 +65,7 @@ class TransactionState {
 @Riverpod(keepAlive: true, name: 'transactionNotifierProvider')
 class TransactionNotifier extends _$TransactionNotifier {
   bool _loadMoreInFlight = false;
+  int _syncRequestId = 0;
 
   @override
   TransactionState build() => const TransactionState();
@@ -71,7 +73,20 @@ class TransactionNotifier extends _$TransactionNotifier {
   // -----------WALLET-SELECTION-----------------------------------------------
 
   Future<void> changeWallet(int walletId) async {
-    state = state.copyWith(walletId: walletId);
+    _syncRequestId++;
+    if (walletId <= 0) {
+      state = state.copyWith(
+        walletId: 0,
+        transactions: const [],
+        analyticsTotal: const AnalyticsTotal(0, 0, 0),
+        hasMore: false,
+        isLoading: false,
+        isLoadingMore: false,
+        clearError: true,
+      );
+      return;
+    }
+    state = state.copyWith(walletId: walletId, isLoadingMore: false);
     await _syncCurrentWallet(showLoading: true, resetPagination: true);
   }
 
@@ -90,6 +105,7 @@ class TransactionNotifier extends _$TransactionNotifier {
     final walletId = state.walletId;
     if (walletId <= 0) return;
 
+    final reqId = ++_syncRequestId;
     if (showLoading) {
       state = state.copyWith(isLoading: true, clearError: true);
     } else {
@@ -116,18 +132,27 @@ class TransactionNotifier extends _$TransactionNotifier {
       final list = hasMore ? fetched.sublist(0, targetLimit) : fetched;
       final analyticsTotal = results[1] as AnalyticsTotal;
 
-      if (state.walletId != walletId) return;
+      if (!ref.mounted || reqId != _syncRequestId || state.walletId != walletId) {
+        return;
+      }
 
       state = state.copyWith(
         isLoading: false,
+        isLoadingMore: false,
         transactions: list,
         hasMore: hasMore,
         analyticsTotal: analyticsTotal,
         revision: state.revision + 1,
       );
     } catch (e) {
-      if (state.walletId != walletId) return;
-      state = state.copyWith(isLoading: false, error: e.toString());
+      if (!ref.mounted || reqId != _syncRequestId || state.walletId != walletId) {
+        return;
+      }
+      state = state.copyWith(
+        isLoading: false,
+        isLoadingMore: false,
+        error: e.toString(),
+      );
     }
   }
 
@@ -143,6 +168,7 @@ class TransactionNotifier extends _$TransactionNotifier {
 
     _loadMoreInFlight = true;
     final walletId = state.walletId;
+    final startRevision = state.revision;
     state = state.copyWith(isLoadingMore: true, clearError: true);
     try {
       final sql = ref.read(sqlProviderProvider).transactions;
@@ -152,19 +178,25 @@ class TransactionNotifier extends _$TransactionNotifier {
         limit: TransactionState.pageSize + 1,
         offset: offset,
       );
-      if (state.walletId != walletId) return;
+      if (!ref.mounted || state.walletId != walletId) return;
+      if (state.revision != startRevision) {
+        state = state.copyWith(isLoadingMore: false);
+        return;
+      }
       final hasMore = fetched.length > TransactionState.pageSize;
       final pageItems = hasMore
           ? fetched.sublist(0, TransactionState.pageSize)
           : fetched;
-      final merged = [...state.transactions, ...pageItems];
+      final existingIds = state.transactions.map((t) => t.id).toSet();
+      final uniqueNew = pageItems.where((t) => !existingIds.contains(t.id));
+      final merged = [...state.transactions, ...uniqueNew];
       state = state.copyWith(
         transactions: merged,
         hasMore: hasMore,
         isLoadingMore: false,
       );
     } catch (e) {
-      if (state.walletId != walletId) return;
+      if (!ref.mounted || state.walletId != walletId) return;
       state = state.copyWith(isLoadingMore: false, error: e.toString());
     } finally {
       _loadMoreInFlight = false;
@@ -183,12 +215,17 @@ class TransactionNotifier extends _$TransactionNotifier {
           ? transaction.copyWith(walletId: state.walletId)
           : transaction;
       await ref.read(sqlProviderProvider).transactions.add(value: effective);
+      if (!ref.mounted) return;
       if (_affectsCurrentWallet(effective.walletId)) {
         await _syncCurrentWallet();
-      } else if (showLoading) {
-        state = state.copyWith(isLoading: false);
+      } else {
+        state = state.copyWith(
+          isLoading: showLoading ? false : state.isLoading,
+          revision: state.revision + 1,
+        );
       }
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -200,13 +237,14 @@ class TransactionNotifier extends _$TransactionNotifier {
           ? transaction.copyWith(walletId: state.walletId)
           : transaction;
       await ref.read(sqlProviderProvider).transactions.update(value: effective);
-      if (_affectsCurrentWallet(effective.walletId) ||
-          state.transactions.any((t) => t.id == effective.id)) {
+      if (!ref.mounted) return;
+      if (state.walletId > 0) {
         await _syncCurrentWallet();
       } else {
         state = state.copyWith(revision: state.revision + 1);
       }
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(error: e.toString());
     }
   }
@@ -215,12 +253,14 @@ class TransactionNotifier extends _$TransactionNotifier {
     state = state.copyWith(clearError: true);
     try {
       await ref.read(sqlProviderProvider).transactions.delete(id: id);
+      if (!ref.mounted) return;
       if (state.walletId > 0) {
         await _syncCurrentWallet();
       } else {
         state = state.copyWith(revision: state.revision + 1);
       }
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(error: e.toString());
     }
   }
@@ -232,20 +272,29 @@ class TransactionNotifier extends _$TransactionNotifier {
           .read(sqlProviderProvider)
           .transactions
           .addBatch(values: [from, to]);
+      if (!ref.mounted) return;
       if (_transferAffectsCurrentWallet(from, to)) {
         await _syncCurrentWallet();
+      } else {
+        state = state.copyWith(revision: state.revision + 1);
       }
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(error: e.toString());
     }
+  }
+
+  void notifyExternalMutation() {
+    state = state.copyWith(revision: state.revision + 1);
   }
 
   Future<List<Transaction>> selectByWalletIdAndCategoryAndByPeriod(
     int walletId,
     int categoryId,
     DateTime startDate,
-    DateTime endDate,
-  ) =>
+    DateTime endDate, {
+    AnalyticsFilter filter = AnalyticsFilter.total,
+  }) =>
       ref
           .read(sqlProviderProvider)
           .transactions
@@ -254,6 +303,7 @@ class TransactionNotifier extends _$TransactionNotifier {
             categoryId,
             startDate,
             endDate,
+            filter: filter,
           );
 
   void clearError() => state = state.copyWith(clearError: true);

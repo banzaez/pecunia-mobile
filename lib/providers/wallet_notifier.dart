@@ -1,6 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
+import 'package:pecunia/providers/transaction_notifier.dart';
 
 part 'wallet_notifier.g.dart';
 
@@ -40,6 +42,8 @@ class WalletState {
 
 @Riverpod(keepAlive: true, name: 'walletNotifierProvider')
 class WalletNotifier extends _$WalletNotifier {
+  var _isDeleting = false;
+
   @override
   WalletState build() {
     Future.microtask(() {
@@ -84,17 +88,38 @@ class WalletNotifier extends _$WalletNotifier {
   }
 
   Future<void> deleteSQL(int id) async {
+    if (_isDeleting) return;
     if (state.wallets.length <= 1) {
       state = state.copyWith(error: walletErrorLastWallet);
       return;
     }
 
+    _isDeleting = true;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      await ref.read(sqlProviderProvider).wallets.delete(id: id);
+      final sql = ref.read(sqlProviderProvider);
+      final currentWallets = await sql.wallets.selectAll();
+      if (!ref.mounted) return;
+      if (currentWallets.length <= 1) {
+        state = state.copyWith(
+          wallets: currentWallets,
+          isLoading: false,
+          error: walletErrorLastWallet,
+        );
+        return;
+      }
+
+      await sql.wallets.delete(id: id);
+      sql.cachedRecurringRules = await sql.userData.selectAllRecurringRules();
+      if (!ref.mounted) return;
+      ref.invalidate(recurringNotifierProvider);
+      ref.read(transactionNotifierProvider.notifier).notifyExternalMutation();
       await refreshWallets();
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, error: e.toString());
+    } finally {
+      _isDeleting = false;
     }
   }
 

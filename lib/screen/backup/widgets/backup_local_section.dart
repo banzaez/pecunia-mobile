@@ -400,8 +400,10 @@ class BackupLocalSection extends ConsumerWidget {
     );
     if (confirmed != true || !context.mounted) return;
     await ref.read(backupNotifierProvider.notifier).recovery(
-          onPasswordRequired: () =>
-              showBackupPasswordDialog(context, isCreate: false),
+          onPasswordRequired: () async {
+            if (!context.mounted) return null;
+            return showBackupPasswordDialog(context, isCreate: false);
+          },
         );
   }
 }

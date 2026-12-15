@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -382,9 +383,18 @@ class CurrencyRatesScreen extends ConsumerWidget {
   }
 
   static String _formatRate(double rate) {
+    if (!rate.isFinite || rate <= 0) return '1';
     if (rate >= 100) return rate.toStringAsFixed(2);
     if (rate >= 1) return rate.toStringAsFixed(3);
-    return rate.toStringAsFixed(4);
+    if (rate >= 0.01) return rate.toStringAsFixed(4);
+    final fixed = rate
+        .toStringAsFixed(8)
+        .replaceFirst(RegExp(r'0+$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
+    if (fixed == '0' || fixed.isEmpty) {
+      return rate.toStringAsPrecision(4);
+    }
+    return fixed;
   }
 
   Future<void> _editRate(
@@ -415,7 +425,7 @@ class CurrencyRatesScreen extends ConsumerWidget {
       return;
     }
     final parsed = double.tryParse(result.replaceAll(',', '.'));
-    if (parsed != null && parsed > 0) {
+    if (parsed != null && parsed.isFinite && parsed > 0) {
       await notifier.setDirectRate(code, baseCode, parsed);
     }
   }
@@ -758,7 +768,7 @@ class _EditRateDialogState extends State<_EditRateDialog> {
   void _submit(AppLocalizations l10n) {
     final trimmed = _controller.text.trim();
     final parsed = double.tryParse(trimmed.replaceAll(',', '.'));
-    if (parsed == null || parsed <= 0) {
+    if (parsed == null || !parsed.isFinite || parsed <= 0) {
       setState(() => _errorText = l10n.tranItemErrorAmount);
       return;
     }
@@ -778,6 +788,9 @@ class _EditRateDialogState extends State<_EditRateDialog> {
             controller: _controller,
             autofocus: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+            ],
             onChanged: (_) {
               if (_errorText != null) {
                 setState(() => _errorText = null);

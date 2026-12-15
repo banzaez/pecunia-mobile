@@ -95,7 +95,7 @@ class CategoryGridPicker extends ConsumerWidget {
         isMuted: true,
         onTap: () async {
           final created = await CategoryFormSheet.show(context, type: type);
-          if (created != null) {
+          if (created != null && context.mounted) {
             onCategoryChanged(created);
           }
         },
@@ -181,7 +181,7 @@ class CategoryGridPicker extends ConsumerWidget {
                             parentId: resolvedSelected.id,
                             parentName: resolvedSelected.localizedName(l10n),
                           );
-                          if (created != null) {
+                          if (created != null && context.mounted) {
                             onSubcategoryChanged(created);
                           }
                         },

@@ -30,10 +30,20 @@ const Map<String, double> _defaultUsdRates = {
 class CurrencyRateNotifier extends Notifier<Map<String, double>> {
   @override
   Map<String, double> build() {
-    ref.watch(currencyRateSyncProvider.select((s) => s.meta.lastFetchedAt));
+    ref.watch(
+      currencyRateSyncProvider.select(
+        (s) => (s.meta.selectedSource, s.meta.lastFetchedAt, s.cachedCount),
+      ),
+    );
     return Map<String, double>.from(
       ref.read(sqlProviderProvider).cachedCurrencyRates,
     );
+  }
+
+  Map<String, double> _effectiveApiRates() {
+    final isOnline = ref.read(currencyRateSyncProvider).meta.selectedSource.isOnline;
+    if (!isOnline) return const {};
+    return ref.read(sqlProviderProvider).cachedApiCurrencyRates;
   }
 
   /// Rate of 1 [fromCode] in [baseCode] (i.e. how many [baseCode] per 1 [fromCode]).
@@ -43,12 +53,28 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
     if (from == base) return 1.0;
 
     final customKey = '${from}_$base';
-    if (state.containsKey(customKey)) return state[customKey]!;
+    final directCustom = state[customKey];
+    if (directCustom != null && directCustom.isFinite && directCustom > 0) {
+      return directCustom;
+    }
 
-    final apiRates = ref.read(sqlProviderProvider).cachedApiCurrencyRates;
+    final inverseKey = '${base}_$from';
+    final inverseCustom = state[inverseKey];
+    if (inverseCustom != null && inverseCustom.isFinite && inverseCustom > 0) {
+      return 1.0 / inverseCustom;
+    }
+
+    final apiRates = _effectiveApiRates();
     final fromUsd = state[from] ?? apiRates[from] ?? _defaultUsdRates[from];
     final baseUsd = state[base] ?? apiRates[base] ?? _defaultUsdRates[base];
-    if (fromUsd == null || baseUsd == null || fromUsd <= 0) return 1.0;
+    if (fromUsd == null ||
+        baseUsd == null ||
+        !fromUsd.isFinite ||
+        !baseUsd.isFinite ||
+        fromUsd <= 0 ||
+        baseUsd <= 0) {
+      return 1.0;
+    }
     return baseUsd / fromUsd;
   }
 
@@ -57,10 +83,17 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
     final from = fromCode.toUpperCase();
     final base = baseCode.toUpperCase();
     if (from == base) return 1.0;
-    final apiRates = ref.read(sqlProviderProvider).cachedApiCurrencyRates;
+    final apiRates = _effectiveApiRates();
     final fromUsd = apiRates[from] ?? _defaultUsdRates[from];
     final baseUsd = apiRates[base] ?? _defaultUsdRates[base];
-    if (fromUsd == null || baseUsd == null || fromUsd <= 0) return 1.0;
+    if (fromUsd == null ||
+        baseUsd == null ||
+        !fromUsd.isFinite ||
+        !baseUsd.isFinite ||
+        fromUsd <= 0 ||
+        baseUsd <= 0) {
+      return 1.0;
+    }
     return baseUsd / fromUsd;
   }
 
@@ -68,7 +101,7 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
     final from = fromCode.toUpperCase();
     final base = baseCode.toUpperCase();
     if (from == base || hasCustomRate(from, base)) return false;
-    final apiRates = ref.read(sqlProviderProvider).cachedApiCurrencyRates;
+    final apiRates = _effectiveApiRates();
     return apiRates.containsKey(from) && apiRates.containsKey(base);
   }
 
@@ -78,10 +111,11 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
   }
 
   Future<void> setDirectRate(String fromCode, String baseCode, double rate) async {
-    if (rate <= 0) return;
+    if (!rate.isFinite || rate <= 0) return;
     final key = '${fromCode.toUpperCase()}_${baseCode.toUpperCase()}';
     final sql = ref.read(sqlProviderProvider);
     await sql.userData.upsertCurrencyRate(key, rate);
+    if (!ref.mounted) return;
     final next = Map<String, double>.from(state)..[key] = rate;
     sql.cachedCurrencyRates = next;
     state = next;
@@ -91,6 +125,7 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
     final key = '${fromCode.toUpperCase()}_${baseCode.toUpperCase()}';
     final sql = ref.read(sqlProviderProvider);
     await sql.userData.deleteCurrencyRate(key);
+    if (!ref.mounted) return;
     final next = Map<String, double>.from(state)..remove(key);
     sql.cachedCurrencyRates = next;
     state = next;
@@ -99,6 +134,7 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
   Future<void> resetAllRates() async {
     final sql = ref.read(sqlProviderProvider);
     await sql.userData.clearAllCurrencyRates();
+    if (!ref.mounted) return;
     sql.cachedCurrencyRates = const {};
     state = const {};
   }

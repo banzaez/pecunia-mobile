@@ -27,6 +27,7 @@ class TransferSheet extends ConsumerStatefulWidget {
 
 class _TransferSheetState extends ConsumerState<TransferSheet> {
   late TransferController _ctrl;
+  var _isSaving = false;
 
   @override
   void initState() {
@@ -81,7 +82,7 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
               AppSpaces.v24,
               BottomSheetActionRow(
                 action: ElevatedButton(
-                  onPressed: _ctrl.enableDone
+                  onPressed: (_ctrl.enableDone && !_isSaving)
                       ? () => _onDone(context, l10n)
                       : null,
                   child: Text(l10n.transferDone),
@@ -95,13 +96,22 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
     );
   }
 
-  Future<void> _onDone(BuildContext context, AppLocalizations l10n) =>
-      persistTransfer(
+  Future<void> _onDone(BuildContext context, AppLocalizations l10n) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      await persistTransfer(
         context: context,
         ref: ref,
         ctrl: _ctrl,
         l10n: l10n,
       );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
 }
 
 Future<void> persistTransfer({

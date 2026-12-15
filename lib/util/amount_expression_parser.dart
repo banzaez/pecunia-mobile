@@ -84,7 +84,9 @@ abstract final class AmountExpressionParser {
     }
 
     if (!result.isFinite) return null;
-    return (result * 100).roundToDouble() / 100;
+    final scaled = result * 100;
+    if (!scaled.isFinite) return null;
+    return scaled.roundToDouble() / 100;
   }
 
   static bool hasOperator(String raw) {
@@ -100,8 +102,12 @@ abstract final class AmountExpressionParser {
   }
 
   static String formatResult(double value) {
+    if (!value.isFinite) return '';
     if (value == value.roundToDouble()) {
-      return value.toInt().toString();
+      if (value.abs() <= 9007199254740991) {
+        return value.toInt().toString();
+      }
+      return value.toStringAsFixed(0);
     }
     return value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
   }

@@ -67,6 +67,8 @@ class _BackupPasswordDialogState extends State<_BackupPasswordDialog> {
             TextFormField(
               controller: _passwordController,
               obscureText: _obscurePassword,
+              autocorrect: false,
+              enableSuggestions: false,
               autofocus: true,
               textInputAction: widget.isCreate
                   ? TextInputAction.next
@@ -89,6 +91,9 @@ class _BackupPasswordDialogState extends State<_BackupPasswordDialog> {
                 if (value == null || value.isEmpty) {
                   return l10n.backupPasswordEmptyError;
                 }
+                if (widget.isCreate && value.length < 8) {
+                  return '${l10n.backupPasswordLabel}: ≥ 8';
+                }
                 return null;
               },
             ),
@@ -97,6 +102,8 @@ class _BackupPasswordDialogState extends State<_BackupPasswordDialog> {
               TextFormField(
                 controller: _confirmController,
                 obscureText: _obscureConfirm,
+                autocorrect: false,
+                enableSuggestions: false,
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _submit(),
                 decoration: InputDecoration(

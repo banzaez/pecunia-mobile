@@ -50,7 +50,10 @@ class RecurringRule {
   }
 
   Transaction toTransaction(DateTime date) {
-    final category = FinanceCategories.getCategoryById(categoryId);
+    final category = FinanceCategories.getCategoryById(categoryId) ??
+        (amount >= 0
+            ? FinanceCategories.otherIncome
+            : FinanceCategories.otherExpenses);
     final subcategory = subcategoryId != null
         ? FinanceCategories.getCategoryById(subcategoryId!)
         : null;

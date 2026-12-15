@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,6 +41,7 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
   String? _walletError;
   String? _amountError;
   String? _categoryError;
+  var _isSaving = false;
 
   @override
   void initState() {
@@ -84,11 +86,16 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
+    final firstDate = DateTime(2000);
+    final lastDate = DateTime(now.year + 5, 12, 31);
+    var initial = DateTime(_nextRunDate.year, _nextRunDate.month, _nextRunDate.day);
+    if (initial.isBefore(firstDate)) initial = firstDate;
+    if (initial.isAfter(lastDate)) initial = lastDate;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _nextRunDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(now.year + 5, 12, 31),
+      initialDate: initial,
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
     if (picked != null && mounted) {
       setState(() {
@@ -98,6 +105,7 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
   }
 
   Future<void> _save(List<Wallet> wallets) async {
+    if (_isSaving) return;
     final l10n = AppLocalizations.of(context);
     final rawAmount = double.tryParse(
       _amountController.text.trim().replaceAll(',', '.'),
@@ -105,8 +113,11 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
 
     final walletError =
         (wallets.isEmpty || _walletId == 0) ? l10n.walletFieldEmpty : null;
-    final amountError =
-        (rawAmount == null || rawAmount <= 0) ? l10n.tranItemErrorAmount : null;
+    final amountError = (rawAmount == null ||
+            !rawAmount.isFinite ||
+            rawAmount <= 0)
+        ? l10n.tranItemErrorAmount
+        : null;
     final categoryError =
         _category == null ? l10n.tranItemErrorCategory : null;
 
@@ -127,29 +138,34 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
       return;
     }
 
-    final signedAmount =
-        _type == TransactionType.income ? rawAmount!.abs() : -rawAmount!.abs();
-    final existing = widget.existing;
-    final rule = RecurringRule(
-      id: existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
-      walletId: _walletId,
-      amount: signedAmount,
-      categoryId: _category!.id,
-      subcategoryId: _subcategory?.id,
-      description: _descController.text.trim(),
-      frequency: _frequency,
-      nextRunDate: _nextRunDate,
-      isPaused: existing?.isPaused ?? false,
-    );
+    _isSaving = true;
+    try {
+      final signedAmount =
+          _type == TransactionType.income ? rawAmount!.abs() : -rawAmount!.abs();
+      final existing = widget.existing;
+      final rule = RecurringRule(
+        id: existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+        walletId: _walletId,
+        amount: signedAmount,
+        categoryId: _category!.id,
+        subcategoryId: _subcategory?.id,
+        description: _descController.text.trim(),
+        frequency: _frequency,
+        nextRunDate: _nextRunDate,
+        isPaused: existing?.isPaused ?? false,
+      );
 
-    final notifier = ref.read(recurringNotifierProvider.notifier);
-    if (existing != null) {
-      await notifier.updateRule(rule);
-    } else {
-      await notifier.addRule(rule);
-    }
-    if (mounted) {
-      context.pop(true);
+      final notifier = ref.read(recurringNotifierProvider.notifier);
+      if (existing != null) {
+        await notifier.updateRule(rule);
+      } else {
+        await notifier.addRule(rule);
+      }
+      if (mounted) {
+        context.pop(true);
+      }
+    } finally {
+      _isSaving = false;
     }
   }
 
@@ -254,6 +270,9 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                    ],
                     onChanged: (_) {
                       if (_amountError != null) {
                         setState(() => _amountError = null);

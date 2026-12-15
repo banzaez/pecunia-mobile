@@ -27,16 +27,16 @@ List<double> buildBalanceSparklinePoints({
     });
 
   final referenceNow = now ?? DateTime.now();
-  final startDay = DateTime(startDate.year, startDate.month, startDate.day);
-  final rawEndDay = DateTime(endDate.year, endDate.month, endDate.day);
-  final today = DateTime(referenceNow.year, referenceNow.month, referenceNow.day);
+  final startDay = DateTime.utc(startDate.year, startDate.month, startDate.day);
+  final rawEndDay = DateTime.utc(endDate.year, endDate.month, endDate.day);
+  final today = DateTime.utc(referenceNow.year, referenceNow.month, referenceNow.day);
 
   var effectiveEndDay = rawEndDay;
   if (!startDay.isAfter(today) && rawEndDay.isAfter(today)) {
     effectiveEndDay = today;
     if (sorted.isNotEmpty) {
       final lastTx = sorted.last.createdAt;
-      final lastTxDay = DateTime(lastTx.year, lastTx.month, lastTx.day);
+      final lastTxDay = DateTime.utc(lastTx.year, lastTx.month, lastTx.day);
       if (lastTxDay.isAfter(effectiveEndDay)) {
         effectiveEndDay = lastTxDay.isAfter(rawEndDay) ? rawEndDay : lastTxDay;
       }
@@ -59,7 +59,7 @@ List<double> buildBalanceSparklinePoints({
   } else {
     final dailyDeltas = List<double>.filled(totalDays, 0.0);
     for (final tx in sorted) {
-      final txDay = DateTime(
+      final txDay = DateTime.utc(
         tx.createdAt.year,
         tx.createdAt.month,
         tx.createdAt.day,

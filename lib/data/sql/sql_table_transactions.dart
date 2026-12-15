@@ -1,3 +1,4 @@
+import 'package:pecunia/models/analytics_filter.dart';
 import 'package:pecunia/models/analytics_total.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/util/ext_datetime.dart';
@@ -82,12 +83,19 @@ class SQLTableTransactions {
     int walletId,
     int categoryId,
     DateTime startDate,
-    DateTime endDate,
-  ) async {
+    DateTime endDate, {
+    AnalyticsFilter filter = AnalyticsFilter.total,
+  }) async {
+    final filterClause = switch (filter) {
+      AnalyticsFilter.income => 'AND $columnAmount > 0',
+      AnalyticsFilter.expenses => 'AND $columnAmount < 0',
+      AnalyticsFilter.total => '',
+    };
     List<Map<String, Object?>> result = await _database.query(
       tableName,
       columns: null,
-      where: "$columnWalletId = ? AND ($columnCategoryId = ? OR $columnSubCategoryId = ?) AND $columnCreatedAt BETWEEN ? AND ?",
+      where:
+          "$columnWalletId = ? AND ($columnCategoryId = ? OR $columnSubCategoryId = ?) AND $columnCreatedAt BETWEEN ? AND ? $filterClause",
       whereArgs: [walletId, categoryId, categoryId, fromDateTime(startDate), fromDateTime(endDate)],
       orderBy: "$columnCreatedAt DESC, $columnId DESC",
     );
@@ -216,7 +224,7 @@ class SQLTableTransactions {
   }
 
   /// Full-database search for [walletId] matching description, amount, or
-  /// [matchingCategoryIds].
+  /// [matchingCategoryIds] (Unicode case-insensitive).
   Future<List<Transaction>> searchByWalletId(
     int walletId,
     String query, {
@@ -225,31 +233,29 @@ class SQLTableTransactions {
   }) async {
     final trimmed = query.trim().toLowerCase();
     if (trimmed.isEmpty) return const [];
-    final pattern = '%$trimmed%';
-    final conditions = <String>[
-      'LOWER($columnDescription) LIKE ?',
-      'CAST(ABS($columnAmount) AS TEXT) LIKE ?',
-    ];
-    final args = <Object?>[walletId, pattern, pattern];
-
-    if (matchingCategoryIds.isNotEmpty) {
-      final placeholders =
-          List.filled(matchingCategoryIds.length, '?').join(', ');
-      conditions.add(
-        '($columnCategoryId IN ($placeholders) OR $columnSubCategoryId IN ($placeholders))',
-      );
-      args.addAll(matchingCategoryIds);
-      args.addAll(matchingCategoryIds);
-    }
-
-    final result = await _database.query(
+    final catSet = matchingCategoryIds.toSet();
+    final rows = await _database.query(
       tableName,
-      where: '$columnWalletId = ? AND (${conditions.join(' OR ')})',
-      whereArgs: args,
+      where: '$columnWalletId = ?',
+      whereArgs: [walletId],
       orderBy: '$columnCreatedAt DESC, $columnId DESC',
-      limit: limit,
     );
-    return result.map((e) => Transaction.fromJson(e)).toList();
+
+    final matches = <Transaction>[];
+    for (final row in rows) {
+      final tx = Transaction.fromJson(row);
+      final descMatch = tx.description.toLowerCase().contains(trimmed);
+      final amountMatch = tx.amount.abs().toString().contains(trimmed) ||
+          tx.amount.toString().contains(trimmed);
+      final catMatch = catSet.isNotEmpty &&
+          ((tx.category != null && catSet.contains(tx.category!.id)) ||
+              (tx.subcategory != null && catSet.contains(tx.subcategory!.id)));
+      if (descMatch || amountMatch || catMatch) {
+        matches.add(tx);
+        if (matches.length >= limit) break;
+      }
+    }
+    return matches;
   }
 
   /// Returns all transactions across all wallets ordered by date descending.

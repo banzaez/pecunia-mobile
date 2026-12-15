@@ -154,9 +154,9 @@ class CategoryNotifier extends _$CategoryNotifier {
       final db = ref.read(sqlProviderProvider);
       final custom = await db.categories.selectAll(includeArchived: true);
       final hiddenIds = await db.categories.selectHiddenIds();
+      if (!ref.mounted) return;
       FinanceCategories.setCustomCategories(custom);
       FinanceCategories.setHiddenBuiltInIds(hiddenIds);
-      if (!ref.mounted) return;
       state = state.copyWith(
         customCategories: custom,
         hiddenBuiltInIds: hiddenIds,
@@ -186,9 +186,9 @@ class CategoryNotifier extends _$CategoryNotifier {
         iconKey: iconKey,
         parentId: parentId,
       );
+      if (!ref.mounted) return created;
       final updated = [...state.customCategories, created];
       FinanceCategories.setCustomCategories(updated);
-      if (!ref.mounted) return created;
       state = state.copyWith(customCategories: updated);
       return created;
     } catch (e) {
@@ -210,13 +210,13 @@ class CategoryNotifier extends _$CategoryNotifier {
     try {
       final db = ref.read(sqlProviderProvider);
       await db.categories.update(id: id, name: trimmed, iconKey: iconKey);
+      if (!ref.mounted) return true;
       final updated = state.customCategories
           .map(
             (c) => c.id == id ? c.copyWith(name: trimmed, iconKey: iconKey) : c,
           )
           .toList();
       FinanceCategories.setCustomCategories(updated);
-      if (!ref.mounted) return true;
       state = state.copyWith(customCategories: updated);
       await _notifyTransactionsChanged();
       return true;
@@ -232,13 +232,13 @@ class CategoryNotifier extends _$CategoryNotifier {
     try {
       final db = ref.read(sqlProviderProvider);
       await db.categories.setArchived(id, archived: archived);
+      if (!ref.mounted) return true;
       final updated = state.customCategories.map((c) {
         if (c.id == id) return c.copyWith(isArchived: archived);
         if (archived && c.parentId == id) return c.copyWith(isArchived: true);
         return c;
       }).toList();
       FinanceCategories.setCustomCategories(updated);
-      if (!ref.mounted) return true;
       state = state.copyWith(customCategories: updated);
       return true;
     } catch (e) {
@@ -256,6 +256,7 @@ class CategoryNotifier extends _$CategoryNotifier {
       final db = ref.read(sqlProviderProvider);
       final shouldHide = !state.hiddenBuiltInIds.contains(builtInId);
       await db.categories.setHidden(builtInId, hidden: shouldHide);
+      if (!ref.mounted) return true;
       final nextHidden = Set<int>.from(state.hiddenBuiltInIds);
       if (shouldHide) {
         nextHidden.add(builtInId);
@@ -263,7 +264,6 @@ class CategoryNotifier extends _$CategoryNotifier {
         nextHidden.remove(builtInId);
       }
       FinanceCategories.setHiddenBuiltInIds(nextHidden);
-      if (!ref.mounted) return true;
       state = state.copyWith(hiddenBuiltInIds: nextHidden);
       return true;
     } catch (e) {

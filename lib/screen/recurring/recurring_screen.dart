@@ -71,7 +71,7 @@ class RecurringScreen extends ConsumerWidget {
                       context.push(AppRoute.recurringForm.path, extra: rule),
                   onDelete: () async {
                     final confirmed = await showConfirmDeleteDialog(context);
-                    if (confirmed) {
+                    if (confirmed && context.mounted) {
                       await ref
                           .read(recurringNotifierProvider.notifier)
                           .removeRule(rule.id);

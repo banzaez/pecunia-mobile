@@ -57,7 +57,7 @@ abstract final class CsvImportParser {
           field.write(ch);
         }
       } else {
-        if (ch == '"') {
+        if (ch == '"' && field.isEmpty) {
           inQuotes = true;
         } else if (ch == ',') {
           currentRow.add(field.toString());
@@ -134,11 +134,17 @@ abstract final class CsvImportParser {
     for (var i = 1; i < rawRows.length; i++) {
       final raw = rawRows[i];
       final dateStr = cell(raw, dateIdx);
-      final amountStr = cell(raw, amountIdx).replaceAll(' ', '');
+      final amountStr = cell(raw, amountIdx).replaceAll(
+        RegExp(r'[\s\u00A0]+'),
+        '',
+      );
 
       final date = DateTime.tryParse(dateStr);
       final parsedAmount = _parseAmount(amountStr);
-      if (date == null || parsedAmount == null || parsedAmount == 0) {
+      if (date == null ||
+          parsedAmount == null ||
+          !parsedAmount.isFinite ||
+          parsedAmount == 0) {
         skipped++;
         continue;
       }
@@ -186,11 +192,51 @@ abstract final class CsvImportParser {
     );
   }
 
+  static final RegExp _commaThousandsRe = RegExp(r'^[+-]?\d{1,3}(,\d{3})+$');
+  static final RegExp _dotThousandsRe = RegExp(r'^[+-]?\d{1,3}(\.\d{3})+$');
+
   static double? _parseAmount(String raw) {
     if (raw.isEmpty) return null;
-    if (raw.contains(',') && !raw.contains('.')) {
-      return double.tryParse(raw.replaceAll(',', '.'));
+    final hasComma = raw.contains(',');
+    final hasDot = raw.contains('.');
+
+    String normalized;
+    if (hasComma && hasDot) {
+      final lastComma = raw.lastIndexOf(',');
+      final lastDot = raw.lastIndexOf('.');
+      if (lastComma > lastDot) {
+        // e.g. 1.234,56 -> 1234.56
+        normalized = raw.replaceAll('.', '').replaceAll(',', '.');
+      } else {
+        // e.g. 1,234.56 -> 1234.56
+        normalized = raw.replaceAll(',', '');
+      }
+    } else if (hasComma) {
+      if (_commaThousandsRe.hasMatch(raw)) {
+        normalized = raw.replaceAll(',', '');
+      } else if (raw.indexOf(',') == raw.lastIndexOf(',')) {
+        normalized = raw.replaceAll(',', '.');
+      } else {
+        return null;
+      }
+    } else if (hasDot) {
+      final firstDot = raw.indexOf('.');
+      final lastDot = raw.lastIndexOf('.');
+      if (firstDot != lastDot) {
+        if (_dotThousandsRe.hasMatch(raw)) {
+          normalized = raw.replaceAll('.', '');
+        } else {
+          return null;
+        }
+      } else {
+        normalized = raw;
+      }
+    } else {
+      normalized = raw;
     }
-    return double.tryParse(raw);
+
+    final parsed = double.tryParse(normalized);
+    if (parsed == null || !parsed.isFinite) return null;
+    return parsed;
   }
 }

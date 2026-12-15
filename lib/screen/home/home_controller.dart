@@ -125,6 +125,7 @@ class HomeNotifier extends Notifier<HomeState> {
   int _loadRequestId = 0;
   int _searchRequestId = 0;
   bool _recurringProcessed = false;
+  AppLocalizations? _lastSearchL10n;
 
   @override
   HomeState build() {
@@ -143,6 +144,9 @@ class HomeNotifier extends Notifier<HomeState> {
       (prev, next) {
         if (prev != next && state.currentWallet != null) {
           _loadPeriodData();
+          if (state.isSearching && state.searchQuery.trim().isNotEmpty) {
+            _refreshSearchResults();
+          }
         }
       },
     );
@@ -163,16 +167,23 @@ class HomeNotifier extends Notifier<HomeState> {
   }
 
   void _onWalletsChanged(List<Wallet> wallets) {
+    _processRecurringOnce();
     final currentId = state.currentWallet?.id;
     final stillExists =
         currentId != null && wallets.any((w) => w.id == currentId);
 
     if (!stillExists) {
+      _searchRequestId++;
       _selectWallet(wallets.first);
       state = state.copyWith(
         currentWallet: wallets.first,
         isInitializing: false,
+        clearSearchResults: true,
+        isSearchLoading: false,
       );
+      if (state.isSearching && state.searchQuery.trim().isNotEmpty) {
+        _refreshSearchResults(walletIdOverride: wallets.first.id);
+      }
     } else {
       final updated = wallets.firstWhere((w) => w.id == currentId);
       ref.read(settingsNotifierProvider.notifier).setRoundUp(updated.isRoundUp);
@@ -193,6 +204,7 @@ class HomeNotifier extends Notifier<HomeState> {
   }
 
   void selectWallet(Wallet wallet) {
+    _searchRequestId++;
     _selectWallet(wallet);
     state = state.copyWith(
       currentWallet: wallet,
@@ -200,7 +212,12 @@ class HomeNotifier extends Notifier<HomeState> {
       clearPeriodTransactions: true,
       clearPeriodTotal: true,
       clearBalanceHistory: true,
+      clearSearchResults: true,
+      isSearchLoading: false,
     );
+    if (state.isSearching && state.searchQuery.trim().isNotEmpty) {
+      _refreshSearchResults(walletIdOverride: wallet.id);
+    }
   }
 
   void setPeriod(HomePeriodType period, {DateTimeRange? customRange}) {
@@ -235,10 +252,26 @@ class HomeNotifier extends Notifier<HomeState> {
     );
   }
 
+  void removeTransactionOptimistically(int id) {
+    final nextPeriod = state.periodTransactions
+        ?.where((t) => t.id != id)
+        .toList();
+    final nextSearch = state.searchResults
+        ?.where((t) => t.id != id)
+        .toList();
+    state = state.copyWith(
+      periodTransactions: nextPeriod,
+      searchResults: nextSearch,
+    );
+  }
+
   Future<void> setSearchQuery(
     String query, {
     AppLocalizations? l10n,
   }) async {
+    if (l10n != null) {
+      _lastSearchL10n = l10n;
+    }
     if (state.searchQuery == query) return;
     final trimmed = query.trim();
     if (trimmed.isEmpty) {
@@ -257,14 +290,43 @@ class HomeNotifier extends Notifier<HomeState> {
       return;
     }
 
+    await _runSearch(
+      walletId: walletId,
+      rawQuery: query,
+      trimmed: trimmed,
+      l10n: l10n ?? _lastSearchL10n,
+    );
+  }
+
+  Future<void> _refreshSearchResults({int? walletIdOverride}) async {
+    final walletId = walletIdOverride ?? state.currentWallet?.id;
+    final trimmed = state.searchQuery.trim();
+    if (walletId == null || walletId <= 0 || trimmed.isEmpty) return;
+    await _runSearch(
+      walletId: walletId,
+      rawQuery: state.searchQuery,
+      trimmed: trimmed,
+      l10n: _lastSearchL10n,
+    );
+  }
+
+  Future<void> _runSearch({
+    required int walletId,
+    required String rawQuery,
+    required String trimmed,
+    AppLocalizations? l10n,
+  }) async {
     final requestId = ++_searchRequestId;
-    state = state.copyWith(searchQuery: query, isSearchLoading: true);
+    state = state.copyWith(searchQuery: rawQuery, isSearchLoading: true);
 
     try {
-      final matchingIds = <int>[];
+      final matchingIds = <int>{};
       if (l10n != null) {
         final q = trimmed.toLowerCase();
-        for (final cat in FinanceCategories.allCategories) {
+        for (final cat in [
+          ...FinanceCategories.allCategories,
+          ...FinanceCategories.customCategories,
+        ]) {
           if (cat.localizedName(l10n).toLowerCase().contains(q)) {
             matchingIds.add(cat.id);
           }
@@ -281,9 +343,13 @@ class HomeNotifier extends Notifier<HomeState> {
           .searchByWalletId(
             walletId,
             trimmed,
-            matchingCategoryIds: matchingIds,
+            matchingCategoryIds: matchingIds.toList(),
           );
-      if (!ref.mounted || requestId != _searchRequestId) return;
+      if (!ref.mounted ||
+          requestId != _searchRequestId ||
+          state.currentWallet?.id != walletId) {
+        return;
+      }
       state = state.copyWith(
         searchResults: results,
         isSearchLoading: false,

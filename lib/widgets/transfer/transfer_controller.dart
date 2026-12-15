@@ -67,7 +67,24 @@ class TransferController extends ChangeNotifier {
 
   void toggleDivisionSign() {
     divisionSign = !divisionSign;
+    final currentRate = exchangeRate.number.toDouble();
+    if (currentRate > 0 && currentRate.isFinite) {
+      _isUpdating = true;
+      try {
+        exchangeRate.number = _formatExchangeRate(1.0 / currentRate);
+      } finally {
+        _isUpdating = false;
+      }
+    }
     changeAmount();
+  }
+
+  static double _formatExchangeRate(double value) {
+    if (!value.isFinite || value <= 0) return 1.0;
+    final decimals = value >= 0.01 ? 5 : 8;
+    final rounded = double.tryParse(value.toStringAsFixed(decimals));
+    if (rounded != null && rounded.isFinite && rounded > 0) return rounded;
+    return value;
   }
 
   void changeWallet() {
@@ -89,8 +106,7 @@ class TransferController extends ChangeNotifier {
         final rawRate = rateResolver!(fromCode, toCode);
         if (rawRate != null && rawRate.isFinite && rawRate > 0) {
           final oriented = divisionSign ? (1.0 / rawRate) : rawRate;
-          resolvedRate = double.tryParse(oriented.toStringAsFixed(5)) ?? 1.0;
-          if (resolvedRate <= 0) resolvedRate = 1.0;
+          resolvedRate = _formatExchangeRate(oriented);
         }
       }
       exchangeRate.number = resolvedRate;

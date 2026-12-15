@@ -9,17 +9,21 @@ class BudgetNotifier extends Notifier<Map<int, double>> {
   }
 
   Future<void> setBudget(int categoryId, double? limit) async {
+    if (limit != null && !limit.isFinite) return;
     final sql = ref.read(sqlProviderProvider);
-    final next = Map<int, double>.from(state);
     if (limit == null || limit <= 0) {
-      next.remove(categoryId);
       await sql.userData.deleteBudget(categoryId);
+      if (!ref.mounted) return;
+      final next = Map<int, double>.from(state)..remove(categoryId);
+      sql.cachedBudgets = next;
+      state = next;
     } else {
-      next[categoryId] = limit;
       await sql.userData.upsertBudget(categoryId, limit);
+      if (!ref.mounted) return;
+      final next = Map<int, double>.from(state)..[categoryId] = limit;
+      sql.cachedBudgets = next;
+      state = next;
     }
-    sql.cachedBudgets = next;
-    state = next;
   }
 }
 

@@ -89,16 +89,20 @@ class AnalyticsState {
   double? get deltaPercent {
     final prev = previousTotal;
     if (prev == null || prev == 0) return null;
+    if (filter == AnalyticsFilter.total) {
+      return ((total - prev) / prev.abs()) * 100;
+    }
     return ((total.abs() - prev.abs()) / prev.abs()) * 100;
   }
 
   List<DateTime> get previousInterval {
     final range = customRange;
     if (range != null) {
-      final days = range.end.difference(range.start).inDays + 1;
-      final prevEnd = range.start.subtract(const Duration(days: 1)).endOfDay;
-      final prevStart =
-          range.start.subtract(Duration(days: days)).startOfDay;
+      final startUtc = DateTime.utc(range.start.year, range.start.month, range.start.day);
+      final endUtc = DateTime.utc(range.end.year, range.end.month, range.end.day);
+      final days = endUtc.difference(startUtc).inDays + 1;
+      final prevEnd = DateTime(range.start.year, range.start.month, range.start.day - 1).endOfDay;
+      final prevStart = DateTime(range.start.year, range.start.month, range.start.day - days).startOfDay;
       return [prevStart, prevEnd];
     }
     return switch (period) {
@@ -111,8 +115,8 @@ class AnalyticsState {
           DateTime(date.year, date.month - 1, 1).endOfMonth,
         ],
       DateType.day || DateType.hour || DateType.minute => [
-          date.subtract(const Duration(days: 1)).startOfDay,
-          date.subtract(const Duration(days: 1)).endOfDay,
+          DateTime(date.year, date.month, date.day - 1).startOfDay,
+          DateTime(date.year, date.month, date.day - 1).endOfDay,
         ],
     };
   }
@@ -359,12 +363,14 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
   void shiftPeriod(int delta) {
     final range = state.customRange;
     if (range != null) {
-      final days = range.end.difference(range.start).inDays + 1;
-      final shift = Duration(days: days * delta);
+      final startUtc = DateTime.utc(range.start.year, range.start.month, range.start.day);
+      final endUtc = DateTime.utc(range.end.year, range.end.month, range.end.day);
+      final days = endUtc.difference(startUtc).inDays + 1;
+      final offset = days * delta;
       setCustomRange(
         DateTimeRange(
-          start: range.start.add(shift),
-          end: range.end.add(shift),
+          start: DateTime(range.start.year, range.start.month, range.start.day + offset),
+          end: DateTime(range.end.year, range.end.month, range.end.day + offset),
         ),
       );
       return;
@@ -390,7 +396,11 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
           math.min(state.date.day, maxDay),
         );
       case DateType.day || DateType.hour || DateType.minute:
-        nextDate = state.date.add(Duration(days: delta));
+        nextDate = DateTime(
+          state.date.year,
+          state.date.month,
+          state.date.day + delta,
+        );
     }
     setDate(nextDate, state.period);
   }
@@ -402,6 +412,7 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
       categoryId: categoryId,
       startDate: state.interval.first,
       endDate: state.interval.last,
+      filter: state.filter,
     );
   }
 
@@ -415,8 +426,8 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
     final totals = <String, double>{};
     for (final wallet in wallets) {
       if (wallet.id <= 0) continue;
-      final sym = wallet.currency?.symbol ?? '';
-      totals[sym] = (totals[sym] ?? 0) + (totalsByWallet[wallet.id] ?? 0.0);
+      final code = wallet.currency?.code.toUpperCase() ?? '';
+      totals[code] = (totals[code] ?? 0) + (totalsByWallet[wallet.id] ?? 0.0);
     }
     return totals;
   }

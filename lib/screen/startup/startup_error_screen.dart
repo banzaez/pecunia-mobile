@@ -16,7 +16,6 @@ class StartupErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppThemes.darkTheme,
@@ -24,35 +23,40 @@ class StartupErrorScreen extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: AppSystemUi.wrap,
-      home: Scaffold(
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.error_outline, color: Colors.red, size: 64),
-                const SizedBox(height: 24),
-                Text(
-                  l10n.startupErrorTitle,
-                  style: AppTextStyle.text24w600(),
-                  textAlign: TextAlign.center,
+      home: Builder(
+        builder: (innerContext) {
+          final l10n = AppLocalizations.of(innerContext);
+          return Scaffold(
+            body: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.error_outline, color: Colors.red, size: 64),
+                    const SizedBox(height: 24),
+                    Text(
+                      l10n.startupErrorTitle,
+                      style: AppTextStyle.text24w600(),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      message,
+                      style: AppTextStyle.text14w400(),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 32),
+                    ElevatedButton(
+                      onPressed: onRetry,
+                      child: Text(l10n.startupErrorRetry),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  message,
-                  style: AppTextStyle.text14w400(),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 32),
-                ElevatedButton(
-                  onPressed: onRetry,
-                  child: Text(l10n.startupErrorRetry),
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

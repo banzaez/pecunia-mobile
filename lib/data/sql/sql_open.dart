@@ -64,4 +64,9 @@ Future<Database> openPecuniaDatabase(
 Future<Database> openPecuniaReadOnlyDatabase(
   String path, {
   String? password,
-}) => openPecuniaDatabase(path, password: password, readOnly: true);
+}) => openPecuniaDatabase(
+      path,
+      password: password,
+      readOnly: true,
+      singleInstance: false,
+    );

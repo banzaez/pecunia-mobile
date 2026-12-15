@@ -12,13 +12,21 @@ class HomePeriodFilter extends ConsumerWidget {
   Future<void> _pickCustomRange(BuildContext context, WidgetRef ref) async {
     final current = ref.read(homeNotifierProvider).activeRange;
     final now = DateTime.now();
+    final firstDate = DateTime(2000);
+    final lastDate = DateTime(now.year + 5, 12, 31);
+    var start = DateTime(current.start.year, current.start.month, current.start.day);
+    var end = DateTime(current.end.year, current.end.month, current.end.day);
+    if (start.isBefore(firstDate)) start = firstDate;
+    if (start.isAfter(lastDate)) start = lastDate;
+    if (end.isAfter(lastDate)) end = lastDate;
+    if (end.isBefore(start)) end = start;
     final picked = await showDateRangePicker(
       context: context,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(now.year + 5, 12, 31),
-      initialDateRange: current,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      initialDateRange: DateTimeRange(start: start, end: end),
     );
-    if (picked != null) {
+    if (picked != null && context.mounted) {
       ref
           .read(homeNotifierProvider.notifier)
           .setPeriod(HomePeriodType.custom, customRange: picked);

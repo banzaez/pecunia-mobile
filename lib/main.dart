@@ -82,16 +82,25 @@ class MyApp extends ConsumerStatefulWidget {
 
 class _MyAppState extends ConsumerState<MyApp> {
   late final AppLifecycleListener _lifecycleListener;
+  var _rateSyncTriggered = false;
 
   @override
   void initState() {
     super.initState();
     _lifecycleListener = AppLifecycleListener(
+      onInactive: () => ref.read(appLockNotifierProvider.notifier).lock(),
       onPause: () => ref.read(appLockNotifierProvider.notifier).lock(),
     );
-    Future.microtask(
-      () => ref.read(currencyRateSyncProvider.notifier).syncIfNeeded(),
-    );
+    Future.microtask(_triggerRateSyncIfUnlocked);
+  }
+
+  void _triggerRateSyncIfUnlocked() {
+    if (_rateSyncTriggered || !mounted) return;
+    final lock = ref.read(appLockNotifierProvider);
+    if (!lock.enabled || lock.unlocked) {
+      _rateSyncTriggered = true;
+      ref.read(currencyRateSyncProvider.notifier).syncIfNeeded();
+    }
   }
 
   @override
@@ -102,6 +111,15 @@ class _MyAppState extends ConsumerState<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<bool>(
+      appLockNotifierProvider.select((s) => !s.enabled || s.unlocked),
+      (prev, next) {
+        if (next && prev != true) {
+          _triggerRateSyncIfUnlocked();
+        }
+      },
+    );
+
     final locale = ref.watch(settingsNotifierProvider.select((s) => s.locale));
     final themeMode = ref.watch(
       settingsNotifierProvider.select((s) => s.themeMode),
@@ -126,14 +144,26 @@ class _MyAppState extends ConsumerState<MyApp> {
           Stack(
             children: [
               if (child != null)
-                IgnorePointer(
-                  ignoring: locked,
-                  child: ExcludeFocus(excluding: locked, child: child),
+                ExcludeSemantics(
+                  excluding: locked,
+                  child: Visibility(
+                    visible: !locked,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: IgnorePointer(
+                      ignoring: locked,
+                      child: ExcludeFocus(excluding: locked, child: child),
+                    ),
+                  ),
                 ),
               if (locked)
                 Overlay(
                   initialEntries: [
-                    OverlayEntry(builder: (_) => const AppLockScreen()),
+                    OverlayEntry(
+                      opaque: true,
+                      builder: (_) => const AppLockScreen(),
+                    ),
                   ],
                 ),
             ],

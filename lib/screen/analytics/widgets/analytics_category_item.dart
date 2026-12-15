@@ -67,15 +67,19 @@ class AnalyticsCategoryItem extends ConsumerWidget {
     final selectedIndex = ref.watch(selectedCategoryIndexProvider);
     final isSelected = selectedIndex == index;
     final period = ref.watch(analyticsNotifierProvider.select((s) => s.period));
+    final customRange = ref.watch(
+      analyticsNotifierProvider.select((s) => s.customRange),
+    );
+    final isMonthlyPeriod = period == DateType.month && customRange == null;
     final categoryId = analytics.category?.id;
     final budgetLimit = (!isIncome &&
-            period == DateType.month &&
+            isMonthlyPeriod &&
             categoryId != null &&
             categoryId > 0)
         ? ref.watch(budgetNotifierProvider.select((b) => b[categoryId]))
         : null;
     final canSetBudget =
-        !isIncome && period == DateType.month && categoryId != null && categoryId > 0;
+        !isIncome && isMonthlyPeriod && categoryId != null && categoryId > 0;
 
     final displayColor = categoryColor ?? accentColor;
 
@@ -443,6 +447,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
     String? currencySymbol,
   ) async {
     final l10n = AppLocalizations.of(context);
+    final budgetNotifier = ref.read(budgetNotifierProvider.notifier);
     final controller = NumberEditingController()..number = currentLimit;
     final result = await showDialog<double?>(
       context: context,
@@ -458,7 +463,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
         actions: [
           if (currentLimit != null)
             TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(0),
+              onPressed: () => Navigator.of(dialogContext).pop(0.0),
               child: Text(
                 l10n.budgetClear,
                 style: TextStyle(color: AppColors.errorOnSurface(dialogContext)),
@@ -478,9 +483,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
     );
     controller.dispose();
     if (result == null) return;
-    await ref
-        .read(budgetNotifierProvider.notifier)
-        .setBudget(categoryId, result <= 0 ? null : result);
+    await budgetNotifier.setBudget(categoryId, result <= 0 ? null : result);
   }
 }
 

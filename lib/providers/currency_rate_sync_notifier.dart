@@ -45,6 +45,8 @@ class CurrencyRateSyncState {
 }
 
 class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
+  int _syncGeneration = 0;
+
   @override
   CurrencyRateSyncState build() {
     final sql = ref.read(sqlProviderProvider);
@@ -64,6 +66,7 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
       return false;
     }
 
+    final gen = ++_syncGeneration;
     state = state.copyWith(
       isSyncing: true,
       clearError: true,
@@ -90,7 +93,7 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
       }
     }
 
-    if (!ref.mounted) return false;
+    if (!ref.mounted || gen != _syncGeneration) return false;
 
     if (result == null) {
       debugPrint('Currency rate sync failed: $lastError');
@@ -109,8 +112,19 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
     );
     final sql = ref.read(sqlProviderProvider);
     final persistedRates = Map<String, double>.unmodifiable(result.usdRates);
-    await sql.userData.replaceApiRates(persistedRates, nextMeta);
-    if (!ref.mounted) return false;
+    try {
+      await sql.userData.replaceApiRates(persistedRates, nextMeta);
+    } catch (e) {
+      debugPrint('Currency rate cache persist failed: $e');
+      if (ref.mounted && gen == _syncGeneration) {
+        state = state.copyWith(
+          isSyncing: false,
+          errorMessage: e.toString(),
+        );
+      }
+      return false;
+    }
+    if (!ref.mounted || gen != _syncGeneration) return false;
 
     sql.cachedApiCurrencyRates = persistedRates;
     sql.cachedRateSyncMeta = nextMeta;
@@ -129,19 +143,42 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
     bool syncImmediately = true,
   }) async {
     if (state.meta.selectedSource == source) return;
-    final nextMeta = state.meta.copyWith(selectedSource: source);
+    final gen = ++_syncGeneration;
     final sql = ref.read(sqlProviderProvider);
+
+    if (!source.isOnline) {
+      final nextMeta = state.meta.copyWith(
+        selectedSource: source,
+        clearLastFetched: true,
+      );
+      await sql.userData.clearApiRates();
+      await sql.userData.upsertRateSyncMeta(nextMeta);
+      if (!ref.mounted || gen != _syncGeneration) return;
+      sql.cachedApiCurrencyRates = const {};
+      sql.cachedRateSyncMeta = nextMeta;
+      state = state.copyWith(
+        meta: nextMeta,
+        isSyncing: false,
+        clearError: true,
+        usedFallback: false,
+        cachedCount: 0,
+      );
+      return;
+    }
+
+    final nextMeta = state.meta.copyWith(selectedSource: source);
     await sql.userData.upsertRateSyncMeta(nextMeta);
-    if (!ref.mounted) return;
+    if (!ref.mounted || gen != _syncGeneration) return;
 
     sql.cachedRateSyncMeta = nextMeta;
     state = state.copyWith(
       meta: nextMeta,
+      isSyncing: false,
       clearError: true,
       usedFallback: false,
     );
 
-    if (syncImmediately && source.isOnline) {
+    if (syncImmediately) {
       await syncIfNeeded(force: true);
     }
   }

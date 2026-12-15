@@ -95,7 +95,7 @@ class CategoryChipPicker extends ConsumerWidget {
                     context,
                     type: type,
                   );
-                  if (created != null) {
+                  if (created != null && context.mounted) {
                     onCategoryChanged(created);
                   }
                 },
@@ -166,7 +166,7 @@ class CategoryChipPicker extends ConsumerWidget {
                               parentId: resolvedSelected.id,
                               parentName: resolvedSelected.localizedName(l10n),
                             );
-                            if (created != null) {
+                            if (created != null && context.mounted) {
                               onSubcategoryChanged(created);
                             }
                           },

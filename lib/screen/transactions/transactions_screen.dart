@@ -33,6 +33,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   bool _isLoading = true;
   String? _loadError;
   List<Transaction> _transactions = [];
+  int _loadGeneration = 0;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
@@ -57,6 +58,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   }
 
   Future<void> _loadTransactions() async {
+    final gen = ++_loadGeneration;
     setState(() {
       _isLoading = true;
       _loadError = null;
@@ -69,15 +71,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             widget.args.categoryId,
             widget.args.startDate,
             widget.args.endDate,
+            filter: widget.args.filter,
           );
-      if (mounted) {
+      if (mounted && gen == _loadGeneration) {
         setState(() {
           _transactions = list;
           _isLoading = false;
         });
       }
     } catch (e) {
-      if (mounted) {
+      if (mounted && gen == _loadGeneration) {
         setState(() {
           _isLoading = false;
           _loadError = e.toString();

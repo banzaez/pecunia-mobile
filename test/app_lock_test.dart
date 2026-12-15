@@ -43,6 +43,19 @@ class _FakeSecureStorage extends FlutterSecureStorage {
       data[key] = value;
     }
   }
+
+  @override
+  Future<void> delete({
+    required String key,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    data.remove(key);
+  }
 }
 
 class _FakeLocalAuth extends LocalAuthentication {
@@ -104,7 +117,52 @@ void main() {
     expect(state.enabled, isTrue);
     expect(state.unlocked, isTrue);
     expect(state.hasPin, isTrue);
-    expect(storage.data[AppLockNotifier.pinStorageKey], '1234');
+    expect(storage.data[AppLockNotifier.pinStorageKey], startsWith('v1:'));
+  });
+
+  test('rejects non-digit PINs, migrates legacy plaintext PIN, locks out after 5 failures, deletes PIN on disable', () async {
+    final container = await createContainer();
+    final notifier = container.read(appLockNotifierProvider.notifier);
+
+    await notifier.setEnabled(true, pin: '12-34');
+    expect(container.read(appLockNotifierProvider).enabled, isFalse);
+    expect(container.read(appLockNotifierProvider).error, AppLockError.pinRequired);
+
+    // Legacy plaintext migration
+    storage.data[AppLockNotifier.pinStorageKey] = '5678';
+    await notifier.setEnabled(true);
+    notifier.lock();
+    expect(await notifier.unlockWithPin('5678'), isTrue);
+    expect(storage.data[AppLockNotifier.pinStorageKey], startsWith('v1:'));
+
+    // 5 failed attempts trigger lockout
+    notifier.lock();
+    for (var i = 0; i < 4; i++) {
+      expect(await notifier.unlockWithPin('0000'), isFalse);
+      expect(container.read(appLockNotifierProvider).error, AppLockError.badPin);
+    }
+    expect(await notifier.unlockWithPin('0000'), isFalse);
+    expect(container.read(appLockNotifierProvider).error, AppLockError.lockedOut);
+    expect(container.read(appLockNotifierProvider).isLockedOut, isTrue);
+    // Even correct PIN is blocked while locked out
+    expect(await notifier.unlockWithPin('5678'), isFalse);
+
+    // Disabling deletes stored PIN
+    await notifier.setEnabled(false);
+    expect(storage.data.containsKey(AppLockNotifier.pinStorageKey), isFalse);
+  });
+
+  test('disables lock cleanly if enabled in prefs without stored PIN or biometrics', () async {
+    localAuth.canCheck = false;
+    localAuth.available = const [];
+    SharedPreferences.setMockInitialValues({AppLockNotifier.prefsKey: true});
+    final container = await createContainer();
+    container.read(appLockNotifierProvider);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    final state = container.read(appLockNotifierProvider);
+    expect(state.enabled, isFalse);
+    expect(state.unlocked, isTrue);
   });
 
   test('lock(), unlockWithPin(), and changePin() work as expected', () async {
@@ -180,9 +238,11 @@ void main() {
     localAuth.available = const [];
     final container = await createContainer();
 
-    await container
-        .read(appLockNotifierProvider.notifier)
-        .setEnabled(true, pin: '1234');
+    await tester.runAsync(() async {
+      await container
+          .read(appLockNotifierProvider.notifier)
+          .setEnabled(true, pin: '1234');
+    });
     container.read(appLockNotifierProvider.notifier).lock();
 
     await tester.pumpWidget(
@@ -227,6 +287,12 @@ void main() {
     await tester.pump();
     await tester.tap(find.byType(ElevatedButton));
     await tester.pump();
+    await tester.runAsync(() async {
+      for (var i = 0; i < 100; i++) {
+        if (container.read(appLockNotifierProvider).unlocked) break;
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
     await tester.pump();
 
     expect(container.read(appLockNotifierProvider).unlocked, isTrue);
