@@ -363,6 +363,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rfcAutoTires => 'Шины';
 
   @override
+  String get rfcAutoRegistration => 'Регистрация';
+
+  @override
   String get settingTranTitle => 'Редактирование';
 
   @override

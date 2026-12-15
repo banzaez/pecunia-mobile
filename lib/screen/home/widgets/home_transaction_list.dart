@@ -344,7 +344,7 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
           index: cursor,
           child: Container(
             margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
             decoration: BoxDecoration(
               color: AppColors.surfaceContainerLowest(context),
               borderRadius: BorderRadius.circular(16),

@@ -362,6 +362,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rfcAutoTires => 'الإطارات';
 
   @override
+  String get rfcAutoRegistration => 'التسجيل';
+
+  @override
   String get settingTranTitle => 'تعديل';
 
   @override

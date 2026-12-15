@@ -362,6 +362,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get rfcAutoTires => 'Opony';
 
   @override
+  String get rfcAutoRegistration => 'Rejestracja';
+
+  @override
   String get settingTranTitle => 'Edycja';
 
   @override

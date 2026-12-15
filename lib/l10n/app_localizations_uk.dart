@@ -363,6 +363,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get rfcAutoTires => 'Шини';
 
   @override
+  String get rfcAutoRegistration => 'Реєстрація';
+
+  @override
   String get settingTranTitle => 'Редагування';
 
   @override

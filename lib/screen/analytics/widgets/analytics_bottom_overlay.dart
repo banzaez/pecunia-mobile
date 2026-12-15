@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +12,9 @@ import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/ext_datetime.dart';
+import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/fields/pick_date/pick_date.dart';
+import 'package:pecunia/widgets/fields/pick_date/pick_date_value.dart';
 
 enum _PeriodTab { day, month, year, custom }
 
@@ -20,6 +23,81 @@ class AnalyticsBottomOverlay extends ConsumerWidget {
 
   String _capitalize(String s) =>
       s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+  void _openPeriodPicker(
+    BuildContext context,
+    WidgetRef ref, {
+    required _PeriodTab activeTab,
+    required DateTime date,
+  }) {
+    if (activeTab == _PeriodTab.custom) {
+      pickAnalyticsDate(context, ref);
+      return;
+    }
+
+    final state = ref.read(analyticsNotifierProvider);
+    final notifier = ref.read(analyticsNotifierProvider.notifier);
+
+    final (DateType targetType, String format, List<int> values, int current) =
+        switch (activeTab) {
+      _PeriodTab.year => (
+          DateType.year,
+          'yyyy',
+          state.valuesYear.isNotEmpty
+              ? (List<int>.from(state.valuesYear)..sort((a, b) => b.compareTo(a)))
+              : [date.year],
+          date.year,
+        ),
+      _PeriodTab.month => (
+          DateType.month,
+          'MMMM',
+          state.valuesMonth.isNotEmpty
+              ? (List<int>.from(state.valuesMonth)..sort())
+              : List.generate(12, (i) => i + 1),
+          date.month,
+        ),
+      _PeriodTab.day => (
+          DateType.day,
+          'dd',
+          state.valuesDay.isNotEmpty
+              ? (List<int>.from(state.valuesDay)..sort())
+              : List.generate(date.daysInMonth, (i) => i + 1),
+          date.day,
+        ),
+      _PeriodTab.custom => throw StateError('Handled above'),
+    };
+
+    appBottomSheet(
+      context,
+      SizedBox(
+        width: double.infinity,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              for (final val in values)
+                PickDateValue(
+                  date: _dateForValue(date, targetType, val),
+                  format: format,
+                  isSelected: val == current,
+                  onTap: (picked) => notifier.setDate(picked, targetType),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  DateTime _dateForValue(DateTime current, DateType type, int value) {
+    final targetYear = type == DateType.year ? value : current.year;
+    final targetMonth = type == DateType.month ? value : current.month;
+    final maxDay = DateTime(targetYear, targetMonth + 1, 0).day;
+    final targetDay =
+        type == DateType.day ? value : math.min(current.day, maxDay);
+    return DateTime(targetYear, targetMonth, targetDay);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -200,18 +278,47 @@ class AnalyticsBottomOverlay extends ConsumerWidget {
                                     .shiftPeriod(-1);
                               },
                             ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
-                              child: Text(
-                                customRange != null
-                                    ? '${customRange.start.formatDDMMM} – ${customRange.end.formatDDMMM}'
-                                    : periodStr,
-                                style: AppTextStyle.labelMd(
-                                  color: onSurface,
-                                ).copyWith(
-                                  fontFeatures: AppTextStyle.tabularFigures,
+                            Material(
+                              color: Colors.transparent,
+                              borderRadius: BorderRadius.circular(10),
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onTap: () {
+                                  AppHaptics.selection();
+                                  _openPeriodPicker(
+                                    context,
+                                    ref,
+                                    activeTab: activeTab,
+                                    date: date,
+                                  );
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 6,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        customRange != null
+                                            ? '${customRange.start.formatDDMMM} – ${customRange.end.formatDDMMM}'
+                                            : periodStr,
+                                        style: AppTextStyle.labelMd(
+                                          color: onSurface,
+                                        ).copyWith(
+                                          fontFeatures:
+                                              AppTextStyle.tabularFigures,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 2),
+                                      Icon(
+                                        Icons.keyboard_arrow_down_rounded,
+                                        size: 16,
+                                        color: onSurfaceVariant,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),

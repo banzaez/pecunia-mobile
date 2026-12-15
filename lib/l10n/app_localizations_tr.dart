@@ -363,6 +363,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get rfcAutoTires => 'Lastikler';
 
   @override
+  String get rfcAutoRegistration => 'Tescil';
+
+  @override
   String get settingTranTitle => 'Düzenle';
 
   @override

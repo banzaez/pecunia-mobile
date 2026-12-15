@@ -254,6 +254,8 @@
   "@rfcAutoCarWash": {},
   "rfcAutoTires": "Tires",
   "@rfcAutoTires": {},
+  "rfcAutoRegistration": "Registration",
+  "@rfcAutoRegistration": {},
   "settingTranTitle": "Edit",
   "@settingTranTitle": {},
   "settingTranTitleNew": "New transaction",

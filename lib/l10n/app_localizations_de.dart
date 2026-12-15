@@ -363,6 +363,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rfcAutoTires => 'Reifen';
 
   @override
+  String get rfcAutoRegistration => 'Zulassung';
+
+  @override
   String get settingTranTitle => 'Bearbeiten';
 
   @override

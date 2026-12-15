@@ -363,6 +363,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rfcAutoTires => 'Pneumatici';
 
   @override
+  String get rfcAutoRegistration => 'Immatricolazione';
+
+  @override
   String get settingTranTitle => 'Modifica';
 
   @override

@@ -362,6 +362,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get rfcAutoTires => '타이어';
 
   @override
+  String get rfcAutoRegistration => '등록';
+
+  @override
   String get settingTranTitle => '편집';
 
   @override

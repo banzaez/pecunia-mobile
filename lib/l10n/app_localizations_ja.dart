@@ -362,6 +362,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rfcAutoTires => 'タイヤ';
 
   @override
+  String get rfcAutoRegistration => '登録';
+
+  @override
   String get settingTranTitle => '編集';
 
   @override

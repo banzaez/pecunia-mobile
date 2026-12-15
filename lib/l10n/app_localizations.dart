@@ -809,6 +809,12 @@ abstract class AppLocalizations {
   /// **'Tires'**
   String get rfcAutoTires;
 
+  /// No description provided for @rfcAutoRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration'**
+  String get rfcAutoRegistration;
+
   /// No description provided for @settingTranTitle.
   ///
   /// In en, this message translates to:

@@ -363,6 +363,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rfcAutoTires => 'Neumáticos';
 
   @override
+  String get rfcAutoRegistration => 'Registro';
+
+  @override
   String get settingTranTitle => 'Edición';
 
   @override

@@ -361,6 +361,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rfcAutoTires => '轮胎';
 
   @override
+  String get rfcAutoRegistration => '登记';
+
+  @override
   String get settingTranTitle => '编辑';
 
   @override

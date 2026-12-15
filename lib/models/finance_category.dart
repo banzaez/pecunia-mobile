@@ -115,6 +115,7 @@ class FinanceCategory {
       'rfcAutoCarTolls' => l10n.rfcAutoCarTolls,
       'rfcAutoCarWash' => l10n.rfcAutoCarWash,
       'rfcAutoTires' => l10n.rfcAutoTires,
+      'rfcAutoRegistration' => l10n.rfcAutoRegistration,
       _ => _name,
     };
   }
