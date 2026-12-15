@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/providers/app_lock_notifier.dart';
+import 'package:pecunia/providers/currency_rate_sync_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/router/app_router.dart';
@@ -60,6 +61,7 @@ Future<_BootstrapResult> _bootstrap() async {
     await sqlProvider.init();
 
     final sharedPreferences = await SharedPreferences.getInstance();
+    await sqlProvider.migrateLegacyPrefsIfNeeded(sharedPreferences);
 
     return _BootstrapResult(
       sqlProvider: sqlProvider,
@@ -86,6 +88,9 @@ class _MyAppState extends ConsumerState<MyApp> {
     super.initState();
     _lifecycleListener = AppLifecycleListener(
       onPause: () => ref.read(appLockNotifierProvider.notifier).lock(),
+    );
+    Future.microtask(
+      () => ref.read(currencyRateSyncProvider.notifier).syncIfNeeded(),
     );
   }
 

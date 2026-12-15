@@ -804,4 +804,169 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupReminderBody =>
       'Save an encrypted backup to keep your financial history safe.';
+
+  @override
+  String get recurringTitle => 'Recurring transactions';
+
+  @override
+  String get recurringEmptyTitle => 'No recurring transactions';
+
+  @override
+  String get recurringEmptySubtitle =>
+      'Add a schedule for subscriptions, rent, or salary';
+
+  @override
+  String get recurringAdd => 'New recurring rule';
+
+  @override
+  String get recurringEdit => 'Edit rule';
+
+  @override
+  String get recurringPause => 'Pause';
+
+  @override
+  String get recurringResume => 'Resume';
+
+  @override
+  String get recurringPaused => 'Paused';
+
+  @override
+  String recurringNextRun(String date) {
+    return 'Next: $date';
+  }
+
+  @override
+  String get currencyRatesTitle => 'Exchange rates';
+
+  @override
+  String get currencyRatesSubtitle =>
+      'Used to convert wallet balances into your main currency';
+
+  @override
+  String currencyRatesBaseInfo(String currency) {
+    return 'Base currency: $currency';
+  }
+
+  @override
+  String get currencyRatesActiveSection => 'Wallet & custom currencies';
+
+  @override
+  String get currencyRatesOtherSection => 'Other currencies';
+
+  @override
+  String get currencyRatesCustomBadge => 'Custom';
+
+  @override
+  String currencyRatesEditTitle(String from, String to) {
+    return 'Rate $from to $to';
+  }
+
+  @override
+  String get currencyRatesUseDefault => 'Use default';
+
+  @override
+  String get currencyRatesResetAll => 'Reset all';
+
+  @override
+  String get currencyRatesResetConfirm =>
+      'Reset all custom exchange rates to defaults?';
+
+  @override
+  String get currencyRatesAdd => 'Add currency';
+
+  @override
+  String get backupImportCsv => 'Import CSV';
+
+  @override
+  String get backupImportCsvAction => 'Import';
+
+  @override
+  String get backupCsvEmpty => 'No valid transactions found in CSV';
+
+  @override
+  String backupCsvPreviewCount(int count) {
+    return 'Transactions to import: $count';
+  }
+
+  @override
+  String backupCsvPreviewNewWallets(String wallets) {
+    return 'New wallets to create: $wallets';
+  }
+
+  @override
+  String backupCsvPreviewSkipped(int count) {
+    return 'Skipped invalid rows: $count';
+  }
+
+  @override
+  String backupCsvImported(int count) {
+    return 'Imported $count transactions';
+  }
+
+  @override
+  String get walletLabel => 'Wallet';
+
+  @override
+  String get currencyRatesSourceSection => 'Rate source';
+
+  @override
+  String get currencyRatesSourceFawaz => 'Fawaz Ahmed API';
+
+  @override
+  String get currencyRatesSourceFawazDesc =>
+      'jsDelivr CDN · 150+ currencies, daily';
+
+  @override
+  String get currencyRatesSourceExchangeRate => 'ExchangeRate-API';
+
+  @override
+  String get currencyRatesSourceExchangeRateDesc =>
+      'Open Access · 150+ currencies, daily';
+
+  @override
+  String get currencyRatesSourceManual => 'Manual (offline)';
+
+  @override
+  String get currencyRatesSourceManualDesc =>
+      'No network requests, built-in & custom rates';
+
+  @override
+  String get currencyRatesUpdating => 'Updating rates...';
+
+  @override
+  String currencyRatesUpdatedAt(String date) {
+    return 'Updated: $date';
+  }
+
+  @override
+  String get currencyRatesNeverUpdated => 'Not updated yet';
+
+  @override
+  String get currencyRatesOfflineHint => 'Auto-update is disabled';
+
+  @override
+  String get currencyRatesUpdateNow => 'Update now';
+
+  @override
+  String get currencyRatesRetry => 'Retry';
+
+  @override
+  String get currencyRatesUpdateError =>
+      'Could not update rates. Using cached values.';
+
+  @override
+  String currencyRatesFallbackNotice(String source) {
+    return 'Updated via backup source ($source)';
+  }
+
+  @override
+  String get currencyRatesApiBadge => 'API';
+
+  @override
+  String get currencyRatesAttribution => 'Rates by ExchangeRate-API';
+
+  @override
+  String currencyRatesMarketHint(String from, String rate, String to) {
+    return 'Market rate: 1 $from = $rate $to';
+  }
 }

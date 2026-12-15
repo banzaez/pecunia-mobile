@@ -789,4 +789,163 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupReminderBody => '保存加密备份以保护您的财务历史记录。';
+
+  @override
+  String get recurringTitle => '定期交易';
+
+  @override
+  String get recurringEmptyTitle => '暂无定期交易';
+
+  @override
+  String get recurringEmptySubtitle => '为订阅、房租或工资添加计划';
+
+  @override
+  String get recurringAdd => '新建定期规则';
+
+  @override
+  String get recurringEdit => '编辑规则';
+
+  @override
+  String get recurringPause => '暂停';
+
+  @override
+  String get recurringResume => '恢复';
+
+  @override
+  String get recurringPaused => '已暂停';
+
+  @override
+  String recurringNextRun(String date) {
+    return '下次: $date';
+  }
+
+  @override
+  String get currencyRatesTitle => '汇率设置';
+
+  @override
+  String get currencyRatesSubtitle => '用于将各钱包余额换算为主货币';
+
+  @override
+  String currencyRatesBaseInfo(String currency) {
+    return '基准货币: $currency';
+  }
+
+  @override
+  String get currencyRatesActiveSection => '钱包及自定义货币';
+
+  @override
+  String get currencyRatesOtherSection => '其他货币';
+
+  @override
+  String get currencyRatesCustomBadge => '自定义';
+
+  @override
+  String currencyRatesEditTitle(String from, String to) {
+    return '$from 兑 $to 汇率';
+  }
+
+  @override
+  String get currencyRatesUseDefault => '使用默认';
+
+  @override
+  String get currencyRatesResetAll => '全部重置';
+
+  @override
+  String get currencyRatesResetConfirm => '确定将所有自定义汇率重置为默认值吗？';
+
+  @override
+  String get currencyRatesAdd => '添加货币';
+
+  @override
+  String get backupImportCsv => '导入 CSV';
+
+  @override
+  String get backupImportCsvAction => '导入';
+
+  @override
+  String get backupCsvEmpty => 'CSV 中未找到有效交易';
+
+  @override
+  String backupCsvPreviewCount(int count) {
+    return '待导入交易: $count 笔';
+  }
+
+  @override
+  String backupCsvPreviewNewWallets(String wallets) {
+    return '将新建钱包: $wallets';
+  }
+
+  @override
+  String backupCsvPreviewSkipped(int count) {
+    return '已跳过无效行: $count 行';
+  }
+
+  @override
+  String backupCsvImported(int count) {
+    return '已导入 $count 笔交易';
+  }
+
+  @override
+  String get walletLabel => '钱包';
+
+  @override
+  String get currencyRatesSourceSection => '汇率来源';
+
+  @override
+  String get currencyRatesSourceFawaz => 'Fawaz Ahmed API';
+
+  @override
+  String get currencyRatesSourceFawazDesc => 'jsDelivr CDN · 150+ 种货币，每日更新';
+
+  @override
+  String get currencyRatesSourceExchangeRate => 'ExchangeRate-API';
+
+  @override
+  String get currencyRatesSourceExchangeRateDesc =>
+      'Open Access · 150+ 种货币，每日更新';
+
+  @override
+  String get currencyRatesSourceManual => '手动（离线）';
+
+  @override
+  String get currencyRatesSourceManualDesc => '无网络请求，使用内置和自定义汇率';
+
+  @override
+  String get currencyRatesUpdating => '正在更新汇率...';
+
+  @override
+  String currencyRatesUpdatedAt(String date) {
+    return '更新时间: $date';
+  }
+
+  @override
+  String get currencyRatesNeverUpdated => '尚未更新';
+
+  @override
+  String get currencyRatesOfflineHint => '自动更新已禁用';
+
+  @override
+  String get currencyRatesUpdateNow => '立即更新';
+
+  @override
+  String get currencyRatesRetry => '重试';
+
+  @override
+  String get currencyRatesUpdateError => '无法更新汇率，正在使用缓存。';
+
+  @override
+  String currencyRatesFallbackNotice(String source) {
+    return '已通过备用来源更新 ($source)';
+  }
+
+  @override
+  String get currencyRatesApiBadge => 'API';
+
+  @override
+  String get currencyRatesAttribution => '汇率由 ExchangeRate-API 提供';
+
+  @override
+  String currencyRatesMarketHint(String from, String rate, String to) {
+    return '市场汇率: 1 $from = $rate $to';
+  }
 }

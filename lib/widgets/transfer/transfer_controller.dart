@@ -14,6 +14,8 @@ class TransferController extends ChangeNotifier {
   bool hasWalletError = false;
   bool _isUpdating = false;
 
+  final double? Function(String fromCode, String toCode)? rateResolver;
+
   Wallet? _from;
   Wallet? get from => _from;
   set from(Wallet? wallet) {
@@ -28,7 +30,11 @@ class TransferController extends ChangeNotifier {
     changeWallet();
   }
 
-  TransferController({Wallet? initialFrom, Wallet? initialTo}) {
+  TransferController({
+    Wallet? initialFrom,
+    Wallet? initialTo,
+    this.rateResolver,
+  }) {
     _from = initialFrom;
     _to = initialTo;
     amount.addListener(_onAmountChanged);
@@ -67,12 +73,27 @@ class TransferController extends ChangeNotifier {
   void changeWallet() {
     _isUpdating = true;
     try {
-      exchangeRate.number = 1;
+      final fromCode = _from?.currency?.code;
+      final toCode = _to?.currency?.code;
       differentCurrencies =
           _from != null &&
           _to != null &&
-          _from?.currency?.code != _to?.currency?.code;
+          fromCode != toCode;
       hasWalletError = _from != null && _to != null && _from?.id == _to?.id;
+
+      var resolvedRate = 1.0;
+      if (differentCurrencies &&
+          rateResolver != null &&
+          fromCode != null &&
+          toCode != null) {
+        final rawRate = rateResolver!(fromCode, toCode);
+        if (rawRate != null && rawRate.isFinite && rawRate > 0) {
+          final oriented = divisionSign ? (1.0 / rawRate) : rawRate;
+          resolvedRate = double.tryParse(oriented.toStringAsFixed(5)) ?? 1.0;
+          if (resolvedRate <= 0) resolvedRate = 1.0;
+        }
+      }
+      exchangeRate.number = resolvedRate;
 
       if (differentCurrencies) {
         if (amount.number <= 0 && total.number > 0) {

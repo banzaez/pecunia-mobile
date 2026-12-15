@@ -132,6 +132,14 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                       ),
                       _divider(context),
+                      _navTile(
+                        context,
+                        icon: Icons.tune_rounded,
+                        iconColor: primary,
+                        title: l10n.currencyRatesTitle,
+                        onTap: () => context.push(AppRoute.currencyRates.path),
+                      ),
+                      _divider(context),
                       // Language
                       Padding(
                         padding: const EdgeInsets.symmetric(
@@ -278,6 +286,14 @@ class ProfileScreen extends ConsumerWidget {
                         iconColor: primary,
                         title: l10n.categoriesButton,
                         onTap: () => context.push(AppRoute.categories.path),
+                      ),
+                      _divider(context),
+                      _navTile(
+                        context,
+                        icon: Icons.repeat_rounded,
+                        iconColor: primary,
+                        title: l10n.recurringTitle,
+                        onTap: () => context.push(AppRoute.recurring.path),
                       ),
                       _divider(context),
                       _navTile(

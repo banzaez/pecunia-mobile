@@ -7,8 +7,7 @@ import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/recurring_rule.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/providers/currency_rate_notifier.dart';
-import 'package:pecunia/providers/settings_notifier.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart' hide Transaction;
 
 void main() {
@@ -40,12 +39,19 @@ void main() {
   });
 
   test('CurrencyRateNotifier converts multi-currency totals to base currency', () async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
+    final tempDir = await Directory.systemTemp.createTemp('pecunia_rates_test_');
+    final sql = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
+    await sql.init();
     final container = ProviderContainer(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [sqlProviderProvider.overrideWithValue(sql)],
     );
-    addTearDown(container.dispose);
+    addTearDown(() async {
+      container.dispose();
+      await sql.close();
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
+    });
 
     final notifier = container.read(currencyRateNotifierProvider.notifier);
     await notifier.setDirectRate('USD', 'EUR', 0.9);

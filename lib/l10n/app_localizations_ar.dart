@@ -803,4 +803,169 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get backupReminderBody =>
       'احفظ نسخة احتياطية مشفرة لحماية سجلك المالي.';
+
+  @override
+  String get recurringTitle => 'المعاملات المتكررة';
+
+  @override
+  String get recurringEmptyTitle => 'لا توجد معاملات متكررة';
+
+  @override
+  String get recurringEmptySubtitle =>
+      'أضف جدولاً للاشتراكات أو الإيجار أو الراتب';
+
+  @override
+  String get recurringAdd => 'قاعدة متكررة جديدة';
+
+  @override
+  String get recurringEdit => 'تعديل القاعدة';
+
+  @override
+  String get recurringPause => 'إيقاف مؤقت';
+
+  @override
+  String get recurringResume => 'استئناف';
+
+  @override
+  String get recurringPaused => 'متوقف مؤقتاً';
+
+  @override
+  String recurringNextRun(String date) {
+    return 'التالي: $date';
+  }
+
+  @override
+  String get currencyRatesTitle => 'أسعار الصرف';
+
+  @override
+  String get currencyRatesSubtitle =>
+      'تُستخدم لتحويل أرصدة المحافظ إلى عملتك الرئيسية';
+
+  @override
+  String currencyRatesBaseInfo(String currency) {
+    return 'العملة الأساسية: $currency';
+  }
+
+  @override
+  String get currencyRatesActiveSection => 'عملات المحافظ والمخصصة';
+
+  @override
+  String get currencyRatesOtherSection => 'عملات أخرى';
+
+  @override
+  String get currencyRatesCustomBadge => 'مخصص';
+
+  @override
+  String currencyRatesEditTitle(String from, String to) {
+    return 'سعر $from إلى $to';
+  }
+
+  @override
+  String get currencyRatesUseDefault => 'الافتراضي';
+
+  @override
+  String get currencyRatesResetAll => 'إعادة تعيين الكل';
+
+  @override
+  String get currencyRatesResetConfirm =>
+      'إعادة تعيين جميع أسعار الصرف المخصصة إلى الافتراضي؟';
+
+  @override
+  String get currencyRatesAdd => 'إضافة عملة';
+
+  @override
+  String get backupImportCsv => 'استيراد CSV';
+
+  @override
+  String get backupImportCsvAction => 'استيراد';
+
+  @override
+  String get backupCsvEmpty => 'لم يتم العثور على معاملات صالحة في CSV';
+
+  @override
+  String backupCsvPreviewCount(int count) {
+    return 'المعاملات للاستيراد: $count';
+  }
+
+  @override
+  String backupCsvPreviewNewWallets(String wallets) {
+    return 'محافظ جديدة سيتم إنشاؤها: $wallets';
+  }
+
+  @override
+  String backupCsvPreviewSkipped(int count) {
+    return 'صفوف تم تخطيها: $count';
+  }
+
+  @override
+  String backupCsvImported(int count) {
+    return 'تم استيراد $count معاملة';
+  }
+
+  @override
+  String get walletLabel => 'المحفظة';
+
+  @override
+  String get currencyRatesSourceSection => 'مصدر أسعار الصرف';
+
+  @override
+  String get currencyRatesSourceFawaz => 'Fawaz Ahmed API';
+
+  @override
+  String get currencyRatesSourceFawazDesc =>
+      'jsDelivr CDN · أكثر من 150 عملة، يومياً';
+
+  @override
+  String get currencyRatesSourceExchangeRate => 'ExchangeRate-API';
+
+  @override
+  String get currencyRatesSourceExchangeRateDesc =>
+      'Open Access · أكثر من 150 عملة، يومياً';
+
+  @override
+  String get currencyRatesSourceManual => 'يدوي (بدون إنترنت)';
+
+  @override
+  String get currencyRatesSourceManualDesc =>
+      'بدون اتصال بالشبكة، أسعار مدمجة ومخصصة';
+
+  @override
+  String get currencyRatesUpdating => 'جاري تحديث الأسعار...';
+
+  @override
+  String currencyRatesUpdatedAt(String date) {
+    return 'آخر تحديث: $date';
+  }
+
+  @override
+  String get currencyRatesNeverUpdated => 'لم يتم التحديث بعد';
+
+  @override
+  String get currencyRatesOfflineHint => 'التحديث التلقائي معطل';
+
+  @override
+  String get currencyRatesUpdateNow => 'تحديث الآن';
+
+  @override
+  String get currencyRatesRetry => 'إعادة المحاولة';
+
+  @override
+  String get currencyRatesUpdateError =>
+      'تعذر تحديث الأسعار. يتم استخدام الذاكرة المؤقتة.';
+
+  @override
+  String currencyRatesFallbackNotice(String source) {
+    return 'تم التحديث عبر المصدر الاحتياطي ($source)';
+  }
+
+  @override
+  String get currencyRatesApiBadge => 'API';
+
+  @override
+  String get currencyRatesAttribution => 'الأسعار بواسطة ExchangeRate-API';
+
+  @override
+  String currencyRatesMarketHint(String from, String rate, String to) {
+    return 'سعر السوق: 1 $from = $rate $to';
+  }
 }

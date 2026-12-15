@@ -802,4 +802,169 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get backupReminderBody =>
       'Finansal geçmişinizi güvende tutmak için şifreli yedek kaydedin.';
+
+  @override
+  String get recurringTitle => 'Yinelenen işlemler';
+
+  @override
+  String get recurringEmptyTitle => 'Yinelenen işlem yok';
+
+  @override
+  String get recurringEmptySubtitle =>
+      'Abonelikler, kira veya maaş için plan ekleyin';
+
+  @override
+  String get recurringAdd => 'Yeni kural';
+
+  @override
+  String get recurringEdit => 'Kuralı düzenle';
+
+  @override
+  String get recurringPause => 'Duraklat';
+
+  @override
+  String get recurringResume => 'Devam et';
+
+  @override
+  String get recurringPaused => 'Duraklatıldı';
+
+  @override
+  String recurringNextRun(String date) {
+    return 'Sonraki: $date';
+  }
+
+  @override
+  String get currencyRatesTitle => 'Döviz kurları';
+
+  @override
+  String get currencyRatesSubtitle =>
+      'Cüzdan bakiyelerini ana para biriminize çevirmek için kullanılır';
+
+  @override
+  String currencyRatesBaseInfo(String currency) {
+    return 'Temel para birimi: $currency';
+  }
+
+  @override
+  String get currencyRatesActiveSection => 'Cüzdan ve özel kurlar';
+
+  @override
+  String get currencyRatesOtherSection => 'Diğer para birimleri';
+
+  @override
+  String get currencyRatesCustomBadge => 'Özel';
+
+  @override
+  String currencyRatesEditTitle(String from, String to) {
+    return '$from / $to kuru';
+  }
+
+  @override
+  String get currencyRatesUseDefault => 'Varsayılan';
+
+  @override
+  String get currencyRatesResetAll => 'Tümünü sıfırla';
+
+  @override
+  String get currencyRatesResetConfirm =>
+      'Tüm özel döviz kurları varsayılana sıfırlansın mı?';
+
+  @override
+  String get currencyRatesAdd => 'Para birimi ekle';
+
+  @override
+  String get backupImportCsv => 'CSV İçe Aktar';
+
+  @override
+  String get backupImportCsvAction => 'İçe Aktar';
+
+  @override
+  String get backupCsvEmpty => 'CSV içinde geçerli işlem bulunamadı';
+
+  @override
+  String backupCsvPreviewCount(int count) {
+    return 'İçe aktarılacak işlem: $count';
+  }
+
+  @override
+  String backupCsvPreviewNewWallets(String wallets) {
+    return 'Oluşturulacak cüzdanlar: $wallets';
+  }
+
+  @override
+  String backupCsvPreviewSkipped(int count) {
+    return 'Atlanan satırlar: $count';
+  }
+
+  @override
+  String backupCsvImported(int count) {
+    return '$count işlem içe aktarıldı';
+  }
+
+  @override
+  String get walletLabel => 'Cüzdan';
+
+  @override
+  String get currencyRatesSourceSection => 'Kur kaynağı';
+
+  @override
+  String get currencyRatesSourceFawaz => 'Fawaz Ahmed API';
+
+  @override
+  String get currencyRatesSourceFawazDesc =>
+      'jsDelivr CDN · 150+ para birimi, günlük';
+
+  @override
+  String get currencyRatesSourceExchangeRate => 'ExchangeRate-API';
+
+  @override
+  String get currencyRatesSourceExchangeRateDesc =>
+      'Open Access · 150+ para birimi, günlük';
+
+  @override
+  String get currencyRatesSourceManual => 'Manuel (çevrimdışı)';
+
+  @override
+  String get currencyRatesSourceManualDesc =>
+      'Ağ isteği yok, yerleşik ve özel kurlar';
+
+  @override
+  String get currencyRatesUpdating => 'Kurlar güncelleniyor...';
+
+  @override
+  String currencyRatesUpdatedAt(String date) {
+    return 'Güncellendi: $date';
+  }
+
+  @override
+  String get currencyRatesNeverUpdated => 'Henüz güncellenmedi';
+
+  @override
+  String get currencyRatesOfflineHint => 'Otomatik güncelleme kapalı';
+
+  @override
+  String get currencyRatesUpdateNow => 'Şimdi güncelle';
+
+  @override
+  String get currencyRatesRetry => 'Tekrar dene';
+
+  @override
+  String get currencyRatesUpdateError =>
+      'Kurlar güncellenemedi. Önbellek kullanılıyor.';
+
+  @override
+  String currencyRatesFallbackNotice(String source) {
+    return 'Yedek kaynak ile güncellendi ($source)';
+  }
+
+  @override
+  String get currencyRatesApiBadge => 'API';
+
+  @override
+  String get currencyRatesAttribution => 'Kurlar: ExchangeRate-API';
+
+  @override
+  String currencyRatesMarketHint(String from, String rate, String to) {
+    return 'Piyasa kuru: 1 $from = $rate $to';
+  }
 }

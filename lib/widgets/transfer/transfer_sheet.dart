@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/transaction.dart';
+import 'package:pecunia/providers/currency_rate_notifier.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/styles/app_border_style.dart';
@@ -42,6 +43,9 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
     _ctrl = TransferController(
       initialFrom: initialFrom,
       initialTo: initialTo,
+      rateResolver: (fromCode, toCode) => ref
+          .read(currencyRateNotifierProvider.notifier)
+          .rateToBase(fromCode, toCode),
     );
   }
 
@@ -105,6 +109,8 @@ Future<void> persistTransfer({
   required WidgetRef ref,
   required TransferController ctrl,
   required AppLocalizations l10n,
+  DateTime? createdAt,
+  String? customDescription,
 }) async {
   if (!ctrl.isOk()) return;
 
@@ -112,17 +118,21 @@ Future<void> persistTransfer({
   final to = ctrl.to;
   if (from == null || to == null) return;
 
-  final description = l10n.transferDescription(
-    from.name,
-    to.name,
-    ctrl.exchangeRate.number.toDouble().formatDouble,
-  );
+  final trimmed = customDescription?.trim() ?? '';
+  final description = trimmed.isNotEmpty
+      ? trimmed
+      : l10n.transferDescription(
+          from.name,
+          to.name,
+          ctrl.exchangeRate.number.toDouble().formatDouble,
+        );
 
   final fromTransaction = Transaction.empty().copyWith(
     walletId: from.id,
     category: FinanceCategories.transfer,
     description: description,
     amount: -ctrl.amount.number.toDouble(),
+    createdAt: createdAt,
   );
 
   final toTransaction = Transaction.empty().copyWith(
@@ -130,6 +140,7 @@ Future<void> persistTransfer({
     category: FinanceCategories.transfer,
     description: description,
     amount: ctrl.total.number.toDouble(),
+    createdAt: createdAt,
   );
 
   await saveSheetAndPop(

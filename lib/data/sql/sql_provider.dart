@@ -1,14 +1,19 @@
+import 'dart:convert';
 import 'dart:io' as io;
 
+import 'package:pecunia/data/currency_rates/exchange_rate_sync_meta.dart';
 import 'package:pecunia/data/sql/database_key_store.dart';
 import 'package:pecunia/data/sql/sql_analytics.dart';
 import 'package:pecunia/data/sql/sql_migrations.dart';
 import 'package:pecunia/data/sql/sql_open.dart';
 import 'package:pecunia/data/sql/sql_table_categories.dart';
 import 'package:pecunia/data/sql/sql_table_transactions.dart';
+import 'package:pecunia/data/sql/sql_table_user_data.dart';
 import 'package:pecunia/data/sql/sql_table_wallets.dart';
 import 'package:pecunia/models/finance_categories.dart';
+import 'package:pecunia/models/recurring_rule.dart';
 import 'package:pecunia/util/sqlite_file.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
 
 class SQLProvider {
@@ -29,7 +34,14 @@ class SQLProvider {
   late SQLAnalytics analytics;
   late SQLTableCategories categories;
   late SQLTableTransactions transactions;
+  late SQLTableUserData userData;
   late SQLTableWallets wallets;
+
+  Map<int, double> cachedBudgets = const {};
+  List<RecurringRule> cachedRecurringRules = const [];
+  Map<String, double> cachedCurrencyRates = const {};
+  Map<String, double> cachedApiCurrencyRates = const {};
+  ExchangeRateSyncMeta cachedRateSyncMeta = const ExchangeRateSyncMeta();
 
   late String _databasePath;
   String get databasePath => _databasePath;
@@ -76,6 +88,7 @@ class SQLProvider {
       analytics = SQLAnalytics(_database!);
       categories = SQLTableCategories(_database!);
       transactions = SQLTableTransactions(_database!);
+      userData = SQLTableUserData(_database!);
       wallets = SQLTableWallets(_database!);
 
       FinanceCategories.setCustomCategories(
@@ -84,6 +97,7 @@ class SQLProvider {
       FinanceCategories.setHiddenBuiltInIds(
         await categories.selectHiddenIds(),
       );
+      await reloadUserData();
     } finally {
       isLoading = false;
     }
@@ -170,6 +184,75 @@ class SQLProvider {
     }
   }
 
+  Future<void> reloadUserData() async {
+    cachedBudgets = await userData.selectAllBudgets();
+    cachedRecurringRules = await userData.selectAllRecurringRules();
+    cachedCurrencyRates = await userData.selectAllCurrencyRates();
+    cachedApiCurrencyRates = await userData.selectAllApiRates();
+    cachedRateSyncMeta = await userData.selectRateSyncMeta();
+  }
+
+  /// One-time migration of budgets, recurring rules, and currency rates
+  /// from SharedPreferences into SQLite so they are encrypted and backed up.
+  Future<void> migrateLegacyPrefsIfNeeded(SharedPreferences prefs) async {
+    const migratedKey = 'prefs_migrated_to_sql_v4';
+    if (prefs.getBool(migratedKey) == true) return;
+
+    if (cachedBudgets.isEmpty) {
+      final raw = prefs.getString('category_budgets_v1');
+      if (raw != null && raw.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(raw) as Map<String, dynamic>;
+          for (final entry in decoded.entries) {
+            final id = int.tryParse(entry.key);
+            final val = (entry.value as num?)?.toDouble();
+            if (id != null && val != null && val > 0) {
+              await userData.upsertBudget(id, val);
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (cachedRecurringRules.isEmpty) {
+      final raw = prefs.getString('recurring_rules_v1');
+      if (raw != null && raw.isNotEmpty) {
+        try {
+          final walletIds = (await wallets.selectAll()).map((w) => w.id).toSet();
+          final decoded = jsonDecode(raw) as List<dynamic>;
+          for (final item in decoded) {
+            if (item is! Map<String, dynamic>) continue;
+            final rule = RecurringRule.fromJson(item);
+            if (rule.id.isNotEmpty &&
+                rule.walletId > 0 &&
+                walletIds.contains(rule.walletId) &&
+                rule.amount != 0) {
+              await userData.upsertRecurringRule(rule);
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (cachedCurrencyRates.isEmpty) {
+      final raw = prefs.getString('currency_rates_v1');
+      if (raw != null && raw.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(raw) as Map<String, dynamic>;
+          for (final entry in decoded.entries) {
+            final val = (entry.value as num?)?.toDouble();
+            if (val != null && val > 0) {
+              await userData.upsertCurrencyRate(entry.key.toUpperCase(), val);
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    await reloadUserData();
+    await prefs.setBool(migratedKey, true);
+  }
+
   Future<void> close() async {
     final db = _database;
     if (db == null) return;
@@ -227,6 +310,15 @@ class SQLProvider {
         if (userVersion >= 3) ...[
           SQLTableCategories.tableName,
           SQLTableCategories.hiddenTableName,
+        ],
+        if (userVersion >= 4) ...[
+          SQLTableUserData.budgetsTableName,
+          SQLTableUserData.recurringTableName,
+          SQLTableUserData.ratesTableName,
+        ],
+        if (userVersion >= 5) ...[
+          SQLTableUserData.apiRatesTableName,
+          SQLTableUserData.rateMetaTableName,
         ],
       ];
       final placeholders = List.filled(requiredTables.length, '?').join(', ');

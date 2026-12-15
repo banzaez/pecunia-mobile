@@ -1,14 +1,19 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/models/recurring_rule.dart';
 import 'package:pecunia/screen/analytics/analytics_screen.dart';
 import 'package:pecunia/screen/backup/backup_screen.dart';
 import 'package:pecunia/screen/categories/categories_screen.dart';
+import 'package:pecunia/screen/currency_rates/currency_rates_screen.dart';
 import 'package:pecunia/screen/home/home_screen.dart';
 import 'package:pecunia/screen/profile/profile_screen.dart';
+import 'package:pecunia/screen/recurring/recurring_form_screen.dart';
+import 'package:pecunia/screen/recurring/recurring_screen.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_screen.dart';
 import 'package:pecunia/screen/transactions/transactions_arguments.dart';
 import 'package:pecunia/screen/transactions/transactions_screen.dart';
+import 'package:pecunia/screen/transfer/transfer_screen.dart';
 import 'package:pecunia/screen/wallet_form/wallet_form_arguments.dart';
 import 'package:pecunia/screen/wallet_form/wallet_form_screen.dart';
 import 'package:pecunia/screen/wallets/wallets_screen.dart';
@@ -20,9 +25,13 @@ enum AppRoute {
   analytics,
   backup,
   categories,
+  currencyRates,
   profile,
+  recurring,
+  recurringForm,
   transactions,
   transactionForm,
+  transfer,
   wallets,
   walletForm,
   donate;
@@ -32,9 +41,13 @@ enum AppRoute {
         analytics => '/analytics',
         backup => '/backup',
         categories => '/categories',
+        currencyRates => '/currency-rates',
         profile => '/profile',
+        recurring => '/recurring',
+        recurringForm => '/recurring-form',
         transactions => '/transactions',
         transactionForm => '/transaction-form',
+        transfer => '/transfer',
         wallets => '/wallets',
         walletForm => '/wallet-form',
         donate => '/donate',
@@ -45,9 +58,13 @@ enum AppRoute {
         analytics => 'analytics',
         backup => 'backup',
         categories => 'categories',
+        currencyRates => 'currencyRates',
         profile => 'profile',
+        recurring => 'recurring',
+        recurringForm => 'recurringForm',
         transactions => 'transactions',
         transactionForm => 'transactionForm',
+        transfer => 'transfer',
         wallets => 'wallets',
         walletForm => 'walletForm',
         donate => 'donate',
@@ -77,6 +94,47 @@ final appRouter = GoRouter(
       path: AppRoute.categories.path,
       name: AppRoute.categories.name,
       builder: (context, state) => const CategoriesScreen(),
+    ),
+    GoRoute(
+      path: AppRoute.currencyRates.path,
+      name: AppRoute.currencyRates.name,
+      builder: (context, state) => const CurrencyRatesScreen(),
+    ),
+    GoRoute(
+      path: AppRoute.recurring.path,
+      name: AppRoute.recurring.name,
+      builder: (context, state) => const RecurringScreen(),
+    ),
+    GoRoute(
+      path: AppRoute.recurringForm.path,
+      name: AppRoute.recurringForm.name,
+      pageBuilder: (context, state) {
+        final extra = state.extra;
+        return CustomTransitionPage<bool>(
+          key: state.pageKey,
+          transitionDuration: const Duration(milliseconds: 220),
+          reverseTransitionDuration: const Duration(milliseconds: 200),
+          child: RecurringFormScreen(
+            existing: extra is RecurringRule ? extra : null,
+          ),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            final curved = CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            );
+            return FadeTransition(
+              opacity: curved,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.12),
+                  end: Offset.zero,
+                ).animate(curved),
+                child: child,
+              ),
+            );
+          },
+        );
+      },
     ),
     GoRoute(
       path: AppRoute.profile.path,
@@ -168,6 +226,34 @@ final appRouter = GoRouter(
       path: AppRoute.donate.path,
       name: AppRoute.donate.name,
       builder: (context, state) => const DonateScreen(),
+    ),
+    GoRoute(
+      path: AppRoute.transfer.path,
+      name: AppRoute.transfer.name,
+      pageBuilder: (context, state) {
+        return CustomTransitionPage<bool>(
+          key: state.pageKey,
+          transitionDuration: const Duration(milliseconds: 220),
+          reverseTransitionDuration: const Duration(milliseconds: 200),
+          child: const TransferScreen(),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            final curved = CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            );
+            return FadeTransition(
+              opacity: curved,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.12),
+                  end: Offset.zero,
+                ).animate(curved),
+                child: child,
+              ),
+            );
+          },
+        );
+      },
     ),
   ],
 );

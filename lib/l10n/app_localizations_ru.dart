@@ -804,4 +804,169 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get backupReminderBody =>
       'Сохраните зашифрованную копию, чтобы не потерять историю операций.';
+
+  @override
+  String get recurringTitle => 'Регулярные операции';
+
+  @override
+  String get recurringEmptyTitle => 'Нет регулярных операций';
+
+  @override
+  String get recurringEmptySubtitle =>
+      'Добавьте расписание для подписок, аренды или зарплаты';
+
+  @override
+  String get recurringAdd => 'Новое правило';
+
+  @override
+  String get recurringEdit => 'Редактировать правило';
+
+  @override
+  String get recurringPause => 'Пауза';
+
+  @override
+  String get recurringResume => 'Возобновить';
+
+  @override
+  String get recurringPaused => 'На паузе';
+
+  @override
+  String recurringNextRun(String date) {
+    return 'Следующая: $date';
+  }
+
+  @override
+  String get currencyRatesTitle => 'Курсы валют';
+
+  @override
+  String get currencyRatesSubtitle =>
+      'Используются для пересчёта балансов в основную валюту';
+
+  @override
+  String currencyRatesBaseInfo(String currency) {
+    return 'Основная валюта: $currency';
+  }
+
+  @override
+  String get currencyRatesActiveSection => 'Валюты кошельков и свои';
+
+  @override
+  String get currencyRatesOtherSection => 'Другие валюты';
+
+  @override
+  String get currencyRatesCustomBadge => 'Свой';
+
+  @override
+  String currencyRatesEditTitle(String from, String to) {
+    return 'Курс $from к $to';
+  }
+
+  @override
+  String get currencyRatesUseDefault => 'По умолчанию';
+
+  @override
+  String get currencyRatesResetAll => 'Сбросить все';
+
+  @override
+  String get currencyRatesResetConfirm =>
+      'Сбросить все пользовательские курсы к значениям по умолчанию?';
+
+  @override
+  String get currencyRatesAdd => 'Добавить валюту';
+
+  @override
+  String get backupImportCsv => 'Импорт CSV';
+
+  @override
+  String get backupImportCsvAction => 'Импортировать';
+
+  @override
+  String get backupCsvEmpty => 'В CSV не найдено корректных операций';
+
+  @override
+  String backupCsvPreviewCount(int count) {
+    return 'Операций к импорту: $count';
+  }
+
+  @override
+  String backupCsvPreviewNewWallets(String wallets) {
+    return 'Будут созданы кошельки: $wallets';
+  }
+
+  @override
+  String backupCsvPreviewSkipped(int count) {
+    return 'Пропущено строк с ошибками: $count';
+  }
+
+  @override
+  String backupCsvImported(int count) {
+    return 'Импортировано операций: $count';
+  }
+
+  @override
+  String get walletLabel => 'Кошелёк';
+
+  @override
+  String get currencyRatesSourceSection => 'Источник курсов';
+
+  @override
+  String get currencyRatesSourceFawaz => 'Fawaz Ahmed API';
+
+  @override
+  String get currencyRatesSourceFawazDesc =>
+      'jsDelivr CDN · 150+ валют, ежедневно';
+
+  @override
+  String get currencyRatesSourceExchangeRate => 'ExchangeRate-API';
+
+  @override
+  String get currencyRatesSourceExchangeRateDesc =>
+      'Open Access · 150+ валют, ежедневно';
+
+  @override
+  String get currencyRatesSourceManual => 'Вручную (оффлайн)';
+
+  @override
+  String get currencyRatesSourceManualDesc =>
+      'Без запросов в сеть, встроенные и свои курсы';
+
+  @override
+  String get currencyRatesUpdating => 'Обновление курсов...';
+
+  @override
+  String currencyRatesUpdatedAt(String date) {
+    return 'Обновлено: $date';
+  }
+
+  @override
+  String get currencyRatesNeverUpdated => 'Ещё не обновлялось';
+
+  @override
+  String get currencyRatesOfflineHint => 'Автообновление отключено';
+
+  @override
+  String get currencyRatesUpdateNow => 'Обновить';
+
+  @override
+  String get currencyRatesRetry => 'Повторить';
+
+  @override
+  String get currencyRatesUpdateError =>
+      'Не удалось обновить курсы. Используется кэш.';
+
+  @override
+  String currencyRatesFallbackNotice(String source) {
+    return 'Обновлено через резервный источник ($source)';
+  }
+
+  @override
+  String get currencyRatesApiBadge => 'API';
+
+  @override
+  String get currencyRatesAttribution => 'Курсы от ExchangeRate-API';
+
+  @override
+  String currencyRatesMarketHint(String from, String rate, String to) {
+    return 'Рыночный курс: 1 $from = $rate $to';
+  }
 }

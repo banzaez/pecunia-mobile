@@ -1,7 +1,6 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pecunia/providers/settings_notifier.dart';
+import 'package:pecunia/providers/currency_rate_sync_notifier.dart';
+import 'package:pecunia/providers/sql_provider_ref.dart';
 
 /// Approximate USD-anchored fallback exchange rates (1 USD = X currency)
 /// used when the user hasn't set custom rates.
@@ -26,32 +25,18 @@ const Map<String, double> _defaultUsdRates = {
   'AED': 3.67,
 };
 
-/// Stores custom exchange rates (`code -> units per 1 USD`) in SharedPreferences
+/// Stores custom exchange rates in SQLite (`FROM_BASE -> rate` or `CODE -> per 1 USD`)
 /// and converts multi-currency totals to the user's main currency.
 class CurrencyRateNotifier extends Notifier<Map<String, double>> {
-  static const _storageKey = 'currency_rates_v1';
-
   @override
   Map<String, double> build() {
-    final prefs = ref.watch(sharedPreferencesProvider);
-    final raw = prefs.getString(_storageKey);
-    if (raw == null || raw.isEmpty) return const {};
-    try {
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      final result = <String, double>{};
-      for (final entry in decoded.entries) {
-        final val = (entry.value as num?)?.toDouble();
-        if (val != null && val > 0) {
-          result[entry.key.toUpperCase()] = val;
-        }
-      }
-      return result;
-    } catch (_) {
-      return const {};
-    }
+    ref.watch(currencyRateSyncProvider.select((s) => s.meta.lastFetchedAt));
+    return Map<String, double>.from(
+      ref.read(sqlProviderProvider).cachedCurrencyRates,
+    );
   }
 
-  /// Rate of 1 [targetCode] in [baseCode] (i.e. how many [baseCode] per 1 [targetCode]).
+  /// Rate of 1 [fromCode] in [baseCode] (i.e. how many [baseCode] per 1 [fromCode]).
   double rateToBase(String fromCode, String baseCode) {
     final from = fromCode.toUpperCase();
     final base = baseCode.toUpperCase();
@@ -60,20 +45,62 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
     final customKey = '${from}_$base';
     if (state.containsKey(customKey)) return state[customKey]!;
 
-    final fromUsd = state[from] ?? _defaultUsdRates[from];
-    final baseUsd = state[base] ?? _defaultUsdRates[base];
+    final apiRates = ref.read(sqlProviderProvider).cachedApiCurrencyRates;
+    final fromUsd = state[from] ?? apiRates[from] ?? _defaultUsdRates[from];
+    final baseUsd = state[base] ?? apiRates[base] ?? _defaultUsdRates[base];
     if (fromUsd == null || baseUsd == null || fromUsd <= 0) return 1.0;
     return baseUsd / fromUsd;
+  }
+
+  /// Market/default rate of 1 [fromCode] in [baseCode] ignoring custom overrides.
+  double defaultRateToBase(String fromCode, String baseCode) {
+    final from = fromCode.toUpperCase();
+    final base = baseCode.toUpperCase();
+    if (from == base) return 1.0;
+    final apiRates = ref.read(sqlProviderProvider).cachedApiCurrencyRates;
+    final fromUsd = apiRates[from] ?? _defaultUsdRates[from];
+    final baseUsd = apiRates[base] ?? _defaultUsdRates[base];
+    if (fromUsd == null || baseUsd == null || fromUsd <= 0) return 1.0;
+    return baseUsd / fromUsd;
+  }
+
+  bool hasApiRate(String fromCode, String baseCode) {
+    final from = fromCode.toUpperCase();
+    final base = baseCode.toUpperCase();
+    if (from == base || hasCustomRate(from, base)) return false;
+    final apiRates = ref.read(sqlProviderProvider).cachedApiCurrencyRates;
+    return apiRates.containsKey(from) && apiRates.containsKey(base);
+  }
+
+  bool hasCustomRate(String fromCode, String baseCode) {
+    final key = '${fromCode.toUpperCase()}_${baseCode.toUpperCase()}';
+    return state.containsKey(key);
   }
 
   Future<void> setDirectRate(String fromCode, String baseCode, double rate) async {
     if (rate <= 0) return;
     final key = '${fromCode.toUpperCase()}_${baseCode.toUpperCase()}';
+    final sql = ref.read(sqlProviderProvider);
+    await sql.userData.upsertCurrencyRate(key, rate);
     final next = Map<String, double>.from(state)..[key] = rate;
+    sql.cachedCurrencyRates = next;
     state = next;
-    await ref
-        .read(sharedPreferencesProvider)
-        .setString(_storageKey, jsonEncode(next));
+  }
+
+  Future<void> removeDirectRate(String fromCode, String baseCode) async {
+    final key = '${fromCode.toUpperCase()}_${baseCode.toUpperCase()}';
+    final sql = ref.read(sqlProviderProvider);
+    await sql.userData.deleteCurrencyRate(key);
+    final next = Map<String, double>.from(state)..remove(key);
+    sql.cachedCurrencyRates = next;
+    state = next;
+  }
+
+  Future<void> resetAllRates() async {
+    final sql = ref.read(sqlProviderProvider);
+    await sql.userData.clearAllCurrencyRates();
+    sql.cachedCurrencyRates = const {};
+    state = const {};
   }
 
   double convertTotal(Map<String, double> totalsBySymbolOrCode, String baseCode) {

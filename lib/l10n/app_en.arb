@@ -527,16 +527,25 @@
   "backupPasswordSubmit": "Continue",
   "@backupPasswordSubmit": {},
   "tranRepeatLabel": "Repeat",
+  "@tranRepeatLabel": {},
   "tranRepeatNone": "Does not repeat",
+  "@tranRepeatNone": {},
   "tranRepeatWeekly": "Weekly",
+  "@tranRepeatWeekly": {},
   "tranRepeatMonthly": "Monthly",
+  "@tranRepeatMonthly": {},
   "budgetWarningAlert": "{category} budget reached {percent}%",
   "budgetExceededAlert": "{category} budget exceeded ({percent}%)",
   "backupExportCsv": "Export CSV",
+  "@backupExportCsv": {},
   "homeTipsTitle": "Quick tips",
+  "@homeTipsTitle": {},
   "homeTipsBody": "Tap + for expense, hold + for income or transfer. Swipe to switch wallets and type math like 120+45 in amount.",
+  "@homeTipsBody": {},
   "backupReminderTitle": "Time to back up",
+  "@backupReminderTitle": {},
   "backupReminderBody": "Save an encrypted backup to keep your financial history safe.",
+  "@backupReminderBody": {},
   "@budgetWarningAlert": {
     "placeholders": {
       "category": {
@@ -554,6 +563,167 @@
       },
       "percent": {
         "type": "int"
+      }
+    }
+  },
+  "recurringTitle": "Recurring transactions",
+  "@recurringTitle": {},
+  "recurringEmptyTitle": "No recurring transactions",
+  "@recurringEmptyTitle": {},
+  "recurringEmptySubtitle": "Add a schedule for subscriptions, rent, or salary",
+  "@recurringEmptySubtitle": {},
+  "recurringAdd": "New recurring rule",
+  "@recurringAdd": {},
+  "recurringEdit": "Edit rule",
+  "@recurringEdit": {},
+  "recurringPause": "Pause",
+  "@recurringPause": {},
+  "recurringResume": "Resume",
+  "@recurringResume": {},
+  "recurringPaused": "Paused",
+  "@recurringPaused": {},
+  "recurringNextRun": "Next: {date}",
+  "@recurringNextRun": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "currencyRatesTitle": "Exchange rates",
+  "@currencyRatesTitle": {},
+  "currencyRatesSubtitle": "Used to convert wallet balances into your main currency",
+  "@currencyRatesSubtitle": {},
+  "currencyRatesBaseInfo": "Base currency: {currency}",
+  "@currencyRatesBaseInfo": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "currencyRatesActiveSection": "Wallet & custom currencies",
+  "@currencyRatesActiveSection": {},
+  "currencyRatesOtherSection": "Other currencies",
+  "@currencyRatesOtherSection": {},
+  "currencyRatesCustomBadge": "Custom",
+  "@currencyRatesCustomBadge": {},
+  "currencyRatesEditTitle": "Rate {from} to {to}",
+  "@currencyRatesEditTitle": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "currencyRatesUseDefault": "Use default",
+  "@currencyRatesUseDefault": {},
+  "currencyRatesResetAll": "Reset all",
+  "@currencyRatesResetAll": {},
+  "currencyRatesResetConfirm": "Reset all custom exchange rates to defaults?",
+  "@currencyRatesResetConfirm": {},
+  "currencyRatesAdd": "Add currency",
+  "@currencyRatesAdd": {},
+  "backupImportCsv": "Import CSV",
+  "@backupImportCsv": {},
+  "backupImportCsvAction": "Import",
+  "@backupImportCsvAction": {},
+  "backupCsvEmpty": "No valid transactions found in CSV",
+  "@backupCsvEmpty": {},
+  "backupCsvPreviewCount": "Transactions to import: {count}",
+  "@backupCsvPreviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupCsvPreviewNewWallets": "New wallets to create: {wallets}",
+  "@backupCsvPreviewNewWallets": {
+    "placeholders": {
+      "wallets": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCsvPreviewSkipped": "Skipped invalid rows: {count}",
+  "@backupCsvPreviewSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupCsvImported": "Imported {count} transactions",
+  "@backupCsvImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "walletLabel": "Wallet",
+  "@walletLabel": {},
+  "currencyRatesSourceSection": "Rate source",
+  "@currencyRatesSourceSection": {},
+  "currencyRatesSourceFawaz": "Fawaz Ahmed API",
+  "@currencyRatesSourceFawaz": {},
+  "currencyRatesSourceFawazDesc": "jsDelivr CDN · 150+ currencies, daily",
+  "@currencyRatesSourceFawazDesc": {},
+  "currencyRatesSourceExchangeRate": "ExchangeRate-API",
+  "@currencyRatesSourceExchangeRate": {},
+  "currencyRatesSourceExchangeRateDesc": "Open Access · 150+ currencies, daily",
+  "@currencyRatesSourceExchangeRateDesc": {},
+  "currencyRatesSourceManual": "Manual (offline)",
+  "@currencyRatesSourceManual": {},
+  "currencyRatesSourceManualDesc": "No network requests, built-in & custom rates",
+  "@currencyRatesSourceManualDesc": {},
+  "currencyRatesUpdating": "Updating rates...",
+  "@currencyRatesUpdating": {},
+  "currencyRatesUpdatedAt": "Updated: {date}",
+  "@currencyRatesUpdatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "currencyRatesNeverUpdated": "Not updated yet",
+  "@currencyRatesNeverUpdated": {},
+  "currencyRatesOfflineHint": "Auto-update is disabled",
+  "@currencyRatesOfflineHint": {},
+  "currencyRatesUpdateNow": "Update now",
+  "@currencyRatesUpdateNow": {},
+  "currencyRatesRetry": "Retry",
+  "@currencyRatesRetry": {},
+  "currencyRatesUpdateError": "Could not update rates. Using cached values.",
+  "@currencyRatesUpdateError": {},
+  "currencyRatesFallbackNotice": "Updated via backup source ({source})",
+  "@currencyRatesFallbackNotice": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "currencyRatesApiBadge": "API",
+  "@currencyRatesApiBadge": {},
+  "currencyRatesAttribution": "Rates by ExchangeRate-API",
+  "@currencyRatesAttribution": {},
+  "currencyRatesMarketHint": "Market rate: 1 {from} = {rate} {to}",
+  "@currencyRatesMarketHint": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
       }
     }
   }

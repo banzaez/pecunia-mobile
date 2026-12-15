@@ -804,4 +804,169 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get backupReminderBody =>
       'Zapisz zaszyfrowaną kopię zapasową, aby chronić swoją historię.';
+
+  @override
+  String get recurringTitle => 'Transakcje cykliczne';
+
+  @override
+  String get recurringEmptyTitle => 'Brak transakcji cyklicznych';
+
+  @override
+  String get recurringEmptySubtitle =>
+      'Dodaj harmonogram subskrypcji, czynszu lub pensji';
+
+  @override
+  String get recurringAdd => 'Nowa reguła cykliczna';
+
+  @override
+  String get recurringEdit => 'Edytuj regułę';
+
+  @override
+  String get recurringPause => 'Wstrzymaj';
+
+  @override
+  String get recurringResume => 'Wznów';
+
+  @override
+  String get recurringPaused => 'Wstrzymana';
+
+  @override
+  String recurringNextRun(String date) {
+    return 'Następna: $date';
+  }
+
+  @override
+  String get currencyRatesTitle => 'Kursy walut';
+
+  @override
+  String get currencyRatesSubtitle =>
+      'Używane do przeliczania sald na główną walutę';
+
+  @override
+  String currencyRatesBaseInfo(String currency) {
+    return 'Waluta bazowa: $currency';
+  }
+
+  @override
+  String get currencyRatesActiveSection => 'Waluty portfeli i własne';
+
+  @override
+  String get currencyRatesOtherSection => 'Inne waluty';
+
+  @override
+  String get currencyRatesCustomBadge => 'Własny';
+
+  @override
+  String currencyRatesEditTitle(String from, String to) {
+    return 'Kurs $from do $to';
+  }
+
+  @override
+  String get currencyRatesUseDefault => 'Domyślny';
+
+  @override
+  String get currencyRatesResetAll => 'Resetuj wszystko';
+
+  @override
+  String get currencyRatesResetConfirm =>
+      'Zresetować wszystkie własne kursy walut?';
+
+  @override
+  String get currencyRatesAdd => 'Dodaj walutę';
+
+  @override
+  String get backupImportCsv => 'Importuj CSV';
+
+  @override
+  String get backupImportCsvAction => 'Importuj';
+
+  @override
+  String get backupCsvEmpty => 'Nie znaleziono poprawnych transakcji w CSV';
+
+  @override
+  String backupCsvPreviewCount(int count) {
+    return 'Transakcje do importu: $count';
+  }
+
+  @override
+  String backupCsvPreviewNewWallets(String wallets) {
+    return 'Nowe portfele do utworzenia: $wallets';
+  }
+
+  @override
+  String backupCsvPreviewSkipped(int count) {
+    return 'Pominięte wiersze: $count';
+  }
+
+  @override
+  String backupCsvImported(int count) {
+    return 'Zaimportowano transakcji: $count';
+  }
+
+  @override
+  String get walletLabel => 'Portfel';
+
+  @override
+  String get currencyRatesSourceSection => 'Źródło kursów';
+
+  @override
+  String get currencyRatesSourceFawaz => 'Fawaz Ahmed API';
+
+  @override
+  String get currencyRatesSourceFawazDesc =>
+      'jsDelivr CDN · 150+ walut, codziennie';
+
+  @override
+  String get currencyRatesSourceExchangeRate => 'ExchangeRate-API';
+
+  @override
+  String get currencyRatesSourceExchangeRateDesc =>
+      'Open Access · 150+ walut, codziennie';
+
+  @override
+  String get currencyRatesSourceManual => 'Ręcznie (offline)';
+
+  @override
+  String get currencyRatesSourceManualDesc =>
+      'Bez sieci, wbudowane i własne kursy';
+
+  @override
+  String get currencyRatesUpdating => 'Aktualizowanie kursów...';
+
+  @override
+  String currencyRatesUpdatedAt(String date) {
+    return 'Zaktualizowano: $date';
+  }
+
+  @override
+  String get currencyRatesNeverUpdated => 'Jeszcze nie zaktualizowano';
+
+  @override
+  String get currencyRatesOfflineHint => 'Automatyczna aktualizacja wyłączona';
+
+  @override
+  String get currencyRatesUpdateNow => 'Aktualizuj teraz';
+
+  @override
+  String get currencyRatesRetry => 'Ponów';
+
+  @override
+  String get currencyRatesUpdateError =>
+      'Nie udało się zaktualizować. Użyto pamięci podręcznej.';
+
+  @override
+  String currencyRatesFallbackNotice(String source) {
+    return 'Zaktualizowano przez źródło zapasowe ($source)';
+  }
+
+  @override
+  String get currencyRatesApiBadge => 'API';
+
+  @override
+  String get currencyRatesAttribution => 'Kursy z ExchangeRate-API';
+
+  @override
+  String currencyRatesMarketHint(String from, String rate, String to) {
+    return 'Kurs rynkowy: 1 $from = $rate $to';
+  }
 }

@@ -21,6 +21,7 @@ class RecurringRule {
   final String description;
   final RecurringFrequency frequency;
   final DateTime nextRunDate;
+  final bool isPaused;
 
   const RecurringRule({
     required this.id,
@@ -31,6 +32,7 @@ class RecurringRule {
     this.description = '',
     required this.frequency,
     required this.nextRunDate,
+    this.isPaused = false,
   });
 
   DateTime advanceDate(DateTime from) {
@@ -72,6 +74,7 @@ class RecurringRule {
     String? description,
     RecurringFrequency? frequency,
     DateTime? nextRunDate,
+    bool? isPaused,
   }) =>
       RecurringRule(
         id: id ?? this.id,
@@ -82,6 +85,7 @@ class RecurringRule {
         description: description ?? this.description,
         frequency: frequency ?? this.frequency,
         nextRunDate: nextRunDate ?? this.nextRunDate,
+        isPaused: isPaused ?? this.isPaused,
       );
 
   Map<String, dynamic> toJson() => {
@@ -93,6 +97,7 @@ class RecurringRule {
         'description': description,
         'frequency': frequency.name,
         'nextRunDate': nextRunDate.toIso8601String(),
+        'isPaused': isPaused,
       };
 
   factory RecurringRule.fromJson(Map<String, dynamic> json) => RecurringRule(
@@ -105,5 +110,6 @@ class RecurringRule {
         frequency: RecurringFrequency.fromName(json['frequency'] as String?),
         nextRunDate: DateTime.tryParse(json['nextRunDate'] as String? ?? '') ??
             DateTime.now(),
+        isPaused: json['isPaused'] as bool? ?? false,
       );
 }

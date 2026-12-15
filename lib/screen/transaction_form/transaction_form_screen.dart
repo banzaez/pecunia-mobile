@@ -78,7 +78,7 @@ class TransactionFormScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      backgroundColor: AppColors.sheetBackground(context),
+      backgroundColor: AppColors.surface(context),
       body: SafeArea(
         child: TransactionFormContent(args: args, isSheet: false),
       ),
@@ -309,13 +309,6 @@ class _TransactionFormContentState
                           _ctrl.type = value;
                         },
                       ),
-                      if (!isEditing)
-                        _buildRecentPresets(
-                          context,
-                          l10n,
-                          currencySymbol,
-                          accent,
-                        ),
                       AppSpaces.v14,
                       // Hero Amount Field
                       HeroAmountField(
@@ -328,8 +321,32 @@ class _TransactionFormContentState
                         errorText: _ctrl.errorAmount,
                         onSubmitted: () => _descriptionFocus.requestFocus(),
                       ),
+                      if (!isEditing)
+                        _buildRecentPresets(
+                          context,
+                          l10n,
+                          currencySymbol,
+                          accent,
+                        ),
                       AppSpaces.v16,
-                      // 4-column Category Grid
+                      // Category section header + 4-column Category Grid
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            l10n.categoriesTitle,
+                            style: AppTextStyle.labelMd(
+                              color: AppColors.onSurfaceVariant(context),
+                            ),
+                          ),
+                          if (_ctrl.category != null)
+                            Text(
+                              _ctrl.category!.localizedName(l10n),
+                              style: AppTextStyle.labelMd(color: accent),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
                       CategoryGridPicker(
                         type: _ctrl.type,
                         selectedCategory: _ctrl.category,
@@ -340,57 +357,80 @@ class _TransactionFormContentState
                         errorText: _ctrl.errorCategory,
                       ),
                       AppSpaces.v14,
-                      // Split Date & Time pills
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: _DateTimePill(
-                              icon: Icons.calendar_today_rounded,
-                              label: _formatDateLabel(
-                                _ctrl.datetime,
-                                l10n,
-                                locale,
-                              ),
-                              onTap: _pickDate,
-                            ),
+                      // Grouped Parameters Card (Date & Time, Wallet, Repeat)
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLowest(context),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: AppColors.outlineVariant(context),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            flex: 2,
-                            child: _DateTimePill(
-                              icon: Icons.access_time_rounded,
-                              label: _ctrl.datetime.formatHourMin,
-                              onTap: _pickTime,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (wallets.length > 1 || !isEditing) ...[
-                        AppSpaces.v10,
-                        Row(
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
                           children: [
-                            if (wallets.length > 1)
-                              Expanded(
-                                child: _DateTimePill(
-                                  icon: Icons.account_balance_wallet_outlined,
-                                  label: activeWallet?.name ?? l10n.walletsTitle,
-                                  onTap: () => _pickWallet(wallets),
-                                ),
+                            IntrinsicHeight(
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: _GroupedParamTile(
+                                      icon: Icons.calendar_today_rounded,
+                                      iconColor: accent,
+                                      label: _formatDateLabel(
+                                        _ctrl.datetime,
+                                        l10n,
+                                        locale,
+                                      ),
+                                      onTap: _pickDate,
+                                    ),
+                                  ),
+                                  VerticalDivider(
+                                    width: 1,
+                                    thickness: 1,
+                                    color: AppColors.outlineVariant(context),
+                                  ),
+                                  _GroupedParamTile(
+                                    icon: Icons.access_time_rounded,
+                                    iconColor: accent,
+                                    label: _ctrl.datetime.formatHourMin,
+                                    expandLabel: false,
+                                    onTap: _pickTime,
+                                  ),
+                                ],
                               ),
-                            if (wallets.length > 1 && !isEditing)
-                              const SizedBox(width: 10),
-                            if (!isEditing)
-                              Expanded(
-                                child: _DateTimePill(
-                                  icon: Icons.repeat_rounded,
-                                  label: _repeatLabel(l10n, _ctrl.repeatFrequency),
-                                  onTap: () => _pickRepeat(l10n),
-                                ),
+                            ),
+                            if (wallets.length > 1) ...[
+                              Divider(
+                                height: 1,
+                                thickness: 1,
+                                color: AppColors.outlineVariant(context),
                               ),
+                              _GroupedParamTile(
+                                icon: Icons.account_balance_wallet_outlined,
+                                iconColor: accent,
+                                label: activeWallet?.name ?? l10n.walletsTitle,
+                                trailingIcon: Icons.chevron_right_rounded,
+                                onTap: () => _pickWallet(wallets),
+                              ),
+                            ],
+                            if (!isEditing) ...[
+                              Divider(
+                                height: 1,
+                                thickness: 1,
+                                color: AppColors.outlineVariant(context),
+                              ),
+                              _GroupedParamTile(
+                                icon: Icons.repeat_rounded,
+                                iconColor: accent,
+                                label:
+                                    '${l10n.tranRepeatLabel}: ${_repeatLabel(l10n, _ctrl.repeatFrequency)}',
+                                trailingIcon: Icons.unfold_more_rounded,
+                                onTap: () => _pickRepeat(l10n),
+                              ),
+                            ],
                           ],
                         ),
-                      ],
+                      ),
                       AppSpaces.v10,
                       // Description outlined card
                       Container(
@@ -851,48 +891,54 @@ class _SegmentButton extends StatelessWidget {
   }
 }
 
-class _DateTimePill extends StatelessWidget {
-  const _DateTimePill({
+class _GroupedParamTile extends StatelessWidget {
+  const _GroupedParamTile({
     required this.icon,
+    required this.iconColor,
     required this.label,
     required this.onTap,
+    this.trailingIcon,
+    this.expandLabel = true,
   });
 
   final IconData icon;
+  final Color iconColor;
   final String label;
   final VoidCallback onTap;
+  final IconData? trailingIcon;
+  final bool expandLabel;
 
   @override
   Widget build(BuildContext context) {
-    final fg = AppColors.onSurface(context);
+    final textWidget = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: AppTextStyle.titleMd(
+        color: AppColors.onSurface(context),
+      ),
+    );
 
     return Material(
-      color: AppColors.surfaceContainerLowest(context),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: AppColors.outlineVariant(context)),
-      ),
-      clipBehavior: Clip.antiAlias,
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
+            mainAxisSize: expandLabel ? MainAxisSize.max : MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                size: 18,
-                color: AppColors.primary(context),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.titleMd(color: fg),
+              Icon(icon, size: 18, color: iconColor),
+              const SizedBox(width: 10),
+              if (expandLabel) Expanded(child: textWidget) else textWidget,
+              if (trailingIcon != null) ...[
+                const SizedBox(width: 6),
+                Icon(
+                  trailingIcon,
+                  size: 18,
+                  color: AppColors.onSurfaceVariant(context),
                 ),
-              ),
+              ],
             ],
           ),
         ),

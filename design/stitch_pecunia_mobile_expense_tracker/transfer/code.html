@@ -1,0 +1,364 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pecunia — Перевод между кошельками</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'income': '#006A63',
+        'on-income': '#FFFFFF',
+        'income-container': '#D8F5F1',
+        'on-income-container': '#003733',
+        'expense': '#C2410C',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FFEDE8',
+        'on-expense-container': '#5D1800',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#9B2F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C2410C',
+        'light-on-primary-container': '#FFECE7',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#004F49',
+        'light-tertiary': '#0051AF',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0069DE',
+        'light-on-tertiary-container': '#ECF0FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F6',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FCF9F6',
+        'light-surface-dim': '#DCDAD7',
+        'light-surface-bright': '#FCF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F0',
+        'light-surface-container': '#F0EDEA',
+        'light-surface-container-high': '#EAE8E5',
+        'light-surface-container-highest': '#E5E2DF',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#FFDBD0',
+        'light-on-surface-variant': '#59413A',
+        'light-outline': '#8D7168',
+        'light-outline-variant': '#E6DDD8',
+        'light-inverse-surface': '#31302F',
+        'light-inverse-on-surface': '#F3F0ED',
+        'light-inverse-primary': '#FFB59D',
+        'dark-primary': '#FFB59D',
+        'dark-on-primary': '#5D1800',
+        'dark-primary-container': '#C2410C',
+        'dark-on-primary-container': '#FFECE7',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#ADC6FF',
+        'dark-on-tertiary': '#002E69',
+        'dark-tertiary-container': '#0069DE',
+        'dark-on-tertiary-container': '#ECF0FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131312',
+        'dark-on-background': '#E5E2DF',
+        'dark-surface': '#131312',
+        'dark-surface-dim': '#131312',
+        'dark-surface-bright': '#393937',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#20201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-surface-container-highest': '#353533',
+        'dark-on-surface': '#E5E2DF',
+        'dark-surface-variant': '#59413A',
+        'dark-on-surface-variant': '#E1BFB5',
+        'dark-outline': '#A88A81',
+        'dark-outline-variant': '#412B24',
+        'dark-inverse-surface': '#E5E2DF',
+        'dark-inverse-on-surface': '#31302F',
+        'dark-inverse-primary': '#AC3400',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Onest"', 'sans-serif'],
+        'headline': ['"Onest"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- AppBar (Task Flow) -->
+    <header class="sticky top-0 z-20 bg-light-surface/95 backdrop-blur-md px-page-margin pt-gutter-lg pb-gutter-md">
+      <div class="grid grid-cols-[40px_1fr_40px] items-center gap-gutter-sm">
+        <a href="../home/Home.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Закрыть перевод" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </a>
+
+        <h1 class="font-headline text-title-lg text-light-on-surface text-center truncate" data-design-text-token="title-lg">Перевод</h1>
+
+        <div aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pb-28 flex flex-col gap-gutter-lg">
+
+      <!-- Wallet Direction Card (Откуда -> Куда + Swap Button) -->
+      <section aria-label="Направление перевода" class="relative flex flex-col gap-gutter-sm">
+        <!-- From Wallet -->
+        <button id="from-wallet-btn" type="button" class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md text-left hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-expense-container text-on-expense-container shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-title-lg">credit_card</span>
+            </span>
+            <div class="min-w-0">
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Списать с кошелька</p>
+              <p id="from-wallet-name" class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Основной счёт</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <p id="from-wallet-balance" class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">112 480 ₽</p>
+            <span class="font-body text-body-sm text-light-primary" data-design-text-token="body-sm">Сменить</span>
+          </div>
+        </button>
+
+        <!-- Swap Button -->
+        <div class="flex justify-center -my-gutter-lg relative z-10 pointer-events-none">
+          <button id="swap-wallets-btn" type="button" aria-label="Поменять кошельки местами" class="pointer-events-auto inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-secondary shadow-sm hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">swap_vert</span>
+          </button>
+        </div>
+
+        <!-- To Wallet -->
+        <button id="to-wallet-btn" type="button" class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md text-left hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-income-container text-on-income-container shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-title-lg">savings</span>
+            </span>
+            <div class="min-w-0">
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Зачислить на кошелёк</p>
+              <p id="to-wallet-name" class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Накопления</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <p id="to-wallet-balance" class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">81 800 ₽</p>
+            <span class="font-body text-body-sm text-light-primary" data-design-text-token="body-sm">Сменить</span>
+          </div>
+        </button>
+      </section>
+
+      <!-- Amount Card -->
+      <section aria-label="Сумма перевода" class="flex flex-col gap-gutter-sm">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl shadow-sm flex flex-col items-center gap-gutter-xs">
+          <label for="transfer-amount" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Сумма перевода</label>
+          <div class="flex items-baseline justify-center gap-gutter-xs w-full">
+            <input id="transfer-amount" type="text" inputmode="decimal" value="15000" aria-label="Сумма перевода" class="w-44 text-center bg-transparent border-0 p-0 font-headline text-display-lg-mobile text-light-on-surface tabular-nums focus:ring-0">
+            <span class="font-headline text-headline-md text-light-on-surface-variant" data-design-text-token="headline-md">₽</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Без комиссии · Мгновенно</p>
+        </article>
+
+        <!-- Quick Amount Chips -->
+        <div class="flex items-center gap-gutter-sm overflow-x-auto py-gutter-xs">
+          <button type="button" data-amt="5000" class="quick-amt shrink-0 px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low tabular-nums">
+            <span data-design-text-token="label-md">5 000 ₽</span>
+          </button>
+          <button type="button" data-amt="10000" class="quick-amt shrink-0 px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low tabular-nums">
+            <span data-design-text-token="label-md">10 000 ₽</span>
+          </button>
+          <button type="button" data-amt="25000" class="quick-amt shrink-0 px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low tabular-nums">
+            <span data-design-text-token="label-md">25 000 ₽</span>
+          </button>
+          <button type="button" data-amt="112480" class="quick-amt shrink-0 px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-secondary hover:bg-light-surface-container tabular-nums">
+            <span data-design-text-token="label-md">Всё</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Date & Description -->
+      <section aria-label="Детали перевода">
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant">
+          <button type="button" class="w-full p-gutter-lg flex items-center justify-between gap-gutter-md text-left hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="material-symbols-outlined text-title-lg text-light-secondary shrink-0" aria-hidden="true">calendar_today</span>
+              <div class="min-w-0">
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Дата перевода</p>
+                <p class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">15 дек 2026</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </button>
+
+          <div class="p-gutter-lg focus-within:bg-light-surface-container-low/40">
+            <label for="transfer-note" class="block font-body text-body-sm text-light-on-surface-variant mb-gutter-xs" data-design-text-token="body-sm">Комментарий</label>
+            <input id="transfer-note" type="text" value="Пополнение резервного фонда" placeholder="Необязательно..." class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom Transfer CTA -->
+    <div class="fixed inset-x-0 bottom-0 z-30 bg-light-surface/95 backdrop-blur-md border-t border-light-outline-variant px-page-margin py-gutter-md">
+      <div class="max-w-md mx-auto">
+        <a href="../home/Home.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-secondary text-light-on-secondary shadow-sm hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">swap_horiz</span>
+          <span id="transfer-cta-label" class="font-label text-label-lg tabular-nums" data-design-text-token="label-lg">Перевести 15 000 ₽</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const wallets = [
+        { name: 'Основной счёт', balance: '112 480 ₽' },
+        { name: 'Накопления', balance: '81 800 ₽' },
+        { name: 'Семейный', balance: '148 520 ₽' },
+      ];
+      let fromIdx = 0;
+      let toIdx = 1;
+
+      const fromName = document.getElementById('from-wallet-name');
+      const fromBal = document.getElementById('from-wallet-balance');
+      const toName = document.getElementById('to-wallet-name');
+      const toBal = document.getElementById('to-wallet-balance');
+
+      function renderWallets() {
+        fromName.textContent = wallets[fromIdx].name;
+        fromBal.textContent = wallets[fromIdx].balance;
+        toName.textContent = wallets[toIdx].name;
+        toBal.textContent = wallets[toIdx].balance;
+      }
+
+      document.getElementById('swap-wallets-btn').addEventListener('click', () => {
+        const tmp = fromIdx;
+        fromIdx = toIdx;
+        toIdx = tmp;
+        renderWallets();
+      });
+
+      document.getElementById('from-wallet-btn').addEventListener('click', () => {
+        do { fromIdx = (fromIdx + 1) % wallets.length; } while (fromIdx === toIdx);
+        renderWallets();
+      });
+
+      document.getElementById('to-wallet-btn').addEventListener('click', () => {
+        do { toIdx = (toIdx + 1) % wallets.length; } while (toIdx === fromIdx);
+        renderWallets();
+      });
+
+      const amtInput = document.getElementById('transfer-amount');
+      const ctaLabel = document.getElementById('transfer-cta-label');
+
+      function formatRub(val) {
+        const num = parseInt(String(val).replace(/\D/g, ''), 10) || 0;
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      }
+
+      function syncCta() {
+        if (ctaLabel && amtInput) {
+          ctaLabel.textContent = 'Перевести ' + formatRub(amtInput.value) + ' ₽';
+        }
+      }
+
+      if (amtInput) {
+        amtInput.addEventListener('input', syncCta);
+      }
+
+      document.querySelectorAll('.quick-amt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (amtInput) {
+            amtInput.value = btn.dataset.amt || '0';
+            syncCta();
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -793,4 +793,163 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get backupReminderBody => '暗号化されたバックアップを保存して履歴を安全に保ちましょう。';
+
+  @override
+  String get recurringTitle => '定期取引';
+
+  @override
+  String get recurringEmptyTitle => '定期取引はありません';
+
+  @override
+  String get recurringEmptySubtitle => 'サブスクや家賃、給与のスケジュールを追加できます';
+
+  @override
+  String get recurringAdd => '新しい定期ルール';
+
+  @override
+  String get recurringEdit => 'ルールを編集';
+
+  @override
+  String get recurringPause => '一時停止';
+
+  @override
+  String get recurringResume => '再開';
+
+  @override
+  String get recurringPaused => '停止中';
+
+  @override
+  String recurringNextRun(String date) {
+    return '次回: $date';
+  }
+
+  @override
+  String get currencyRatesTitle => '為替レート';
+
+  @override
+  String get currencyRatesSubtitle => 'ウォレット残高をメイン通貨に換算するために使用します';
+
+  @override
+  String currencyRatesBaseInfo(String currency) {
+    return '基準通貨: $currency';
+  }
+
+  @override
+  String get currencyRatesActiveSection => '使用中・カスタム通貨';
+
+  @override
+  String get currencyRatesOtherSection => 'その他の通貨';
+
+  @override
+  String get currencyRatesCustomBadge => 'カスタム';
+
+  @override
+  String currencyRatesEditTitle(String from, String to) {
+    return '$from → $to のレート';
+  }
+
+  @override
+  String get currencyRatesUseDefault => 'デフォルトに戻す';
+
+  @override
+  String get currencyRatesResetAll => 'すべてリセット';
+
+  @override
+  String get currencyRatesResetConfirm => 'すべてのカスタム為替レートを初期値に戻しますか？';
+
+  @override
+  String get currencyRatesAdd => '通貨を追加';
+
+  @override
+  String get backupImportCsv => 'CSVインポート';
+
+  @override
+  String get backupImportCsvAction => 'インポート';
+
+  @override
+  String get backupCsvEmpty => 'CSVに有効な取引が見つかりませんでした';
+
+  @override
+  String backupCsvPreviewCount(int count) {
+    return 'インポートする取引: $count件';
+  }
+
+  @override
+  String backupCsvPreviewNewWallets(String wallets) {
+    return '作成されるウォレット: $wallets';
+  }
+
+  @override
+  String backupCsvPreviewSkipped(int count) {
+    return 'スキップされた行: $count件';
+  }
+
+  @override
+  String backupCsvImported(int count) {
+    return '$count件の取引をインポートしました';
+  }
+
+  @override
+  String get walletLabel => 'ウォレット';
+
+  @override
+  String get currencyRatesSourceSection => 'レート取得元';
+
+  @override
+  String get currencyRatesSourceFawaz => 'Fawaz Ahmed API';
+
+  @override
+  String get currencyRatesSourceFawazDesc => 'jsDelivr CDN · 150以上の通貨、毎日更新';
+
+  @override
+  String get currencyRatesSourceExchangeRate => 'ExchangeRate-API';
+
+  @override
+  String get currencyRatesSourceExchangeRateDesc =>
+      'Open Access · 150以上の通貨、毎日更新';
+
+  @override
+  String get currencyRatesSourceManual => '手動（オフライン）';
+
+  @override
+  String get currencyRatesSourceManualDesc => '通信なし、内蔵・カスタムレートを使用';
+
+  @override
+  String get currencyRatesUpdating => 'レートを更新中...';
+
+  @override
+  String currencyRatesUpdatedAt(String date) {
+    return '更新日時: $date';
+  }
+
+  @override
+  String get currencyRatesNeverUpdated => '未更新';
+
+  @override
+  String get currencyRatesOfflineHint => '自動更新は無効です';
+
+  @override
+  String get currencyRatesUpdateNow => '今すぐ更新';
+
+  @override
+  String get currencyRatesRetry => '再試行';
+
+  @override
+  String get currencyRatesUpdateError => '更新できませんでした。キャッシュを使用します。';
+
+  @override
+  String currencyRatesFallbackNotice(String source) {
+    return '予備ソースで更新されました ($source)';
+  }
+
+  @override
+  String get currencyRatesApiBadge => 'API';
+
+  @override
+  String get currencyRatesAttribution => '提供: ExchangeRate-API';
+
+  @override
+  String currencyRatesMarketHint(String from, String rate, String to) {
+    return '市場レート: 1 $from = $rate $to';
+  }
 }

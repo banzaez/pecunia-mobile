@@ -2,12 +2,13 @@ import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
 
 import 'package:pecunia/data/sql/sql_table_categories.dart';
 import 'package:pecunia/data/sql/sql_table_transactions.dart';
+import 'package:pecunia/data/sql/sql_table_user_data.dart';
 import 'package:pecunia/data/sql/sql_table_wallets.dart';
 import 'package:pecunia/models/finance_categories.dart';
 
 /// Текущая версия схемы БД. При изменении схемы увеличить и добавить шаг в [_migrateTo].
 abstract final class SqlMigrations {
-  static const int currentVersion = 3;
+  static const int currentVersion = 5;
 
   static Future<void> onCreate(sql.Database db) async {
     final existingWallets = await db.rawQuery(
@@ -56,6 +57,8 @@ abstract final class SqlMigrations {
     );
 
     await _createCategoriesTables(db);
+    await _createUserDataTables(db);
+    await _createExchangeRateCacheTables(db);
 
     await db.execute(
       "INSERT INTO ${SQLTableWallets.tableName} DEFAULT VALUES",
@@ -93,6 +96,50 @@ abstract final class SqlMigrations {
     );
   }
 
+  static Future<void> _createUserDataTables(sql.Database db) async {
+    await db.execute(
+      "CREATE TABLE IF NOT EXISTS ${SQLTableUserData.budgetsTableName} ("
+      "${SQLTableUserData.columnCategoryId} INTEGER PRIMARY KEY,"
+      "${SQLTableUserData.columnMonthlyLimit} DOUBLE NOT NULL)",
+    );
+
+    await db.execute(
+      "CREATE TABLE IF NOT EXISTS ${SQLTableUserData.recurringTableName} ("
+      "${SQLTableUserData.columnRuleId} TEXT PRIMARY KEY,"
+      "${SQLTableUserData.columnWalletId} INTEGER NOT NULL REFERENCES ${SQLTableWallets.tableName}(${SQLTableWallets.columnId}) ON DELETE CASCADE,"
+      "${SQLTableUserData.columnAmount} DOUBLE NOT NULL,"
+      "${SQLTableUserData.columnRuleCategoryId} INTEGER NOT NULL,"
+      "${SQLTableUserData.columnSubcategoryId} INTEGER,"
+      "${SQLTableUserData.columnDescription} TEXT(250) NOT NULL DEFAULT '',"
+      "${SQLTableUserData.columnFrequency} TEXT(16) NOT NULL,"
+      "${SQLTableUserData.columnNextRunDate} TEXT NOT NULL,"
+      "${SQLTableUserData.columnIsPaused} INTEGER NOT NULL DEFAULT 0)",
+    );
+
+    await db.execute(
+      "CREATE TABLE IF NOT EXISTS ${SQLTableUserData.ratesTableName} ("
+      "${SQLTableUserData.columnRateKey} TEXT PRIMARY KEY,"
+      "${SQLTableUserData.columnRate} DOUBLE NOT NULL)",
+    );
+  }
+
+  static Future<void> _createExchangeRateCacheTables(sql.Database db) async {
+    await db.execute(
+      "CREATE TABLE IF NOT EXISTS ${SQLTableUserData.apiRatesTableName} ("
+      "${SQLTableUserData.columnApiRateCode} TEXT PRIMARY KEY,"
+      "${SQLTableUserData.columnApiRatePerUsd} DOUBLE NOT NULL)",
+    );
+
+    await db.execute(
+      "CREATE TABLE IF NOT EXISTS ${SQLTableUserData.rateMetaTableName} ("
+      "${SQLTableUserData.columnMetaId} INTEGER PRIMARY KEY CHECK (${SQLTableUserData.columnMetaId} = 1),"
+      "${SQLTableUserData.columnSelectedSource} TEXT(32) NOT NULL DEFAULT 'fawazAhmed',"
+      "${SQLTableUserData.columnLastFetchedSource} TEXT(32),"
+      "${SQLTableUserData.columnLastFetchedAt} TEXT,"
+      "${SQLTableUserData.columnRatesDate} TEXT)",
+    );
+  }
+
   static Future<void> onUpgrade(
     sql.Database db,
     int oldVersion,
@@ -120,6 +167,10 @@ abstract final class SqlMigrations {
         await db.execute("DROP INDEX IF EXISTS idx_transactions_wallet_id");
       case 3:
         await _createCategoriesTables(db);
+      case 4:
+        await _createUserDataTables(db);
+      case 5:
+        await _createExchangeRateCacheTables(db);
     }
   }
 }

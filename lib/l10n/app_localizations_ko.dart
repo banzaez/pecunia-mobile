@@ -793,4 +793,163 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupReminderBody => '금융 기록을 안전하게 보관하려면 암호화된 백업을 저장하세요.';
+
+  @override
+  String get recurringTitle => '반복 거래';
+
+  @override
+  String get recurringEmptyTitle => '반복 거래가 없습니다';
+
+  @override
+  String get recurringEmptySubtitle => '구독, 월세 또는 급여 일정을 추가하세요';
+
+  @override
+  String get recurringAdd => '새 반복 규칙';
+
+  @override
+  String get recurringEdit => '규칙 편집';
+
+  @override
+  String get recurringPause => '일시정지';
+
+  @override
+  String get recurringResume => '재개';
+
+  @override
+  String get recurringPaused => '일시정지됨';
+
+  @override
+  String recurringNextRun(String date) {
+    return '다음: $date';
+  }
+
+  @override
+  String get currencyRatesTitle => '환율';
+
+  @override
+  String get currencyRatesSubtitle => '지갑 잔액을 기본 통화로 환산하는 데 사용됩니다';
+
+  @override
+  String currencyRatesBaseInfo(String currency) {
+    return '기준 통화: $currency';
+  }
+
+  @override
+  String get currencyRatesActiveSection => '지갑 및 사용자 지정 통화';
+
+  @override
+  String get currencyRatesOtherSection => '기타 통화';
+
+  @override
+  String get currencyRatesCustomBadge => '사용자 지정';
+
+  @override
+  String currencyRatesEditTitle(String from, String to) {
+    return '$from → $to 환율';
+  }
+
+  @override
+  String get currencyRatesUseDefault => '기본값 사용';
+
+  @override
+  String get currencyRatesResetAll => '모두 초기화';
+
+  @override
+  String get currencyRatesResetConfirm => '모든 사용자 지정 환율을 기본값으로 초기화할까요?';
+
+  @override
+  String get currencyRatesAdd => '통화 추가';
+
+  @override
+  String get backupImportCsv => 'CSV 가져오기';
+
+  @override
+  String get backupImportCsvAction => '가져오기';
+
+  @override
+  String get backupCsvEmpty => 'CSV에서 유효한 거래를 찾지 못했습니다';
+
+  @override
+  String backupCsvPreviewCount(int count) {
+    return '가져올 거래: $count건';
+  }
+
+  @override
+  String backupCsvPreviewNewWallets(String wallets) {
+    return '새로 생성할 지갑: $wallets';
+  }
+
+  @override
+  String backupCsvPreviewSkipped(int count) {
+    return '건너뛴 행: $count건';
+  }
+
+  @override
+  String backupCsvImported(int count) {
+    return '$count건의 거래를 가져왔습니다';
+  }
+
+  @override
+  String get walletLabel => '지갑';
+
+  @override
+  String get currencyRatesSourceSection => '환율 출처';
+
+  @override
+  String get currencyRatesSourceFawaz => 'Fawaz Ahmed API';
+
+  @override
+  String get currencyRatesSourceFawazDesc => 'jsDelivr CDN · 150개 이상 통화, 매일';
+
+  @override
+  String get currencyRatesSourceExchangeRate => 'ExchangeRate-API';
+
+  @override
+  String get currencyRatesSourceExchangeRateDesc =>
+      'Open Access · 150개 이상 통화, 매일';
+
+  @override
+  String get currencyRatesSourceManual => '수동 (오프라인)';
+
+  @override
+  String get currencyRatesSourceManualDesc => '네트워크 요청 없음, 기본 및 사용자 지정 환율';
+
+  @override
+  String get currencyRatesUpdating => '환율 업데이트 중...';
+
+  @override
+  String currencyRatesUpdatedAt(String date) {
+    return '업데이트: $date';
+  }
+
+  @override
+  String get currencyRatesNeverUpdated => '아직 업데이트되지 않음';
+
+  @override
+  String get currencyRatesOfflineHint => '자동 업데이트가 꺼져 있습니다';
+
+  @override
+  String get currencyRatesUpdateNow => '지금 업데이트';
+
+  @override
+  String get currencyRatesRetry => '다시 시도';
+
+  @override
+  String get currencyRatesUpdateError => '환율을 업데이트할 수 없습니다. 캐시를 사용합니다.';
+
+  @override
+  String currencyRatesFallbackNotice(String source) {
+    return '백업 출처로 업데이트됨 ($source)';
+  }
+
+  @override
+  String get currencyRatesApiBadge => 'API';
+
+  @override
+  String get currencyRatesAttribution => '환율 제공: ExchangeRate-API';
+
+  @override
+  String currencyRatesMarketHint(String from, String rate, String to) {
+    return '시장 환율: 1 $from = $rate $to';
+  }
 }

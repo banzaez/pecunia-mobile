@@ -804,4 +804,168 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get backupReminderBody =>
       'Збережіть зашифровану копію, щоб захистити свою фінансову історію.';
+
+  @override
+  String get recurringTitle => 'Регулярні операції';
+
+  @override
+  String get recurringEmptyTitle => 'Немає регулярних операцій';
+
+  @override
+  String get recurringEmptySubtitle =>
+      'Додайте розклад для підписок, оренди або зарплати';
+
+  @override
+  String get recurringAdd => 'Нове правило';
+
+  @override
+  String get recurringEdit => 'Редагувати правило';
+
+  @override
+  String get recurringPause => 'Пауза';
+
+  @override
+  String get recurringResume => 'Відновити';
+
+  @override
+  String get recurringPaused => 'На паузі';
+
+  @override
+  String recurringNextRun(String date) {
+    return 'Наступна: $date';
+  }
+
+  @override
+  String get currencyRatesTitle => 'Курси валют';
+
+  @override
+  String get currencyRatesSubtitle =>
+      'Використовуються для перерахунку балансів в основну валюту';
+
+  @override
+  String currencyRatesBaseInfo(String currency) {
+    return 'Основна валюта: $currency';
+  }
+
+  @override
+  String get currencyRatesActiveSection => 'Валюти гаманців та власні';
+
+  @override
+  String get currencyRatesOtherSection => 'Інші валюти';
+
+  @override
+  String get currencyRatesCustomBadge => 'Власний';
+
+  @override
+  String currencyRatesEditTitle(String from, String to) {
+    return 'Курс $from до $to';
+  }
+
+  @override
+  String get currencyRatesUseDefault => 'За замовчуванням';
+
+  @override
+  String get currencyRatesResetAll => 'Скинути всі';
+
+  @override
+  String get currencyRatesResetConfirm =>
+      'Скинути всі власні курси до значень за замовчуванням?';
+
+  @override
+  String get currencyRatesAdd => 'Додати валюту';
+
+  @override
+  String get backupImportCsv => 'Імпорт CSV';
+
+  @override
+  String get backupImportCsvAction => 'Імпортувати';
+
+  @override
+  String get backupCsvEmpty => 'У CSV не знайдено коректних операцій';
+
+  @override
+  String backupCsvPreviewCount(int count) {
+    return 'Операцій до імпорту: $count';
+  }
+
+  @override
+  String backupCsvPreviewNewWallets(String wallets) {
+    return 'Будуть створені гаманці: $wallets';
+  }
+
+  @override
+  String backupCsvPreviewSkipped(int count) {
+    return 'Пропущено рядків з помилками: $count';
+  }
+
+  @override
+  String backupCsvImported(int count) {
+    return 'Імпортовано операцій: $count';
+  }
+
+  @override
+  String get walletLabel => 'Гаманець';
+
+  @override
+  String get currencyRatesSourceSection => 'Джерело курсів';
+
+  @override
+  String get currencyRatesSourceFawaz => 'Fawaz Ahmed API';
+
+  @override
+  String get currencyRatesSourceFawazDesc => 'jsDelivr CDN · 150+ валют, щодня';
+
+  @override
+  String get currencyRatesSourceExchangeRate => 'ExchangeRate-API';
+
+  @override
+  String get currencyRatesSourceExchangeRateDesc =>
+      'Open Access · 150+ валют, щодня';
+
+  @override
+  String get currencyRatesSourceManual => 'Вручну (офлайн)';
+
+  @override
+  String get currencyRatesSourceManualDesc =>
+      'Без запитів у мережу, вбудовані та власні курси';
+
+  @override
+  String get currencyRatesUpdating => 'Оновлення курсів...';
+
+  @override
+  String currencyRatesUpdatedAt(String date) {
+    return 'Оновлено: $date';
+  }
+
+  @override
+  String get currencyRatesNeverUpdated => 'Ще не оновлювалося';
+
+  @override
+  String get currencyRatesOfflineHint => 'Автооновлення вимкнено';
+
+  @override
+  String get currencyRatesUpdateNow => 'Оновити';
+
+  @override
+  String get currencyRatesRetry => 'Повторити';
+
+  @override
+  String get currencyRatesUpdateError =>
+      'Не вдалося оновити курси. Використовується кеш.';
+
+  @override
+  String currencyRatesFallbackNotice(String source) {
+    return 'Оновлено через резервне джерело ($source)';
+  }
+
+  @override
+  String get currencyRatesApiBadge => 'API';
+
+  @override
+  String get currencyRatesAttribution => 'Курси від ExchangeRate-API';
+
+  @override
+  String currencyRatesMarketHint(String from, String rate, String to) {
+    return 'Ринковий курс: 1 $from = $rate $to';
+  }
 }

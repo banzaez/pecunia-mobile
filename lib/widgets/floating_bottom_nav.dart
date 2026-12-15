@@ -12,7 +12,6 @@ import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
-import 'package:pecunia/widgets/transfer/transfer_sheet.dart';
 
 enum FloatingNavTab { home, categories, profile }
 
@@ -66,7 +65,7 @@ class FloatingBottomNav extends ConsumerWidget {
         },
         onTransfer: () {
           Navigator.of(context).pop();
-          appBottomSheet(context, const TransferSheet());
+          context.push(AppRoute.transfer.path);
         },
       ),
     );

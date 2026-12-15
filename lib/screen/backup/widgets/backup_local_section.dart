@@ -280,6 +280,61 @@ class BackupLocalSection extends ConsumerWidget {
             ],
           ),
         ),
+        const SizedBox(height: 12),
+
+        // 4. Import CSV Card
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceContainerLowest(context),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: outlineVariant),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainerLow(context),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.file_upload_outlined,
+                  color: primary,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.backupImportCsv,
+                  style: AppTextStyle.titleMd(color: onSurface),
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceContainerLow(context),
+                  foregroundColor: onSurface,
+                  shape: const StadiumBorder(),
+                  side: BorderSide(color: outlineVariant),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                ),
+                onPressed: isBusy
+                    ? null
+                    : () => _confirmAndImportCsv(context, ref),
+                child: Text(
+                  l10n.backupImportCsv,
+                  style: AppTextStyle.labelMd(color: onSurface),
+                ),
+              ),
+            ],
+          ),
+        ),
         if (isBusy) ...[
           const SizedBox(height: 20),
           const Center(child: CircularProgressIndicator()),
@@ -294,6 +349,43 @@ class BackupLocalSection extends ConsumerWidget {
     await ref
         .read(backupNotifierProvider.notifier)
         .archiving(password: password);
+  }
+
+  Future<void> _confirmAndImportCsv(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final notifier = ref.read(backupNotifierProvider.notifier);
+    final preview = await notifier.pickAndParseCsv();
+    if (preview == null || !context.mounted) return;
+
+    if (preview.rows.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.backupCsvEmpty),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    final parts = <String>[
+      l10n.backupCsvPreviewCount(preview.rows.length),
+      if (preview.newWalletNames.isNotEmpty)
+        l10n.backupCsvPreviewNewWallets(preview.newWalletNames.join(', ')),
+      if (preview.skippedCount > 0)
+        l10n.backupCsvPreviewSkipped(preview.skippedCount),
+    ];
+
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.backupImportCsv,
+      content: parts.join('\n'),
+      confirmLabel: l10n.backupImportCsvAction,
+      cancelLabel: l10n.dialogDeleteCancel,
+      confirmColor: AppColors.primary(context),
+    );
+    if (confirmed == true && context.mounted) {
+      await notifier.importCsvPreview(preview, l10n);
+    }
   }
 
   Future<void> _confirmAndRecover(BuildContext context, WidgetRef ref) async {

@@ -807,4 +807,170 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get backupReminderBody =>
       'Guarda una copia cifrada para proteger tu historial financiero.';
+
+  @override
+  String get recurringTitle => 'Transacciones recurrentes';
+
+  @override
+  String get recurringEmptyTitle => 'Sin transacciones recurrentes';
+
+  @override
+  String get recurringEmptySubtitle =>
+      'Añade un calendario para suscripciones, alquiler o salario';
+
+  @override
+  String get recurringAdd => 'Nueva regla recurrente';
+
+  @override
+  String get recurringEdit => 'Editar regla';
+
+  @override
+  String get recurringPause => 'Pausar';
+
+  @override
+  String get recurringResume => 'Reanudar';
+
+  @override
+  String get recurringPaused => 'En pausa';
+
+  @override
+  String recurringNextRun(String date) {
+    return 'Siguiente: $date';
+  }
+
+  @override
+  String get currencyRatesTitle => 'Tipos de cambio';
+
+  @override
+  String get currencyRatesSubtitle =>
+      'Se usan para convertir los saldos a tu moneda principal';
+
+  @override
+  String currencyRatesBaseInfo(String currency) {
+    return 'Moneda base: $currency';
+  }
+
+  @override
+  String get currencyRatesActiveSection => 'Monedas activas y personalizadas';
+
+  @override
+  String get currencyRatesOtherSection => 'Otras monedas';
+
+  @override
+  String get currencyRatesCustomBadge => 'Personalizado';
+
+  @override
+  String currencyRatesEditTitle(String from, String to) {
+    return 'Tasa $from a $to';
+  }
+
+  @override
+  String get currencyRatesUseDefault => 'Por defecto';
+
+  @override
+  String get currencyRatesResetAll => 'Restablecer todo';
+
+  @override
+  String get currencyRatesResetConfirm =>
+      '¿Restablecer todos los tipos de cambio personalizados?';
+
+  @override
+  String get currencyRatesAdd => 'Añadir moneda';
+
+  @override
+  String get backupImportCsv => 'Importar CSV';
+
+  @override
+  String get backupImportCsvAction => 'Importar';
+
+  @override
+  String get backupCsvEmpty =>
+      'No se encontraron transacciones válidas en el CSV';
+
+  @override
+  String backupCsvPreviewCount(int count) {
+    return 'Transacciones a importar: $count';
+  }
+
+  @override
+  String backupCsvPreviewNewWallets(String wallets) {
+    return 'Nuevas carteras a crear: $wallets';
+  }
+
+  @override
+  String backupCsvPreviewSkipped(int count) {
+    return 'Filas omitidas: $count';
+  }
+
+  @override
+  String backupCsvImported(int count) {
+    return 'Se importaron $count transacciones';
+  }
+
+  @override
+  String get walletLabel => 'Cartera';
+
+  @override
+  String get currencyRatesSourceSection => 'Fuente de tipos';
+
+  @override
+  String get currencyRatesSourceFawaz => 'Fawaz Ahmed API';
+
+  @override
+  String get currencyRatesSourceFawazDesc =>
+      'jsDelivr CDN · 150+ monedas, diario';
+
+  @override
+  String get currencyRatesSourceExchangeRate => 'ExchangeRate-API';
+
+  @override
+  String get currencyRatesSourceExchangeRateDesc =>
+      'Open Access · 150+ monedas, diario';
+
+  @override
+  String get currencyRatesSourceManual => 'Manual (sin conexión)';
+
+  @override
+  String get currencyRatesSourceManualDesc =>
+      'Sin red, tipos integrados y personalizados';
+
+  @override
+  String get currencyRatesUpdating => 'Actualizando tipos...';
+
+  @override
+  String currencyRatesUpdatedAt(String date) {
+    return 'Actualizado: $date';
+  }
+
+  @override
+  String get currencyRatesNeverUpdated => 'Aún no actualizado';
+
+  @override
+  String get currencyRatesOfflineHint => 'Actualización automática desactivada';
+
+  @override
+  String get currencyRatesUpdateNow => 'Actualizar ahora';
+
+  @override
+  String get currencyRatesRetry => 'Reintentar';
+
+  @override
+  String get currencyRatesUpdateError =>
+      'No se pudieron actualizar los tipos. Usando caché.';
+
+  @override
+  String currencyRatesFallbackNotice(String source) {
+    return 'Actualizado vía fuente de respaldo ($source)';
+  }
+
+  @override
+  String get currencyRatesApiBadge => 'API';
+
+  @override
+  String get currencyRatesAttribution => 'Tipos por ExchangeRate-API';
+
+  @override
+  String currencyRatesMarketHint(String from, String rate, String to) {
+    return 'Tipo de mercado: 1 $from = $rate $to';
+  }
 }

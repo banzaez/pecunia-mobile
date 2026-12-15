@@ -1636,6 +1636,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save an encrypted backup to keep your financial history safe.'**
   String get backupReminderBody;
+
+  /// No description provided for @recurringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring transactions'**
+  String get recurringTitle;
+
+  /// No description provided for @recurringEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No recurring transactions'**
+  String get recurringEmptyTitle;
+
+  /// No description provided for @recurringEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a schedule for subscriptions, rent, or salary'**
+  String get recurringEmptySubtitle;
+
+  /// No description provided for @recurringAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'New recurring rule'**
+  String get recurringAdd;
+
+  /// No description provided for @recurringEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit rule'**
+  String get recurringEdit;
+
+  /// No description provided for @recurringPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get recurringPause;
+
+  /// No description provided for @recurringResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get recurringResume;
+
+  /// No description provided for @recurringPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get recurringPaused;
+
+  /// No description provided for @recurringNextRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {date}'**
+  String recurringNextRun(String date);
+
+  /// No description provided for @currencyRatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange rates'**
+  String get currencyRatesTitle;
+
+  /// No description provided for @currencyRatesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Used to convert wallet balances into your main currency'**
+  String get currencyRatesSubtitle;
+
+  /// No description provided for @currencyRatesBaseInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Base currency: {currency}'**
+  String currencyRatesBaseInfo(String currency);
+
+  /// No description provided for @currencyRatesActiveSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet & custom currencies'**
+  String get currencyRatesActiveSection;
+
+  /// No description provided for @currencyRatesOtherSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Other currencies'**
+  String get currencyRatesOtherSection;
+
+  /// No description provided for @currencyRatesCustomBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get currencyRatesCustomBadge;
+
+  /// No description provided for @currencyRatesEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate {from} to {to}'**
+  String currencyRatesEditTitle(String from, String to);
+
+  /// No description provided for @currencyRatesUseDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Use default'**
+  String get currencyRatesUseDefault;
+
+  /// No description provided for @currencyRatesResetAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all'**
+  String get currencyRatesResetAll;
+
+  /// No description provided for @currencyRatesResetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all custom exchange rates to defaults?'**
+  String get currencyRatesResetConfirm;
+
+  /// No description provided for @currencyRatesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add currency'**
+  String get currencyRatesAdd;
+
+  /// No description provided for @backupImportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Import CSV'**
+  String get backupImportCsv;
+
+  /// No description provided for @backupImportCsvAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get backupImportCsvAction;
+
+  /// No description provided for @backupCsvEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No valid transactions found in CSV'**
+  String get backupCsvEmpty;
+
+  /// No description provided for @backupCsvPreviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions to import: {count}'**
+  String backupCsvPreviewCount(int count);
+
+  /// No description provided for @backupCsvPreviewNewWallets.
+  ///
+  /// In en, this message translates to:
+  /// **'New wallets to create: {wallets}'**
+  String backupCsvPreviewNewWallets(String wallets);
+
+  /// No description provided for @backupCsvPreviewSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped invalid rows: {count}'**
+  String backupCsvPreviewSkipped(int count);
+
+  /// No description provided for @backupCsvImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {count} transactions'**
+  String backupCsvImported(int count);
+
+  /// No description provided for @walletLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get walletLabel;
+
+  /// No description provided for @currencyRatesSourceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate source'**
+  String get currencyRatesSourceSection;
+
+  /// No description provided for @currencyRatesSourceFawaz.
+  ///
+  /// In en, this message translates to:
+  /// **'Fawaz Ahmed API'**
+  String get currencyRatesSourceFawaz;
+
+  /// No description provided for @currencyRatesSourceFawazDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'jsDelivr CDN · 150+ currencies, daily'**
+  String get currencyRatesSourceFawazDesc;
+
+  /// No description provided for @currencyRatesSourceExchangeRate.
+  ///
+  /// In en, this message translates to:
+  /// **'ExchangeRate-API'**
+  String get currencyRatesSourceExchangeRate;
+
+  /// No description provided for @currencyRatesSourceExchangeRateDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Access · 150+ currencies, daily'**
+  String get currencyRatesSourceExchangeRateDesc;
+
+  /// No description provided for @currencyRatesSourceManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual (offline)'**
+  String get currencyRatesSourceManual;
+
+  /// No description provided for @currencyRatesSourceManualDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'No network requests, built-in & custom rates'**
+  String get currencyRatesSourceManualDesc;
+
+  /// No description provided for @currencyRatesUpdating.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating rates...'**
+  String get currencyRatesUpdating;
+
+  /// No description provided for @currencyRatesUpdatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated: {date}'**
+  String currencyRatesUpdatedAt(String date);
+
+  /// No description provided for @currencyRatesNeverUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not updated yet'**
+  String get currencyRatesNeverUpdated;
+
+  /// No description provided for @currencyRatesOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-update is disabled'**
+  String get currencyRatesOfflineHint;
+
+  /// No description provided for @currencyRatesUpdateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get currencyRatesUpdateNow;
+
+  /// No description provided for @currencyRatesRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get currencyRatesRetry;
+
+  /// No description provided for @currencyRatesUpdateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update rates. Using cached values.'**
+  String get currencyRatesUpdateError;
+
+  /// No description provided for @currencyRatesFallbackNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated via backup source ({source})'**
+  String currencyRatesFallbackNotice(String source);
+
+  /// No description provided for @currencyRatesApiBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'API'**
+  String get currencyRatesApiBadge;
+
+  /// No description provided for @currencyRatesAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Rates by ExchangeRate-API'**
+  String get currencyRatesAttribution;
+
+  /// No description provided for @currencyRatesMarketHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Market rate: 1 {from} = {rate} {to}'**
+  String currencyRatesMarketHint(String from, String rate, String to);
 }
 
 class _AppLocalizationsDelegate

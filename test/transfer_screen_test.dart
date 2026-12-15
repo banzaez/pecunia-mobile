@@ -1,0 +1,193 @@
+import 'dart:io';
+
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/data/currency_rates/currency_rate_source.dart';
+import 'package:pecunia/data/currency_rates/exchange_rate_sync_meta.dart';
+import 'package:pecunia/data/sql/sql_provider.dart';
+import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/currency.dart';
+import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/providers/sql_provider_ref.dart';
+import 'package:pecunia/providers/transaction_notifier.dart';
+import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/router/app_router.dart';
+import 'package:pecunia/screen/transfer/transfer_screen.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
+  late Directory tempDir;
+  late SQLProvider sqlProvider;
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('pecunia_transfer_test_');
+    sqlProvider = SQLProvider(
+      encrypt: false,
+      databasePath: '${tempDir.path}/pecunia.db',
+    );
+    await sqlProvider.init();
+  });
+
+  tearDown(() async {
+    await sqlProvider.close();
+    if (await tempDir.exists()) {
+      await tempDir.delete(recursive: true);
+    }
+  });
+
+  Widget buildApp(ProviderContainer container) {
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => context.push(AppRoute.transfer.path),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.transfer.path,
+          builder: (_, _) => const TransferScreen(),
+        ),
+      ],
+    );
+
+    return UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(
+        routerConfig: router,
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+      ),
+    );
+  }
+
+  testWidgets('opens TransferScreen, transfers between wallets, and pops', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
+    );
+    addTearDown(container.dispose);
+
+    final usd = CurrencyService().findByCode('USD');
+    final (fromId, toId) = (await tester.runAsync(() async {
+      final first = (await sqlProvider.wallets.selectAll()).first;
+      await container
+          .read(walletNotifierProvider.notifier)
+          .addSQL(Wallet.empty().copyWith(name: 'Savings', currency: usd));
+      final wallets = await sqlProvider.wallets.selectAll();
+      final second = wallets.firstWhere((w) => w.id != first.id);
+      await container
+          .read(transactionNotifierProvider.notifier)
+          .changeWallet(first.id);
+      return (first.id, second.id);
+    }))!;
+
+    await tester.pumpWidget(buildApp(container));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TransferScreen), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, '150');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Done'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TransferScreen), findsNothing);
+
+    final (fromTxs, toTxs) = (await tester.runAsync(() async {
+      final f = await sqlProvider.transactions.selectByWalletId(fromId);
+      final t = await sqlProvider.transactions.selectByWalletId(toId);
+      return (f, t);
+    }))!;
+    expect(fromTxs.length, 1);
+    expect(fromTxs.first.amount, -150.0);
+    expect(toTxs.length, 1);
+    expect(toTxs.first.amount, 150.0);
+  });
+
+  testWidgets('auto-fills exchange rate from CurrencyRateNotifier for different currencies', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
+    );
+    addTearDown(container.dispose);
+
+    final eur = CurrencyService().findByCode('EUR');
+    final (fromId, toId) = (await tester.runAsync(() async {
+      await sqlProvider.userData.replaceApiRates(
+        {'USD': 1.0, 'EUR': 0.90},
+        const ExchangeRateSyncMeta(selectedSource: CurrencyRateSource.fawazAhmed),
+      );
+      await sqlProvider.reloadUserData();
+
+      final first = (await sqlProvider.wallets.selectAll()).first;
+      await container
+          .read(walletNotifierProvider.notifier)
+          .addSQL(Wallet.empty().copyWith(name: 'Euro Wallet', currency: eur));
+      final wallets = await sqlProvider.wallets.selectAll();
+      final second = wallets.firstWhere((w) => w.id != first.id);
+      await container
+          .read(transactionNotifierProvider.notifier)
+          .changeWallet(first.id);
+      return (first.id, second.id);
+    }))!;
+
+    await tester.pumpWidget(buildApp(container));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 USD = 0.90 EUR'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, '100');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Done'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TransferScreen), findsNothing);
+
+    final (fromTxs, toTxs) = (await tester.runAsync(() async {
+      final f = await sqlProvider.transactions.selectByWalletId(fromId);
+      final t = await sqlProvider.transactions.selectByWalletId(toId);
+      return (f, t);
+    }))!;
+    expect(fromTxs.single.amount, -100.0);
+    expect(toTxs.single.amount, 90.0);
+  });
+}

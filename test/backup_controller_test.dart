@@ -5,7 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pecunia/data/sql/sql_migrations.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
 import 'package:pecunia/models/finance_categories.dart';
+import 'package:pecunia/models/recurring_rule.dart';
 import 'package:pecunia/models/transaction.dart';
+import 'package:pecunia/providers/budget_notifier.dart';
+import 'package:pecunia/providers/currency_rate_notifier.dart';
+import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/screen/backup/backup_controller.dart';
 import 'package:pecunia/util/backup_crypto.dart';
@@ -147,5 +151,56 @@ void main() {
     final restored = await sqlProvider.transactions.selectByWalletId(walletId);
     expect(restored, hasLength(1));
     expect(restored.single.description, 'encrypted backup tx');
+  });
+
+  test('restoreFromPath preserves budgets, recurring rules, and currency rates', () async {
+    final walletId = (await sqlProvider.wallets.selectAll()).first.id;
+    await container
+        .read(budgetNotifierProvider.notifier)
+        .setBudget(FinanceCategories.foodAndDrinks.id, 1500);
+    await container.read(recurringNotifierProvider.notifier).addRule(
+          RecurringRule(
+            id: 'rule-1',
+            walletId: walletId,
+            amount: -19.99,
+            categoryId: FinanceCategories.housing.id,
+            description: 'Streaming',
+            frequency: RecurringFrequency.monthly,
+            nextRunDate: DateTime(2026, 5, 1),
+          ),
+        );
+    await container
+        .read(currencyRateNotifierProvider.notifier)
+        .setDirectRate('EUR', 'USD', 1.12);
+
+    final snapshotPath = await sqlProvider.createBackupSnapshot();
+
+    // Clear current data
+    await container
+        .read(budgetNotifierProvider.notifier)
+        .setBudget(FinanceCategories.foodAndDrinks.id, null);
+    await container
+        .read(recurringNotifierProvider.notifier)
+        .removeRule('rule-1');
+    await container
+        .read(currencyRateNotifierProvider.notifier)
+        .resetAllRates();
+
+    expect(container.read(budgetNotifierProvider), isEmpty);
+    expect(container.read(recurringNotifierProvider), isEmpty);
+    expect(container.read(currencyRateNotifierProvider), isEmpty);
+
+    final ok = await container
+        .read(backupNotifierProvider.notifier)
+        .restoreFromPath(snapshotPath);
+    expect(ok, isTrue);
+
+    expect(
+      container.read(budgetNotifierProvider)[FinanceCategories.foodAndDrinks.id],
+      1500,
+    );
+    expect(container.read(recurringNotifierProvider), hasLength(1));
+    expect(container.read(recurringNotifierProvider).single.description, 'Streaming');
+    expect(container.read(currencyRateNotifierProvider)['EUR_USD'], 1.12);
   });
 }

@@ -1,45 +1,25 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pecunia/providers/settings_notifier.dart';
+import 'package:pecunia/providers/sql_provider_ref.dart';
 
-/// Stores per-category monthly spending limits (categoryId -> limit).
+/// Stores per-category monthly spending limits (categoryId -> limit) in SQLite.
 class BudgetNotifier extends Notifier<Map<int, double>> {
-  static const _storageKey = 'category_budgets_v1';
-
   @override
   Map<int, double> build() {
-    final prefs = ref.watch(sharedPreferencesProvider);
-    final raw = prefs.getString(_storageKey);
-    if (raw == null || raw.isEmpty) return const {};
-    try {
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      final result = <int, double>{};
-      for (final entry in decoded.entries) {
-        final id = int.tryParse(entry.key);
-        final val = (entry.value as num?)?.toDouble();
-        if (id != null && val != null && val > 0) {
-          result[id] = val;
-        }
-      }
-      return result;
-    } catch (_) {
-      return const {};
-    }
+    return Map<int, double>.from(ref.read(sqlProviderProvider).cachedBudgets);
   }
 
   Future<void> setBudget(int categoryId, double? limit) async {
+    final sql = ref.read(sqlProviderProvider);
     final next = Map<int, double>.from(state);
     if (limit == null || limit <= 0) {
       next.remove(categoryId);
+      await sql.userData.deleteBudget(categoryId);
     } else {
       next[categoryId] = limit;
+      await sql.userData.upsertBudget(categoryId, limit);
     }
+    sql.cachedBudgets = next;
     state = next;
-    final encoded = jsonEncode(
-      next.map((key, value) => MapEntry(key.toString(), value)),
-    );
-    await ref.read(sharedPreferencesProvider).setString(_storageKey, encoded);
   }
 }
 

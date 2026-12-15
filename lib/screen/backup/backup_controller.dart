@@ -7,18 +7,30 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/currency.dart';
+import 'package:pecunia/models/finance_categories.dart';
+import 'package:pecunia/models/finance_category.dart';
+import 'package:pecunia/models/transaction.dart';
+import 'package:pecunia/models/transaction_type.dart';
+import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/providers/budget_notifier.dart';
 import 'package:pecunia/providers/category_notifier.dart';
+import 'package:pecunia/providers/currency_rate_notifier.dart';
+import 'package:pecunia/providers/currency_rate_sync_notifier.dart';
+import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/util/backup_crypto.dart';
+import 'package:pecunia/util/csv_import_parser.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/sqlite_file.dart';
 
 enum BackupSnackType {
   saved,
   restored,
+  imported,
   formatError,
   wrongPassword,
   cancelled,
@@ -31,6 +43,7 @@ class BackupState {
   final bool isLoading;
   final BackupSnackType? snackType;
   final bool isError;
+  final int importedCount;
 
   const BackupState({
     this.filename = '',
@@ -38,6 +51,7 @@ class BackupState {
     this.isLoading = false,
     this.snackType,
     this.isError = false,
+    this.importedCount = 0,
   });
 
   BackupState copyWith({
@@ -46,6 +60,7 @@ class BackupState {
     bool? isLoading,
     BackupSnackType? snackType,
     bool? isError,
+    int? importedCount,
     bool clearSnack = false,
   }) => BackupState(
     filename: filename ?? this.filename,
@@ -53,6 +68,7 @@ class BackupState {
     isLoading: isLoading ?? this.isLoading,
     snackType: clearSnack ? null : (snackType ?? this.snackType),
     isError: isError ?? this.isError,
+    importedCount: importedCount ?? this.importedCount,
   );
 }
 
@@ -88,6 +104,11 @@ class BackupNotifier extends Notifier<BackupState> {
 
   Future<void> _refreshAll() async {
     final prevWalletId = ref.read(transactionNotifierProvider).walletId;
+    await ref.read(sqlProviderProvider).reloadUserData();
+    ref.invalidate(budgetNotifierProvider);
+    ref.invalidate(recurringNotifierProvider);
+    ref.invalidate(currencyRateSyncProvider);
+    ref.invalidate(currencyRateNotifierProvider);
     await ref.read(categoryNotifierProvider.notifier).refresh();
     await ref.read(walletNotifierProvider.notifier).refreshWallets();
     if (!ref.mounted) return;
@@ -217,6 +238,180 @@ class BackupNotifier extends Notifier<BackupState> {
         snackType: BackupSnackType.error,
         isError: true,
       );
+    }
+  }
+
+  /// Picks a CSV file and parses it into a preview without writing to DB.
+  Future<CsvImportPreview?> pickAndParseCsv() async {
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['csv'],
+    );
+    if (result.isEmpty) return null;
+
+    final path = result.single.path;
+    if (path == null) {
+      state = state.copyWith(
+        snackType: BackupSnackType.formatError,
+        isError: true,
+      );
+      return null;
+    }
+
+    try {
+      final content = await File(path).readAsString();
+      final wallets = await ref.read(sqlProviderProvider).wallets.selectAll();
+      final existingNames = wallets.map((w) => w.name).toSet();
+      return CsvImportParser.parse(content, existingWalletNames: existingNames);
+    } catch (e, st) {
+      debugPrint('CSV parse failed: $e\n$st');
+      if (ref.mounted) {
+        state = state.copyWith(
+          snackType: BackupSnackType.formatError,
+          isError: true,
+        );
+      }
+      return null;
+    }
+  }
+
+  /// Imports a parsed [CsvImportPreview] into SQLite, creating missing wallets if needed.
+  Future<int> importCsvPreview(
+    CsvImportPreview preview,
+    AppLocalizations l10n,
+  ) async {
+    if (preview.rows.isEmpty) return 0;
+    state = state.copyWith(isLoading: true, clearSnack: true);
+    try {
+      final sql = ref.read(sqlProviderProvider);
+      final existingWallets = await sql.wallets.selectAll();
+      final walletByLower = <String, Wallet>{
+        for (final w in existingWallets) w.name.trim().toLowerCase(): w,
+      };
+      final fallbackWallet = existingWallets.isNotEmpty
+          ? existingWallets.first
+          : null;
+      final defaultCurrency = ref.read(settingsNotifierProvider).currency;
+      const currencyService = CurrencyService();
+
+      final categoryState = ref.read(categoryNotifierProvider);
+      final allIncome = categoryState.activeCategories(TransactionType.income);
+      final allExpense = categoryState.activeCategories(TransactionType.expense);
+
+      FinanceCategory matchCategory(
+        String name,
+        String subName,
+        bool isIncome,
+      ) {
+        final pool = isIncome ? allIncome : allExpense;
+        final lower = name.trim().toLowerCase();
+        if (lower.isEmpty) {
+          return isIncome
+              ? FinanceCategories.otherIncome
+              : FinanceCategories.otherExpenses;
+        }
+        for (final cat in pool) {
+          if (cat.localizedName(l10n).toLowerCase() == lower) {
+            return cat;
+          }
+        }
+        return isIncome
+            ? FinanceCategories.otherIncome
+            : FinanceCategories.otherExpenses;
+      }
+
+      FinanceCategory? matchSubcategory(
+        FinanceCategory parent,
+        String subName,
+      ) {
+        final lower = subName.trim().toLowerCase();
+        if (lower.isEmpty) return null;
+        for (final sub in parent.subcategories) {
+          if (sub.localizedName(l10n).toLowerCase() == lower) {
+            return sub;
+          }
+        }
+        return null;
+      }
+
+      final transactions = <Transaction>[];
+      for (final row in preview.rows) {
+        Wallet? wallet;
+        if (row.walletName.isNotEmpty) {
+          final key = row.walletName.trim().toLowerCase();
+          wallet = walletByLower[key];
+          if (wallet == null) {
+            final currency =
+                currencyService.findByCode(row.currencyCode) ?? defaultCurrency;
+            final newWallet = Wallet(
+              name: row.walletName,
+              currency: currency,
+              description: '',
+              showBalance: true,
+              isRoundUp: false,
+            );
+            final newId = await sql.wallets.add(value: newWallet);
+            wallet = Wallet(
+              id: newId,
+              name: newWallet.name,
+              currency: newWallet.currency,
+              description: newWallet.description,
+              showBalance: newWallet.showBalance,
+              isRoundUp: newWallet.isRoundUp,
+            );
+            walletByLower[key] = wallet;
+          }
+        } else {
+          wallet = fallbackWallet;
+        }
+
+        if (wallet == null) continue;
+
+        final cat = matchCategory(
+          row.categoryName,
+          row.subcategoryName,
+          row.isIncome,
+        );
+        final sub = matchSubcategory(cat, row.subcategoryName);
+
+        transactions.add(
+          Transaction(
+            id: 0,
+            walletId: wallet.id,
+            amount: row.amount,
+            category: cat,
+            subcategory: sub,
+            description: row.description,
+            createdAt: row.date,
+          ),
+        );
+      }
+
+      if (transactions.isNotEmpty) {
+        await sql.transactions.addBatch(values: transactions);
+      }
+
+      await _refreshAll();
+      await _refreshSize();
+      if (!ref.mounted) return transactions.length;
+
+      state = state.copyWith(
+        isLoading: false,
+        snackType: BackupSnackType.imported,
+        importedCount: transactions.length,
+        isError: false,
+      );
+      return transactions.length;
+    } catch (e, st) {
+      debugPrint('CSV import failed: $e\n$st');
+      if (ref.mounted) {
+        state = state.copyWith(
+          isLoading: false,
+          snackType: BackupSnackType.error,
+          isError: true,
+        );
+      }
+      return 0;
     }
   }
 
