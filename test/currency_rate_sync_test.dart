@@ -297,9 +297,8 @@ void main() {
           ),
         ),
       );
-      await Future<void>.delayed(const Duration(milliseconds: 100));
     });
-    await tester.pumpAndSettle();
+    await _pumpUntilSynced(tester, find.text('Rates by Fawaz Ahmed API'));
 
     expect(find.text('Fawaz Ahmed API'), findsOneWidget);
     expect(find.text('ExchangeRate-API'), findsOneWidget);
@@ -307,9 +306,8 @@ void main() {
 
     await tester.runAsync(() async {
       await tester.tap(find.text('ExchangeRate-API'));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
     });
-    await tester.pumpAndSettle();
+    await _pumpUntilSynced(tester, find.text('Rates by ExchangeRate-API'));
 
     expect(fetcher.calls, [
       CurrencyRateSource.fawazAhmed,
@@ -446,9 +444,11 @@ void main() {
           ),
         ),
       );
-      await Future<void>.delayed(const Duration(milliseconds: 100));
     });
-    await tester.pumpAndSettle();
+    await _pumpUntilSynced(
+      tester,
+      find.text('No rate'),
+    );
 
     expect(
       find.text('Could not update rates. Using built-in rates.'),
@@ -456,4 +456,23 @@ void main() {
     );
     expect(find.text('No rate'), findsOneWidget);
   });
+}
+
+Future<void> _pumpUntilSynced(
+  WidgetTester tester,
+  Finder untilFound, {
+  Duration timeout = const Duration(seconds: 5),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  await tester.runAsync(() async {
+    while (DateTime.now().isBefore(deadline)) {
+      await tester.pump(const Duration(milliseconds: 20));
+      if (untilFound.evaluate().isNotEmpty &&
+          find.byType(CircularProgressIndicator).evaluate().isEmpty) {
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+  });
+  await tester.pumpAndSettle();
 }
