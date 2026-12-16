@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.7.0
+
+- Analytics is now a full tab in the bottom navigation bar
+- Quick access to transfers directly from the new transaction form
+- Redesigned date and period pickers with quick presets (Today, Yesterday, Last 7/30 days, This/Last month, This year)
+- Wallets screen now displays total balance across all accounts, individual balances, and lets you switch the active wallet with a tap
+- Configurable auto-lock delay (immediately, 3s, 15s, 1m, 5m) and tactile/visual feedback on wrong PIN
+- Interactive quick-start checklist for new users and one-tap filter reset in empty search results
+
 ## 2.6.0
 
 - Automatic currency rates synchronization and currency rates management screen
