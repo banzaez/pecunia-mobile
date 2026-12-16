@@ -344,4 +344,38 @@ void main() {
 
     expect(container.read(appLockNotifierProvider).unlocked, isFalse);
   });
+
+  test('setLockDelaySeconds(0) locks immediately on onAppInactive', () async {
+    final container = await createContainer();
+    final notifier = container.read(appLockNotifierProvider.notifier);
+
+    await notifier.setEnabled(true, pin: '1234');
+    await notifier.setLockDelaySeconds(0);
+    expect(container.read(appLockNotifierProvider).lockDelaySeconds, 0);
+    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+
+    notifier.onAppInactive();
+    expect(container.read(appLockNotifierProvider).unlocked, isFalse);
+  });
+
+  test('setLockDelaySeconds(15) respects custom delay on resume', () async {
+    var now = DateTime(2026, 1, 1, 12, 0, 0);
+    final container = await createContainer(clock: () => now);
+    final notifier = container.read(appLockNotifierProvider.notifier);
+
+    await notifier.setEnabled(true, pin: '1234');
+    await notifier.setLockDelaySeconds(15);
+
+    // 10 seconds elapsed (< 15s) -> stays unlocked.
+    notifier.onAppInactive();
+    now = now.add(const Duration(seconds: 10));
+    notifier.onAppResumed();
+    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+
+    // 16 seconds elapsed (>= 15s) -> locks on resume.
+    notifier.onAppInactive();
+    now = now.add(const Duration(seconds: 16));
+    notifier.onAppResumed();
+    expect(container.read(appLockNotifierProvider).unlocked, isFalse);
+  });
 }

@@ -85,7 +85,9 @@ class TransactionFormScreen extends StatelessWidget {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       backgroundColor: AppColors.surface(context),
-      body: SafeArea(child: TransactionFormContent(args: args, isSheet: false)),
+      body: SafeArea(
+        child: TransactionFormContent(args: args, isSheet: false),
+      ),
     );
   }
 }
@@ -135,7 +137,6 @@ class _TransactionFormContentState
             if (mounted) _amountFocus.requestFocus();
           }
         }
-
         animation.addStatusListener(onStatus);
       });
     }
@@ -158,11 +159,7 @@ class _TransactionFormContentState
     final now = DateTime.now();
     final firstDate = DateTime(2000);
     final lastDate = DateTime(now.year + 5, 12, 31);
-    var initial = DateTime(
-      _ctrl.datetime.year,
-      _ctrl.datetime.month,
-      _ctrl.datetime.day,
-    );
+    var initial = DateTime(_ctrl.datetime.year, _ctrl.datetime.month, _ctrl.datetime.day);
     if (initial.isBefore(firstDate)) initial = firstDate;
     if (initial.isAfter(lastDate)) initial = lastDate;
     final picked = await showAppDatePicker(
@@ -301,9 +298,10 @@ class _TransactionFormContentState
                         value: _ctrl.type,
                         expenseLabel: l10n.settingTranExpenses,
                         incomeLabel: l10n.settingTranIncome,
-                        transferLabel: !isEditing && wallets.length > 1
-                            ? l10n.rfcTransfer
-                            : null,
+                        transferLabel:
+                            !isEditing && wallets.length > 1
+                                ? l10n.rfcTransfer
+                                : null,
                         onTransferTap: !isEditing && wallets.length > 1
                             ? () {
                                 AppHaptics.selection();
@@ -600,7 +598,9 @@ class _TransactionFormContentState
                   borderRadius: BorderRadius.circular(14),
                 ),
                 leading: Icon(
-                  freq == null ? Icons.block_rounded : Icons.repeat_rounded,
+                  freq == null
+                      ? Icons.block_rounded
+                      : Icons.repeat_rounded,
                   color: _ctrl.repeatFrequency == freq
                       ? AppColors.brandAccent(context)
                       : AppColors.neutralSecondary(context),
@@ -628,7 +628,9 @@ class _TransactionFormContentState
     final confirmed = await showConfirmDeleteDialog(context);
     if (!confirmed || !mounted) return;
     final deleted = _ctrl.transaction;
-    await ref.read(transactionNotifierProvider.notifier).deleteSQL(deleted.id);
+    await ref
+        .read(transactionNotifierProvider.notifier)
+        .deleteSQL(deleted.id);
     if (!mounted) return;
     if (ref.read(transactionNotifierProvider).error == null) {
       showTransactionUndoSnackBar(
@@ -678,9 +680,8 @@ class _TransactionFormContentState
       );
 
       if (saved) {
-        final walletId = updated.walletId != 0
-            ? updated.walletId
-            : fallbackWalletId;
+        final walletId =
+            updated.walletId != 0 ? updated.walletId : fallbackWalletId;
         final savedTx = updated.copyWith(walletId: walletId);
 
         if (isNew && repeatFreq != null && updated.category != null) {
