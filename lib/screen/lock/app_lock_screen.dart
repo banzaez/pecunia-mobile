@@ -20,15 +20,18 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
   var _busy = false;
   var _biometricAutoPrompted = false;
   Timer? _lockoutTimer;
+  late final AppLifecycleListener _lifecycleListener;
 
   @override
   void initState() {
     super.initState();
+    _lifecycleListener = AppLifecycleListener(onResume: _autoPromptBiometric);
     WidgetsBinding.instance.addPostFrameCallback((_) => _autoPromptBiometric());
   }
 
   @override
   void dispose() {
+    _lifecycleListener.dispose();
     _lockoutTimer?.cancel();
     super.dispose();
   }
@@ -56,6 +59,8 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
 
   void _autoPromptBiometric() {
     if (_biometricAutoPrompted || !mounted) return;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
     final lock = ref.read(appLockNotifierProvider);
     if (!lock.canUseBiometrics) return;
     _biometricAutoPrompted = true;

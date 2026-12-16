@@ -87,9 +87,13 @@ class _MyAppState extends ConsumerState<MyApp> {
   void initState() {
     super.initState();
     _lifecycleListener = AppLifecycleListener(
-      onInactive: () => ref.read(appLockNotifierProvider.notifier).lock(),
-      onPause: () => ref.read(appLockNotifierProvider.notifier).lock(),
-      onResume: _triggerRateSyncIfUnlocked,
+      onInactive: () =>
+          ref.read(appLockNotifierProvider.notifier).onAppInactive(),
+      onPause: () => ref.read(appLockNotifierProvider.notifier).onAppInactive(),
+      onResume: () {
+        ref.read(appLockNotifierProvider.notifier).onAppResumed();
+        _triggerRateSyncIfUnlocked();
+      },
     );
     Future.microtask(_triggerRateSyncIfUnlocked);
   }

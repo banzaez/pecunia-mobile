@@ -93,13 +93,16 @@ void main() {
     localAuth = _FakeLocalAuth();
   });
 
-  Future<ProviderContainer> createContainer() async {
+  Future<ProviderContainer> createContainer({
+    DateTime Function()? clock,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final container = ProviderContainer(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         secureStorageProvider.overrideWithValue(storage),
         localAuthenticationProvider.overrideWithValue(localAuth),
+        if (clock != null) appLockClockProvider.overrideWithValue(clock),
       ],
     );
     addTearDown(container.dispose);
@@ -297,5 +300,48 @@ void main() {
 
     expect(container.read(appLockNotifierProvider).unlocked, isTrue);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('onAppInactive locks after 3 seconds and cancels if resumed early', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 1, 1, 12, 0, 0);
+    final container = await createContainer(clock: () => now);
+    final notifier = container.read(appLockNotifierProvider.notifier);
+
+    await tester.runAsync(() => notifier.setEnabled(true, pin: '1234'));
+    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+
+    // Resumed within 2 seconds -> stays unlocked.
+    notifier.onAppInactive();
+    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+    await tester.pump(const Duration(seconds: 2));
+    now = now.add(const Duration(seconds: 2));
+    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+
+    notifier.onAppResumed();
+    await tester.pump(const Duration(seconds: 5));
+    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+
+    // Inactive for full 3 seconds -> locks via timer.
+    notifier.onAppInactive();
+    await tester.pump(const Duration(seconds: 3));
+    expect(container.read(appLockNotifierProvider).unlocked, isFalse);
+  });
+
+  test('onAppResumed locks immediately if 3+ seconds elapsed while suspended', () async {
+    var now = DateTime(2026, 1, 1, 12, 0, 0);
+    final container = await createContainer(clock: () => now);
+    final notifier = container.read(appLockNotifierProvider.notifier);
+
+    await notifier.setEnabled(true, pin: '1234');
+    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+
+    notifier.onAppInactive();
+    // Simulate OS suspending timers for 4 seconds before resume.
+    now = now.add(const Duration(seconds: 4));
+    notifier.onAppResumed();
+
+    expect(container.read(appLockNotifierProvider).unlocked, isFalse);
   });
 }

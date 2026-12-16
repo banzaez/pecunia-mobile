@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:isolate';
 import 'dart:math';
@@ -18,6 +19,8 @@ final localAuthenticationProvider = Provider<LocalAuthentication>(
 final secureStorageProvider = Provider<FlutterSecureStorage>(
   (_) => const FlutterSecureStorage(),
 );
+
+final appLockClockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 
 class AppLockState {
   final bool enabled;
@@ -75,16 +78,21 @@ class AppLockNotifier extends Notifier<AppLockState> {
   static const _maxAttemptsBeforeLockout = 5;
 
   static final RegExp pinPattern = RegExp(r'^\d{4,12}$');
+  static const lockDelay = Duration(seconds: 3);
 
   var _isAuthenticating = false;
   var _isUnlockBiometricInFlight = false;
+  Timer? _lockTimer;
+  DateTime? _backgroundedAt;
 
   LocalAuthentication get _localAuth => ref.read(localAuthenticationProvider);
   FlutterSecureStorage get _secureStorage => ref.read(secureStorageProvider);
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
+  DateTime Function() get _now => ref.read(appLockClockProvider);
 
   @override
   AppLockState build() {
+    ref.onDispose(_cancelPendingLock);
     final enabled = _prefs.getBool(prefsKey) ?? false;
     final biometricEnabled = _prefs.getBool(biometricPrefsKey) ?? true;
     final lockoutMs = _prefs.getInt(lockoutUntilPrefsKey);
@@ -193,6 +201,7 @@ class AppLockNotifier extends Notifier<AppLockState> {
 
     await _prefs.setBool(prefsKey, enabled);
     if (!ref.mounted) return;
+    _cancelPendingLock();
     state = state.copyWith(
       enabled: enabled,
       unlocked: true,
@@ -263,6 +272,7 @@ class AppLockNotifier extends Notifier<AppLockState> {
       );
       if (!ref.mounted) return ok;
       if (ok) {
+        _cancelPendingLock();
         await _resetLockoutCounters();
         if (!ref.mounted) return ok;
         state = state.copyWith(
@@ -305,6 +315,7 @@ class AppLockNotifier extends Notifier<AppLockState> {
         }
         await _resetLockoutCounters();
         if (!ref.mounted) return true;
+        _cancelPendingLock();
         state = state.copyWith(
           unlocked: true,
           clearError: true,
@@ -389,7 +400,41 @@ class AppLockNotifier extends Notifier<AppLockState> {
     return diff == 0;
   }
 
+  void _cancelPendingLock() {
+    _lockTimer?.cancel();
+    _lockTimer = null;
+    _backgroundedAt = null;
+  }
+
+  /// Schedules locking after [lockDelay] when the app becomes inactive/paused.
+  void onAppInactive() {
+    if (!state.enabled ||
+        !state.unlocked ||
+        _isUnlockBiometricInFlight ||
+        _isAuthenticating) {
+      return;
+    }
+    _backgroundedAt ??= _now();
+    _lockTimer ??= Timer(lockDelay, () {
+      _lockTimer = null;
+      _backgroundedAt = null;
+      lock();
+    });
+  }
+
+  /// Cancels a pending lock if resumed before [lockDelay], or locks immediately
+  /// if [lockDelay] has already elapsed (e.g. when OS timers were suspended).
+  void onAppResumed() {
+    final backgroundedAt = _backgroundedAt;
+    _cancelPendingLock();
+    if (backgroundedAt != null &&
+        _now().difference(backgroundedAt) >= lockDelay) {
+      lock();
+    }
+  }
+
   void lock() {
+    _cancelPendingLock();
     if (state.enabled && !_isUnlockBiometricInFlight) {
       state = state.copyWith(unlocked: false, clearError: true);
     }
