@@ -12,6 +12,7 @@ import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/util/app_haptics.dart';
+import 'package:pecunia/util/app_logger.dart';
 import 'package:pecunia/util/balance_sparkline.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 
@@ -236,7 +237,9 @@ class HomeNotifier extends Notifier<HomeState> {
       if (!ref.mounted) return;
       try {
         await ref.read(recurringNotifierProvider.notifier).processDueRules();
-      } catch (_) {}
+      } catch (e, st) {
+        AppLogger.error('HomeNotifier._processRecurringOnce', e, st);
+      }
     });
   }
 
@@ -375,7 +378,8 @@ class HomeNotifier extends Notifier<HomeState> {
         searchResults: results,
         isSearchLoading: false,
       );
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error('HomeNotifier._runSearch', e, st);
       if (!ref.mounted || requestId != _searchRequestId) return;
       state = state.copyWith(isSearchLoading: false);
     }
@@ -431,7 +435,8 @@ class HomeNotifier extends Notifier<HomeState> {
         balanceHistory: history,
         isPeriodLoading: false,
       );
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error('HomeNotifier._loadPeriodData', e, st);
       if (!ref.mounted || requestId != _loadRequestId) return;
       state = state.copyWith(isPeriodLoading: false);
     }

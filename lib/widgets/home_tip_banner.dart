@@ -10,6 +10,7 @@ import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/backup/backup_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/app_logger.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
 
 /// Shows either a first-run quick tips card or a periodic backup reminder
@@ -52,7 +53,8 @@ class _HomeTipBannerState extends ConsumerState<HomeTipBanner> {
 
       _dismissedTips = tipsDismissed;
       _showBackupReminder = tipsDismissed && backupOverdue;
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error('HomeTipBanner._evaluateVisibility', e, st);
       _dismissedTips = true;
       _showBackupReminder = false;
     }
@@ -62,7 +64,9 @@ class _HomeTipBannerState extends ConsumerState<HomeTipBanner> {
     setState(() => _dismissedTips = true);
     try {
       await ref.read(sharedPreferencesProvider).setBool(_tipsDismissedKey, true);
-    } catch (_) {}
+    } catch (e, st) {
+      AppLogger.error('HomeTipBanner.prefs', e, st);
+    }
   }
 
   Future<void> _snoozeBackup() async {
@@ -71,7 +75,9 @@ class _HomeTipBannerState extends ConsumerState<HomeTipBanner> {
       await ref
           .read(sharedPreferencesProvider)
           .setInt(_backupSnoozedKey, DateTime.now().millisecondsSinceEpoch);
-    } catch (_) {}
+    } catch (e, st) {
+      AppLogger.error('HomeTipBanner.prefs', e, st);
+    }
   }
 
   @override

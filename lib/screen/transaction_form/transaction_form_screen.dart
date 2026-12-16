@@ -13,7 +13,9 @@ import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
+import 'package:pecunia/screen/transaction_form/widgets/grouped_param_tile.dart';
 import 'package:pecunia/screen/transaction_form/widgets/hero_amount_field.dart';
+import 'package:pecunia/screen/transaction_form/widgets/transaction_type_control.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/amount_expression_parser.dart';
@@ -83,9 +85,7 @@ class TransactionFormScreen extends StatelessWidget {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       backgroundColor: AppColors.surface(context),
-      body: SafeArea(
-        child: TransactionFormContent(args: args, isSheet: false),
-      ),
+      body: SafeArea(child: TransactionFormContent(args: args, isSheet: false)),
     );
   }
 }
@@ -135,6 +135,7 @@ class _TransactionFormContentState
             if (mounted) _amountFocus.requestFocus();
           }
         }
+
         animation.addStatusListener(onStatus);
       });
     }
@@ -157,7 +158,11 @@ class _TransactionFormContentState
     final now = DateTime.now();
     final firstDate = DateTime(2000);
     final lastDate = DateTime(now.year + 5, 12, 31);
-    var initial = DateTime(_ctrl.datetime.year, _ctrl.datetime.month, _ctrl.datetime.day);
+    var initial = DateTime(
+      _ctrl.datetime.year,
+      _ctrl.datetime.month,
+      _ctrl.datetime.day,
+    );
     if (initial.isBefore(firstDate)) initial = firstDate;
     if (initial.isAfter(lastDate)) initial = lastDate;
     final picked = await showAppDatePicker(
@@ -292,14 +297,13 @@ class _TransactionFormContentState
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // Expenses / Income / Transfer pill toggle
-                      _TypeSegmentedControl(
+                      TransactionTypeControl(
                         value: _ctrl.type,
                         expenseLabel: l10n.settingTranExpenses,
                         incomeLabel: l10n.settingTranIncome,
-                        transferLabel:
-                            !isEditing && wallets.length > 1
-                                ? l10n.rfcTransfer
-                                : null,
+                        transferLabel: !isEditing && wallets.length > 1
+                            ? l10n.rfcTransfer
+                            : null,
                         onTransferTap: !isEditing && wallets.length > 1
                             ? () {
                                 AppHaptics.selection();
@@ -382,7 +386,7 @@ class _TransactionFormContentState
                               child: Row(
                                 children: [
                                   Expanded(
-                                    child: _GroupedParamTile(
+                                    child: GroupedParamTile(
                                       icon: Icons.calendar_today_rounded,
                                       iconColor: accent,
                                       label: _ctrl.datetime.toRelativeDateLabel(
@@ -397,7 +401,7 @@ class _TransactionFormContentState
                                     thickness: 1,
                                     color: AppColors.outlineVariant(context),
                                   ),
-                                  _GroupedParamTile(
+                                  GroupedParamTile(
                                     icon: Icons.access_time_rounded,
                                     iconColor: accent,
                                     label: _ctrl.datetime.formatHourMin,
@@ -413,7 +417,7 @@ class _TransactionFormContentState
                                 thickness: 1,
                                 color: AppColors.outlineVariant(context),
                               ),
-                              _GroupedParamTile(
+                              GroupedParamTile(
                                 icon: Icons.account_balance_wallet_outlined,
                                 iconColor: accent,
                                 label: activeWallet?.name ?? l10n.walletsTitle,
@@ -427,7 +431,7 @@ class _TransactionFormContentState
                                 thickness: 1,
                                 color: AppColors.outlineVariant(context),
                               ),
-                              _GroupedParamTile(
+                              GroupedParamTile(
                                 icon: Icons.repeat_rounded,
                                 iconColor: accent,
                                 label:
@@ -596,9 +600,7 @@ class _TransactionFormContentState
                   borderRadius: BorderRadius.circular(14),
                 ),
                 leading: Icon(
-                  freq == null
-                      ? Icons.block_rounded
-                      : Icons.repeat_rounded,
+                  freq == null ? Icons.block_rounded : Icons.repeat_rounded,
                   color: _ctrl.repeatFrequency == freq
                       ? AppColors.brandAccent(context)
                       : AppColors.neutralSecondary(context),
@@ -626,9 +628,7 @@ class _TransactionFormContentState
     final confirmed = await showConfirmDeleteDialog(context);
     if (!confirmed || !mounted) return;
     final deleted = _ctrl.transaction;
-    await ref
-        .read(transactionNotifierProvider.notifier)
-        .deleteSQL(deleted.id);
+    await ref.read(transactionNotifierProvider.notifier).deleteSQL(deleted.id);
     if (!mounted) return;
     if (ref.read(transactionNotifierProvider).error == null) {
       showTransactionUndoSnackBar(
@@ -678,8 +678,9 @@ class _TransactionFormContentState
       );
 
       if (saved) {
-        final walletId =
-            updated.walletId != 0 ? updated.walletId : fallbackWalletId;
+        final walletId = updated.walletId != 0
+            ? updated.walletId
+            : fallbackWalletId;
         final savedTx = updated.copyWith(walletId: walletId);
 
         if (isNew && repeatFreq != null && updated.category != null) {
@@ -802,177 +803,6 @@ class _TransactionFormContentState
               ),
             );
           },
-        ),
-      ),
-    );
-  }
-}
-
-class _TypeSegmentedControl extends StatelessWidget {
-  const _TypeSegmentedControl({
-    required this.value,
-    required this.expenseLabel,
-    required this.incomeLabel,
-    required this.onChanged,
-    this.transferLabel,
-    this.onTransferTap,
-  });
-
-  final TransactionType value;
-  final String expenseLabel;
-  final String incomeLabel;
-  final ValueChanged<TransactionType> onChanged;
-  final String? transferLabel;
-  final VoidCallback? onTransferTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isExpense = value == TransactionType.expense;
-    final isIncome = value == TransactionType.income;
-    const expenseColor = AppColors.expense;
-    final incomeColor = AppColors.incomeOnSurface(context);
-    final transferColor = AppColors.primary(context);
-
-    return Container(
-      height: 44,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow(context),
-        borderRadius: BorderRadius.circular(9999),
-        border: Border.all(color: AppColors.outlineVariant(context)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _SegmentButton(
-              label: expenseLabel,
-              isSelected: isExpense,
-              activeColor: expenseColor,
-              onTap: () => onChanged(TransactionType.expense),
-            ),
-          ),
-          Expanded(
-            child: _SegmentButton(
-              label: incomeLabel,
-              isSelected: isIncome,
-              activeColor: incomeColor,
-              onTap: () => onChanged(TransactionType.income),
-            ),
-          ),
-          if (transferLabel != null && onTransferTap != null)
-            Expanded(
-              child: _SegmentButton(
-                label: transferLabel!,
-                isSelected: false,
-                activeColor: transferColor,
-                onTap: onTransferTap!,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SegmentButton extends StatelessWidget {
-  const _SegmentButton({
-    required this.label,
-    required this.isSelected,
-    required this.activeColor,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isSelected;
-  final Color activeColor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOut,
-      decoration: BoxDecoration(
-        color: isSelected ? activeColor : Colors.transparent,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(22),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: isSelected ? null : onTap,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.text14w600(
-                  color: isSelected
-                      ? Colors.white
-                      : AppColors.neutralSecondary(context),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _GroupedParamTile extends StatelessWidget {
-  const _GroupedParamTile({
-    required this.icon,
-    required this.iconColor,
-    required this.label,
-    required this.onTap,
-    this.trailingIcon,
-    this.expandLabel = true,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final String label;
-  final VoidCallback onTap;
-  final IconData? trailingIcon;
-  final bool expandLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final textWidget = Text(
-      label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: AppTextStyle.titleMd(
-        color: AppColors.onSurface(context),
-      ),
-    );
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            mainAxisSize: expandLabel ? MainAxisSize.max : MainAxisSize.min,
-            children: [
-              Icon(icon, size: 18, color: iconColor),
-              const SizedBox(width: 10),
-              if (expandLabel) Expanded(child: textWidget) else textWidget,
-              if (trailingIcon != null) ...[
-                const SizedBox(width: 6),
-                Icon(
-                  trailingIcon,
-                  size: 18,
-                  color: AppColors.onSurfaceVariant(context),
-                ),
-              ],
-            ],
-          ),
         ),
       ),
     );

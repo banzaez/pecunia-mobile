@@ -8,16 +8,15 @@ import 'package:pecunia/providers/currency_rate_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
-import 'package:pecunia/styles/app_border_style.dart';
+import 'package:pecunia/screen/transfer/widgets/transfer_exchange_rate_row.dart';
+import 'package:pecunia/screen/transfer/widgets/transfer_wallet_card.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
-import 'package:pecunia/util/exchange_rate_format.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/widgets/app_date_picker.dart';
-import 'package:pecunia/widgets/dialogs/dialog_choose_wallet.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
 import 'package:pecunia/widgets/text_error.dart';
 import 'package:pecunia/widgets/transfer/transfer_controller.dart';
@@ -354,7 +353,7 @@ class _WalletDirectionSection extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _WalletDirectionCard(
+            TransferWalletDirectionCard(
               label: l10n.from,
               wallet: controller.from,
               balance: fromBalance,
@@ -368,7 +367,7 @@ class _WalletDirectionSection extends StatelessWidget {
               },
             ),
             const SizedBox(height: 10),
-            _WalletDirectionCard(
+            TransferWalletDirectionCard(
               label: l10n.to,
               wallet: controller.to,
               balance: toBalance,
@@ -411,103 +410,6 @@ class _WalletDirectionSection extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _WalletDirectionCard extends StatelessWidget {
-  const _WalletDirectionCard({
-    required this.label,
-    required this.wallet,
-    required this.balance,
-    required this.emptyLabel,
-    required this.icon,
-    required this.iconBg,
-    required this.iconColor,
-    required this.onChanged,
-  });
-
-  final String label;
-  final Wallet? wallet;
-  final double? balance;
-  final String emptyLabel;
-  final IconData icon;
-  final Color iconBg;
-  final Color iconColor;
-  final ValueChanged<Wallet?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final sym = wallet?.currency?.symbol ?? wallet?.currency?.code ?? '';
-    final formattedBalance = balance != null
-        ? '${balance!.formatSumCustom(roundUp: wallet?.isRoundUp ?? false)}${sym.isEmpty ? '' : ' $sym'}'
-        : null;
-
-    return DialogChooseWallet(
-      selectedWalletId: wallet?.id,
-      onChanged: onChanged,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLowest(context),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.outlineVariant(context)),
-        ),
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: iconBg,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: iconColor, size: 22),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    style: AppTextStyle.bodySm(
-                      color: AppColors.onSurfaceVariant(context),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    wallet?.name ?? emptyLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.titleMd(
-                      color: wallet != null
-                          ? AppColors.onSurface(context)
-                          : AppColors.onSurfaceVariant(context),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (formattedBalance != null) ...[
-              const SizedBox(width: 8),
-              Text(
-                formattedBalance,
-                style: AppTextStyle.monoMd(
-                  color: AppColors.onSurface(context),
-                ),
-              ),
-            ],
-            const SizedBox(width: 4),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: AppColors.onSurfaceVariant(context),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -569,7 +471,7 @@ class _HeroTransferAmountSection extends StatelessWidget {
                       textInputAction: TextInputAction.next,
                     ),
                     AppSpaces.v12,
-                    _ExchangeRateRow(controller: controller),
+                    TransferExchangeRateRow(controller: controller),
                     AppSpaces.v12,
                     NumberField(
                       controller: controller.total,
@@ -728,77 +630,6 @@ class _QuickAmountChip extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _ExchangeRateRow extends StatelessWidget {
-  const _ExchangeRateRow({required this.controller});
-
-  final TransferController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final fromCode = controller.from?.currency?.code ?? '';
-    final toCode = controller.to?.currency?.code ?? '';
-    final rateValue = controller.exchangeRate.number.toDouble();
-    final rateStr = rateValue > 0 ? formatExchangeRate(rateValue) : '?';
-    final formula = controller.divisionSign
-        ? '1 $toCode = $rateStr $fromCode'
-        : '1 $fromCode = $rateStr $toCode';
-    final brightness = Theme.of(context).brightness;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                formula,
-                style: AppTextStyle.text12w600(
-                  color: AppColors.accentOnSurface(context),
-                ),
-              ),
-            ),
-            Semantics(
-              button: true,
-              label: l10n.transferRateDirection,
-              child: Tooltip(
-                message: l10n.transferRateDirection,
-                child: Material(
-                  color: AppBorderStyle.fillColor(brightness),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppBorderStyle.borderRadius,
-                    side: BorderSide(
-                      color: AppBorderStyle.borderColor(brightness),
-                    ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: controller.toggleDivisionSign,
-                    child: const SizedBox(
-                      width: 44,
-                      height: 36,
-                      child: Icon(Icons.sync_alt_rounded, size: 18),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        NumberField(
-          controller: controller.exchangeRate,
-          decimal: 8,
-          enabled: controller.differentCurrencies,
-          labelText: l10n.transferExchangeRate,
-          prefixText: controller.divisionSign ? '÷ ' : '× ',
-          textInputAction: TextInputAction.next,
-        ),
-      ],
     );
   }
 }
