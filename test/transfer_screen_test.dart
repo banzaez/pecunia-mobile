@@ -83,6 +83,17 @@ void main() {
     );
   }
 
+  Future<void> waitForTransferPop(WidgetTester tester) async {
+    for (var i = 0; i < 100; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+      if (find.byType(TransferScreen).evaluate().isEmpty) break;
+    }
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('opens TransferScreen, transfers between wallets, and pops', (
     tester,
   ) async {
@@ -117,10 +128,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Done'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
-    await tester.pumpAndSettle();
+    await waitForTransferPop(tester);
 
     expect(find.byType(TransferScreen), findsNothing);
 
@@ -176,10 +184,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Done'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
-    await tester.pumpAndSettle();
+    await waitForTransferPop(tester);
 
     expect(find.byType(TransferScreen), findsNothing);
 
@@ -239,10 +244,7 @@ void main() {
     expect(find.text('1 USD = 500.00 KZT'), findsOneWidget);
 
     await tester.tap(find.text('Done'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
-    await tester.pumpAndSettle();
+    await waitForTransferPop(tester);
 
     final (fromTxs, toTxs) = (await tester.runAsync(() async {
       final f = await sqlProvider.transactions.selectByWalletId(fromId);
