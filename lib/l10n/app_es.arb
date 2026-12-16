@@ -330,5 +330,21 @@
   "currencyRatesUpdateErrorNoCache": "No se pudieron actualizar los tipos. Usando tasas integradas.",
   "currencyRatesInvalidError": "Introduce una tasa positiva válida",
   "currencyRatesNoRateBadge": "Sin tasa",
-  "currencyRatesDefaultHint": "Tasa integrada: 1 {from} = {rate} {to}"
+  "currencyRatesDefaultHint": "Tasa integrada: 1 {from} = {rate} {to}",
+  "resetFilters": "Restablecer filtros",
+  "appLockDelay": "Bloqueo automático",
+  "appLockDelayImmediate": "Inmediatamente",
+  "appLockDelaySeconds": "{seconds} s",
+  "appLockDelayMinutes": "{minutes} min",
+  "onboardingTitle": "Inicio rápido",
+  "onboardingStepCurrency": "Configura tu moneda principal",
+  "onboardingStepWallet": "Revisa o añade una billetera",
+  "onboardingStepTransaction": "Añade tu primera transacción",
+  "walletEditTooltip": "Editar billetera",
+  "dateRangeLast7Days": "Últimos 7 días",
+  "dateRangeLast30Days": "Últimos 30 días",
+  "dateRangeThisYear": "Este año",
+  "datePickerSelectRange": "Seleccionar período",
+  "datePickerSelectDate": "Seleccionar fecha",
+  "datePickerApply": "Aplicar"
 }

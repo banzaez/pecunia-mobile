@@ -330,5 +330,21 @@
   "currencyRatesUpdateErrorNoCache": "Не удалось обновить курсы. Используются встроенные курсы.",
   "currencyRatesInvalidError": "Введите корректный курс",
   "currencyRatesNoRateBadge": "Нет курса",
-  "currencyRatesDefaultHint": "Встроенный курс: 1 {from} = {rate} {to}"
+  "currencyRatesDefaultHint": "Встроенный курс: 1 {from} = {rate} {to}",
+  "resetFilters": "Сбросить фильтры",
+  "appLockDelay": "Автоблокировка",
+  "appLockDelayImmediate": "Сразу",
+  "appLockDelaySeconds": "{seconds} сек",
+  "appLockDelayMinutes": "{minutes} мин",
+  "onboardingTitle": "Быстрый старт",
+  "onboardingStepCurrency": "Выберите основную валюту",
+  "onboardingStepWallet": "Проверьте или добавьте кошелёк",
+  "onboardingStepTransaction": "Добавьте первую операцию",
+  "walletEditTooltip": "Редактировать кошелёк",
+  "dateRangeLast7Days": "За 7 дней",
+  "dateRangeLast30Days": "За 30 дней",
+  "dateRangeThisYear": "Этот год",
+  "datePickerSelectRange": "Выберите период",
+  "datePickerSelectDate": "Выберите дату",
+  "datePickerApply": "Применить"
 }

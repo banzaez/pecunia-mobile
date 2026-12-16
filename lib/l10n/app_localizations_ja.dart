@@ -971,4 +971,56 @@ class AppLocalizationsJa extends AppLocalizations {
   String currencyRatesDefaultHint(String from, String rate, String to) {
     return '内蔵レート: 1 $from = $rate $to';
   }
+
+  @override
+  String get resetFilters => 'フィルターをリセット';
+
+  @override
+  String get appLockDelay => '自動ロック遅延';
+
+  @override
+  String get appLockDelayImmediate => '即時';
+
+  @override
+  String appLockDelaySeconds(int seconds) {
+    return '$seconds秒';
+  }
+
+  @override
+  String appLockDelayMinutes(int minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String get onboardingTitle => 'クイックスタート';
+
+  @override
+  String get onboardingStepCurrency => 'メイン通貨を設定';
+
+  @override
+  String get onboardingStepWallet => 'ウォレットを確認または追加';
+
+  @override
+  String get onboardingStepTransaction => '最初の取引を追加';
+
+  @override
+  String get walletEditTooltip => 'ウォレットを編集';
+
+  @override
+  String get dateRangeLast7Days => '過去7日間';
+
+  @override
+  String get dateRangeLast30Days => '過去30日間';
+
+  @override
+  String get dateRangeThisYear => '今年';
+
+  @override
+  String get datePickerSelectRange => '期間を選択';
+
+  @override
+  String get datePickerSelectDate => '日付を選択';
+
+  @override
+  String get datePickerApply => '適用';
 }

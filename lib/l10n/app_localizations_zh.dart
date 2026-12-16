@@ -967,4 +967,56 @@ class AppLocalizationsZh extends AppLocalizations {
   String currencyRatesDefaultHint(String from, String rate, String to) {
     return '内置汇率: 1 $from = $rate $to';
   }
+
+  @override
+  String get resetFilters => '重置筛选';
+
+  @override
+  String get appLockDelay => '自动锁定延迟';
+
+  @override
+  String get appLockDelayImmediate => '立即';
+
+  @override
+  String appLockDelaySeconds(int seconds) {
+    return '$seconds秒';
+  }
+
+  @override
+  String appLockDelayMinutes(int minutes) {
+    return '$minutes分钟';
+  }
+
+  @override
+  String get onboardingTitle => '快速开始';
+
+  @override
+  String get onboardingStepCurrency => '设置主货币';
+
+  @override
+  String get onboardingStepWallet => '检查或添加钱包';
+
+  @override
+  String get onboardingStepTransaction => '添加第一笔交易';
+
+  @override
+  String get walletEditTooltip => '编辑钱包';
+
+  @override
+  String get dateRangeLast7Days => '最近7天';
+
+  @override
+  String get dateRangeLast30Days => '最近30天';
+
+  @override
+  String get dateRangeThisYear => '今年';
+
+  @override
+  String get datePickerSelectRange => '选择时间段';
+
+  @override
+  String get datePickerSelectDate => '选择日期';
+
+  @override
+  String get datePickerApply => '应用';
 }

@@ -330,5 +330,21 @@
   "currencyRatesUpdateErrorNoCache": "Kurlar güncellenemedi. Yerleşik kurlar kullanılıyor.",
   "currencyRatesInvalidError": "Geçerli bir pozitif kur girin",
   "currencyRatesNoRateBadge": "Kur yok",
-  "currencyRatesDefaultHint": "Yerleşik kur: 1 {from} = {rate} {to}"
+  "currencyRatesDefaultHint": "Yerleşik kur: 1 {from} = {rate} {to}",
+  "resetFilters": "Filtreleri sıfırla",
+  "appLockDelay": "Otomatik kilitleme",
+  "appLockDelayImmediate": "Hemen",
+  "appLockDelaySeconds": "{seconds} sn",
+  "appLockDelayMinutes": "{minutes} dk",
+  "onboardingTitle": "Hızlı başlangıç",
+  "onboardingStepCurrency": "Ana para biriminizi seçin",
+  "onboardingStepWallet": "Cüzdanı kontrol edin veya ekleyin",
+  "onboardingStepTransaction": "İlk işleminizi ekleyin",
+  "walletEditTooltip": "Cüzdanı düzenle",
+  "dateRangeLast7Days": "Son 7 gün",
+  "dateRangeLast30Days": "Son 30 gün",
+  "dateRangeThisYear": "Bu yıl",
+  "datePickerSelectRange": "Dönem seçin",
+  "datePickerSelectDate": "Tarih seçin",
+  "datePickerApply": "Uygula"
 }

@@ -13,6 +13,7 @@ import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/ext_datetime.dart';
+import 'package:pecunia/widgets/app_date_picker.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/fields/app_switch.dart';
@@ -91,7 +92,7 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
     var initial = DateTime(_nextRunDate.year, _nextRunDate.month, _nextRunDate.day);
     if (initial.isBefore(firstDate)) initial = firstDate;
     if (initial.isAfter(lastDate)) initial = lastDate;
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: initial,
       firstDate: firstDate,

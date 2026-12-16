@@ -988,4 +988,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String currencyRatesDefaultHint(String from, String rate, String to) {
     return 'السعر المدمج: 1 $from = $rate $to';
   }
+
+  @override
+  String get resetFilters => 'إعادة تعيين الفلاتر';
+
+  @override
+  String get appLockDelay => 'تأخير القفل التلقائي';
+
+  @override
+  String get appLockDelayImmediate => 'فوراً';
+
+  @override
+  String appLockDelaySeconds(int seconds) {
+    return '$seconds ث';
+  }
+
+  @override
+  String appLockDelayMinutes(int minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String get onboardingTitle => 'البدء السريع';
+
+  @override
+  String get onboardingStepCurrency => 'حدد عملتك الرئيسية';
+
+  @override
+  String get onboardingStepWallet => 'تحقق من محفظة أو أضف واحدة';
+
+  @override
+  String get onboardingStepTransaction => 'أضف معاملتك الأولى';
+
+  @override
+  String get walletEditTooltip => 'تعديل المحفظة';
+
+  @override
+  String get dateRangeLast7Days => 'آخر 7 أيام';
+
+  @override
+  String get dateRangeLast30Days => 'آخر 30 يوماً';
+
+  @override
+  String get dateRangeThisYear => 'هذا العام';
+
+  @override
+  String get datePickerSelectRange => 'اختر الفترة';
+
+  @override
+  String get datePickerSelectDate => 'اختر التاريخ';
+
+  @override
+  String get datePickerApply => 'تطبيق';
 }

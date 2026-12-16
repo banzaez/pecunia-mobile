@@ -757,5 +757,49 @@
         "type": "String"
       }
     }
-  }
+  },
+  "resetFilters": "Reset filters",
+  "@resetFilters": {},
+  "appLockDelay": "Auto-lock delay",
+  "@appLockDelay": {},
+  "appLockDelayImmediate": "Immediately",
+  "@appLockDelayImmediate": {},
+  "appLockDelaySeconds": "{seconds}s",
+  "@appLockDelaySeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "appLockDelayMinutes": "{minutes} min",
+  "@appLockDelayMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTitle": "Quick start",
+  "@onboardingTitle": {},
+  "onboardingStepCurrency": "Set your main currency",
+  "@onboardingStepCurrency": {},
+  "onboardingStepWallet": "Check or add a wallet",
+  "@onboardingStepWallet": {},
+  "onboardingStepTransaction": "Add your first transaction",
+  "@onboardingStepTransaction": {},
+  "walletEditTooltip": "Edit wallet",
+  "@walletEditTooltip": {},
+  "dateRangeLast7Days": "Last 7 days",
+  "@dateRangeLast7Days": {},
+  "dateRangeLast30Days": "Last 30 days",
+  "@dateRangeLast30Days": {},
+  "dateRangeThisYear": "This year",
+  "@dateRangeThisYear": {},
+  "datePickerSelectRange": "Select period",
+  "@datePickerSelectRange": {},
+  "datePickerSelectDate": "Select date",
+  "@datePickerSelectDate": {},
+  "datePickerApply": "Apply",
+  "@datePickerApply": {}
 }

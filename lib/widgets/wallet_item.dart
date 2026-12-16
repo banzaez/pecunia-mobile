@@ -13,6 +13,7 @@ class WalletItem extends ConsumerWidget {
     required this.wallet,
     required this.isEditing,
     this.onTap,
+    this.onEdit,
     this.showChevron = false,
     this.isSelected = false,
     this.balanceText,
@@ -21,6 +22,7 @@ class WalletItem extends ConsumerWidget {
   final Wallet wallet;
   final bool isEditing;
   final VoidCallback? onTap;
+  final VoidCallback? onEdit;
   final bool showChevron;
   final bool isSelected;
   final String? balanceText;
@@ -123,31 +125,43 @@ class WalletItem extends ConsumerWidget {
                         color: AppColors.errorOnSurface(context),
                       ),
                     )
-                  else if (balanceText != null)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          balanceText!,
-                          style: AppTextStyle.monoTitleMd(color: onSurface),
+                  else if (balanceText != null) ...[
+                    Text(
+                      balanceText!,
+                      style: AppTextStyle.monoTitleMd(color: onSurface),
+                    ),
+                    if (onEdit != null) ...[
+                      const SizedBox(width: 4),
+                      IconButton(
+                        tooltip: l10n.walletEditTooltip,
+                        onPressed: onEdit,
+                        icon: Icon(
+                          Icons.edit_outlined,
+                          size: 20,
+                          color: secondary,
                         ),
-                        const SizedBox(height: 2),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.edit_outlined, size: 14, color: secondary),
-                            const SizedBox(width: 3),
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              size: 16,
-                              color: secondary,
-                            ),
-                          ],
+                      ),
+                    ],
+                  ] else if (onEdit != null) ...[
+                    if (isSelected)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: Icon(
+                          Icons.check_circle_rounded,
+                          color: primary,
+                          size: 22,
                         ),
-                      ],
-                    )
-                  else if (isSelected)
+                      ),
+                    IconButton(
+                      tooltip: l10n.walletEditTooltip,
+                      onPressed: onEdit,
+                      icon: Icon(
+                        Icons.edit_outlined,
+                        size: 20,
+                        color: secondary,
+                      ),
+                    ),
+                  ] else if (isSelected)
                     Icon(Icons.check_circle_rounded, color: primary, size: 22)
                   else if (showChevron)
                     Icon(

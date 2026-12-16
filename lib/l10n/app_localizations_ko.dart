@@ -972,4 +972,56 @@ class AppLocalizationsKo extends AppLocalizations {
   String currencyRatesDefaultHint(String from, String rate, String to) {
     return '기본 환율: 1 $from = $rate $to';
   }
+
+  @override
+  String get resetFilters => '필터 초기화';
+
+  @override
+  String get appLockDelay => '자동 잠금 지연';
+
+  @override
+  String get appLockDelayImmediate => '즉시';
+
+  @override
+  String appLockDelaySeconds(int seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String appLockDelayMinutes(int minutes) {
+    return '$minutes분';
+  }
+
+  @override
+  String get onboardingTitle => '빠른 시작';
+
+  @override
+  String get onboardingStepCurrency => '기본 통화 설정';
+
+  @override
+  String get onboardingStepWallet => '지갑 확인 또는 추가';
+
+  @override
+  String get onboardingStepTransaction => '첫 거래 추가';
+
+  @override
+  String get walletEditTooltip => '지갑 편집';
+
+  @override
+  String get dateRangeLast7Days => '최근 7일';
+
+  @override
+  String get dateRangeLast30Days => '최근 30일';
+
+  @override
+  String get dateRangeThisYear => '올해';
+
+  @override
+  String get datePickerSelectRange => '기간 선택';
+
+  @override
+  String get datePickerSelectDate => '날짜 선택';
+
+  @override
+  String get datePickerApply => '적용';
 }

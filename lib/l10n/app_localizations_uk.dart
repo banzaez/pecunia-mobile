@@ -988,4 +988,56 @@ class AppLocalizationsUk extends AppLocalizations {
   String currencyRatesDefaultHint(String from, String rate, String to) {
     return 'Вбудований курс: 1 $from = $rate $to';
   }
+
+  @override
+  String get resetFilters => 'Скинути фільтри';
+
+  @override
+  String get appLockDelay => 'Автоблокування';
+
+  @override
+  String get appLockDelayImmediate => 'Одразу';
+
+  @override
+  String appLockDelaySeconds(int seconds) {
+    return '$seconds сек';
+  }
+
+  @override
+  String appLockDelayMinutes(int minutes) {
+    return '$minutes хв';
+  }
+
+  @override
+  String get onboardingTitle => 'Швидкий старт';
+
+  @override
+  String get onboardingStepCurrency => 'Виберіть основну валюту';
+
+  @override
+  String get onboardingStepWallet => 'Перевірте або додайте гаманець';
+
+  @override
+  String get onboardingStepTransaction => 'Додайте першу операцію';
+
+  @override
+  String get walletEditTooltip => 'Редагувати гаманець';
+
+  @override
+  String get dateRangeLast7Days => 'За 7 днів';
+
+  @override
+  String get dateRangeLast30Days => 'За 30 днів';
+
+  @override
+  String get dateRangeThisYear => 'Цей рік';
+
+  @override
+  String get datePickerSelectRange => 'Виберіть період';
+
+  @override
+  String get datePickerSelectDate => 'Виберіть дату';
+
+  @override
+  String get datePickerApply => 'Застосувати';
 }

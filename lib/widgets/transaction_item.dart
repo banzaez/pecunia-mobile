@@ -32,18 +32,11 @@ class TransactionItem extends StatelessWidget {
   final bool showCategoryIcon;
   final bool showDeleteButton;
 
-  String _formatAmount(bool isIncome) {
-    final absFormatted = transaction.amount.abs().formatSumCustom(
-      roundUp: isRoundUp,
-    );
-    final sign = isIncome ? '+' : '−';
-    final sym = currencySymbol;
-    if (sym == null || sym.isEmpty) return '$sign$absFormatted';
-    if (sym == '\$' || sym == '€' || sym == '£') {
-      return '$sign$sym$absFormatted';
-    }
-    return '$sign$absFormatted $sym';
-  }
+  String _formatAmount(bool isIncome) => transaction.amount.abs().formatCurrency(
+    currencySymbol,
+    roundUp: isRoundUp,
+    sign: isIncome ? '+' : '−',
+  );
 
   @override
   Widget build(BuildContext context) {

@@ -191,18 +191,12 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     }
   }
 
-  String _formatDayTotal(double dayTotal, String? currencySymbol) {
-    final absFormatted = dayTotal.abs().formatSumCustom(
-      roundUp: widget.isRoundUp,
-    );
-    final sign = dayTotal > 0 ? '+' : '−';
-    final sym = currencySymbol;
-    if (sym == null || sym.isEmpty) return '$sign$absFormatted';
-    if (sym == '\$' || sym == '€' || sym == '£') {
-      return '$sign$sym$absFormatted';
-    }
-    return '$sign$absFormatted $sym';
-  }
+  String _formatDayTotal(double dayTotal, String? currencySymbol) =>
+      dayTotal.abs().formatCurrency(
+        currencySymbol,
+        roundUp: widget.isRoundUp,
+        sign: dayTotal > 0 ? '+' : '−',
+      );
 
   Widget _emptyState(
     BuildContext context,
@@ -213,10 +207,10 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     title: isFiltered ? l10n.emptySearchTitle : l10n.emptyHistoryTitle,
     subtitle: isFiltered ? l10n.emptySearchDesc : l10n.emptyHistoryDesc,
     accentColor: AppColors.primary(context),
-    actionLabel: isFiltered ? null : l10n.settingTranTitleNew,
-    actionIcon: isFiltered ? null : Icons.add_rounded,
+    actionLabel: isFiltered ? l10n.resetFilters : l10n.settingTranTitleNew,
+    actionIcon: isFiltered ? Icons.filter_alt_off_rounded : Icons.add_rounded,
     onAction: isFiltered
-        ? null
+        ? () => ref.read(homeNotifierProvider.notifier).resetFilters()
         : () => SettingTransaction.setting(context, TransactionType.expense),
   );
 

@@ -330,5 +330,21 @@
   "currencyRatesUpdateErrorNoCache": "更新できませんでした。内蔵レートを使用します。",
   "currencyRatesInvalidError": "有効な正のレートを入力してください",
   "currencyRatesNoRateBadge": "レートなし",
-  "currencyRatesDefaultHint": "内蔵レート: 1 {from} = {rate} {to}"
+  "currencyRatesDefaultHint": "内蔵レート: 1 {from} = {rate} {to}",
+  "resetFilters": "フィルターをリセット",
+  "appLockDelay": "自動ロック遅延",
+  "appLockDelayImmediate": "即時",
+  "appLockDelaySeconds": "{seconds}秒",
+  "appLockDelayMinutes": "{minutes}分",
+  "onboardingTitle": "クイックスタート",
+  "onboardingStepCurrency": "メイン通貨を設定",
+  "onboardingStepWallet": "ウォレットを確認または追加",
+  "onboardingStepTransaction": "最初の取引を追加",
+  "walletEditTooltip": "ウォレットを編集",
+  "dateRangeLast7Days": "過去7日間",
+  "dateRangeLast30Days": "過去30日間",
+  "dateRangeThisYear": "今年",
+  "datePickerSelectRange": "期間を選択",
+  "datePickerSelectDate": "日付を選択",
+  "datePickerApply": "適用"
 }

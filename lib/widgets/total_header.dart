@@ -44,28 +44,19 @@ class _TotalHeaderState extends State<TotalHeader> {
     }
   }
 
-  String _formatAmount(double value, {bool symbolPrefix = true}) {
-    final formatted = value.formatSumCustom(roundUp: widget.isRoundUp);
-    final sym = widget.currencySymbol;
-    if (sym == null || sym.isEmpty) return formatted;
-    if (symbolPrefix && (sym == '\$' || sym == '€' || sym == '£')) {
-      if (formatted.startsWith('-')) {
-        return '-$sym${formatted.substring(1)}';
-      }
-      return '$sym$formatted';
-    }
-    return '$formatted $sym';
-  }
+  String _formatAmount(double value, {bool symbolPrefix = true}) =>
+      value.formatCurrency(
+        widget.currencySymbol,
+        roundUp: widget.isRoundUp,
+        symbolPrefix: symbolPrefix,
+      );
 
-  String _formatCompactAmount(double value, {String prefix = ''}) {
-    final formatted = value.formatSumCustom(roundUp: widget.isRoundUp);
-    final sym = widget.currencySymbol;
-    if (sym == null || sym.isEmpty) return '$prefix$formatted';
-    if (sym == '\$' || sym == '€' || sym == '£') {
-      return '$prefix$sym$formatted';
-    }
-    return '$prefix$formatted $sym';
-  }
+  String _formatCompactAmount(double value, {String prefix = ''}) =>
+      value.formatCurrency(
+        widget.currencySymbol,
+        roundUp: widget.isRoundUp,
+        sign: prefix,
+      );
 
   @override
   Widget build(BuildContext context) {

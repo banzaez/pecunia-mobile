@@ -330,5 +330,21 @@
   "currencyRatesUpdateErrorNoCache": "Nie udało się zaktualizować kursów. Użyto kursów wbudowanych.",
   "currencyRatesInvalidError": "Wpisz prawidłowy dodatni kurs",
   "currencyRatesNoRateBadge": "Brak kursu",
-  "currencyRatesDefaultHint": "Kurs wbudowany: 1 {from} = {rate} {to}"
+  "currencyRatesDefaultHint": "Kurs wbudowany: 1 {from} = {rate} {to}",
+  "resetFilters": "Resetuj filtry",
+  "appLockDelay": "Automatyczna blokada",
+  "appLockDelayImmediate": "Natychmiast",
+  "appLockDelaySeconds": "{seconds} s",
+  "appLockDelayMinutes": "{minutes} min",
+  "onboardingTitle": "Szybki start",
+  "onboardingStepCurrency": "Ustaw główną walutę",
+  "onboardingStepWallet": "Sprawdź lub dodaj portfel",
+  "onboardingStepTransaction": "Dodaj pierwszą transakcję",
+  "walletEditTooltip": "Edytuj portfel",
+  "dateRangeLast7Days": "Ostatnie 7 dni",
+  "dateRangeLast30Days": "Ostatnie 30 dni",
+  "dateRangeThisYear": "Ten rok",
+  "datePickerSelectRange": "Wybierz okres",
+  "datePickerSelectDate": "Wybierz datę",
+  "datePickerApply": "Zastosuj"
 }

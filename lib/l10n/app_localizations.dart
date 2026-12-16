@@ -1942,6 +1942,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Built-in rate: 1 {from} = {rate} {to}'**
   String currencyRatesDefaultHint(String from, String rate, String to);
+
+  /// No description provided for @resetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get resetFilters;
+
+  /// No description provided for @appLockDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-lock delay'**
+  String get appLockDelay;
+
+  /// No description provided for @appLockDelayImmediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediately'**
+  String get appLockDelayImmediate;
+
+  /// No description provided for @appLockDelaySeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String appLockDelaySeconds(int seconds);
+
+  /// No description provided for @appLockDelayMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String appLockDelayMinutes(int minutes);
+
+  /// No description provided for @onboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick start'**
+  String get onboardingTitle;
+
+  /// No description provided for @onboardingStepCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your main currency'**
+  String get onboardingStepCurrency;
+
+  /// No description provided for @onboardingStepWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Check or add a wallet'**
+  String get onboardingStepWallet;
+
+  /// No description provided for @onboardingStepTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first transaction'**
+  String get onboardingStepTransaction;
+
+  /// No description provided for @walletEditTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit wallet'**
+  String get walletEditTooltip;
+
+  /// No description provided for @dateRangeLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get dateRangeLast7Days;
+
+  /// No description provided for @dateRangeLast30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get dateRangeLast30Days;
+
+  /// No description provided for @dateRangeThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get dateRangeThisYear;
+
+  /// No description provided for @datePickerSelectRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Select period'**
+  String get datePickerSelectRange;
+
+  /// No description provided for @datePickerSelectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get datePickerSelectDate;
+
+  /// No description provided for @datePickerApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get datePickerApply;
 }
 
 class _AppLocalizationsDelegate

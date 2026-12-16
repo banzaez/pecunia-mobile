@@ -226,28 +226,19 @@ class HomeScreenBody extends ConsumerWidget {
 
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(),
-      child: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onHorizontalDragEnd: (details) {
-          final velocity = details.primaryVelocity ?? 0;
-          if (velocity.abs() < 280) return;
-          ref
-              .read(homeNotifierProvider.notifier)
-              .stepWallet(velocity < 0 ? 1 : -1);
-        },
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: FocusTraversalOrder(
-                order: const NumericFocusOrder(1),
-                child: HomeTransactionList(
-                  isRoundUp: isRoundUp,
-                  topPadding: 8,
-                  bottomPadding: bottomPadding,
-                  topHeader: topHeader,
-                ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: FocusTraversalOrder(
+              order: const NumericFocusOrder(1),
+              child: HomeTransactionList(
+                isRoundUp: isRoundUp,
+                topPadding: 8,
+                bottomPadding: bottomPadding,
+                topHeader: topHeader,
               ),
             ),
+          ),
             const Positioned(
               left: 0,
               right: 0,
@@ -266,7 +257,6 @@ class HomeScreenBody extends ConsumerWidget {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }

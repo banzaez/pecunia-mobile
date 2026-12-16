@@ -223,6 +223,26 @@ class SQLTableTransactions {
     return (result.first['balance'] as num?)?.toDouble() ?? 0.0;
   }
 
+  Future<Map<int, double>> selectAllBalancesBefore(DateTime beforeDate) async {
+    final rows = await _database.rawQuery(
+      '''
+      SELECT $columnWalletId, COALESCE(SUM($columnAmount), 0) AS balance
+      FROM $tableName
+      WHERE $columnCreatedAt < ?
+      GROUP BY $columnWalletId
+      ''',
+      [fromDateTime(beforeDate)],
+    );
+    final map = <int, double>{};
+    for (final row in rows) {
+      final walletId = (row[columnWalletId] as num?)?.toInt();
+      if (walletId != null) {
+        map[walletId] = (row['balance'] as num?)?.toDouble() ?? 0.0;
+      }
+    }
+    return map;
+  }
+
   /// Full-database search for [walletId] matching description, amount, or
   /// [matchingCategoryIds] (Unicode case-insensitive).
   Future<List<Transaction>> searchByWalletId(

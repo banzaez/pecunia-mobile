@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
+import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/backup/backup_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
 
 /// Shows either a first-run quick tips card or a periodic backup reminder
 /// banner at the top of the home transaction list.
@@ -73,6 +76,42 @@ class _HomeTipBannerState extends ConsumerState<HomeTipBanner> {
 
   @override
   Widget build(BuildContext context) {
+    final txCount = ref.watch(
+      transactionNotifierProvider.select((s) => s.transactions.length),
+    );
+    final hasCurrency = ref.watch(
+      settingsNotifierProvider.select((s) => s.currency != null),
+    );
+    final hasWallet = ref.watch(
+      walletNotifierProvider.select((s) => s.wallets.isNotEmpty),
+    );
+
+    if (!_dismissedTips && txCount == 0) {
+      final l10n = AppLocalizations.of(context);
+      return _OnboardingChecklistCard(
+        title: l10n.onboardingTitle,
+        steps: [
+          _ChecklistStep(
+            label: l10n.onboardingStepCurrency,
+            done: hasCurrency,
+            onTap: () => context.go(AppRoute.profile.path),
+          ),
+          _ChecklistStep(
+            label: l10n.onboardingStepWallet,
+            done: hasWallet,
+            onTap: () => context.push(AppRoute.wallets.path),
+          ),
+          _ChecklistStep(
+            label: l10n.onboardingStepTransaction,
+            done: false,
+            onTap: () =>
+                SettingTransaction.setting(context, TransactionType.expense),
+          ),
+        ],
+        onDismiss: _dismissTips,
+      );
+    }
+
     if (!_dismissedTips) {
       final l10n = AppLocalizations.of(context);
       return _BannerCard(
@@ -181,6 +220,113 @@ class _BannerCard extends StatelessWidget {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChecklistStep {
+  const _ChecklistStep({
+    required this.label,
+    required this.done,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool done;
+  final VoidCallback onTap;
+}
+
+class _OnboardingChecklistCard extends StatelessWidget {
+  const _OnboardingChecklistCard({
+    required this.title,
+    required this.steps,
+    required this.onDismiss,
+  });
+
+  final String title;
+  final List<_ChecklistStep> steps;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = AppColors.primary(context);
+    final onSurface = AppColors.onSurface(context);
+    final onSurfaceVariant = AppColors.onSurfaceVariant(context);
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow(context),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.rocket_launch_outlined, size: 18, color: primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTextStyle.titleMd(color: onSurface),
+                ),
+              ),
+              InkWell(
+                onTap: onDismiss,
+                borderRadius: BorderRadius.circular(9999),
+                child: SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: Icon(
+                    Icons.close_rounded,
+                    size: 16,
+                    color: onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (final step in steps)
+            InkWell(
+              onTap: step.onTap,
+              borderRadius: BorderRadius.circular(10),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                child: Row(
+                  children: [
+                    Icon(
+                      step.done
+                          ? Icons.check_circle_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      size: 18,
+                      color: step.done ? AppColors.incomeOnSurface(context) : primary,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        step.label,
+                        style: AppTextStyle.bodyMd(
+                          color: step.done ? onSurfaceVariant : onSurface,
+                        ).copyWith(
+                          decoration:
+                              step.done ? TextDecoration.lineThrough : null,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: onSurfaceVariant,
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );

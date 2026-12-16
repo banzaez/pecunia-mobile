@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:pecunia/l10n/app_localizations.dart';
 
 extension DateTimeExtension on DateTime {
   static final Map<String, DateFormat> _formatCache = {};
@@ -63,4 +64,18 @@ extension DateTimeExtension on DateTime {
   }
 
   int get daysInMonth => DateTime(year, month + 1, 0).day;
+
+  String toRelativeDateLabel(AppLocalizations l10n, String locale) {
+    final monthDay = toFormat('MMMM d', locale: locale);
+    final capMonthDay = monthDay.isEmpty
+        ? ''
+        : monthDay[0].toUpperCase() + monthDay.substring(1);
+    if (isToday) {
+      return '${l10n.dateToday}, $capMonthDay';
+    }
+    if (isYesterday) {
+      return '${l10n.dateYesterday}, $capMonthDay';
+    }
+    return toFormat('d MMMM yyyy', locale: locale);
+  }
 }

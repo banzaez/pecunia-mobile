@@ -16,6 +16,7 @@ import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/exchange_rate_format.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/ext_double.dart';
+import 'package:pecunia/widgets/app_date_picker.dart';
 import 'package:pecunia/widgets/dialogs/dialog_choose_wallet.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
 import 'package:pecunia/widgets/text_error.dart';
@@ -61,10 +62,10 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
   Future<void> _loadBalances(List<Wallet> wallets) async {
     final sql = ref.read(sqlProviderProvider);
     final futureDate = DateTime.now().add(const Duration(days: 36500));
-    final result = <int, double>{};
-    for (final w in wallets) {
-      result[w.id] = await sql.transactions.selectBalanceBefore(w.id, futureDate);
-    }
+    final byWallet = await sql.transactions.selectAllBalancesBefore(futureDate);
+    final result = {
+      for (final w in wallets) w.id: byWallet[w.id] ?? 0.0,
+    };
     if (mounted) {
       setState(() => _balances = result);
     }
@@ -77,27 +78,9 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     super.dispose();
   }
 
-  String _formatDateLabel(
-    DateTime date,
-    AppLocalizations l10n,
-    String locale,
-  ) {
-    final monthDay = date.toFormat('MMMM d', locale: locale);
-    final capMonthDay = monthDay.isEmpty
-        ? ''
-        : monthDay[0].toUpperCase() + monthDay.substring(1);
-    if (date.isToday) {
-      return '${l10n.dateToday}, $capMonthDay';
-    }
-    if (date.isYesterday) {
-      return '${l10n.dateYesterday}, $capMonthDay';
-    }
-    return date.toFormat('d MMMM yyyy', locale: locale);
-  }
-
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: _transferDate,
       firstDate: DateTime(2000),
@@ -226,8 +209,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                                         const SizedBox(width: 12),
                                         Expanded(
                                           child: Text(
-                                            _formatDateLabel(
-                                              _transferDate,
+                                            _transferDate.toRelativeDateLabel(
                                               l10n,
                                               locale,
                                             ),

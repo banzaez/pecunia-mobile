@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,22 +16,29 @@ class AppLockScreen extends ConsumerStatefulWidget {
   ConsumerState<AppLockScreen> createState() => _AppLockScreenState();
 }
 
-class _AppLockScreenState extends ConsumerState<AppLockScreen> {
+class _AppLockScreenState extends ConsumerState<AppLockScreen>
+    with SingleTickerProviderStateMixin {
   String _pin = '';
   var _busy = false;
   var _biometricAutoPrompted = false;
   Timer? _lockoutTimer;
   late final AppLifecycleListener _lifecycleListener;
+  late final AnimationController _shakeController;
 
   @override
   void initState() {
     super.initState();
+    _shakeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 360),
+    );
     _lifecycleListener = AppLifecycleListener(onResume: _autoPromptBiometric);
     WidgetsBinding.instance.addPostFrameCallback((_) => _autoPromptBiometric());
   }
 
   @override
   void dispose() {
+    _shakeController.dispose();
     _lifecycleListener.dispose();
     _lockoutTimer?.cancel();
     super.dispose();
@@ -103,6 +111,8 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
           .read(appLockNotifierProvider.notifier)
           .unlockWithPin(_pin);
       if (!ok && mounted) {
+        AppHaptics.error();
+        _shakeController.forward(from: 0);
         setState(() => _pin = '');
       }
     } finally {
@@ -201,38 +211,51 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 20),
-                            child: _pin.isEmpty
-                                ? Center(
-                                    child: Container(
-                                      width: 32,
-                                      height: 2,
-                                      decoration: BoxDecoration(
-                                        color: outlineVariant,
-                                        borderRadius:
-                                            BorderRadius.circular(9999),
-                                      ),
-                                    ),
-                                  )
-                                : Wrap(
-                                    alignment: WrapAlignment.center,
-                                    spacing: 12,
-                                    runSpacing: 8,
-                                    children: List.generate(
-                                      _pin.length,
-                                      (_) => Container(
-                                        width: 14,
-                                        height: 14,
+                        AnimatedBuilder(
+                          animation: _shakeController,
+                          builder: (context, child) {
+                            final dx =
+                                math.sin(_shakeController.value * math.pi * 6) *
+                                (1 - _shakeController.value) *
+                                10;
+                            return Transform.translate(
+                              offset: Offset(dx, 0),
+                              child: child,
+                            );
+                          },
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 20),
+                              child: _pin.isEmpty
+                                  ? Center(
+                                      child: Container(
+                                        width: 32,
+                                        height: 2,
                                         decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: primary,
+                                          color: outlineVariant,
+                                          borderRadius:
+                                              BorderRadius.circular(9999),
+                                        ),
+                                      ),
+                                    )
+                                  : Wrap(
+                                      alignment: WrapAlignment.center,
+                                      spacing: 12,
+                                      runSpacing: 8,
+                                      children: List.generate(
+                                        _pin.length,
+                                        (_) => Container(
+                                          width: 14,
+                                          height: 14,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: primary,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
+                            ),
                           ),
                         ),
                       ],

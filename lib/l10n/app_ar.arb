@@ -330,5 +330,21 @@
   "currencyRatesUpdateErrorNoCache": "تعذر تحديث الأسعار. يتم استخدام الأسعار المدمجة.",
   "currencyRatesInvalidError": "أدخل سعر صرف موجبًا صالحًا",
   "currencyRatesNoRateBadge": "لا يوجد سعر",
-  "currencyRatesDefaultHint": "السعر المدمج: 1 {from} = {rate} {to}"
+  "currencyRatesDefaultHint": "السعر المدمج: 1 {from} = {rate} {to}",
+  "resetFilters": "إعادة تعيين الفلاتر",
+  "appLockDelay": "تأخير القفل التلقائي",
+  "appLockDelayImmediate": "فوراً",
+  "appLockDelaySeconds": "{seconds} ث",
+  "appLockDelayMinutes": "{minutes} د",
+  "onboardingTitle": "البدء السريع",
+  "onboardingStepCurrency": "حدد عملتك الرئيسية",
+  "onboardingStepWallet": "تحقق من محفظة أو أضف واحدة",
+  "onboardingStepTransaction": "أضف معاملتك الأولى",
+  "walletEditTooltip": "تعديل المحفظة",
+  "dateRangeLast7Days": "آخر 7 أيام",
+  "dateRangeLast30Days": "آخر 30 يوماً",
+  "dateRangeThisYear": "هذا العام",
+  "datePickerSelectRange": "اختر الفترة",
+  "datePickerSelectDate": "اختر التاريخ",
+  "datePickerApply": "تطبيق"
 }

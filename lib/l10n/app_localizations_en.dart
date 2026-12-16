@@ -989,4 +989,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String currencyRatesDefaultHint(String from, String rate, String to) {
     return 'Built-in rate: 1 $from = $rate $to';
   }
+
+  @override
+  String get resetFilters => 'Reset filters';
+
+  @override
+  String get appLockDelay => 'Auto-lock delay';
+
+  @override
+  String get appLockDelayImmediate => 'Immediately';
+
+  @override
+  String appLockDelaySeconds(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String appLockDelayMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get onboardingTitle => 'Quick start';
+
+  @override
+  String get onboardingStepCurrency => 'Set your main currency';
+
+  @override
+  String get onboardingStepWallet => 'Check or add a wallet';
+
+  @override
+  String get onboardingStepTransaction => 'Add your first transaction';
+
+  @override
+  String get walletEditTooltip => 'Edit wallet';
+
+  @override
+  String get dateRangeLast7Days => 'Last 7 days';
+
+  @override
+  String get dateRangeLast30Days => 'Last 30 days';
+
+  @override
+  String get dateRangeThisYear => 'This year';
+
+  @override
+  String get datePickerSelectRange => 'Select period';
+
+  @override
+  String get datePickerSelectDate => 'Select date';
+
+  @override
+  String get datePickerApply => 'Apply';
 }

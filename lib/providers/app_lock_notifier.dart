@@ -30,6 +30,7 @@ class AppLockState {
   final bool hasPin;
   final AppLockError? error;
   final DateTime? lockoutUntil;
+  final int lockDelaySeconds;
 
   const AppLockState({
     this.enabled = false,
@@ -39,6 +40,7 @@ class AppLockState {
     this.hasPin = false,
     this.error,
     this.lockoutUntil,
+    this.lockDelaySeconds = 3,
   });
 
   bool get canUseBiometrics => biometricAvailable && biometricEnabled;
@@ -56,6 +58,7 @@ class AppLockState {
     bool clearError = false,
     DateTime? lockoutUntil,
     bool clearLockout = false,
+    int? lockDelaySeconds,
   }) => AppLockState(
     enabled: enabled ?? this.enabled,
     unlocked: unlocked ?? this.unlocked,
@@ -64,6 +67,7 @@ class AppLockState {
     hasPin: hasPin ?? this.hasPin,
     error: clearError ? null : (error ?? this.error),
     lockoutUntil: clearLockout ? null : (lockoutUntil ?? this.lockoutUntil),
+    lockDelaySeconds: lockDelaySeconds ?? this.lockDelaySeconds,
   );
 }
 
@@ -73,6 +77,8 @@ class AppLockNotifier extends Notifier<AppLockState> {
   static const pinStorageKey = 'pecunia_app_lock_pin';
   static const failedAttemptsPrefsKey = 'app_lock_failed_attempts';
   static const lockoutUntilPrefsKey = 'app_lock_lockout_until_ms';
+  static const lockDelayPrefsKey = 'app_lock_delay_seconds';
+  static const availableLockDelays = [0, 3, 15, 60, 300];
   static const _hashPrefix = 'v1:';
   static const _pbkdf2Iterations = 50000;
   static const _maxAttemptsBeforeLockout = 5;
@@ -95,6 +101,8 @@ class AppLockNotifier extends Notifier<AppLockState> {
     ref.onDispose(_cancelPendingLock);
     final enabled = _prefs.getBool(prefsKey) ?? false;
     final biometricEnabled = _prefs.getBool(biometricPrefsKey) ?? true;
+    final lockDelaySeconds =
+        _prefs.getInt(lockDelayPrefsKey) ?? lockDelay.inSeconds;
     final lockoutMs = _prefs.getInt(lockoutUntilPrefsKey);
     final lockoutUntil = lockoutMs != null
         ? DateTime.fromMillisecondsSinceEpoch(lockoutMs)
@@ -111,6 +119,7 @@ class AppLockNotifier extends Notifier<AppLockState> {
       hasPin: false,
       lockoutUntil: activeLockout,
       error: activeLockout != null ? AppLockError.lockedOut : null,
+      lockDelaySeconds: lockDelaySeconds,
     );
   }
 
@@ -406,7 +415,13 @@ class AppLockNotifier extends Notifier<AppLockState> {
     _backgroundedAt = null;
   }
 
-  /// Schedules locking after [lockDelay] when the app becomes inactive/paused.
+  Future<void> setLockDelaySeconds(int seconds) async {
+    await _prefs.setInt(lockDelayPrefsKey, seconds);
+    if (!ref.mounted) return;
+    state = state.copyWith(lockDelaySeconds: seconds);
+  }
+
+  /// Schedules locking after the configured delay when the app becomes inactive/paused.
   void onAppInactive() {
     if (!state.enabled ||
         !state.unlocked ||
@@ -414,21 +429,27 @@ class AppLockNotifier extends Notifier<AppLockState> {
         _isAuthenticating) {
       return;
     }
+    final delay = Duration(seconds: state.lockDelaySeconds);
+    if (delay == Duration.zero) {
+      lock();
+      return;
+    }
     _backgroundedAt ??= _now();
-    _lockTimer ??= Timer(lockDelay, () {
+    _lockTimer ??= Timer(delay, () {
       _lockTimer = null;
       _backgroundedAt = null;
       lock();
     });
   }
 
-  /// Cancels a pending lock if resumed before [lockDelay], or locks immediately
-  /// if [lockDelay] has already elapsed (e.g. when OS timers were suspended).
+  /// Cancels a pending lock if resumed before the configured delay, or locks immediately
+  /// if it has already elapsed (e.g. when OS timers were suspended).
   void onAppResumed() {
     final backgroundedAt = _backgroundedAt;
     _cancelPendingLock();
+    final delay = Duration(seconds: state.lockDelaySeconds);
     if (backgroundedAt != null &&
-        _now().difference(backgroundedAt) >= lockDelay) {
+        _now().difference(backgroundedAt) >= delay) {
       lock();
     }
   }

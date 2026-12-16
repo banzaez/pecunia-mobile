@@ -13,7 +13,7 @@ import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
 
-enum FloatingNavTab { home, categories, profile }
+enum FloatingNavTab { home, analytics, categories, profile }
 
 class FloatingBottomNav extends ConsumerWidget {
   const FloatingBottomNav({
@@ -34,6 +34,7 @@ class FloatingBottomNav extends ConsumerWidget {
 
     final targetPath = switch (target) {
       FloatingNavTab.home => AppRoute.home.path,
+      FloatingNavTab.analytics => AppRoute.analytics.path,
       FloatingNavTab.categories => AppRoute.categories.path,
       FloatingNavTab.profile => AppRoute.profile.path,
     };
@@ -137,14 +138,16 @@ class FloatingBottomNav extends ConsumerWidget {
                         ),
                         Expanded(
                           child: _NavTabItem(
-                            icon: Icons.donut_large_rounded,
+                            icon: activeTab == FloatingNavTab.analytics
+                                ? Icons.donut_large_rounded
+                                : Icons.donut_large_outlined,
                             label: l10n.analyticsTitle,
-                            isActive: false,
+                            isActive: activeTab == FloatingNavTab.analytics,
                             activeColor: primary,
-                            onTap: () =>
-                                GoRouter.maybeOf(context)?.push(
-                                  AppRoute.analytics.path,
-                                ),
+                            onTap: () => _navigateToTab(
+                              context,
+                              FloatingNavTab.analytics,
+                            ),
                           ),
                         ),
                         Expanded(

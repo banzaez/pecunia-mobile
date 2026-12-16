@@ -11,11 +11,13 @@ import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_constants.dart';
 import 'package:pecunia/util/app_spaces.dart';
+import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/widgets/fields/app_switch.dart';
 import 'package:pecunia/widgets/fields/currency_field.dart';
 import 'package:pecunia/widgets/floating_bottom_nav.dart';
 import 'package:pecunia/widgets/list_edge_fade.dart';
+import 'package:pecunia/widgets/settings_section.dart';
 import 'package:pecunia/widgets/switch_language.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -259,6 +261,23 @@ class ProfileScreen extends ConsumerWidget {
                                 title: l10n.appLockChangePin,
                                 onTap: () => _onChangePin(context, ref, l10n),
                               ),
+                              _divider(context),
+                              _navTile(
+                                context,
+                                icon: Icons.timer_outlined,
+                                iconColor: onSurfaceVariant,
+                                title: l10n.appLockDelay,
+                                subtitle: _formatLockDelay(
+                                  l10n,
+                                  appLock.lockDelaySeconds,
+                                ),
+                                onTap: () => _onPickLockDelay(
+                                  context,
+                                  ref,
+                                  l10n,
+                                  appLock.lockDelaySeconds,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -371,6 +390,60 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
+  String _formatLockDelay(AppLocalizations l10n, int seconds) {
+    if (seconds <= 0) return l10n.appLockDelayImmediate;
+    if (seconds < 60) return l10n.appLockDelaySeconds(seconds);
+    return l10n.appLockDelayMinutes(seconds ~/ 60);
+  }
+
+  void _onPickLockDelay(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    int currentSeconds,
+  ) {
+    appBottomSheet(
+      context,
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              l10n.appLockDelay,
+              style: AppTextStyle.titleLg(
+                color: AppColors.onSurface(context),
+              ),
+            ),
+          ),
+          for (final seconds in AppLockNotifier.availableLockDelays)
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              title: Text(
+                _formatLockDelay(l10n, seconds),
+                style: AppTextStyle.bodyLg(
+                  color: AppColors.onSurface(context),
+                ),
+              ),
+              trailing: seconds == currentSeconds
+                  ? Icon(
+                      Icons.check_rounded,
+                      color: AppColors.primary(context),
+                    )
+                  : null,
+              onTap: () {
+                ref
+                    .read(appLockNotifierProvider.notifier)
+                    .setLockDelaySeconds(seconds);
+                Navigator.of(context).pop();
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
   Future<bool> _verifyAccess(
     BuildContext context,
     WidgetRef ref,
@@ -441,38 +514,13 @@ class ProfileScreen extends ConsumerWidget {
     await ref.read(appLockNotifierProvider.notifier).changePin(pin);
   }
 
-  Widget _sectionHeader(BuildContext context, String title) => Semantics(
-        header: true,
-        child: Padding(
-          padding: const EdgeInsets.only(left: 4),
-          child: Text(
-            title,
-            style: AppTextStyle.labelMd(
-              color: AppColors.onSurfaceVariant(context),
-            ),
-          ),
-        ),
-      );
+  Widget _sectionHeader(BuildContext context, String title) =>
+      SettingsSectionHeader(title: title);
 
-  Widget _settingsCard(BuildContext context, {required Widget child}) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest(context),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.outlineVariant(context)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: child,
-    );
-  }
+  Widget _settingsCard(BuildContext context, {required Widget child}) =>
+      SettingsCard(child: child);
 
-  Widget _divider(BuildContext context) {
-    return Divider(
-      height: 1,
-      thickness: 1,
-      color: AppColors.outlineVariant(context),
-    );
-  }
+  Widget _divider(BuildContext context) => const SettingsDivider();
 
   Widget _navTile(
     BuildContext context, {
@@ -482,46 +530,14 @@ class ProfileScreen extends ConsumerWidget {
     String? subtitle,
     IconData trailingIcon = Icons.chevron_right_rounded,
     required VoidCallback onTap,
-  }) {
-    final onSurface = AppColors.onSurface(context);
-    final secondary = AppColors.onSurfaceVariant(context);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Icon(icon, size: 20, color: iconColor),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTextStyle.titleMd(color: onSurface),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: AppTextStyle.bodySm(color: secondary),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Icon(trailingIcon, color: secondary, size: 20),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  }) => SettingsNavTile(
+    icon: icon,
+    iconColor: iconColor,
+    title: title,
+    subtitle: subtitle,
+    trailingIcon: trailingIcon,
+    onTap: onTap,
+  );
 
   Future<void> _launchUrl(BuildContext context) async {
     final Uri url = Uri.parse('mailto:${AppConstants.supportEmail}');

@@ -11,6 +11,7 @@ import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
 import 'package:pecunia/screen/transaction_form/widgets/hero_amount_field.dart';
 import 'package:pecunia/styles/app_colors.dart';
@@ -24,6 +25,7 @@ import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/sheet_save.dart';
 import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
+import 'package:pecunia/widgets/app_date_picker.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/setting_transaction/category_grid_picker.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction_controller.dart';
@@ -151,24 +153,6 @@ class _TransactionFormContentState
       ? AppColors.incomeOnSurface(context)
       : AppColors.expenseAccent(context);
 
-  String _formatDateLabel(
-    DateTime date,
-    AppLocalizations l10n,
-    String locale,
-  ) {
-    final monthDay = date.toFormat('MMMM d', locale: locale);
-    final capMonthDay = monthDay.isEmpty
-        ? ''
-        : monthDay[0].toUpperCase() + monthDay.substring(1);
-    if (date.isToday) {
-      return '${l10n.dateToday}, $capMonthDay';
-    }
-    if (date.isYesterday) {
-      return '${l10n.dateYesterday}, $capMonthDay';
-    }
-    return date.toFormat('d MMMM yyyy', locale: locale);
-  }
-
   Future<void> _pickDate() async {
     final now = DateTime.now();
     final firstDate = DateTime(2000);
@@ -176,7 +160,7 @@ class _TransactionFormContentState
     var initial = DateTime(_ctrl.datetime.year, _ctrl.datetime.month, _ctrl.datetime.day);
     if (initial.isBefore(firstDate)) initial = firstDate;
     if (initial.isAfter(lastDate)) initial = lastDate;
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: initial,
       firstDate: firstDate,
@@ -307,11 +291,28 @@ class _TransactionFormContentState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Expenses / Income pill toggle
+                      // Expenses / Income / Transfer pill toggle
                       _TypeSegmentedControl(
                         value: _ctrl.type,
                         expenseLabel: l10n.settingTranExpenses,
                         incomeLabel: l10n.settingTranIncome,
+                        transferLabel:
+                            !isEditing && wallets.length > 1
+                                ? l10n.rfcTransfer
+                                : null,
+                        onTransferTap: !isEditing && wallets.length > 1
+                            ? () {
+                                AppHaptics.selection();
+                                if (widget.isSheet) {
+                                  Navigator.of(context).pop();
+                                  context.push(AppRoute.transfer.path);
+                                } else {
+                                  context.pushReplacement(
+                                    AppRoute.transfer.path,
+                                  );
+                                }
+                              }
+                            : null,
                         onChanged: (value) {
                           AppHaptics.selection();
                           _ctrl.type = value;
@@ -384,8 +385,7 @@ class _TransactionFormContentState
                                     child: _GroupedParamTile(
                                       icon: Icons.calendar_today_rounded,
                                       iconColor: accent,
-                                      label: _formatDateLabel(
-                                        _ctrl.datetime,
+                                      label: _ctrl.datetime.toRelativeDateLabel(
                                         l10n,
                                         locale,
                                       ),
@@ -814,12 +814,16 @@ class _TypeSegmentedControl extends StatelessWidget {
     required this.expenseLabel,
     required this.incomeLabel,
     required this.onChanged,
+    this.transferLabel,
+    this.onTransferTap,
   });
 
   final TransactionType value;
   final String expenseLabel;
   final String incomeLabel;
   final ValueChanged<TransactionType> onChanged;
+  final String? transferLabel;
+  final VoidCallback? onTransferTap;
 
   @override
   Widget build(BuildContext context) {
@@ -827,6 +831,7 @@ class _TypeSegmentedControl extends StatelessWidget {
     final isIncome = value == TransactionType.income;
     const expenseColor = AppColors.expense;
     final incomeColor = AppColors.incomeOnSurface(context);
+    final transferColor = AppColors.primary(context);
 
     return Container(
       height: 44,
@@ -854,6 +859,15 @@ class _TypeSegmentedControl extends StatelessWidget {
               onTap: () => onChanged(TransactionType.income),
             ),
           ),
+          if (transferLabel != null && onTransferTap != null)
+            Expanded(
+              child: _SegmentButton(
+                label: transferLabel!,
+                isSelected: false,
+                activeColor: transferColor,
+                onTap: onTransferTap!,
+              ),
+            ),
         ],
       ),
     );

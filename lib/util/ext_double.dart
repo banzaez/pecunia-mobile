@@ -12,4 +12,30 @@ extension DoubleExtension on double {
           .replaceAll(',', ' ');
 
   String get formatDouble => _decimalFormat.format(this).replaceAll(',', ' ');
+
+  String formatCurrency(
+    String? symbol, {
+    bool roundUp = false,
+    bool symbolPrefix = true,
+    String? sign,
+  }) {
+    final formatted = formatSumCustom(roundUp: roundUp);
+    final sym = symbol;
+    final hasSym = sym != null && sym.isNotEmpty;
+    final isPrefix = symbolPrefix && (sym == '\$' || sym == '€' || sym == '£');
+
+    if (sign != null) {
+      if (!hasSym) return '$sign$formatted';
+      return isPrefix ? '$sign$sym$formatted' : '$sign$formatted $sym';
+    }
+
+    if (!hasSym) return formatted;
+    if (isPrefix) {
+      if (formatted.startsWith('-')) {
+        return '-$sym${formatted.substring(1)}';
+      }
+      return '$sym$formatted';
+    }
+    return '$formatted $sym';
+  }
 }

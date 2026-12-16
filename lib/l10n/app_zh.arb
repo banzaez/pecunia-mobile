@@ -330,5 +330,21 @@
   "currencyRatesUpdateErrorNoCache": "无法更新汇率，正在使用内置汇率。",
   "currencyRatesInvalidError": "请输入有效的正数汇率",
   "currencyRatesNoRateBadge": "无汇率",
-  "currencyRatesDefaultHint": "内置汇率: 1 {from} = {rate} {to}"
+  "currencyRatesDefaultHint": "内置汇率: 1 {from} = {rate} {to}",
+  "resetFilters": "重置筛选",
+  "appLockDelay": "自动锁定延迟",
+  "appLockDelayImmediate": "立即",
+  "appLockDelaySeconds": "{seconds}秒",
+  "appLockDelayMinutes": "{minutes}分钟",
+  "onboardingTitle": "快速开始",
+  "onboardingStepCurrency": "设置主货币",
+  "onboardingStepWallet": "检查或添加钱包",
+  "onboardingStepTransaction": "添加第一笔交易",
+  "walletEditTooltip": "编辑钱包",
+  "dateRangeLast7Days": "最近7天",
+  "dateRangeLast30Days": "最近30天",
+  "dateRangeThisYear": "今年",
+  "datePickerSelectRange": "选择时间段",
+  "datePickerSelectDate": "选择日期",
+  "datePickerApply": "应用"
 }

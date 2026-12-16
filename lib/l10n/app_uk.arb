@@ -330,5 +330,21 @@
   "currencyRatesUpdateErrorNoCache": "Не вдалося оновити курси. Використовуються вбудовані курси.",
   "currencyRatesInvalidError": "Введіть коректний курс",
   "currencyRatesNoRateBadge": "Немає курсу",
-  "currencyRatesDefaultHint": "Вбудований курс: 1 {from} = {rate} {to}"
+  "currencyRatesDefaultHint": "Вбудований курс: 1 {from} = {rate} {to}",
+  "resetFilters": "Скинути фільтри",
+  "appLockDelay": "Автоблокування",
+  "appLockDelayImmediate": "Одразу",
+  "appLockDelaySeconds": "{seconds} сек",
+  "appLockDelayMinutes": "{minutes} хв",
+  "onboardingTitle": "Швидкий старт",
+  "onboardingStepCurrency": "Виберіть основну валюту",
+  "onboardingStepWallet": "Перевірте або додайте гаманець",
+  "onboardingStepTransaction": "Додайте першу операцію",
+  "walletEditTooltip": "Редагувати гаманець",
+  "dateRangeLast7Days": "За 7 днів",
+  "dateRangeLast30Days": "За 30 днів",
+  "dateRangeThisYear": "Цей рік",
+  "datePickerSelectRange": "Виберіть період",
+  "datePickerSelectDate": "Виберіть дату",
+  "datePickerApply": "Застосувати"
 }

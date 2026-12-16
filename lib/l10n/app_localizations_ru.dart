@@ -989,4 +989,56 @@ class AppLocalizationsRu extends AppLocalizations {
   String currencyRatesDefaultHint(String from, String rate, String to) {
     return 'Встроенный курс: 1 $from = $rate $to';
   }
+
+  @override
+  String get resetFilters => 'Сбросить фильтры';
+
+  @override
+  String get appLockDelay => 'Автоблокировка';
+
+  @override
+  String get appLockDelayImmediate => 'Сразу';
+
+  @override
+  String appLockDelaySeconds(int seconds) {
+    return '$seconds сек';
+  }
+
+  @override
+  String appLockDelayMinutes(int minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String get onboardingTitle => 'Быстрый старт';
+
+  @override
+  String get onboardingStepCurrency => 'Выберите основную валюту';
+
+  @override
+  String get onboardingStepWallet => 'Проверьте или добавьте кошелёк';
+
+  @override
+  String get onboardingStepTransaction => 'Добавьте первую операцию';
+
+  @override
+  String get walletEditTooltip => 'Редактировать кошелёк';
+
+  @override
+  String get dateRangeLast7Days => 'За 7 дней';
+
+  @override
+  String get dateRangeLast30Days => 'За 30 дней';
+
+  @override
+  String get dateRangeThisYear => 'Этот год';
+
+  @override
+  String get datePickerSelectRange => 'Выберите период';
+
+  @override
+  String get datePickerSelectDate => 'Выберите дату';
+
+  @override
+  String get datePickerApply => 'Применить';
 }

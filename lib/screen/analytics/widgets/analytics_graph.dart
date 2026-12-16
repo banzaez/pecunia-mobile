@@ -40,18 +40,8 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
     }
   }
 
-  String _formatAmount(double value, bool isRoundUp, String? currencySymbol) {
-    final formatted = value.formatSumCustom(roundUp: isRoundUp);
-    final sym = currencySymbol;
-    if (sym == null || sym.isEmpty) return formatted;
-    if (sym == '\$' || sym == '€' || sym == '£') {
-      if (formatted.startsWith('-')) {
-        return '-$sym${formatted.substring(1)}';
-      }
-      return '$sym$formatted';
-    }
-    return '$formatted $sym';
-  }
+  String _formatAmount(double value, bool isRoundUp, String? currencySymbol) =>
+      value.formatCurrency(currencySymbol, roundUp: isRoundUp);
 
   @override
   Widget build(BuildContext context) {

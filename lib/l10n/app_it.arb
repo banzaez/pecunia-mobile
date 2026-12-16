@@ -330,5 +330,21 @@
   "currencyRatesUpdateErrorNoCache": "Impossibile aggiornare i tassi. Uso dei tassi integrati.",
   "currencyRatesInvalidError": "Inserisci un tasso positivo valido",
   "currencyRatesNoRateBadge": "Nessun tasso",
-  "currencyRatesDefaultHint": "Tasso integrato: 1 {from} = {rate} {to}"
+  "currencyRatesDefaultHint": "Tasso integrato: 1 {from} = {rate} {to}",
+  "resetFilters": "Reimposta filtri",
+  "appLockDelay": "Blocco automatico",
+  "appLockDelayImmediate": "Immediatamente",
+  "appLockDelaySeconds": "{seconds} s",
+  "appLockDelayMinutes": "{minutes} min",
+  "onboardingTitle": "Avvio rapido",
+  "onboardingStepCurrency": "Imposta la valuta principale",
+  "onboardingStepWallet": "Controlla o aggiungi un portafoglio",
+  "onboardingStepTransaction": "Aggiungi la tua prima transazione",
+  "walletEditTooltip": "Modifica portafoglio",
+  "dateRangeLast7Days": "Ultimi 7 giorni",
+  "dateRangeLast30Days": "Ultimi 30 giorni",
+  "dateRangeThisYear": "Quest'anno",
+  "datePickerSelectRange": "Seleziona periodo",
+  "datePickerSelectDate": "Seleziona data",
+  "datePickerApply": "Applica"
 }

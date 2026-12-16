@@ -19,7 +19,9 @@ import 'package:pecunia/widgets/fields/pick_date/pick_date_value.dart';
 enum _PeriodTab { day, month, year, custom }
 
 class AnalyticsBottomOverlay extends ConsumerWidget {
-  const AnalyticsBottomOverlay({super.key});
+  const AnalyticsBottomOverlay({super.key, this.embedded = false});
+
+  final bool embedded;
 
   String _capitalize(String s) =>
       s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
@@ -127,36 +129,29 @@ class AnalyticsBottomOverlay extends ConsumerWidget {
     final onSurface = AppColors.onSurface(context);
     final onSurfaceVariant = AppColors.onSurfaceVariant(context);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        8,
-        16,
-        AnalyticsBottomLayout.bottomInset(context) + 12,
+    final card = Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.outlineVariant(context)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.36 : 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.outlineVariant(context)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.36 : 0.08),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: ColoredBox(
-              color: AppColors.surfaceContainerLowest(
-                context,
-              ).withValues(alpha: 0.95),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: ColoredBox(
+            color: AppColors.surfaceContainerLowest(
+              context,
+            ).withValues(alpha: 0.95),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     // Row 1: AnalyticsFilter (Expenses / Income / Total)
@@ -342,7 +337,16 @@ class AnalyticsBottomOverlay extends ConsumerWidget {
             ),
           ),
         ),
+      );
+    if (embedded) return card;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        AnalyticsBottomLayout.bottomInset(context) + 12,
       ),
+      child: card,
     );
   }
 }

@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
-import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/widgets/app_date_picker.dart';
 
 class HomePeriodFilter extends ConsumerWidget {
   const HomePeriodFilter({super.key});
@@ -20,7 +20,7 @@ class HomePeriodFilter extends ConsumerWidget {
     if (start.isAfter(lastDate)) start = lastDate;
     if (end.isAfter(lastDate)) end = lastDate;
     if (end.isBefore(start)) end = start;
-    final picked = await showDateRangePicker(
+    final picked = await showAppDateRangePicker(
       context: context,
       firstDate: firstDate,
       lastDate: lastDate,
@@ -37,102 +37,36 @@ class HomePeriodFilter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final period = ref.watch(homeNotifierProvider.select((s) => s.period));
-    final typeFilter = ref.watch(
-      homeNotifierProvider.select((s) => s.typeFilter),
-    );
-
-    final primary = AppColors.primary(context);
-    final onSurface = AppColors.onSurface(context);
-    final surfaceLowest = AppColors.surfaceContainerLowest(context);
-    final outlineVariant = AppColors.outlineVariant(context);
-
-    final filterColor = switch (typeFilter) {
-      TransactionType.expense => AppColors.expenseAccent(context),
-      TransactionType.income => AppColors.incomeOnSurface(context),
-      null => primary,
-    };
-    final filterIcon = switch (typeFilter) {
-      TransactionType.expense => Icons.north_east_rounded,
-      TransactionType.income => Icons.south_west_rounded,
-      null => Icons.filter_list_rounded,
-    };
-    final filterLabel = switch (typeFilter) {
-      TransactionType.expense => l10n.homeButtonExpense,
-      TransactionType.income => l10n.homeButtonIncome,
-      null => l10n.analyticsTotal,
-    };
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _PeriodChip(
-                    label: l10n.periodThisMonth,
-                    isSelected: period == HomePeriodType.thisMonth,
-                    onTap: () => ref
-                        .read(homeNotifierProvider.notifier)
-                        .setPeriod(HomePeriodType.thisMonth),
-                  ),
-                  const SizedBox(width: 8),
-                  _PeriodChip(
-                    label: l10n.periodLastMonth,
-                    isSelected: period == HomePeriodType.lastMonth,
-                    onTap: () => ref
-                        .read(homeNotifierProvider.notifier)
-                        .setPeriod(HomePeriodType.lastMonth),
-                  ),
-                  const SizedBox(width: 8),
-                  _PeriodChip(
-                    label: l10n.periodCustom,
-                    isSelected: period == HomePeriodType.custom,
-                    onTap: () => _pickCustomRange(context, ref),
-                  ),
-                ],
-              ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _PeriodChip(
+              label: l10n.periodThisMonth,
+              isSelected: period == HomePeriodType.thisMonth,
+              onTap: () => ref
+                  .read(homeNotifierProvider.notifier)
+                  .setPeriod(HomePeriodType.thisMonth),
             ),
-          ),
-          const SizedBox(width: 8),
-          Tooltip(
-            message: filterLabel,
-            child: Material(
-              color: surfaceLowest,
-              shape: StadiumBorder(
-                side: BorderSide(
-                  color: typeFilter != null ? filterColor : outlineVariant,
-                ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () =>
-                    ref.read(homeNotifierProvider.notifier).cycleTypeFilter(),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(filterIcon, size: 16, color: filterColor),
-                      const SizedBox(width: 4),
-                      Text(
-                        filterLabel,
-                        style: AppTextStyle.labelMd(
-                          color: typeFilter != null ? filterColor : onSurface,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            const SizedBox(width: 8),
+            _PeriodChip(
+              label: l10n.periodLastMonth,
+              isSelected: period == HomePeriodType.lastMonth,
+              onTap: () => ref
+                  .read(homeNotifierProvider.notifier)
+                  .setPeriod(HomePeriodType.lastMonth),
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            _PeriodChip(
+              label: l10n.periodCustom,
+              isSelected: period == HomePeriodType.custom,
+              onTap: () => _pickCustomRange(context, ref),
+            ),
+          ],
+        ),
       ),
     );
   }

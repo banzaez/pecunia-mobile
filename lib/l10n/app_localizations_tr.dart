@@ -987,4 +987,56 @@ class AppLocalizationsTr extends AppLocalizations {
   String currencyRatesDefaultHint(String from, String rate, String to) {
     return 'Yerleşik kur: 1 $from = $rate $to';
   }
+
+  @override
+  String get resetFilters => 'Filtreleri sıfırla';
+
+  @override
+  String get appLockDelay => 'Otomatik kilitleme';
+
+  @override
+  String get appLockDelayImmediate => 'Hemen';
+
+  @override
+  String appLockDelaySeconds(int seconds) {
+    return '$seconds sn';
+  }
+
+  @override
+  String appLockDelayMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String get onboardingTitle => 'Hızlı başlangıç';
+
+  @override
+  String get onboardingStepCurrency => 'Ana para biriminizi seçin';
+
+  @override
+  String get onboardingStepWallet => 'Cüzdanı kontrol edin veya ekleyin';
+
+  @override
+  String get onboardingStepTransaction => 'İlk işleminizi ekleyin';
+
+  @override
+  String get walletEditTooltip => 'Cüzdanı düzenle';
+
+  @override
+  String get dateRangeLast7Days => 'Son 7 gün';
+
+  @override
+  String get dateRangeLast30Days => 'Son 30 gün';
+
+  @override
+  String get dateRangeThisYear => 'Bu yıl';
+
+  @override
+  String get datePickerSelectRange => 'Dönem seçin';
+
+  @override
+  String get datePickerSelectDate => 'Tarih seçin';
+
+  @override
+  String get datePickerApply => 'Uygula';
 }

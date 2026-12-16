@@ -252,6 +252,27 @@ class HomeNotifier extends Notifier<HomeState> {
     );
   }
 
+  void setTypeFilter(TransactionType? type) {
+    if (state.typeFilter == type) return;
+    AppHaptics.selection();
+    state = state.copyWith(
+      typeFilter: type,
+      clearTypeFilter: type == null,
+    );
+  }
+
+  void resetFilters() {
+    AppHaptics.selection();
+    _searchRequestId++;
+    state = state.copyWith(
+      isSearching: false,
+      searchQuery: '',
+      clearSearchResults: true,
+      isSearchLoading: false,
+      clearTypeFilter: true,
+    );
+  }
+
   void removeTransactionOptimistically(int id) {
     final nextPeriod = state.periodTransactions
         ?.where((t) => t.id != id)

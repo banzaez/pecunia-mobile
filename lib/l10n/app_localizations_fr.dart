@@ -994,4 +994,56 @@ class AppLocalizationsFr extends AppLocalizations {
   String currencyRatesDefaultHint(String from, String rate, String to) {
     return 'Taux intégré : 1 $from = $rate $to';
   }
+
+  @override
+  String get resetFilters => 'Réinitialiser les filtres';
+
+  @override
+  String get appLockDelay => 'Verrouillage automatique';
+
+  @override
+  String get appLockDelayImmediate => 'Immédiatement';
+
+  @override
+  String appLockDelaySeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String appLockDelayMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get onboardingTitle => 'Démarrage rapide';
+
+  @override
+  String get onboardingStepCurrency => 'Définir la devise principale';
+
+  @override
+  String get onboardingStepWallet => 'Vérifier ou ajouter un portefeuille';
+
+  @override
+  String get onboardingStepTransaction => 'Ajouter votre première transaction';
+
+  @override
+  String get walletEditTooltip => 'Modifier le portefeuille';
+
+  @override
+  String get dateRangeLast7Days => '7 derniers jours';
+
+  @override
+  String get dateRangeLast30Days => '30 derniers jours';
+
+  @override
+  String get dateRangeThisYear => 'Cette année';
+
+  @override
+  String get datePickerSelectRange => 'Choisir une période';
+
+  @override
+  String get datePickerSelectDate => 'Choisir une date';
+
+  @override
+  String get datePickerApply => 'Appliquer';
 }

@@ -1,4 +1,3 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
@@ -16,7 +15,10 @@ import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/ext_double.dart';
+import 'package:pecunia/widgets/app_date_picker.dart';
 import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
+import 'package:pecunia/widgets/floating_bottom_nav.dart';
+import 'package:pecunia/widgets/list_edge_fade.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
 
 Future<void> pickAnalyticsDate(BuildContext context, WidgetRef ref) async {
@@ -33,7 +35,7 @@ Future<void> pickAnalyticsDate(BuildContext context, WidgetRef ref) async {
   if (end.isAfter(lastDate)) end = lastDate;
   if (end.isBefore(start)) end = start;
   final initialRange = DateTimeRange(start: start, end: end);
-  final picked = await showDateRangePicker(
+  final picked = await showAppDateRangePicker(
     context: context,
     initialDateRange: initialRange,
     firstDate: firstDate,
@@ -73,17 +75,7 @@ class AnalyticsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 64,
-        leadingWidth: 64,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 16),
-          child: Center(
-            child: HomeHeaderButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: () => context.pop(),
-            ),
-          ),
-        ),
+        automaticallyImplyLeading: false,
         title: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -136,56 +128,66 @@ class AnalyticsScreenBody extends ConsumerWidget {
     );
 
     const graphHeight = 216.0;
+    final systemBottom = MediaQuery.paddingOf(context).bottom;
 
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(),
-      child: Column(
+      child: Stack(
         children: [
-          Expanded(
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: FocusTraversalOrder(
-                    order: const NumericFocusOrder(1),
-                    child: CustomScrollView(
-                      clipBehavior: Clip.none,
-                      slivers: [
-                        const SliverToBoxAdapter(
-                          child: SizedBox(height: 8),
-                        ),
-                        const SliverToBoxAdapter(
-                          child: _AnalyticsInsightsBar(),
-                        ),
-                        if (hasCategories)
-                          const SliverToBoxAdapter(
-                            child: AnalyticsGraphSection(
-                              graphHeight: graphHeight,
-                            ),
-                          ),
-                        const AnalyticsCategoryList(
-                          bottomPadding: 12,
-                        ),
-                      ],
-                    ),
+          Positioned.fill(
+            child: FocusTraversalOrder(
+              order: const NumericFocusOrder(1),
+              child: CustomScrollView(
+                clipBehavior: Clip.none,
+                slivers: [
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: 8),
                   ),
-                ),
-                if (isLoading)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    child: LinearProgressIndicator(
-                      minHeight: 2,
-                      backgroundColor: Colors.transparent,
-                      color: AppColors.brandAccent(context),
-                    ),
+                  const SliverToBoxAdapter(
+                    child: _AnalyticsInsightsBar(),
                   ),
-              ],
+                  if (hasCategories)
+                    const SliverToBoxAdapter(
+                      child: AnalyticsGraphSection(
+                        graphHeight: graphHeight,
+                      ),
+                    ),
+                  AnalyticsCategoryList(
+                    bottomPadding: systemBottom + 232,
+                  ),
+                ],
+              ),
             ),
           ),
-          const FocusTraversalOrder(
-            order: NumericFocusOrder(2),
-            child: AnalyticsBottomOverlay(),
+          if (isLoading)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: LinearProgressIndicator(
+                minHeight: 2,
+                backgroundColor: Colors.transparent,
+                color: AppColors.brandAccent(context),
+              ),
+            ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 120,
+            child: ListEdgeFade(height: 120, forBottomNav: true),
+          ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: FocusTraversalOrder(
+              order: NumericFocusOrder(2),
+              child: FloatingBottomNav(
+                activeTab: FloatingNavTab.analytics,
+                topWidget: AnalyticsBottomOverlay(embedded: true),
+              ),
+            ),
           ),
         ],
       ),
