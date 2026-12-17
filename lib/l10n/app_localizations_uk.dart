@@ -1313,215 +1313,215 @@ class AppLocalizationsUk extends AppLocalizations {
   String get shoppingItemReorderHint => 'Перемістити товар';
 
   @override
-  String get loansTitle => 'Loans';
+  String get loansTitle => 'Кредити';
 
   @override
-  String get loansEmptyTitle => 'No loans yet';
+  String get loansEmptyTitle => 'Кредитів і боргів немає';
 
   @override
   String get loansEmptySubtitle =>
-      'Track mortgages, car loans, credit cards, and personal debts with payment schedules.';
+      'Ведіть облік іпотеки, кредитів, кредитних карток і особистих боргів із графіком платежів.';
 
   @override
-  String get loansEmptyFiltered => 'Nothing in this category';
+  String get loansEmptyFiltered => 'У цій категорії нічого немає';
 
   @override
-  String get loansTotalDebt => 'Total debt';
+  String get loansTotalDebt => 'Загальний борг';
 
   @override
   String loansActiveCount(int count) {
-    return '$count active';
+    return 'Активних: $count';
   }
 
   @override
-  String get loanMonthlyPayment => 'Monthly payment';
+  String get loanMonthlyPayment => 'Платіж на місяць';
 
   @override
-  String get loanOwedToMe => 'Owed to me';
+  String get loanOwedToMe => 'Мені винні';
 
   @override
-  String get loanIOwe => 'I owe';
+  String get loanIOwe => 'Я винен';
 
   @override
   String loanUpcomingPayment(String name) {
-    return 'Upcoming: $name';
+    return 'Скоро платіж: $name';
   }
 
   @override
-  String get loanDueToday => 'Payment due today';
+  String get loanDueToday => 'Платіж сьогодні';
 
   @override
   String loanDueInDays(int days) {
-    return 'Due in $days d.';
+    return 'Через $days дн.';
   }
 
   @override
-  String get loanFilterAll => 'All';
+  String get loanFilterAll => 'Усі';
 
   @override
-  String get loanFilterCredits => 'Credits';
+  String get loanFilterCredits => 'Кредити';
 
   @override
-  String get loanFilterCreditCards => 'Cards';
+  String get loanFilterCreditCards => 'Картки';
 
   @override
-  String get loanFilterDebts => 'Debts';
+  String get loanFilterDebts => 'Борги';
 
   @override
-  String get loanFilterClosed => 'Closed';
+  String get loanFilterClosed => 'Закриті';
 
   @override
-  String get loanFormNewTitle => 'New loan';
+  String get loanFormNewTitle => 'Новий кредит';
 
   @override
-  String get loanFormEditTitle => 'Edit loan';
+  String get loanFormEditTitle => 'Редагувати кредит';
 
   @override
-  String get loanTypeAnnuity => 'Annuity';
+  String get loanTypeAnnuity => 'Ануїтет';
 
   @override
-  String get loanTypeDifferentiated => 'Differentiated';
+  String get loanTypeDifferentiated => 'Диференційований';
 
   @override
-  String get loanTypeCreditCard => 'Credit card';
+  String get loanTypeCreditCard => 'Кредитка';
 
   @override
-  String get loanTypePersonalDebt => 'Personal debt';
+  String get loanTypePersonalDebt => 'Особистий борг';
 
   @override
-  String get loanFieldName => 'Title';
+  String get loanFieldName => 'Назва';
 
   @override
-  String get loanFieldLender => 'Bank / Lender';
+  String get loanFieldLender => 'Банк або кредитор';
 
   @override
-  String get loanFieldPerson => 'Person';
+  String get loanFieldPerson => 'Людина';
 
   @override
-  String get loanFieldPrincipal => 'Loan amount';
+  String get loanFieldPrincipal => 'Сума кредиту';
 
   @override
-  String get loanFieldCreditLimit => 'Credit limit';
+  String get loanFieldCreditLimit => 'Кредитний ліміт';
 
   @override
-  String get loanFieldRemaining => 'Remaining debt';
+  String get loanFieldRemaining => 'Залишок боргу';
 
   @override
   String get loanFieldRate => 'Річна ставка';
 
   @override
-  String get loanFieldTermMonths => 'Term (months)';
+  String get loanFieldTermMonths => 'Термін (міс.)';
 
   @override
-  String get loanFieldPaymentDay => 'Payment day';
+  String get loanFieldPaymentDay => 'День платежу';
 
   @override
-  String get loanFieldGraceEnd => 'Grace period end';
+  String get loanFieldGraceEnd => 'Кінець пільгового періоду';
 
   @override
-  String get loanFieldGraceDays => 'Grace period (days)';
+  String get loanFieldGraceDays => 'Пільговий період (днів)';
 
   @override
-  String get loanFieldNotes => 'Notes';
+  String get loanFieldNotes => 'Нотатка';
 
   @override
-  String get loanValidationName => 'Enter a title';
+  String get loanValidationName => 'Введіть назву';
 
   @override
-  String get loanValidationAmount => 'Enter a valid amount';
+  String get loanValidationAmount => 'Введіть суму більше 0';
 
   @override
-  String get loanCreateAction => 'Add loan';
+  String get loanCreateAction => 'Додати кредит';
 
   @override
-  String get loanPayAction => 'Pay';
+  String get loanPayAction => 'Сплатити';
 
   @override
-  String get loanAvailableCredit => 'Available';
+  String get loanAvailableCredit => 'Доступно';
 
   @override
-  String get loanClosedBadge => 'Closed';
+  String get loanClosedBadge => 'Закрито';
 
   @override
-  String get loanArchiveAction => 'Mark as closed';
+  String get loanArchiveAction => 'Позначити закритим';
 
   @override
-  String get loanRestoreAction => 'Reopen';
+  String get loanRestoreAction => 'Відновити';
 
   @override
-  String get loanPaidLabel => 'Paid';
+  String get loanPaidLabel => 'Погашено';
 
   @override
-  String get loanOverpaymentRemaining => 'Remaining interest';
+  String get loanOverpaymentRemaining => 'Залишок відсотків';
 
   @override
-  String get loanNextPaymentDate => 'Next payment';
+  String get loanNextPaymentDate => 'Наступний платіж';
 
   @override
-  String get loanPaymentRegular => 'Regular';
+  String get loanPaymentRegular => 'Звичайний';
 
   @override
-  String get loanPaymentEarly => 'Early';
+  String get loanPaymentEarly => 'Достроково';
 
   @override
-  String get loanPrincipalPart => 'Principal';
+  String get loanPrincipalPart => 'Основний борг';
 
   @override
-  String get loanInterestPart => 'Interest';
+  String get loanInterestPart => 'Відсотки';
 
   @override
-  String get loanStrategyReduceTerm => 'Reduce term';
+  String get loanStrategyReduceTerm => 'Скоротити термін';
 
   @override
-  String get loanStrategyReducePayment => 'Reduce payment';
+  String get loanStrategyReducePayment => 'Зменшити платіж';
 
   @override
-  String get loanSavedInterest => 'Interest saved';
+  String get loanSavedInterest => 'Економія на відсотках';
 
   @override
-  String get loanMonthsSaved => 'Months saved';
+  String get loanMonthsSaved => 'Зекономлено місяців';
 
   @override
-  String get loanNewMonthlyPayment => 'New monthly payment';
+  String get loanNewMonthlyPayment => 'Новий платіж на місяць';
 
   @override
-  String get loanCreateTransaction => 'Create wallet transaction';
+  String get loanCreateTransaction => 'Створити транзакцію в гаманці';
 
   @override
-  String get loanScheduleTab => 'Schedule';
+  String get loanScheduleTab => 'Графік';
 
   @override
-  String get loanHistoryTab => 'History';
+  String get loanHistoryTab => 'Історія';
 
   @override
-  String get loanNoSchedule => 'No scheduled payments';
+  String get loanNoSchedule => 'Графік платежів не сформовано';
 
   @override
-  String get loanNoPayments => 'No payments recorded yet';
+  String get loanNoPayments => 'Платежів поки немає';
 
   @override
-  String get loanSaveAction => 'Save';
+  String get loanSaveAction => 'Зберегти';
 
   @override
-  String get loanEditAction => 'Edit';
+  String get loanEditAction => 'Редагувати';
 
   @override
-  String get loanDeleteAction => 'Delete';
+  String get loanDeleteAction => 'Видалити';
 
   @override
   String loanOverdueDays(int days) {
-    return 'Overdue by $days d.';
+    return 'Прострочено на $days дн.';
   }
 
   @override
-  String get loanNotFound => 'Loan not found';
+  String get loanNotFound => 'Кредит не знайдено';
 
   @override
-  String get loanFieldStartDate => 'Start date';
+  String get loanFieldStartDate => 'Дата початку';
 
   @override
   String get loanValidationRemainingExceedsPrincipal =>
-      'Remaining cannot exceed principal';
+      'Залишок не може перевищувати суму';
 
   @override
   String get loanValidationTerm => 'Укажіть строк від 1 до 600 місяців';
@@ -1557,33 +1557,33 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get loanCategoryCredit => 'Loan';
+  String get loanCategoryCredit => 'Кредит';
 
   @override
-  String get loanSchemeAnnuityHint => 'Equal monthly payments';
+  String get loanSchemeAnnuityHint => 'Рівні платежі щомісяця';
 
   @override
-  String get loanSchemeDifferentiatedHint => 'Payments decrease each month';
+  String get loanSchemeDifferentiatedHint => 'Платіж зменшується щомісяця';
 
   @override
-  String get loanSectionMain => 'Basics';
+  String get loanSectionMain => 'Основне';
 
   @override
-  String get loanSectionTerms => 'Terms';
+  String get loanSectionTerms => 'Умови';
 
   @override
-  String get loanSectionSchedule => 'Schedule & wallet';
+  String get loanSectionSchedule => 'Графік і гаманець';
 
   @override
-  String get loanNotSet => 'Not set';
+  String get loanNotSet => 'Не вказано';
 
   @override
   String loanPaymentDayValue(int day) {
-    return 'Day $day';
+    return '$day-го числа';
   }
 
   @override
-  String get loanTotalInterest => 'Total interest';
+  String get loanTotalInterest => 'Переплата';
 
   @override
   String get shoppingNoWallet => 'Без гаманця';

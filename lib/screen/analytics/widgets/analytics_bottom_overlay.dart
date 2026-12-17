@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
@@ -12,10 +11,8 @@ import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
-import 'package:pecunia/util/ext_datetime.dart';
-import 'package:pecunia/widgets/app_bottom_sheet.dart';
-import 'package:pecunia/widgets/fields/pick_date/pick_date.dart';
-import 'package:pecunia/widgets/fields/pick_date/pick_date_value.dart';
+import 'package:pecunia/widgets/app_date_picker.dart';
+import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
 
 enum _PeriodTab { day, month, year, custom }
 
@@ -27,84 +24,41 @@ class AnalyticsBottomOverlay extends ConsumerWidget {
   String _capitalize(String s) =>
       s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
-  void _openPeriodPicker(
+  Future<void> _openPeriodPicker(
     BuildContext context,
     WidgetRef ref, {
     required _PeriodTab activeTab,
     required DateTime date,
-  }) {
-    if (activeTab == _PeriodTab.custom) {
-      pickAnalyticsDate(context, ref);
-      return;
-    }
-
-    final state = ref.read(analyticsNotifierProvider);
+  }) async {
     final notifier = ref.read(analyticsNotifierProvider.notifier);
-
-    final (
-      DateType targetType,
-      String format,
-      List<int> values,
-      int current,
-    ) = switch (activeTab) {
-      _PeriodTab.year => (
-        DateType.year,
-        'yyyy',
-        state.valuesYear.isNotEmpty
-            ? (List<int>.from(state.valuesYear)..sort((a, b) => b.compareTo(a)))
-            : [date.year],
-        date.year,
-      ),
-      _PeriodTab.month => (
-        DateType.month,
-        'MMMM',
-        state.valuesMonth.isNotEmpty
-            ? (List<int>.from(state.valuesMonth)..sort())
-            : List.generate(12, (i) => i + 1),
-        date.month,
-      ),
-      _PeriodTab.day => (
-        DateType.day,
-        'dd',
-        state.valuesDay.isNotEmpty
-            ? (List<int>.from(state.valuesDay)..sort())
-            : List.generate(date.daysInMonth, (i) => i + 1),
-        date.day,
-      ),
-      _PeriodTab.custom => throw StateError('Handled above'),
-    };
-
-    appBottomSheet(
-      context,
-      SizedBox(
-        width: double.infinity,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Wrap(
-            alignment: WrapAlignment.center,
-            children: [
-              for (final val in values)
-                PickDateValue(
-                  date: _dateForValue(date, targetType, val),
-                  format: format,
-                  isSelected: val == current,
-                  onTap: (picked) => notifier.setDate(picked, targetType),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  DateTime _dateForValue(DateTime current, DateType type, int value) {
-    final targetYear = type == DateType.year ? value : current.year;
-    final targetMonth = type == DateType.month ? value : current.month;
-    final maxDay = DateTime(targetYear, targetMonth + 1, 0).day;
-    final targetDay = type == DateType.day
-        ? value
-        : math.min(current.day, maxDay);
-    return DateTime(targetYear, targetMonth, targetDay);
+    switch (activeTab) {
+      case _PeriodTab.custom:
+        await pickAnalyticsDate(context, ref);
+      case _PeriodTab.day:
+        final picked = await showAppDatePicker(
+          context: context,
+          initialDate: date,
+        );
+        if (picked != null && context.mounted) {
+          notifier.setDate(picked, DateType.day);
+        }
+      case _PeriodTab.month:
+        final picked = await showAppMonthPicker(
+          context: context,
+          initialDate: date,
+        );
+        if (picked != null && context.mounted) {
+          notifier.setDate(picked, DateType.month);
+        }
+      case _PeriodTab.year:
+        final picked = await showAppYearPicker(
+          context: context,
+          initialDate: date,
+        );
+        if (picked != null && context.mounted) {
+          notifier.setDate(picked, DateType.year);
+        }
+    }
   }
 
   @override
@@ -159,7 +113,118 @@ class AnalyticsBottomOverlay extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Row 1: AnalyticsFilter (Expenses / Income / Total)
+                  // Row 1: Period Granularity (full width so all options are visible)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(
+                      children: [
+                        _GranularityPill(
+                          label: l10n.analyticsPeriodDay,
+                          isSelected: activeTab == _PeriodTab.day,
+                          onTap: () {
+                            AppHaptics.selection();
+                            ref
+                                .read(analyticsNotifierProvider.notifier)
+                                .setDate(date, DateType.day);
+                          },
+                        ),
+                        const SizedBox(width: 6),
+                        _GranularityPill(
+                          label: l10n.analyticsPeriodMonth,
+                          isSelected: activeTab == _PeriodTab.month,
+                          onTap: () {
+                            AppHaptics.selection();
+                            ref
+                                .read(analyticsNotifierProvider.notifier)
+                                .setDate(date, DateType.month);
+                          },
+                        ),
+                        const SizedBox(width: 6),
+                        _GranularityPill(
+                          label: l10n.analyticsPeriodYear,
+                          isSelected: activeTab == _PeriodTab.year,
+                          onTap: () {
+                            AppHaptics.selection();
+                            ref
+                                .read(analyticsNotifierProvider.notifier)
+                                .setDate(date, DateType.year);
+                          },
+                        ),
+                        const SizedBox(width: 6),
+                        _GranularityPill(
+                          label: l10n.periodCustom,
+                          isSelected: activeTab == _PeriodTab.custom,
+                          onTap: () {
+                            AppHaptics.selection();
+                            pickAnalyticsDate(context, ref);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // Row 2: Period selector button
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Material(
+                      color: AppColors.surfaceContainerLow(context),
+                      shape: StadiumBorder(
+                        side: BorderSide(
+                          color: AppColors.outlineVariant(context),
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () {
+                          AppHaptics.selection();
+                          _openPeriodPicker(
+                            context,
+                            ref,
+                            activeTab: activeTab,
+                            date: date,
+                          );
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_today_rounded,
+                                size: 15,
+                                color: onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  periodStr,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyle.labelMd(color: onSurface)
+                                      .copyWith(
+                                        fontFeatures:
+                                            AppTextStyle.tabularFigures,
+                                      ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: 18,
+                                color: onSurfaceVariant,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // Row 3: AnalyticsFilter (Expenses / Income / Total)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Container(
@@ -206,143 +271,6 @@ class AnalyticsBottomOverlay extends ConsumerWidget {
                         }).toList(),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  // Row 2: Period Granularity + Date Stepper
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.only(left: 12),
-                          child: Row(
-                            children: [
-                              _GranularityPill(
-                                label: l10n.analyticsPeriodDay,
-                                isSelected: activeTab == _PeriodTab.day,
-                                onTap: () {
-                                  AppHaptics.selection();
-                                  ref
-                                      .read(analyticsNotifierProvider.notifier)
-                                      .setDate(date, DateType.day);
-                                },
-                              ),
-                              const SizedBox(width: 4),
-                              _GranularityPill(
-                                label: l10n.analyticsPeriodMonth,
-                                isSelected: activeTab == _PeriodTab.month,
-                                onTap: () {
-                                  AppHaptics.selection();
-                                  ref
-                                      .read(analyticsNotifierProvider.notifier)
-                                      .setDate(date, DateType.month);
-                                },
-                              ),
-                              const SizedBox(width: 4),
-                              _GranularityPill(
-                                label: l10n.analyticsPeriodYear,
-                                isSelected: activeTab == _PeriodTab.year,
-                                onTap: () {
-                                  AppHaptics.selection();
-                                  ref
-                                      .read(analyticsNotifierProvider.notifier)
-                                      .setDate(date, DateType.year);
-                                },
-                              ),
-                              const SizedBox(width: 4),
-                              _GranularityPill(
-                                label: l10n.periodCustom,
-                                isSelected: activeTab == _PeriodTab.custom,
-                                onTap: () {
-                                  AppHaptics.selection();
-                                  pickAnalyticsDate(context, ref);
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        flex: 2,
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: 12),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _StepperButton(
-                                icon: Icons.chevron_left_rounded,
-                                tooltip: l10n.analyticsPrevPeriod,
-                                onTap: () {
-                                  AppHaptics.selection();
-                                  ref
-                                      .read(analyticsNotifierProvider.notifier)
-                                      .shiftPeriod(-1);
-                                },
-                              ),
-                              Flexible(
-                                child: Material(
-                                  color: Colors.transparent,
-                                  borderRadius: AppRadius.baseAll,
-                                  clipBehavior: Clip.antiAlias,
-                                  child: InkWell(
-                                    onTap: () {
-                                      AppHaptics.selection();
-                                      _openPeriodPicker(
-                                        context,
-                                        ref,
-                                        activeTab: activeTab,
-                                        date: date,
-                                      );
-                                    },
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 6,
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              periodStr,
-                                              textAlign: TextAlign.center,
-                                              style:
-                                                  AppTextStyle.labelMd(
-                                                    color: onSurface,
-                                                  ).copyWith(
-                                                    fontFeatures: AppTextStyle
-                                                        .tabularFigures,
-                                                  ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 2),
-                                          Icon(
-                                            Icons.keyboard_arrow_down_rounded,
-                                            size: 16,
-                                            color: onSurfaceVariant,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              _StepperButton(
-                                icon: Icons.chevron_right_rounded,
-                                tooltip: l10n.analyticsNextPeriod,
-                                onTap: () {
-                                  AppHaptics.selection();
-                                  ref
-                                      .read(analyticsNotifierProvider.notifier)
-                                      .shiftPeriod(1);
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),
@@ -394,38 +322,6 @@ class _GranularityPill extends StatelessWidget {
                   ? AppColors.inverseOnSurface(context)
                   : AppColors.onSurfaceVariant(context),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StepperButton extends StatelessWidget {
-  const _StepperButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.fullAll,
-        child: SizedBox(
-          width: 28,
-          height: 28,
-          child: Icon(
-            icon,
-            size: 18,
-            color: AppColors.onSurfaceVariant(context),
           ),
         ),
       ),

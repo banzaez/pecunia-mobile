@@ -14,7 +14,6 @@ import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
-import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/widgets/app_date_picker.dart';
 import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
@@ -47,9 +46,20 @@ class AnalyticsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
     final walletName = ref.watch(
       homeNotifierProvider.select((s) => s.currentWallet?.name),
     );
+    final rawPeriod = ref.watch(
+      analyticsNotifierProvider.select((s) => s.periodStr(locale)),
+    );
+    final periodStr = rawPeriod.isEmpty
+        ? ''
+        : '${rawPeriod[0].toUpperCase()}${rawPeriod.substring(1)}';
+    final subtitleParts = [
+      if (walletName != null && walletName.isNotEmpty) walletName,
+      if (periodStr.isNotEmpty) periodStr,
+    ];
 
     listenProviderError(
       ref,
@@ -71,9 +81,9 @@ class AnalyticsScreen extends ConsumerWidget {
               l10n.analyticsTitle,
               style: AppTextStyle.titleLg(color: AppColors.onSurface(context)),
             ),
-            if (walletName != null && walletName.isNotEmpty)
+            if (subtitleParts.isNotEmpty)
               Text(
-                walletName,
+                subtitleParts.join(' · '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyle.bodySm(
@@ -158,10 +168,10 @@ class AnalyticsScreenBody extends ConsumerWidget {
           Positioned(
             left: 16,
             right: 16,
-            bottom: (systemBottom > 0 ? systemBottom : 8) + 8,
+            bottom: systemBottom > 0 ? systemBottom : 8,
             child: const FocusTraversalOrder(
               order: NumericFocusOrder(2),
-              child: AnalyticsBottomOverlay(embedded: false),
+              child: AnalyticsBottomOverlay(embedded: true),
             ),
           ),
         ],
@@ -183,9 +193,8 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
     ref.watch(currencyRateNotifierProvider);
     final delta = state.deltaPercent;
     final allTotals = state.allWalletsTotals;
-    final customRange = state.customRange;
 
-    if (delta == null && allTotals.isEmpty && customRange == null) {
+    if (delta == null && allTotals.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -293,44 +302,6 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
                     ),
                   ),
                 ],
-              ),
-            ),
-          if (customRange != null)
-            InkWell(
-              onTap: () => ref
-                  .read(analyticsNotifierProvider.notifier)
-                  .clearCustomRange(),
-              borderRadius: AppRadius.fullAll,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryContainer(context),
-                  borderRadius: AppRadius.fullAll,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      formatDateRange(
-                        customRange.start,
-                        customRange.end,
-                        Localizations.localeOf(context).toString(),
-                      ),
-                      style: AppTextStyle.labelMd(
-                        color: AppColors.onPrimaryContainer(context),
-                      ).copyWith(fontFeatures: AppTextStyle.tabularFigures),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.close_rounded,
-                      size: 14,
-                      color: AppColors.onPrimaryContainer(context),
-                    ),
-                  ],
-                ),
               ),
             ),
         ],
