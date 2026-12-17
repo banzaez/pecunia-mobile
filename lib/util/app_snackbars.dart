@@ -31,7 +31,7 @@ void showAppSnackBar(
   );
 }
 
-const undoDuration = Duration(seconds: 6);
+const undoDuration = Duration(seconds: 5);
 
 /// Keep independent deadlines for consecutive actions, including those performed
 /// in a sheet that closes immediately after a successful deletion.
