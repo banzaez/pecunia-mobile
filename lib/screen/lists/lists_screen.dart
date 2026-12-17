@@ -23,7 +23,9 @@ import 'package:pecunia/widgets/provider_error_listener.dart';
 import 'package:pecunia/widgets/search_app_bar.dart';
 
 class ListsScreen extends ConsumerStatefulWidget {
-  const ListsScreen({super.key});
+  const ListsScreen({super.key, this.showBottomNav = true});
+
+  final bool showBottomNav;
 
   @override
   ConsumerState<ListsScreen> createState() => _ListsScreenState();
@@ -278,15 +280,16 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
               ],
             ),
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: FloatingBottomNav(
-              activeTab: FloatingNavTab.lists,
-              onPrimaryAction: _createList,
+          if (widget.showBottomNav)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: FloatingBottomNav(
+                activeTab: FloatingNavTab.lists,
+                onPrimaryAction: _createList,
+              ),
             ),
-          ),
         ],
       ),
     );

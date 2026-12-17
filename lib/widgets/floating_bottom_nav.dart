@@ -25,16 +25,22 @@ class FloatingBottomNav extends ConsumerWidget {
     required this.activeTab,
     this.topWidget,
     this.onPrimaryAction,
+    this.onTabSelected,
   });
 
   final FloatingNavTab activeTab;
   final Widget? topWidget;
   final VoidCallback? onPrimaryAction;
+  final ValueChanged<FloatingNavTab>? onTabSelected;
 
   static const double _barRadius = 9999;
 
   void _navigateToTab(BuildContext context, FloatingNavTab target) {
     if (target == activeTab) return;
+    if (onTabSelected != null) {
+      onTabSelected!(target);
+      return;
+    }
     final router = GoRouter.maybeOf(context);
     if (router == null) return;
 
@@ -127,7 +133,16 @@ class FloatingBottomNav extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (topWidget != null) ...[topWidget!, const SizedBox(height: 8)],
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            child: topWidget != null
+                ? Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: topWidget!,
+                  )
+                : const SizedBox.shrink(),
+          ),
           Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(_barRadius),
@@ -214,6 +229,10 @@ class FloatingBottomNav extends ConsumerWidget {
                                             onPrimaryAction!();
                                           } else if (isListsTab) {
                                             _createShoppingList(context, ref);
+                                          } else if (isLoansTab) {
+                                            context.push<bool>(
+                                              AppRoute.loanForm.path,
+                                            );
                                           } else {
                                             SettingTransaction.setting(
                                               context,

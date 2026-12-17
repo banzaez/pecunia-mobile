@@ -28,7 +28,9 @@ import 'package:pecunia/widgets/skeleton_loader.dart';
 enum _LoanFilter { all, credits, creditCards, debts, closed }
 
 class LoansScreen extends ConsumerStatefulWidget {
-  const LoansScreen({super.key});
+  const LoansScreen({super.key, this.showBottomNav = true});
+
+  final bool showBottomNav;
 
   @override
   ConsumerState<LoansScreen> createState() => _LoansScreenState();
@@ -279,15 +281,16 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
             height: 112,
             child: ListEdgeFade(height: 112, forBottomNav: true),
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: FloatingBottomNav(
-              activeTab: FloatingNavTab.loans,
-              onPrimaryAction: _createLoan,
+          if (widget.showBottomNav)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: FloatingBottomNav(
+                activeTab: FloatingNavTab.loans,
+                onPrimaryAction: _createLoan,
+              ),
             ),
-          ),
         ],
       ),
     );

@@ -18,7 +18,9 @@ import 'package:pecunia/widgets/skeleton_loader.dart';
 import 'package:pecunia/widgets/total_header.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.showBottomNav = true});
+
+  final bool showBottomNav;
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -57,7 +59,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ? const HomeSkeletonScreen()
           : Scaffold(
               appBar: _appBar(context, currentWallet, isSearching),
-              body: HomeScreenBody(isRoundUp: isRoundUp),
+              body: HomeScreenBody(
+                isRoundUp: isRoundUp,
+                showBottomNav: widget.showBottomNav,
+              ),
             ),
     );
   }
@@ -110,9 +115,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 }
 
 class HomeScreenBody extends ConsumerWidget {
-  const HomeScreenBody({super.key, required this.isRoundUp});
+  const HomeScreenBody({
+    super.key,
+    required this.isRoundUp,
+    this.showBottomNav = true,
+  });
 
   final bool isRoundUp;
+  final bool showBottomNav;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -184,15 +194,16 @@ class HomeScreenBody extends ConsumerWidget {
             height: bottomFadeHeight,
             child: ListEdgeFade(height: bottomFadeHeight, forBottomNav: true),
           ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: FocusTraversalOrder(
-              order: NumericFocusOrder(2),
-              child: HomeBottomOverlay(),
+          if (showBottomNav)
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: FocusTraversalOrder(
+                order: NumericFocusOrder(2),
+                child: HomeBottomOverlay(),
+              ),
             ),
-          ),
         ],
       ),
     );

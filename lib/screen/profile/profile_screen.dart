@@ -14,7 +14,9 @@ import 'package:pecunia/widgets/list_edge_fade.dart';
 import 'package:pecunia/widgets/settings_section.dart';
 
 class ProfileScreen extends ConsumerWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.showBottomNav = true});
+
+  final bool showBottomNav;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,12 +69,13 @@ class ProfileScreen extends ConsumerWidget {
             height: 110,
             child: ListEdgeFade(height: 110, forBottomNav: true),
           ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: FloatingBottomNav(activeTab: FloatingNavTab.profile),
-          ),
+          if (showBottomNav)
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: FloatingBottomNav(activeTab: FloatingNavTab.profile),
+            ),
         ],
       ),
     );

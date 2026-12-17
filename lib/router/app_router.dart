@@ -6,13 +6,10 @@ import 'package:pecunia/screen/analytics/analytics_screen.dart';
 import 'package:pecunia/screen/backup/backup_screen.dart';
 import 'package:pecunia/screen/categories/categories_screen.dart';
 import 'package:pecunia/screen/currency_rates/currency_rates_screen.dart';
-import 'package:pecunia/screen/home/home_screen.dart';
-import 'package:pecunia/screen/lists/lists_screen.dart';
 import 'package:pecunia/screen/lists/shopping_list_detail_screen.dart';
 import 'package:pecunia/screen/loans/loan_detail_screen.dart';
 import 'package:pecunia/screen/loans/loan_form_screen.dart';
-import 'package:pecunia/screen/loans/loans_screen.dart';
-import 'package:pecunia/screen/profile/profile_screen.dart';
+import 'package:pecunia/screen/main_shell/main_shell_screen.dart';
 import 'package:pecunia/screen/recurring/recurring_form_screen.dart';
 import 'package:pecunia/screen/recurring/recurring_screen.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
@@ -97,15 +94,40 @@ final appRouter = GoRouter(
   initialLocation: AppRoute.home.path,
   errorBuilder: (context, state) => RouteErrorScreen(error: state.error),
   routes: [
-    GoRoute(
-      path: AppRoute.home.path,
-      name: AppRoute.home.name,
-      builder: (context, state) => const HomeScreen(),
-    ),
-    GoRoute(
-      path: AppRoute.lists.path,
-      name: AppRoute.lists.name,
-      builder: (context, state) => const ListsScreen(),
+    ShellRoute(
+      builder: (context, state, child) => MainShellScreen(
+        location: state.uri.path,
+      ),
+      routes: [
+        GoRoute(
+          path: AppRoute.home.path,
+          name: AppRoute.home.name,
+          pageBuilder: (context, state) => const NoTransitionPage(
+            child: SizedBox.shrink(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.lists.path,
+          name: AppRoute.lists.name,
+          pageBuilder: (context, state) => const NoTransitionPage(
+            child: SizedBox.shrink(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.loans.path,
+          name: AppRoute.loans.name,
+          pageBuilder: (context, state) => const NoTransitionPage(
+            child: SizedBox.shrink(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.profile.path,
+          name: AppRoute.profile.name,
+          pageBuilder: (context, state) => const NoTransitionPage(
+            child: SizedBox.shrink(),
+          ),
+        ),
+      ],
     ),
     GoRoute(
       path: AppRoute.shoppingListDetail.path,
@@ -120,11 +142,6 @@ final appRouter = GoRouter(
           focusInput: state.uri.queryParameters['new'] == '1',
         );
       },
-    ),
-    GoRoute(
-      path: AppRoute.loans.path,
-      name: AppRoute.loans.name,
-      builder: (context, state) => const LoansScreen(),
     ),
     GoRoute(
       path: AppRoute.loanDetail.path,
@@ -221,11 +238,6 @@ final appRouter = GoRouter(
           },
         );
       },
-    ),
-    GoRoute(
-      path: AppRoute.profile.path,
-      name: AppRoute.profile.name,
-      builder: (context, state) => const ProfileScreen(),
     ),
     GoRoute(
       path: AppRoute.transactions.path,
