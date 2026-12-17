@@ -30,7 +30,10 @@ void main() {
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('pecunia_tran_form_test_');
-    sqlProvider = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
+    sqlProvider = SQLProvider(
+      encrypt: false,
+      databasePath: '${tempDir.path}/pecunia.db',
+    );
     await sqlProvider.init();
   });
 
@@ -53,10 +56,8 @@ void main() {
           builder: (context, _) => Scaffold(
             body: Center(
               child: ElevatedButton(
-                onPressed: () => context.push(
-                  AppRoute.transactionForm.path,
-                  extra: args,
-                ),
+                onPressed: () =>
+                    context.push(AppRoute.transactionForm.path, extra: args),
                 child: const Text('Open'),
               ),
             ),
@@ -97,7 +98,9 @@ void main() {
 
     final walletId = await tester.runAsync(() async {
       final id = (await sqlProvider.wallets.selectAll()).first.id;
-      await container.read(transactionNotifierProvider.notifier).changeWallet(id);
+      await container
+          .read(transactionNotifierProvider.notifier)
+          .changeWallet(id);
       return id;
     });
 
@@ -129,7 +132,9 @@ void main() {
 
     // Save and verify pop + SQLite persistence
     await tester.tap(find.text('Save'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(TransactionFormScreen), findsNothing);

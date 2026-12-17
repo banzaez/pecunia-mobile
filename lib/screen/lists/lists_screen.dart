@@ -9,10 +9,13 @@ import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_list_card.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_list_form_sheet.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
+import 'package:pecunia/util/app_snackbars.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
+import 'package:pecunia/widgets/fields/app_search_field.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
 import 'package:pecunia/widgets/floating_bottom_nav.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
@@ -96,7 +99,6 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
 
   Future<void> _duplicateList(ShoppingList list) async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     AppHaptics.light();
     final newId = await ref
         .read(shoppingListNotifierProvider.notifier)
@@ -106,21 +108,16 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
         );
     if (newId == null || !mounted) return;
     setState(() => _showArchived = false);
-    final bottomMargin = MediaQuery.paddingOf(context).bottom + 96;
-    messenger.clearSnackBars();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.shoppingListDuplicatedToast),
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.fromLTRB(16, 0, 16, bottomMargin),
-      ),
+    showAppSnackBar(
+      context,
+      l10n.shoppingListDuplicatedToast,
+      bottomMargin: MediaQuery.paddingOf(context).bottom + 96,
     );
     await context.push('/lists/$newId');
   }
 
   Future<void> _toggleArchive(ShoppingList list) async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final notifier = ref.read(shoppingListNotifierProvider.notifier);
     final nextArchived = !list.isArchived;
 
@@ -128,24 +125,15 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
     await notifier.setArchived(list.id, nextArchived);
     if (!mounted) return;
 
-    final bottomMargin = MediaQuery.paddingOf(context).bottom + 96;
-    messenger.clearSnackBars();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          nextArchived
-              ? l10n.shoppingListArchivedToast
-              : l10n.shoppingListRestoredToast,
-        ),
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.fromLTRB(16, 0, 16, bottomMargin),
-        action: SnackBarAction(
-          label: l10n.shoppingListUndoAction,
-          onPressed: () {
-            notifier.setArchived(list.id, !nextArchived);
-          },
-        ),
-      ),
+    showAppUndoSnackBar(
+      context,
+      message: nextArchived
+          ? l10n.shoppingListArchivedToast
+          : l10n.shoppingListRestoredToast,
+      bottomMargin: MediaQuery.paddingOf(context).bottom + 96,
+      onUndo: () {
+        notifier.setArchived(list.id, !nextArchived);
+      },
     );
   }
 
@@ -153,25 +141,17 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
     final confirmed = await showConfirmDeleteDialog(context);
     if (!confirmed || !mounted) return;
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final notifier = ref.read(shoppingListNotifierProvider.notifier);
     AppHaptics.medium();
     final deleted = await notifier.deleteList(list.id);
     if (deleted == null || !mounted) return;
-    final bottomMargin = MediaQuery.paddingOf(context).bottom + 96;
-    messenger.clearSnackBars();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.shoppingListDeletedToast),
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.fromLTRB(16, 0, 16, bottomMargin),
-        action: SnackBarAction(
-          label: l10n.shoppingListUndoAction,
-          onPressed: () {
-            notifier.restoreList(deleted.$1, deleted.$2);
-          },
-        ),
-      ),
+    showAppUndoSnackBar(
+      context,
+      message: l10n.shoppingListDeletedToast,
+      bottomMargin: MediaQuery.paddingOf(context).bottom + 96,
+      onUndo: () {
+        notifier.restoreList(deleted.$1, deleted.$2);
+      },
     );
   }
 
@@ -223,25 +203,11 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
                 if (_isSearching)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: TextField(
+                    child: AppSearchField(
                       controller: _searchCtrl,
+                      hint: l10n.searchListsHint,
                       autofocus: true,
-                      textInputAction: TextInputAction.search,
                       onChanged: (_) => setState(() {}),
-                      style: AppTextStyle.bodyMd(
-                        color: AppColors.onSurface(context),
-                      ),
-                      decoration: InputDecoration(
-                        hintText: l10n.searchListsHint,
-                        isDense: true,
-                        prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                        filled: true,
-                        fillColor: AppColors.surfaceContainerLow(context),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
                     ),
                   ),
                 Padding(
@@ -353,7 +319,7 @@ class _ListsSegmentToggle extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainer(context),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadius.mdAll,
       ),
       child: Row(
         children: [
@@ -397,7 +363,7 @@ class _SegmentButton extends StatelessWidget {
         color: isSelected
             ? AppColors.surfaceContainerLowest(context)
             : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.baseAll,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,

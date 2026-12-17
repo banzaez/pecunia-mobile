@@ -12,10 +12,10 @@ class SQLAnalytics {
   // ----------FILTERS---------------------------------------------------------------------------
 
   String _filterByAmount(AnalyticsFilter filter) => switch (filter) {
-        AnalyticsFilter.income => "AND ${SQLTableTransactions.columnAmount} > 0",
-        AnalyticsFilter.expenses => "AND ${SQLTableTransactions.columnAmount} < 0",
-        AnalyticsFilter.total => "",
-      };
+    AnalyticsFilter.income => "AND ${SQLTableTransactions.columnAmount} > 0",
+    AnalyticsFilter.expenses => "AND ${SQLTableTransactions.columnAmount} < 0",
+    AnalyticsFilter.total => "",
+  };
 
   // ----------QUERY-----------------------------------------------------------------------------
 
@@ -51,6 +51,9 @@ class SQLAnalytics {
       [walletId, fromDateTime(startDate), fromDateTime(endDate)],
     );
 
-    return List.generate(maps.length, (index) => Analytics.fromJson(maps[index]));
+    return List.generate(
+      maps.length,
+      (index) => Analytics.fromJson(maps[index]),
+    );
   }
 }

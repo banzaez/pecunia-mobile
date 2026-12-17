@@ -34,9 +34,8 @@ class BottomSheetActionRow extends StatelessWidget {
                 onPressed: onClose ?? () => Navigator.of(context).pop(),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppBorderStyle.fillColor(brightness),
-                  foregroundColor: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.65),
+                  foregroundColor: Theme.of(context).colorScheme.onSurface
+                      .withValues(alpha: 0.65),
                   elevation: 0,
                   shadowColor: Colors.transparent,
                   minimumSize: const Size(buttonHeight, buttonHeight),

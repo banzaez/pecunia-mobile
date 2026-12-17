@@ -6,7 +6,9 @@ import 'package:pecunia/util/sqlite_file.dart';
 void main() {
   test('isSqliteFile returns true for valid SQLite header', () async {
     final file = File('${Directory.systemTemp.path}/test_valid.db');
-    await file.writeAsBytes('SQLite format 3\u0000'.codeUnits + List.filled(8, 0));
+    await file.writeAsBytes(
+      'SQLite format 3\u0000'.codeUnits + List.filled(8, 0),
+    );
     addTearDown(() => file.deleteSync());
 
     expect(await isSqliteFile(file), isTrue);

@@ -100,9 +100,7 @@ class SQLProvider {
       FinanceCategories.setCustomCategories(
         await categories.selectAll(includeArchived: true),
       );
-      FinanceCategories.setHiddenBuiltInIds(
-        await categories.selectHiddenIds(),
-      );
+      FinanceCategories.setHiddenBuiltInIds(await categories.selectHiddenIds());
       await reloadUserData();
     } finally {
       isLoading = false;
@@ -131,8 +129,9 @@ class SQLProvider {
       plain = await openPecuniaDatabase(path, password: '');
       await plain.rawQuery('PRAGMA wal_checkpoint(FULL)');
       final versionRows = await plain.rawQuery('PRAGMA user_version');
-      final userVersion =
-          versionRows.isNotEmpty ? (versionRows.first.values.first as int? ?? 0) : 0;
+      final userVersion = versionRows.isNotEmpty
+          ? (versionRows.first.values.first as int? ?? 0)
+          : 0;
 
       final escapedPath = encryptedPath.replaceAll("'", "''");
       final escapedKey = password.replaceAll("'", "''");
@@ -236,7 +235,9 @@ class SQLProvider {
       final raw = prefs.getString('recurring_rules_v1');
       if (raw != null && raw.isNotEmpty) {
         try {
-          final walletIds = (await wallets.selectAll()).map((w) => w.id).toSet();
+          final walletIds = (await wallets.selectAll())
+              .map((w) => w.id)
+              .toSet();
           final decoded = jsonDecode(raw) as List<dynamic>;
           for (final item in decoded) {
             if (item is! Map<String, dynamic>) continue;
@@ -276,7 +277,8 @@ class SQLProvider {
     final rollback = io.File('$dbPath.rollback');
     if (!await rollback.exists()) return;
     final dbFile = io.File(dbPath);
-    final dbMissingOrEmpty = !await dbFile.exists() || await dbFile.length() == 0;
+    final dbMissingOrEmpty =
+        !await dbFile.exists() || await dbFile.length() == 0;
     if (dbMissingOrEmpty) {
       await _deleteWalSidecars(dbPath);
       if (await dbFile.exists()) {

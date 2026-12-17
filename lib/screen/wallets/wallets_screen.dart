@@ -12,6 +12,7 @@ import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/screen/wallet_form/wallet_form_arguments.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/ext_double.dart';
@@ -40,19 +41,14 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
     final sql = ref.read(sqlProviderProvider);
     final futureDate = DateTime.now().add(const Duration(days: 36500));
     final byWallet = await sql.transactions.selectAllBalancesBefore(futureDate);
-    final result = {
-      for (final w in wallets) w.id: byWallet[w.id] ?? 0.0,
-    };
+    final result = {for (final w in wallets) w.id: byWallet[w.id] ?? 0.0};
     if (mounted) {
       setState(() => _balances = result);
     }
   }
 
-  String? _formatBalance(Wallet wallet, bool isRoundUp) =>
-      _balances[wallet.id]?.formatCurrency(
-        wallet.currency?.symbol,
-        roundUp: isRoundUp,
-      );
+  String? _formatBalance(Wallet wallet, bool isRoundUp) => _balances[wallet.id]
+      ?.formatCurrency(wallet.currency?.symbol, roundUp: isRoundUp);
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +124,7 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppColors.surfaceContainerLow(context),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: AppRadius.lgAll,
                 border: Border.all(color: AppColors.outlineVariant(context)),
               ),
               child: Row(

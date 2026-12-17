@@ -7,6 +7,7 @@ import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
@@ -67,10 +68,8 @@ class AnalyticsCategoryItem extends ConsumerWidget {
     );
     final isMonthlyPeriod = period == DateType.month && customRange == null;
     final categoryId = analytics.category?.id;
-    final budgetLimit = (!isIncome &&
-            isMonthlyPeriod &&
-            categoryId != null &&
-            categoryId > 0)
+    final budgetLimit =
+        (!isIncome && isMonthlyPeriod && categoryId != null && categoryId > 0)
         ? ref.watch(budgetNotifierProvider.select((b) => b[categoryId]))
         : null;
     final canSetBudget =
@@ -96,11 +95,11 @@ class AnalyticsCategoryItem extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
         color: cardBgColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
         border: Border.all(color: borderColor, width: borderWidth),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
         child: Material(
           color: Colors.transparent,
           child: Semantics(
@@ -147,7 +146,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                             color: isIncome
                                 ? AppColors.incomeContainerColor(context)
                                 : AppColors.expenseContainerColor(context),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: AppRadius.mdAll,
                           ),
                           child: Icon(
                             CategoryIconHelper.getCategoryIcon(
@@ -195,14 +194,15 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                                       ),
                                       child: Text(
                                         '${percentage.round()}%',
-                                        style: AppTextStyle.labelSm(
-                                          color: AppColors.onSurfaceVariant(
-                                            context,
-                                          ),
-                                        ).copyWith(
-                                          fontFeatures:
-                                              AppTextStyle.tabularFigures,
-                                        ),
+                                        style:
+                                            AppTextStyle.labelSm(
+                                              color: AppColors.onSurfaceVariant(
+                                                context,
+                                              ),
+                                            ).copyWith(
+                                              fontFeatures:
+                                                  AppTextStyle.tabularFigures,
+                                            ),
                                       ),
                                     ),
                                   ],
@@ -276,7 +276,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                             width: double.infinity,
                             decoration: BoxDecoration(
                               color: AppColors.surfaceContainer(context),
-                              borderRadius: BorderRadius.circular(9999),
+                              borderRadius: AppRadius.fullAll,
                             ),
                           ),
                           FractionallySizedBox(
@@ -285,7 +285,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                               height: 6,
                               decoration: BoxDecoration(
                                 color: displayColor,
-                                borderRadius: BorderRadius.circular(9999),
+                                borderRadius: AppRadius.fullAll,
                               ),
                             ),
                           ),
@@ -310,10 +310,10 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                                 ...matchingSubcategories.map((subcat) {
                                   final subcatPercentage =
                                       analytics.total.abs() > 0
-                                          ? (subcat.total.abs() /
-                                                  analytics.total.abs()) *
-                                              100
-                                          : 0.0;
+                                      ? (subcat.total.abs() /
+                                                analytics.total.abs()) *
+                                            100
+                                      : 0.0;
                                   return Padding(
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 6,
@@ -326,8 +326,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                                           children: [
                                             const SizedBox(width: 4),
                                             Icon(
-                                              CategoryIconHelper
-                                                  .getCategoryIcon(
+                                              CategoryIconHelper.getCategoryIcon(
                                                 subcat.category,
                                               ),
                                               color: displayColor.withValues(
@@ -338,13 +337,15 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                                             const SizedBox(width: 8),
                                             Expanded(
                                               child: Text(
-                                                subcat.category
-                                                        ?.localizedName(l10n) ??
+                                                subcat.category?.localizedName(
+                                                      l10n,
+                                                    ) ??
                                                     "",
-                                                style: AppTextStyle.text12w400(
-                                                  color: isDark
-                                                      ? Colors.white70
-                                                      : const Color(0xFF334155),
+                                                style: AppTextStyle.bodySm(
+                                                  color:
+                                                      AppColors.onSurfaceVariant(
+                                                        context,
+                                                      ),
                                                 ),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
@@ -357,26 +358,27 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                                                 isRoundUp,
                                                 currencySymbol,
                                               ),
-                                              style: AppTextStyle.text12w600(
+                                              style: AppTextStyle.labelMd(
                                                 color: displayColor,
                                               ),
                                             ),
                                             const SizedBox(width: 6),
                                             Text(
                                               "${subcatPercentage.toStringAsFixed(0)}%",
-                                              style: AppTextStyle.text12w600(
+                                              style: AppTextStyle.labelMd(
                                                 color:
                                                     AppColors.neutralSecondary(
-                                                  context,
-                                                ),
+                                                      context,
+                                                    ),
                                               ),
                                             ),
                                           ],
                                         ),
                                         const SizedBox(height: 5),
                                         Padding(
-                                          padding:
-                                              const EdgeInsets.only(left: 4),
+                                          padding: const EdgeInsets.only(
+                                            left: 4,
+                                          ),
                                           child: Stack(
                                             children: [
                                               Container(
@@ -390,8 +392,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                                                       : Colors.black.withValues(
                                                           alpha: 0.05,
                                                         ),
-                                                  borderRadius:
-                                                      BorderRadius.circular(2),
+                                                  borderRadius: AppRadius.xsAll,
                                                 ),
                                               ),
                                               FractionallySizedBox(
@@ -401,14 +402,14 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                                                 child: Container(
                                                   height: 2.5,
                                                   decoration: BoxDecoration(
-                                                    color:
-                                                        displayColor.withValues(
-                                                      alpha: 0.75,
-                                                    ),
+                                                    color: displayColor
+                                                        .withValues(
+                                                          alpha: 0.75,
+                                                        ),
                                                     borderRadius:
                                                         BorderRadius.circular(
-                                                      2,
-                                                    ),
+                                                          2,
+                                                        ),
                                                   ),
                                                 ),
                                               ),
@@ -461,7 +462,9 @@ class AnalyticsCategoryItem extends ConsumerWidget {
               onPressed: () => Navigator.of(dialogContext).pop(0.0),
               child: Text(
                 l10n.budgetClear,
-                style: TextStyle(color: AppColors.errorOnSurface(dialogContext)),
+                style: TextStyle(
+                  color: AppColors.errorOnSurface(dialogContext),
+                ),
               ),
             ),
           TextButton(
@@ -503,8 +506,8 @@ class _BudgetProgressRow extends StatelessWidget {
     final barColor = ratio > 1.0
         ? AppColors.error
         : ratio >= 0.8
-            ? const Color(0xFFF59E0B)
-            : AppColors.income;
+        ? AppColors.warningDark
+        : AppColors.income;
 
     final spentStr = spent.formatSumCustom(roundUp: isRoundUp);
     final limitStr = limit.formatSumCustom(roundUp: isRoundUp);
@@ -525,7 +528,7 @@ class _BudgetProgressRow extends StatelessWidget {
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.08)
                     : Colors.black.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: AppRadius.xsAll,
               ),
             ),
             FractionallySizedBox(
@@ -534,7 +537,7 @@ class _BudgetProgressRow extends StatelessWidget {
                 height: 5,
                 decoration: BoxDecoration(
                   color: barColor,
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: AppRadius.xsAll,
                 ),
               ),
             ),
@@ -544,7 +547,7 @@ class _BudgetProgressRow extends StatelessWidget {
         Text(
           label,
           textAlign: TextAlign.right,
-          style: AppTextStyle.text12w400(
+          style: AppTextStyle.bodySm(
             color: ratio > 1.0
                 ? AppColors.errorOnSurface(context)
                 : AppColors.neutralSecondary(context),

@@ -20,22 +20,27 @@ void main() {
       ctrl.dispose();
     });
 
-    test('clears errors automatically when valid amount and category are set', () {
-      final ctrl = SettingTransactionController(type: TransactionType.expense);
+    test(
+      'clears errors automatically when valid amount and category are set',
+      () {
+        final ctrl = SettingTransactionController(
+          type: TransactionType.expense,
+        );
 
-      expect(ctrl.isOk('amount err', 'category err'), isFalse);
-      expect(ctrl.errorAmount, isNotNull);
-      expect(ctrl.errorCategory, isNotNull);
+        expect(ctrl.isOk('amount err', 'category err'), isFalse);
+        expect(ctrl.errorAmount, isNotNull);
+        expect(ctrl.errorCategory, isNotNull);
 
-      ctrl.amount.text = '125.50';
-      expect(ctrl.errorAmount, isNull);
+        ctrl.amount.text = '125.50';
+        expect(ctrl.errorAmount, isNull);
 
-      ctrl.category = FinanceCategories.foodAndDrinks;
-      expect(ctrl.errorCategory, isNull);
+        ctrl.category = FinanceCategories.foodAndDrinks;
+        expect(ctrl.errorCategory, isNull);
 
-      expect(ctrl.isOk('amount err', 'category err'), isTrue);
-      ctrl.dispose();
-    });
+        expect(ctrl.isOk('amount err', 'category err'), isTrue);
+        ctrl.dispose();
+      },
+    );
 
     test('switching type resets category, subcategory, and category error', () {
       final ctrl = SettingTransactionController(type: TransactionType.expense);
@@ -72,25 +77,28 @@ void main() {
       ctrl.dispose();
     });
 
-    test('preserves prefilled amount and walletId for new draft transaction', () {
-      final draft = Transaction(
-        walletId: 3,
-        amount: -245.50,
-        createdAt: DateTime(2026, 12, 17, 10, 0),
-        description: 'Groceries',
-      );
-      final ctrl = SettingTransactionController(
-        type: TransactionType.expense,
-        transaction: draft,
-        defaultWalletId: 1,
-      );
+    test(
+      'preserves prefilled amount and walletId for new draft transaction',
+      () {
+        final draft = Transaction(
+          walletId: 3,
+          amount: -245.50,
+          createdAt: DateTime(2026, 12, 17, 10, 0),
+          description: 'Groceries',
+        );
+        final ctrl = SettingTransactionController(
+          type: TransactionType.expense,
+          transaction: draft,
+          defaultWalletId: 1,
+        );
 
-      expect(ctrl.walletId, 3);
-      expect(ctrl.amount.number, 245.50);
-      expect(ctrl.description.text, 'Groceries');
-      expect(ctrl.type, TransactionType.expense);
+        expect(ctrl.walletId, 3);
+        expect(ctrl.amount.number, 245.50);
+        expect(ctrl.description.text, 'Groceries');
+        expect(ctrl.type, TransactionType.expense);
 
-      ctrl.dispose();
-    });
+        ctrl.dispose();
+      },
+    );
   });
 }

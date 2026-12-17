@@ -29,7 +29,11 @@ List<double> buildBalanceSparklinePoints({
   final referenceNow = now ?? DateTime.now();
   final startDay = DateTime.utc(startDate.year, startDate.month, startDate.day);
   final rawEndDay = DateTime.utc(endDate.year, endDate.month, endDate.day);
-  final today = DateTime.utc(referenceNow.year, referenceNow.month, referenceNow.day);
+  final today = DateTime.utc(
+    referenceNow.year,
+    referenceNow.month,
+    referenceNow.day,
+  );
 
   var effectiveEndDay = rawEndDay;
   if (!startDay.isAfter(today) && rawEndDay.isAfter(today)) {

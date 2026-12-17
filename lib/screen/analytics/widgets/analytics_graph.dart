@@ -9,6 +9,7 @@ import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/analytics/analytics_palette.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/ext_double.dart';
@@ -67,8 +68,9 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
         ? widget.data[selectedIndex].total
         : widget.totalSum;
 
-    final double beginValue =
-        hasSelection ? targetValue : (_oldValue ?? targetValue);
+    final double beginValue = hasSelection
+        ? targetValue
+        : (_oldValue ?? targetValue);
 
     final absTotal = widget.data.fold<double>(0.0, (s, e) => s + e.total.abs());
     final selectedPercent = (hasSelection && absTotal > 0)
@@ -172,7 +174,7 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
                         ),
                         decoration: BoxDecoration(
                           color: selectedColor.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(9999),
+                          borderRadius: AppRadius.fullAll,
                         ),
                         child: Text(
                           '${selectedPercent.toStringAsFixed(1)}%',

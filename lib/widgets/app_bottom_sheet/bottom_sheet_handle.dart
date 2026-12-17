@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/styles/app_border_style.dart';
+import 'package:pecunia/styles/app_radius.dart';
 
 class BottomSheetHandle extends StatelessWidget {
   const BottomSheetHandle({super.key});
@@ -13,7 +14,7 @@ class BottomSheetHandle extends StatelessWidget {
         height: 4,
         decoration: BoxDecoration(
           color: AppBorderStyle.borderColor(Theme.of(context).brightness),
-          borderRadius: BorderRadius.circular(2),
+          borderRadius: AppRadius.xsAll,
         ),
       ),
     ),

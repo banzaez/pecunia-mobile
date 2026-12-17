@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/currency.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
@@ -95,7 +96,7 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.04)
                       : Colors.black.withValues(alpha: 0.03),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.mdAll,
                   border: Border.all(
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.08)
@@ -104,12 +105,12 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
                 ),
                 child: TextField(
                   controller: _searchController,
-                  style: AppTextStyle.text14w600(
+                  style: AppTextStyle.labelLg(
                     color: isDark ? Colors.white : Colors.black87,
                   ),
                   decoration: InputDecoration(
                     hintText: l10n.searchPlaceholder,
-                    hintStyle: AppTextStyle.text14w400(
+                    hintStyle: AppTextStyle.bodyMd(
                       color: AppColors.neutralSecondary(context),
                     ),
                     prefixIcon: Icon(
@@ -123,9 +124,8 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
                           ? const SizedBox.shrink()
                           : IconButton(
                               icon: const Icon(Icons.clear_rounded, size: 18),
-                              tooltip: MaterialLocalizations.of(
-                                context,
-                              ).closeButtonTooltip,
+                              tooltip: MaterialLocalizations.of(context)
+                                  .closeButtonTooltip,
                               color: AppColors.neutralSecondary(context),
                               onPressed: _searchController.clear,
                             ),
@@ -147,7 +147,7 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
                     icon: Icons.search_off_rounded,
                     title: l10n.emptySearchTitle,
                     subtitle: l10n.emptySearchDesc,
-                    accentColor: Colors.grey,
+                    accentColor: AppColors.onSurfaceVariant(context),
                   );
                 }
 
@@ -172,7 +172,7 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
                       child: Material(
                         color: Colors.transparent,
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: AppRadius.baseAll,
                           onTap: () => Navigator.of(context).pop(item),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
@@ -190,19 +190,20 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
                                 AppSpaces.h12,
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Row(
                                         children: [
                                           Text(
                                             item.code,
-                                            style: AppTextStyle.text14w600(
+                                            style: AppTextStyle.labelLg(
                                               color: isSelected
                                                   ? accent
                                                   : (isDark
-                                                      ? Colors.white
-                                                      : Colors.black87),
+                                                        ? Colors.white
+                                                        : Colors.black87),
                                             ),
                                           ),
                                           if (isFavorite) ...[
@@ -219,7 +220,7 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
                                         item.name,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTextStyle.text12w400(
+                                        style: AppTextStyle.bodySm(
                                           color: AppColors.neutralSecondary(
                                             context,
                                           ),
@@ -231,7 +232,7 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
                                 AppSpaces.h12,
                                 Text(
                                   item.symbol,
-                                  style: AppTextStyle.text16w600(
+                                  style: AppTextStyle.button(
                                     color: isSelected
                                         ? accent
                                         : AppColors.neutralSecondary(context),

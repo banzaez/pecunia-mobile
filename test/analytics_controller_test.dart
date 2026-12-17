@@ -21,7 +21,10 @@ void main() {
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('pecunia_analytics_ctrl_');
-    sqlProvider = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
+    sqlProvider = SQLProvider(
+      encrypt: false,
+      databasePath: '${tempDir.path}/pecunia.db',
+    );
     await sqlProvider.init();
     container = ProviderContainer(
       overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
@@ -42,44 +45,44 @@ void main() {
     // Jan 31 + 1 month -> Feb 28 (2025 is non-leap)
     notifier.setDate(DateTime(2025, 1, 31), DateType.month);
     notifier.shiftPeriod(1);
-    expect(container.read(analyticsNotifierProvider).date, DateTime(2025, 2, 28));
+    expect(
+      container.read(analyticsNotifierProvider).date,
+      DateTime(2025, 2, 28),
+    );
 
     // Mar 31 - 1 month -> Feb 29 (2024 is leap)
     notifier.setDate(DateTime(2024, 3, 31), DateType.month);
     notifier.shiftPeriod(-1);
-    expect(container.read(analyticsNotifierProvider).date, DateTime(2024, 2, 29));
+    expect(
+      container.read(analyticsNotifierProvider).date,
+      DateTime(2024, 2, 29),
+    );
 
     // Feb 29 2024 + 1 year -> Feb 28 2025
     notifier.setDate(DateTime(2024, 2, 29), DateType.year);
     notifier.shiftPeriod(1);
-    expect(container.read(analyticsNotifierProvider).date, DateTime(2025, 2, 28));
+    expect(
+      container.read(analyticsNotifierProvider).date,
+      DateTime(2025, 2, 28),
+    );
   });
 
   test('shiftPeriod shifts customRange by its duration', () {
     final notifier = container.read(analyticsNotifierProvider.notifier);
 
     notifier.setCustomRange(
-      DateTimeRange(
-        start: DateTime(2025, 3, 10),
-        end: DateTime(2025, 3, 14),
-      ),
+      DateTimeRange(start: DateTime(2025, 3, 10), end: DateTime(2025, 3, 14)),
     );
     notifier.shiftPeriod(1);
     expect(
       container.read(analyticsNotifierProvider).customRange,
-      DateTimeRange(
-        start: DateTime(2025, 3, 15),
-        end: DateTime(2025, 3, 19),
-      ),
+      DateTimeRange(start: DateTime(2025, 3, 15), end: DateTime(2025, 3, 19)),
     );
 
     notifier.shiftPeriod(-1);
     expect(
       container.read(analyticsNotifierProvider).customRange,
-      DateTimeRange(
-        start: DateTime(2025, 3, 10),
-        end: DateTime(2025, 3, 14),
-      ),
+      DateTimeRange(start: DateTime(2025, 3, 10), end: DateTime(2025, 3, 14)),
     );
   });
 }

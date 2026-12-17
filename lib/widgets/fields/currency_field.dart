@@ -76,14 +76,14 @@ class CurrencyField extends ConsumerWidget {
                           currency?.name ?? '',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyle.text14w600(),
+                          style: AppTextStyle.labelLg(),
                         ),
                       ),
                       if (currency != null) ...[
                         const SizedBox(width: 8),
                         Text(
                           '${currency!.symbol} ${currency!.code}',
-                          style: AppTextStyle.text14w400(color: secondary),
+                          style: AppTextStyle.bodyMd(color: secondary),
                         ),
                       ],
                       const SizedBox(width: 4),
@@ -106,7 +106,7 @@ class CurrencyField extends ConsumerWidget {
               padding: const EdgeInsets.only(left: 16, top: 4),
               child: Text(
                 errorText!,
-                style: AppTextStyle.text12w400(
+                style: AppTextStyle.bodySm(
                   color: AppColors.errorOnSurface(context),
                 ),
               ),

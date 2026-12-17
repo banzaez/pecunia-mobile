@@ -34,10 +34,7 @@ class ExchangeRateSyncMeta {
   }
 
   /// Returns `true` when no rates were ever fetched or [ttl] has elapsed.
-  bool isStale({
-    DateTime? now,
-    Duration ttl = const Duration(hours: 24),
-  }) {
+  bool isStale({DateTime? now, Duration ttl = const Duration(hours: 24)}) {
     final fetchedAt = lastFetchedAt;
     if (fetchedAt == null) return true;
     final current = (now ?? DateTime.now()).toUtc();
@@ -55,10 +52,6 @@ class ExchangeRateSyncMeta {
           ratesDate == other.ratesDate;
 
   @override
-  int get hashCode => Object.hash(
-    selectedSource,
-    lastFetchedSource,
-    lastFetchedAt,
-    ratesDate,
-  );
+  int get hashCode =>
+      Object.hash(selectedSource, lastFetchedSource, lastFetchedAt, ratesDate);
 }

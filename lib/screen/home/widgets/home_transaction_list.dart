@@ -5,6 +5,7 @@ import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/ext_double.dart';
@@ -95,12 +96,7 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
       for (final row in rows) {
         homeNotifier.removeTransactionOptimistically(row.id);
       }
-      showTransactionUndoSnackBar(
-        context,
-        ref,
-        rows,
-        bottomMargin: 108,
-      );
+      showTransactionUndoSnackBar(context, ref, rows, bottomMargin: 108);
     }
     return success;
   }
@@ -268,7 +264,9 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
 
     final hasTopHeader = widget.topHeader != null;
 
-    if ((isLoading || isPeriodLoading || (isSearchingActive && isSearchLoading)) &&
+    if ((isLoading ||
+            isPeriodLoading ||
+            (isSearchingActive && isSearchLoading)) &&
         rawTransactions.isEmpty) {
       if (!hasTopHeader) {
         return TransactionsSkeletonList(topPadding: widget.topPadding);
@@ -348,7 +346,7 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
             decoration: BoxDecoration(
               color: AppColors.surfaceContainerLowest(context),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: AppRadius.lgAll,
               border: Border.all(color: AppColors.outlineVariant(context)),
             ),
             child: Column(

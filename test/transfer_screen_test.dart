@@ -144,115 +144,123 @@ void main() {
     expect(toTxs.first.amount, 150.0);
   });
 
-  testWidgets('auto-fills exchange rate from CurrencyRateNotifier for different currencies', (
-    tester,
-  ) async {
-    final container = ProviderContainer(
-      overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
-    );
-    addTearDown(container.dispose);
-
-    final eur = CurrencyService().findByCode('EUR');
-    final (fromId, toId) = (await tester.runAsync(() async {
-      await sqlProvider.userData.replaceApiRates(
-        {'USD': 1.0, 'EUR': 0.90},
-        const ExchangeRateSyncMeta(selectedSource: CurrencyRateSource.fawazAhmed),
+  testWidgets(
+    'auto-fills exchange rate from CurrencyRateNotifier for different currencies',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
       );
-      await sqlProvider.reloadUserData();
+      addTearDown(container.dispose);
 
-      final first = (await sqlProvider.wallets.selectAll()).first;
-      await container
-          .read(walletNotifierProvider.notifier)
-          .addSQL(Wallet.empty().copyWith(name: 'Euro Wallet', currency: eur));
-      final wallets = await sqlProvider.wallets.selectAll();
-      final second = wallets.firstWhere((w) => w.id != first.id);
-      await container
-          .read(transactionNotifierProvider.notifier)
-          .changeWallet(first.id);
-      return (first.id, second.id);
-    }))!;
+      final eur = CurrencyService().findByCode('EUR');
+      final (fromId, toId) = (await tester.runAsync(() async {
+        await sqlProvider.userData.replaceApiRates(
+          {'USD': 1.0, 'EUR': 0.90},
+          const ExchangeRateSyncMeta(
+            selectedSource: CurrencyRateSource.fawazAhmed,
+          ),
+        );
+        await sqlProvider.reloadUserData();
 
-    await tester.pumpWidget(buildApp(container));
-    await tester.pumpAndSettle();
+        final first = (await sqlProvider.wallets.selectAll()).first;
+        await container
+            .read(walletNotifierProvider.notifier)
+            .addSQL(
+              Wallet.empty().copyWith(name: 'Euro Wallet', currency: eur),
+            );
+        final wallets = await sqlProvider.wallets.selectAll();
+        final second = wallets.firstWhere((w) => w.id != first.id);
+        await container
+            .read(transactionNotifierProvider.notifier)
+            .changeWallet(first.id);
+        return (first.id, second.id);
+      }))!;
 
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildApp(container));
+      await tester.pumpAndSettle();
 
-    expect(find.text('1 USD = 0.90 EUR'), findsOneWidget);
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField).first, '100');
-    await tester.pumpAndSettle();
+      expect(find.text('1 USD = 0.90 EUR'), findsOneWidget);
 
-    await tester.tap(find.text('Done'));
-    await waitForTransferPop(tester);
+      await tester.enterText(find.byType(TextField).first, '100');
+      await tester.pumpAndSettle();
 
-    expect(find.byType(TransferScreen), findsNothing);
+      await tester.tap(find.text('Done'));
+      await waitForTransferPop(tester);
 
-    final (fromTxs, toTxs) = (await tester.runAsync(() async {
-      final f = await sqlProvider.transactions.selectByWalletId(fromId);
-      final t = await sqlProvider.transactions.selectByWalletId(toId);
-      return (f, t);
-    }))!;
-    expect(fromTxs.single.amount, -100.0);
-    expect(toTxs.single.amount, 90.0);
-    expect(fromTxs.single.description, contains('0.90'));
-  });
+      expect(find.byType(TransferScreen), findsNothing);
 
-  testWidgets('displays small rate accurately and saves effective rate in division mode', (
-    tester,
-  ) async {
-    final container = ProviderContainer(
-      overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
-    );
-    addTearDown(container.dispose);
+      final (fromTxs, toTxs) = (await tester.runAsync(() async {
+        final f = await sqlProvider.transactions.selectByWalletId(fromId);
+        final t = await sqlProvider.transactions.selectByWalletId(toId);
+        return (f, t);
+      }))!;
+      expect(fromTxs.single.amount, -100.0);
+      expect(toTxs.single.amount, 90.0);
+      expect(fromTxs.single.description, contains('0.90'));
+    },
+  );
 
-    final kzt = CurrencyService().findByCode('KZT');
-    final (fromId, toId) = (await tester.runAsync(() async {
-      await sqlProvider.userData.replaceApiRates(
-        {'USD': 1.0, 'KZT': 500.0},
-        const ExchangeRateSyncMeta(selectedSource: CurrencyRateSource.fawazAhmed),
+  testWidgets(
+    'displays small rate accurately and saves effective rate in division mode',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
       );
-      await sqlProvider.reloadUserData();
+      addTearDown(container.dispose);
 
-      final usdWallet = (await sqlProvider.wallets.selectAll()).first;
-      await container
-          .read(walletNotifierProvider.notifier)
-          .addSQL(Wallet.empty().copyWith(name: 'Tenge', currency: kzt));
-      final wallets = await sqlProvider.wallets.selectAll();
-      final kztWallet = wallets.firstWhere((w) => w.id != usdWallet.id);
-      await container
-          .read(transactionNotifierProvider.notifier)
-          .changeWallet(kztWallet.id);
-      return (kztWallet.id, usdWallet.id);
-    }))!;
+      final kzt = CurrencyService().findByCode('KZT');
+      final (fromId, toId) = (await tester.runAsync(() async {
+        await sqlProvider.userData.replaceApiRates(
+          {'USD': 1.0, 'KZT': 500.0},
+          const ExchangeRateSyncMeta(
+            selectedSource: CurrencyRateSource.fawazAhmed,
+          ),
+        );
+        await sqlProvider.reloadUserData();
 
-    await tester.pumpWidget(buildApp(container));
-    await tester.pumpAndSettle();
+        final usdWallet = (await sqlProvider.wallets.selectAll()).first;
+        await container
+            .read(walletNotifierProvider.notifier)
+            .addSQL(Wallet.empty().copyWith(name: 'Tenge', currency: kzt));
+        final wallets = await sqlProvider.wallets.selectAll();
+        final kztWallet = wallets.firstWhere((w) => w.id != usdWallet.id);
+        await container
+            .read(transactionNotifierProvider.notifier)
+            .changeWallet(kztWallet.id);
+        return (kztWallet.id, usdWallet.id);
+      }))!;
 
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(buildApp(container));
+      await tester.pumpAndSettle();
 
-    // 1 KZT = 0.002 USD (must not truncate to 0.00)
-    expect(find.text('1 KZT = 0.002 USD'), findsOneWidget);
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField).first, '5000');
-    await tester.pumpAndSettle();
+      // 1 KZT = 0.002 USD (must not truncate to 0.00)
+      expect(find.text('1 KZT = 0.002 USD'), findsOneWidget);
 
-    // Toggle to division mode (1 USD = 500 KZT)
-    await tester.tap(find.byTooltip('Invert exchange rate direction'));
-    await tester.pumpAndSettle();
-    expect(find.text('1 USD = 500.00 KZT'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).first, '5000');
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Done'));
-    await waitForTransferPop(tester);
+      // Toggle to division mode (1 USD = 500 KZT)
+      await tester.tap(find.byTooltip('Invert exchange rate direction'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 USD = 500.00 KZT'), findsOneWidget);
 
-    final (fromTxs, toTxs) = (await tester.runAsync(() async {
-      final f = await sqlProvider.transactions.selectByWalletId(fromId);
-      final t = await sqlProvider.transactions.selectByWalletId(toId);
-      return (f, t);
-    }))!;
-    expect(fromTxs.single.amount, -5000.0);
-    expect(toTxs.single.amount, 10.0);
-    expect(fromTxs.single.description, contains('0.002'));
-  });
+      await tester.tap(find.text('Done'));
+      await waitForTransferPop(tester);
+
+      final (fromTxs, toTxs) = (await tester.runAsync(() async {
+        final f = await sqlProvider.transactions.selectByWalletId(fromId);
+        final t = await sqlProvider.transactions.selectByWalletId(toId);
+        return (f, t);
+      }))!;
+      expect(fromTxs.single.amount, -5000.0);
+      expect(toTxs.single.amount, 10.0);
+      expect(fromTxs.single.description, contains('0.002'));
+    },
+  );
 }

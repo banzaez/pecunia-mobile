@@ -65,16 +65,19 @@ void main() {
     expect(await crypto.decrypt(v2Packed, passphrase: 'user-pass'), plain);
   });
 
-  test('decrypt throws SecretBoxAuthenticationError on wrong password', () async {
-    final crypto = BackupCrypto(iterations: 100000);
-    final plain = utf8.encode('SQLite format 3\x00secret');
-    final packed = await crypto.encrypt(plain, passphrase: 'correct');
+  test(
+    'decrypt throws SecretBoxAuthenticationError on wrong password',
+    () async {
+      final crypto = BackupCrypto(iterations: 100000);
+      final plain = utf8.encode('SQLite format 3\x00secret');
+      final packed = await crypto.encrypt(plain, passphrase: 'correct');
 
-    await expectLater(
-      crypto.decrypt(packed, passphrase: 'wrong'),
-      throwsA(isA<SecretBoxAuthenticationError>()),
-    );
-  });
+      await expectLater(
+        crypto.decrypt(packed, passphrase: 'wrong'),
+        throwsA(isA<SecretBoxAuthenticationError>()),
+      );
+    },
+  );
 
   test('isEncryptedBackup rejects raw sqlite header', () {
     final crypto = BackupCrypto();

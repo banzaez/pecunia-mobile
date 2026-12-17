@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
@@ -102,7 +103,8 @@ class _AppDatePickerSheetState extends State<_AppDatePickerSheet> {
 
   void _selectAndPop(DateTime date) {
     AppHaptics.selection();
-    Navigator.of(context).pop(_clampDate(date, widget.firstDate, widget.lastDate));
+    Navigator.of(context)
+        .pop(_clampDate(date, widget.firstDate, widget.lastDate));
   }
 
   @override
@@ -118,7 +120,10 @@ class _AppDatePickerSheetState extends State<_AppDatePickerSheet> {
         !yesterday.isBefore(_dateOnly(widget.firstDate)) &&
         !yesterday.isAfter(_dateOnly(widget.lastDate));
 
-    final formattedSelected = DateFormat('d MMMM yyyy', locale).format(_selected);
+    final formattedSelected = DateFormat(
+      'd MMMM yyyy',
+      locale,
+    ).format(_selected);
 
     return _PickerShell(
       title: l10n.datePickerSelectDate,
@@ -351,10 +356,7 @@ class _PickerShell extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: AppTextStyle.titleLg(color: onSurface),
-                    ),
+                    Text(title, style: AppTextStyle.titleLg(color: onSurface)),
                     if (subtitle.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Container(
@@ -364,7 +366,7 @@ class _PickerShell extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.primaryContainer(context),
-                          borderRadius: BorderRadius.circular(9999),
+                          borderRadius: AppRadius.fullAll,
                         ),
                         child: Text(
                           subtitle,
@@ -415,7 +417,7 @@ class _PickerShell extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
             decoration: BoxDecoration(
               color: AppColors.surfaceContainerLowest(context),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: AppRadius.xlAll,
               border: Border.all(color: AppColors.outlineVariant(context)),
             ),
             child: calendar,
@@ -474,10 +476,7 @@ class _PresetChip extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          child: Text(
-            label,
-            style: AppTextStyle.labelMd(color: fg),
-          ),
+          child: Text(label, style: AppTextStyle.labelMd(color: fg)),
         ),
       ),
     );
@@ -511,7 +510,10 @@ class _MonthCalendarGrid extends StatelessWidget {
     final onSurface = AppColors.onSurface(context);
     final muted = AppColors.onSurfaceVariant(context);
 
-    final rawMonthLabel = DateFormat('LLLL yyyy', locale).format(displayedMonth);
+    final rawMonthLabel = DateFormat(
+      'LLLL yyyy',
+      locale,
+    ).format(displayedMonth);
     final monthLabel = rawMonthLabel.isEmpty
         ? ''
         : rawMonthLabel[0].toUpperCase() + rawMonthLabel.substring(1);
@@ -533,8 +535,11 @@ class _MonthCalendarGrid extends StatelessWidget {
 
     final firstOfMonth = DateTime(displayedMonth.year, displayedMonth.month, 1);
     final leadingEmpty = (firstOfMonth.weekday - DateTime.monday) % 7;
-    final daysInMonth =
-        DateTime(displayedMonth.year, displayedMonth.month + 1, 0).day;
+    final daysInMonth = DateTime(
+      displayedMonth.year,
+      displayedMonth.month + 1,
+      0,
+    ).day;
     final totalCells = ((leadingEmpty + daysInMonth + 6) ~/ 7) * 7;
 
     final today = _dateOnly(DateTime.now());
@@ -655,15 +660,9 @@ class _MonthCalendarGrid extends StatelessWidget {
           if (isInRange)
             Positioned.fill(child: ColoredBox(color: rangeFill))
           else if (hasRangeSpan && isStart)
-            Positioned.fill(
-              left: 18,
-              child: ColoredBox(color: rangeFill),
-            )
+            Positioned.fill(left: 18, child: ColoredBox(color: rangeFill))
           else if (hasRangeSpan && isEnd)
-            Positioned.fill(
-              right: 18,
-              child: ColoredBox(color: rangeFill),
-            ),
+            Positioned.fill(right: 18, child: ColoredBox(color: rangeFill)),
           Material(
             color: isEndpoint ? primary : Colors.transparent,
             shape: CircleBorder(
@@ -680,19 +679,21 @@ class _MonthCalendarGrid extends StatelessWidget {
                 child: Center(
                   child: Text(
                     '$dayNumber',
-                    style: AppTextStyle.bodyMd(
-                      color: isDisabled
-                          ? muted.withValues(alpha: 0.35)
-                          : isEndpoint
+                    style:
+                        AppTextStyle.bodyMd(
+                          color: isDisabled
+                              ? muted.withValues(alpha: 0.35)
+                              : isEndpoint
                               ? onPrimary
                               : isToday
-                                  ? primary
-                                  : onSurface,
-                    ).copyWith(
-                      fontWeight:
-                          isEndpoint || isToday ? FontWeight.w600 : null,
-                      fontFeatures: AppTextStyle.tabularFigures,
-                    ),
+                              ? primary
+                              : onSurface,
+                        ).copyWith(
+                          fontWeight: isEndpoint || isToday
+                              ? FontWeight.w600
+                              : null,
+                          fontFeatures: AppTextStyle.tabularFigures,
+                        ),
                   ),
                 ),
               ),

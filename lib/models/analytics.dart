@@ -22,7 +22,8 @@ class Analytics {
   DateTime get startOfMonth => date.startOfMonth;
   DateTime get startOfDay => date.startOfDay;
 
-  factory Analytics.fromJson(Map<String, dynamic> json) => _$AnalyticsFromJson(json);
+  factory Analytics.fromJson(Map<String, dynamic> json) =>
+      _$AnalyticsFromJson(json);
 
   Map<String, dynamic> toJson() => _$AnalyticsToJson(this);
 }

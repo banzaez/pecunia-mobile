@@ -12,6 +12,7 @@ import 'package:pecunia/screen/analytics/widgets/analytics_top_overlay.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/ext_double.dart';
@@ -26,9 +27,14 @@ Future<void> pickAnalyticsDate(BuildContext context, WidgetRef ref) async {
   final now = DateTime.now();
   final firstDate = DateTime(2000);
   final lastDate = DateTime(now.year + 5, 12, 31);
-  final rawRange = state.customRange ??
+  final rawRange =
+      state.customRange ??
       DateTimeRange(start: state.interval.first, end: state.interval.last);
-  var start = DateTime(rawRange.start.year, rawRange.start.month, rawRange.start.day);
+  var start = DateTime(
+    rawRange.start.year,
+    rawRange.start.month,
+    rawRange.start.day,
+  );
   var end = DateTime(rawRange.end.year, rawRange.end.month, rawRange.end.day);
   if (start.isBefore(firstDate)) start = firstDate;
   if (start.isAfter(lastDate)) start = lastDate;
@@ -81,9 +87,7 @@ class AnalyticsScreen extends ConsumerWidget {
           children: [
             Text(
               l10n.analyticsTitle,
-              style: AppTextStyle.titleLg(
-                color: AppColors.onSurface(context),
-              ),
+              style: AppTextStyle.titleLg(color: AppColors.onSurface(context)),
             ),
             if (walletName != null && walletName.isNotEmpty)
               Text(
@@ -140,21 +144,13 @@ class AnalyticsScreenBody extends ConsumerWidget {
               child: CustomScrollView(
                 clipBehavior: Clip.none,
                 slivers: [
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: 8),
-                  ),
-                  const SliverToBoxAdapter(
-                    child: _AnalyticsInsightsBar(),
-                  ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 8)),
+                  const SliverToBoxAdapter(child: _AnalyticsInsightsBar()),
                   if (hasCategories)
                     const SliverToBoxAdapter(
-                      child: AnalyticsGraphSection(
-                        graphHeight: graphHeight,
-                      ),
+                      child: AnalyticsGraphSection(graphHeight: graphHeight),
                     ),
-                  AnalyticsCategoryList(
-                    bottomPadding: systemBottom + 232,
-                  ),
+                  AnalyticsCategoryList(bottomPadding: systemBottom + 232),
                 ],
               ),
             ),
@@ -218,8 +214,8 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
     final isGood = delta == null
         ? true
         : isExpenses
-            ? delta <= 0
-            : delta >= 0;
+        ? delta <= 0
+        : delta >= 0;
     final sign = (delta ?? 0) >= 0 ? '+' : '−';
     final deltaText = delta != null
         ? '$sign${delta.abs().toStringAsFixed(1)}%'
@@ -260,7 +256,7 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
                 color: isGood
                     ? AppColors.incomeContainerColor(context)
                     : AppColors.expenseContainerColor(context),
-                borderRadius: BorderRadius.circular(9999),
+                borderRadius: AppRadius.fullAll,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -291,7 +287,7 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: AppColors.surfaceContainerLow(context),
-                borderRadius: BorderRadius.circular(9999),
+                borderRadius: AppRadius.fullAll,
                 border: Border.all(color: AppColors.outlineVariant(context)),
               ),
               child: Row(
@@ -306,12 +302,13 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
                   Flexible(
                     child: Text(
                       '${l10n.analyticsAllWallets}: $totalsSummary${netWorthSuffix ?? ''}',
-                      style: AppTextStyle.labelMd(
-                        color: AppColors.onSurface(context),
-                      ).copyWith(
-                        fontFamily: AppTextStyle.ibmPlexMono,
-                        fontFeatures: AppTextStyle.tabularFigures,
-                      ),
+                      style:
+                          AppTextStyle.labelMd(
+                            color: AppColors.onSurface(context),
+                          ).copyWith(
+                            fontFamily: AppTextStyle.ibmPlexMono,
+                            fontFeatures: AppTextStyle.tabularFigures,
+                          ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -324,7 +321,7 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
               onTap: () => ref
                   .read(analyticsNotifierProvider.notifier)
                   .clearCustomRange(),
-              borderRadius: BorderRadius.circular(9999),
+              borderRadius: AppRadius.fullAll,
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -332,7 +329,7 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.primaryContainer(context),
-                  borderRadius: BorderRadius.circular(9999),
+                  borderRadius: AppRadius.fullAll,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

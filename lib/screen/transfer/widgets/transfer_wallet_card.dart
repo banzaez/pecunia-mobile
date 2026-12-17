@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/widgets/dialogs/dialog_choose_wallet.dart';
@@ -41,7 +42,7 @@ class TransferWalletDirectionCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.surfaceContainerLowest(context),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.lgAll,
           border: Border.all(color: AppColors.outlineVariant(context)),
         ),
         padding: const EdgeInsets.all(16),
@@ -52,7 +53,7 @@ class TransferWalletDirectionCard extends StatelessWidget {
               height: 44,
               decoration: BoxDecoration(
                 color: iconBg,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.mdAll,
               ),
               child: Icon(icon, color: iconColor, size: 22),
             ),
@@ -86,9 +87,7 @@ class TransferWalletDirectionCard extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 formattedBalance,
-                style: AppTextStyle.monoMd(
-                  color: AppColors.onSurface(context),
-                ),
+                style: AppTextStyle.monoMd(color: AppColors.onSurface(context)),
               ),
             ],
             const SizedBox(width: 4),

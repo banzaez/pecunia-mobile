@@ -26,8 +26,9 @@ class CurrencyRateFetchException implements Exception {
   final Object? cause;
 
   @override
-  String toString() =>
-      cause == null ? 'CurrencyRateFetchException: $message' : 'CurrencyRateFetchException: $message ($cause)';
+  String toString() => cause == null
+      ? 'CurrencyRateFetchException: $message'
+      : 'CurrencyRateFetchException: $message ($cause)';
 }
 
 /// Abstraction for fetching exchange rates, allowing deterministic tests.
@@ -59,13 +60,16 @@ class HttpCurrencyRateClient implements CurrencyRateFetcher {
   final CurrencyService currencyService;
 
   static Future<String> _defaultGetBody(Uri uri) async {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 10);
     try {
       final request = await client
           .getUrl(uri)
           .timeout(const Duration(seconds: 10));
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      final response = await request.close().timeout(const Duration(seconds: 12));
+      final response = await request.close().timeout(
+        const Duration(seconds: 12),
+      );
       if (response.statusCode != HttpStatus.ok) {
         await response.drain<void>();
         throw CurrencyRateFetchException(
@@ -120,7 +124,9 @@ class HttpCurrencyRateClient implements CurrencyRateFetcher {
         'Missing "usd" map in Fawaz Ahmed API response',
       );
     }
-    final ratesDate = decoded['date'] is String ? decoded['date'] as String : null;
+    final ratesDate = decoded['date'] is String
+        ? decoded['date'] as String
+        : null;
     final parsed = _extractSupportedUsdRates(rawRates);
     return CurrencyRatesFetchResult(
       source: CurrencyRateSource.fawazAhmed,
@@ -164,10 +170,7 @@ class HttpCurrencyRateClient implements CurrencyRateFetcher {
     } on CurrencyRateFetchException {
       rethrow;
     } catch (e) {
-      throw CurrencyRateFetchException(
-        'Failed to fetch ExchangeRate-API',
-        e,
-      );
+      throw CurrencyRateFetchException('Failed to fetch ExchangeRate-API', e);
     }
   }
 

@@ -37,7 +37,10 @@ void main() {
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('pecunia_backup_test_');
-    sqlProvider = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
+    sqlProvider = SQLProvider(
+      encrypt: false,
+      databasePath: '${tempDir.path}/pecunia.db',
+    );
     await sqlProvider.init();
     container = ProviderContainer(
       overrides: [
@@ -57,7 +60,10 @@ void main() {
 
   test('validateBackupDatabase rejects db with newer user_version', () async {
     final futureDbPath = '${tempDir.path}/future.db';
-    final futureProvider = SQLProvider(encrypt: false, databasePath: futureDbPath);
+    final futureProvider = SQLProvider(
+      encrypt: false,
+      databasePath: futureDbPath,
+    );
     await futureProvider.init();
     await futureProvider.database.execute(
       'PRAGMA user_version = ${SqlMigrations.currentVersion + 1}',
@@ -70,12 +76,17 @@ void main() {
 
   test('validateBackupDatabase rejects db with empty wallets table', () async {
     final emptyWalletsDbPath = '${tempDir.path}/empty_wallets.db';
-    final emptyProvider = SQLProvider(encrypt: false, databasePath: emptyWalletsDbPath);
+    final emptyProvider = SQLProvider(
+      encrypt: false,
+      databasePath: emptyWalletsDbPath,
+    );
     await emptyProvider.init();
     await emptyProvider.database.execute('DELETE FROM wallets');
     await emptyProvider.close();
 
-    final isValid = await SQLProvider.validateBackupDatabase(emptyWalletsDbPath);
+    final isValid = await SQLProvider.validateBackupDatabase(
+      emptyWalletsDbPath,
+    );
     expect(isValid, isFalse);
   });
 
@@ -102,7 +113,10 @@ void main() {
         description: 'after backup',
       ),
     );
-    expect((await sqlProvider.transactions.selectByWalletId(walletId)).length, 2);
+    expect(
+      (await sqlProvider.transactions.selectByWalletId(walletId)).length,
+      2,
+    );
 
     final ok = await container
         .read(backupNotifierProvider.notifier)
@@ -166,54 +180,64 @@ void main() {
     expect(restored.single.description, 'encrypted backup tx');
   });
 
-  test('restoreFromPath preserves budgets, recurring rules, and currency rates', () async {
-    final walletId = (await sqlProvider.wallets.selectAll()).first.id;
-    await container
-        .read(budgetNotifierProvider.notifier)
-        .setBudget(FinanceCategories.foodAndDrinks.id, 1500);
-    await container.read(recurringNotifierProvider.notifier).addRule(
-          RecurringRule(
-            id: 'rule-1',
-            walletId: walletId,
-            amount: -19.99,
-            categoryId: FinanceCategories.housing.id,
-            description: 'Streaming',
-            frequency: RecurringFrequency.monthly,
-            nextRunDate: DateTime(2026, 5, 1),
-          ),
-        );
-    await container
-        .read(currencyRateNotifierProvider.notifier)
-        .setDirectRate('EUR', 'USD', 1.12);
+  test(
+    'restoreFromPath preserves budgets, recurring rules, and currency rates',
+    () async {
+      final walletId = (await sqlProvider.wallets.selectAll()).first.id;
+      await container
+          .read(budgetNotifierProvider.notifier)
+          .setBudget(FinanceCategories.foodAndDrinks.id, 1500);
+      await container
+          .read(recurringNotifierProvider.notifier)
+          .addRule(
+            RecurringRule(
+              id: 'rule-1',
+              walletId: walletId,
+              amount: -19.99,
+              categoryId: FinanceCategories.housing.id,
+              description: 'Streaming',
+              frequency: RecurringFrequency.monthly,
+              nextRunDate: DateTime(2026, 5, 1),
+            ),
+          );
+      await container
+          .read(currencyRateNotifierProvider.notifier)
+          .setDirectRate('EUR', 'USD', 1.12);
 
-    final snapshotPath = await sqlProvider.createBackupSnapshot();
+      final snapshotPath = await sqlProvider.createBackupSnapshot();
 
-    // Clear current data
-    await container
-        .read(budgetNotifierProvider.notifier)
-        .setBudget(FinanceCategories.foodAndDrinks.id, null);
-    await container
-        .read(recurringNotifierProvider.notifier)
-        .removeRule('rule-1');
-    await container
-        .read(currencyRateNotifierProvider.notifier)
-        .resetAllRates();
+      // Clear current data
+      await container
+          .read(budgetNotifierProvider.notifier)
+          .setBudget(FinanceCategories.foodAndDrinks.id, null);
+      await container
+          .read(recurringNotifierProvider.notifier)
+          .removeRule('rule-1');
+      await container
+          .read(currencyRateNotifierProvider.notifier)
+          .resetAllRates();
 
-    expect(container.read(budgetNotifierProvider), isEmpty);
-    expect(container.read(recurringNotifierProvider), isEmpty);
-    expect(container.read(currencyRateNotifierProvider), isEmpty);
+      expect(container.read(budgetNotifierProvider), isEmpty);
+      expect(container.read(recurringNotifierProvider), isEmpty);
+      expect(container.read(currencyRateNotifierProvider), isEmpty);
 
-    final ok = await container
-        .read(backupNotifierProvider.notifier)
-        .restoreFromPath(snapshotPath);
-    expect(ok, isTrue);
+      final ok = await container
+          .read(backupNotifierProvider.notifier)
+          .restoreFromPath(snapshotPath);
+      expect(ok, isTrue);
 
-    expect(
-      container.read(budgetNotifierProvider)[FinanceCategories.foodAndDrinks.id],
-      1500,
-    );
-    expect(container.read(recurringNotifierProvider), hasLength(1));
-    expect(container.read(recurringNotifierProvider).single.description, 'Streaming');
-    expect(container.read(currencyRateNotifierProvider)['EUR_USD'], 1.12);
-  });
+      expect(
+        container.read(
+          budgetNotifierProvider,
+        )[FinanceCategories.foodAndDrinks.id],
+        1500,
+      );
+      expect(container.read(recurringNotifierProvider), hasLength(1));
+      expect(
+        container.read(recurringNotifierProvider).single.description,
+        'Streaming',
+      );
+      expect(container.read(currencyRateNotifierProvider)['EUR_USD'], 1.12);
+    },
+  );
 }

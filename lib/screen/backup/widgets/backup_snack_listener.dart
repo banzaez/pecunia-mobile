@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/backup/backup_controller.dart';
+import 'package:pecunia/util/app_snackbars.dart';
 
 class BackupSnackListener extends ConsumerWidget {
   const BackupSnackListener({super.key, required this.child});
@@ -33,12 +34,11 @@ class BackupSnackListener extends ConsumerWidget {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(text),
-          backgroundColor: next.isError ? Colors.red : Colors.green,
-        ),
-      );
+      if (next.isError) {
+        showAppErrorSnackBar(context, text);
+      } else {
+        showAppSuccessSnackBar(context, text);
+      }
 
       ref.read(backupNotifierProvider.notifier).clearSnack();
 

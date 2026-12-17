@@ -24,14 +24,8 @@ void main() {
         10.0.formatCurrency(r'$', roundUp: true, symbolPrefix: false),
         r'10 $',
       );
-      expect(
-        50.0.formatCurrency('€', roundUp: true, sign: '+'),
-        '+€50',
-      );
-      expect(
-        50.0.formatCurrency('₽', roundUp: true, sign: '−'),
-        '−50 ₽',
-      );
+      expect(50.0.formatCurrency('€', roundUp: true, sign: '+'), '+€50');
+      expect(50.0.formatCurrency('₽', roundUp: true, sign: '−'), '−50 ₽');
     });
   });
 }

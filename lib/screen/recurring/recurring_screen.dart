@@ -9,6 +9,7 @@ import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
 import 'package:pecunia/util/ext_datetime.dart';
@@ -114,8 +115,8 @@ class _RecurringRuleCard extends StatelessWidget {
     final onSurfaceVariant = AppColors.onSurfaceVariant(context);
     final outlineVariant = AppColors.outlineVariant(context);
 
-    final categoryLabel =
-        (category ?? FinanceCategories.otherExpenses).localizedName(l10n);
+    final categoryLabel = (category ?? FinanceCategories.otherExpenses)
+        .localizedName(l10n);
     final fullCategoryLabel = subcategory != null
         ? '$categoryLabel · ${subcategory.localizedName(l10n)}'
         : categoryLabel;
@@ -132,7 +133,7 @@ class _RecurringRuleCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.surfaceContainerLowest(context),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.lgAll,
           border: Border.all(color: outlineVariant),
         ),
         child: Column(
@@ -147,7 +148,7 @@ class _RecurringRuleCard extends StatelessWidget {
                     color: isIncome
                         ? AppColors.incomeContainerColor(context)
                         : AppColors.expenseContainerColor(context),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.mdAll,
                   ),
                   child: Icon(
                     CategoryIconHelper.getCategoryIcon(category),
@@ -198,10 +199,7 @@ class _RecurringRuleCard extends StatelessWidget {
                     icon: Icons.account_balance_wallet_outlined,
                     label: wallet!.name,
                   ),
-                _InfoChip(
-                  icon: Icons.repeat_rounded,
-                  label: freqLabel,
-                ),
+                _InfoChip(icon: Icons.repeat_rounded, label: freqLabel),
                 _InfoChip(
                   icon: Icons.event_outlined,
                   label: l10n.recurringNextRun(
@@ -231,9 +229,7 @@ class _RecurringRuleCard extends StatelessWidget {
                     size: 18,
                   ),
                   label: Text(
-                    rule.isPaused
-                        ? l10n.recurringResume
-                        : l10n.recurringPause,
+                    rule.isPaused ? l10n.recurringResume : l10n.recurringPause,
                   ),
                 ),
                 IconButton(
@@ -285,10 +281,7 @@ class _InfoChip extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(9999),
-      ),
+      decoration: BoxDecoration(color: bg, borderRadius: AppRadius.fullAll),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

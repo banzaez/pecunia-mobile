@@ -6,6 +6,7 @@ import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/providers/category_notifier.dart';
 import 'package:pecunia/styles/app_border_style.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
@@ -160,7 +161,7 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
             const SizedBox(height: 4),
             Text(
               widget.parentName!,
-              style: AppTextStyle.text12w400(
+              style: AppTextStyle.bodySm(
                 color: AppColors.neutralSecondary(context),
               ),
               textAlign: TextAlign.center,
@@ -184,7 +185,7 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
           AppSpaces.v16,
           Text(
             l10n.categoriesIconLabel,
-            style: AppTextStyle.text12w600(
+            style: AppTextStyle.labelMd(
               color: AppColors.neutralSecondary(context),
             ),
           ),
@@ -217,7 +218,7 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
                         horizontal: 16,
                         vertical: 12,
                       ),
-                      textStyle: AppTextStyle.text16w600(),
+                      textStyle: AppTextStyle.button(),
                       foregroundColor: Theme.of(context).colorScheme.onSurface,
                       backgroundColor: AppBorderStyle.fillColor(brightness),
                       side: BorderSide(
@@ -295,17 +296,14 @@ class _IconTile extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppRadius.mdAll,
           child: Container(
             width: 48,
             height: 48,
             decoration: BoxDecoration(
               color: bg,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: border,
-                width: isSelected ? 1.5 : 1,
-              ),
+              borderRadius: AppRadius.mdAll,
+              border: Border.all(color: border, width: isSelected ? 1.5 : 1),
             ),
             child: Icon(icon, size: 22, color: fg),
           ),

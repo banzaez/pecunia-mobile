@@ -34,10 +34,7 @@ abstract final class SettingTransaction {
     if (!context.mounted) return;
     await context.push<bool>(
       AppRoute.transactionForm.path,
-      extra: TransactionFormArguments(
-        type: type,
-        transaction: transaction,
-      ),
+      extra: TransactionFormArguments(type: type, transaction: transaction),
     );
   }
 }

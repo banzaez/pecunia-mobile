@@ -82,8 +82,11 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
   }
 
   Map<String, double> _effectiveApiRates() {
-    final isOnline =
-        ref.read(currencyRateSyncProvider).meta.selectedSource.isOnline;
+    final isOnline = ref
+        .read(currencyRateSyncProvider)
+        .meta
+        .selectedSource
+        .isOnline;
     if (!isOnline) return const {};
     return ref.read(sqlProviderProvider).cachedApiCurrencyRates;
   }
@@ -108,10 +111,12 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
     }
 
     final apiRates = _effectiveApiRates();
-    final fromUsd =
-        _validRate(state[from] ?? apiRates[from] ?? _defaultUsdRates[from]);
-    final baseUsd =
-        _validRate(state[base] ?? apiRates[base] ?? _defaultUsdRates[base]);
+    final fromUsd = _validRate(
+      state[from] ?? apiRates[from] ?? _defaultUsdRates[from],
+    );
+    final baseUsd = _validRate(
+      state[base] ?? apiRates[base] ?? _defaultUsdRates[base],
+    );
     if (fromUsd == null || baseUsd == null) {
       return 1.0;
     }
@@ -167,10 +172,12 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
     if (from == base) return true;
     if (hasCustomRate(from, base)) return true;
     final apiRates = _effectiveApiRates();
-    final fromUsd =
-        _validRate(state[from] ?? apiRates[from] ?? _defaultUsdRates[from]);
-    final baseUsd =
-        _validRate(state[base] ?? apiRates[base] ?? _defaultUsdRates[base]);
+    final fromUsd = _validRate(
+      state[from] ?? apiRates[from] ?? _defaultUsdRates[from],
+    );
+    final baseUsd = _validRate(
+      state[base] ?? apiRates[base] ?? _defaultUsdRates[base],
+    );
     return fromUsd != null && baseUsd != null;
   }
 

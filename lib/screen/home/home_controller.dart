@@ -144,17 +144,17 @@ class HomeNotifier extends Notifier<HomeState> {
     });
 
     // Re-sync period data when transactions mutate
-    ref.listen(
-      transactionNotifierProvider.select((s) => s.revision),
-      (prev, next) {
-        if (prev != next && state.currentWallet != null) {
-          _loadPeriodData();
-          if (state.isSearching && state.searchQuery.trim().isNotEmpty) {
-            _refreshSearchResults();
-          }
+    ref.listen(transactionNotifierProvider.select((s) => s.revision), (
+      prev,
+      next,
+    ) {
+      if (prev != next && state.currentWallet != null) {
+        _loadPeriodData();
+        if (state.isSearching && state.searchQuery.trim().isNotEmpty) {
+          _refreshSearchResults();
         }
-      },
-    );
+      }
+    });
 
     // Initial load
     final wallets = ref.read(walletNotifierProvider).wallets;
@@ -264,10 +264,7 @@ class HomeNotifier extends Notifier<HomeState> {
   void setTypeFilter(TransactionType? type) {
     if (state.typeFilter == type) return;
     AppHaptics.selection();
-    state = state.copyWith(
-      typeFilter: type,
-      clearTypeFilter: type == null,
-    );
+    state = state.copyWith(typeFilter: type, clearTypeFilter: type == null);
   }
 
   void resetFilters() {
@@ -288,19 +285,14 @@ class HomeNotifier extends Notifier<HomeState> {
     final nextPeriod = state.periodTransactions
         ?.where((t) => t.id != id)
         .toList();
-    final nextSearch = state.searchResults
-        ?.where((t) => t.id != id)
-        .toList();
+    final nextSearch = state.searchResults?.where((t) => t.id != id).toList();
     state = state.copyWith(
       periodTransactions: nextPeriod,
       searchResults: nextSearch,
     );
   }
 
-  Future<void> setSearchQuery(
-    String query, {
-    AppLocalizations? l10n,
-  }) async {
+  Future<void> setSearchQuery(String query, {AppLocalizations? l10n}) async {
     if (l10n != null) {
       _lastSearchL10n = l10n;
     }
@@ -389,10 +381,7 @@ class HomeNotifier extends Notifier<HomeState> {
           state.currentWallet?.id != walletId) {
         return;
       }
-      state = state.copyWith(
-        searchResults: results,
-        isSearchLoading: false,
-      );
+      state = state.copyWith(searchResults: results, isSearchLoading: false);
     } catch (e, st) {
       AppLogger.error('HomeNotifier._runSearch', e, st);
       if (!ref.mounted || requestId != _searchRequestId) return;

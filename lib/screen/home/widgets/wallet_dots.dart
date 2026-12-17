@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 
 class WalletDots extends StatelessWidget {
   const WalletDots({
@@ -21,16 +22,15 @@ class WalletDots extends StatelessWidget {
     final muted = AppColors.onSurfaceVariant(context);
     final primary = AppColors.primary(context);
     final outlineVariant = AppColors.outlineVariant(context);
-    final capsuleColor = AppColors.surfaceContainerLowest(
-      context,
-    ).withValues(alpha: 0.90);
+    final capsuleColor = AppColors.surfaceContainerLowest(context)
+        .withValues(alpha: 0.90);
     final localizations = MaterialLocalizations.of(context);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: capsuleColor,
-        borderRadius: BorderRadius.circular(9999),
+        borderRadius: AppRadius.fullAll,
         border: Border.all(color: outlineVariant),
         boxShadow: [
           BoxShadow(
@@ -71,7 +71,7 @@ class WalletDots extends StatelessWidget {
                     width: isActive ? 16 : 6,
                     height: 6,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(9999),
+                      borderRadius: AppRadius.fullAll,
                       color: isActive ? primary : outlineVariant,
                     ),
                   );
@@ -103,7 +103,7 @@ class WalletDots extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(9999),
+        borderRadius: AppRadius.fullAll,
         child: Padding(
           padding: const EdgeInsets.all(2),
           child: Icon(

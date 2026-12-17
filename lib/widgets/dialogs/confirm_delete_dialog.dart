@@ -30,7 +30,7 @@ Future<bool?> showConfirmDialog(
     actions: [
       TextButton(
         onPressed: () => Navigator.of(ctx).pop(false),
-        child: Text(cancelLabel, style: AppTextStyle.text16w600()),
+        child: Text(cancelLabel, style: AppTextStyle.button()),
       ),
       TextButton(
         onPressed: () {
@@ -39,7 +39,7 @@ Future<bool?> showConfirmDialog(
         },
         child: Text(
           confirmLabel,
-          style: AppTextStyle.text16w600(color: confirmColor),
+          style: AppTextStyle.button(color: confirmColor),
         ),
       ),
     ],

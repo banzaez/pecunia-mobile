@@ -29,12 +29,11 @@ class WalletState {
     bool? isLoading,
     String? error,
     bool clearError = false,
-  }) =>
-      WalletState(
-        wallets: wallets ?? this.wallets,
-        isLoading: isLoading ?? this.isLoading,
-        error: clearError ? null : (error ?? this.error),
-      );
+  }) => WalletState(
+    wallets: wallets ?? this.wallets,
+    isLoading: isLoading ?? this.isLoading,
+    error: clearError ? null : (error ?? this.error),
+  );
 }
 
 // ---------------------------------------------------------------------------

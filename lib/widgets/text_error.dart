@@ -14,7 +14,7 @@ class TextError extends StatelessWidget {
           liveRegion: true,
           child: Text(
             text!,
-            style: AppTextStyle.text14w400(
+            style: AppTextStyle.bodyMd(
               color: AppColors.errorOnSurface(context),
             ),
             textAlign: TextAlign.center,

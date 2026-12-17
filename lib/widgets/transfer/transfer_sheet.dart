@@ -201,8 +201,9 @@ class TransferFormFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final walletError =
-        controller.hasWalletError ? l10n.transferErrorWallet : null;
+    final walletError = controller.hasWalletError
+        ? l10n.transferErrorWallet
+        : null;
     final singleCurrencySymbol =
         controller.to?.currency?.symbol ?? controller.from?.currency?.symbol;
 
@@ -211,7 +212,7 @@ class TransferFormFields extends StatelessWidget {
       children: [
         Text(
           l10n.from,
-          style: AppTextStyle.text12w600(
+          style: AppTextStyle.labelMd(
             color: AppColors.neutralSecondary(context),
           ),
         ),
@@ -227,16 +228,13 @@ class TransferFormFields extends StatelessWidget {
               onPressed: controller.swapWallets,
               tooltip: l10n.swapWallets,
               icon: const Icon(Icons.swap_vert_rounded),
-              constraints: const BoxConstraints(
-                minWidth: 48,
-                minHeight: 48,
-              ),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             ),
           ),
         ),
         Text(
           l10n.to,
-          style: AppTextStyle.text12w600(
+          style: AppTextStyle.labelMd(
             color: AppColors.neutralSecondary(context),
           ),
         ),
@@ -307,7 +305,7 @@ class _TransferExchangeRateSection extends StatelessWidget {
             Expanded(
               child: Text(
                 formula,
-                style: AppTextStyle.text12w600(
+                style: AppTextStyle.labelMd(
                   color: AppColors.accentOnSurface(context),
                 ),
               ),

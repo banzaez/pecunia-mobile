@@ -6,8 +6,8 @@ enum AnalyticsFilter {
   total;
 
   String label(AppLocalizations l10n) => switch (this) {
-        income => l10n.analyticsIncome,
-        expenses => l10n.analyticsExpenses,
-        total => l10n.analyticsTotal,
-      };
+    income => l10n.analyticsIncome,
+    expenses => l10n.analyticsExpenses,
+    total => l10n.analyticsTotal,
+  };
 }

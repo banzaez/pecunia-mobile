@@ -132,7 +132,7 @@ class CategoryChipPicker extends ConsumerWidget {
                       const SizedBox(width: 4),
                       Text(
                         l10n.labelSubcategory,
-                        style: AppTextStyle.text12w400(
+                        style: AppTextStyle.bodySm(
                           color: AppColors.neutralSecondary(context),
                         ),
                       ),
@@ -187,9 +187,8 @@ class CategoryChipPicker extends ConsumerWidget {
               ),
               child: Text(
                 errorText!,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: errorColor),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: errorColor),
               ),
             ),
           ),
@@ -226,31 +225,31 @@ class _AddChip extends StatelessWidget {
               horizontal: compact ? 10 : 12,
               vertical: compact ? 8 : 10,
             ),
-          decoration: BoxDecoration(
-            color: accentColor.withValues(alpha: 0.06),
-            borderRadius: AppBorderStyle.borderRadius,
-            border: Border.all(
-              color: accentColor.withValues(alpha: 0.35),
-              width: 1,
+            decoration: BoxDecoration(
+              color: accentColor.withValues(alpha: 0.06),
+              borderRadius: AppBorderStyle.borderRadius,
+              border: Border.all(
+                color: accentColor.withValues(alpha: 0.35),
+                width: 1,
+              ),
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.add_rounded,
-                size: compact ? 16 : 18,
-                color: accentColor,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                label,
-                style: AppTextStyle.text14w400(color: accentColor).copyWith(
-                  fontSize: compact ? 13 : 14,
-                  fontWeight: FontWeight.w500,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.add_rounded,
+                  size: compact ? 16 : 18,
+                  color: accentColor,
                 ),
-              ),
-            ],
+                const SizedBox(width: 4),
+                Text(
+                  label,
+                  style: AppTextStyle.bodyMd(color: accentColor).copyWith(
+                    fontSize: compact ? 13 : 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -307,27 +306,27 @@ class _CategoryChip extends StatelessWidget {
               horizontal: compact ? 10 : 12,
               vertical: compact ? 8 : 10,
             ),
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            borderRadius: AppBorderStyle.borderRadius,
-            border: Border.all(
-              color: borderColor,
-              width: isSelected ? 1.5 : 1,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: compact ? 16 : 18, color: foregroundColor),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: AppTextStyle.text14w400(color: foregroundColor).copyWith(
-                  fontSize: compact ? 13 : 14,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                ),
+            decoration: BoxDecoration(
+              color: backgroundColor,
+              borderRadius: AppBorderStyle.borderRadius,
+              border: Border.all(
+                color: borderColor,
+                width: isSelected ? 1.5 : 1,
               ),
-            ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: compact ? 16 : 18, color: foregroundColor),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: AppTextStyle.bodyMd(color: foregroundColor).copyWith(
+                    fontSize: compact ? 13 : 14,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

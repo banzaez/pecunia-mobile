@@ -61,12 +61,12 @@ class SettingWalletController extends ChangeNotifier {
   // ----------VALUES----------------------------------------------------------------------------
 
   Wallet buildWallet() => wallet.copyWith(
-        name: nameController.text.trim(),
-        description: descriptionController.text.trim(),
-        currency: _currency,
-        showBalance: _showBalance,
-        isRoundUp: _isRoundUp,
-      );
+    name: nameController.text.trim(),
+    description: descriptionController.text.trim(),
+    currency: _currency,
+    showBalance: _showBalance,
+    isRoundUp: _isRoundUp,
+  );
 
   bool isOk(String nameError, String currencyError) {
     errorName = nameController.text.trim().isEmpty ? nameError : null;

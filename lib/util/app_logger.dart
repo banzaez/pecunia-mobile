@@ -8,11 +8,7 @@ abstract final class AppLogger {
 
   static List<String> get recentEntries => List.unmodifiable(_entries);
 
-  static void error(
-    String source,
-    Object error, [
-    StackTrace? stackTrace,
-  ]) {
+  static void error(String source, Object error, [StackTrace? stackTrace]) {
     final timestamp = DateTime.now().toIso8601String();
     final line = '[$timestamp] [$source] $error';
     if (_entries.length >= _maxEntries) {

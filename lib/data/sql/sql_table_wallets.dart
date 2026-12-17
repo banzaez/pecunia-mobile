@@ -17,10 +17,8 @@ class SQLTableWallets {
   static const String columnRound = 'isRoundUp';
   static const String columnSort = 'sort';
 
-  Future<int> add({required Wallet value}) => _database.insert(
-    tableName,
-    value.toJson()..remove(columnId),
-  );
+  Future<int> add({required Wallet value}) =>
+      _database.insert(tableName, value.toJson()..remove(columnId));
 
   Future<void> update({required Wallet value}) async => await _database.update(
     tableName,

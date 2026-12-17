@@ -6,6 +6,7 @@ import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/screen/wallet_form/wallet_form_arguments.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/sheet_save.dart';
@@ -137,10 +138,8 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
                 Material(
                   color: AppColors.surfaceContainerLowest(context),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                      color: AppColors.outlineVariant(context),
-                    ),
+                    borderRadius: AppRadius.lgAll,
+                    side: BorderSide(color: AppColors.outlineVariant(context)),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Column(

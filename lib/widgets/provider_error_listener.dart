@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
-import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/app_snackbars.dart';
 
 void listenProviderError(
   WidgetRef ref,
@@ -18,15 +18,7 @@ void listenProviderError(
 
     final l10n = AppLocalizations.of(context);
     final message = formatError?.call(error, l10n) ?? error;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${l10n.dataLoadError}: $message',
-          style: AppTextStyle.text14w400(),
-        ),
-        backgroundColor: Colors.red,
-      ),
-    );
+    showAppErrorSnackBar(context, '${l10n.dataLoadError}: $message');
     clearError();
   });
 }

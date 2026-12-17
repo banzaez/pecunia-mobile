@@ -32,7 +32,7 @@ class TransferExchangeRateRow extends StatelessWidget {
             Expanded(
               child: Text(
                 formula,
-                style: AppTextStyle.text12w600(
+                style: AppTextStyle.labelMd(
                   color: AppColors.accentOnSurface(context),
                 ),
               ),

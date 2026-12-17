@@ -128,10 +128,7 @@ class BackupNotifier extends Notifier<BackupState> {
   Future<void> archiving({String? password}) async {
     if (state.isLoading) return;
     if (password == null || password.isEmpty) {
-      state = state.copyWith(
-        snackType: BackupSnackType.error,
-        isError: true,
-      );
+      state = state.copyWith(snackType: BackupSnackType.error, isError: true);
       return;
     }
 
@@ -213,11 +210,14 @@ class BackupNotifier extends Notifier<BackupState> {
       final walletMap = {for (final w in wallets) w.id: w};
 
       final buffer = StringBuffer('\uFEFF');
-      buffer.writeln('Date,Wallet,Currency,Type,Category,Subcategory,Amount,Description');
+      buffer.writeln(
+        'Date,Wallet,Currency,Type,Category,Subcategory,Amount,Description',
+      );
 
       String csvEscape(String raw) {
         final trimmedLeft = raw.trimLeft();
-        final needsFormulaPrefix = trimmedLeft.isNotEmpty &&
+        final needsFormulaPrefix =
+            trimmedLeft.isNotEmpty &&
             const ['=', '+', '-', '@', '\t', '\r'].contains(trimmedLeft[0]);
         final neutralized = needsFormulaPrefix ? "'$raw" : raw;
         final escaped = neutralized.replaceAll('"', '""');
@@ -231,16 +231,18 @@ class BackupNotifier extends Notifier<BackupState> {
         final type = t.amount >= 0 ? 'income' : 'expense';
         final cat = t.category?.localizedName(l10n) ?? '';
         final sub = t.subcategory?.localizedName(l10n) ?? '';
-        buffer.writeln([
-          csvEscape(t.createdAt.toIso8601String()),
-          csvEscape(walletName),
-          csvEscape(currency),
-          csvEscape(type),
-          csvEscape(cat),
-          csvEscape(sub),
-          t.amount.toStringAsFixed(2),
-          csvEscape(t.description),
-        ].join(','));
+        buffer.writeln(
+          [
+            csvEscape(t.createdAt.toIso8601String()),
+            csvEscape(walletName),
+            csvEscape(currency),
+            csvEscape(type),
+            csvEscape(cat),
+            csvEscape(sub),
+            t.amount.toStringAsFixed(2),
+            csvEscape(t.description),
+          ].join(','),
+        );
       }
 
       final bytes = Uint8List.fromList(utf8.encode(buffer.toString()));
@@ -251,8 +253,9 @@ class BackupNotifier extends Notifier<BackupState> {
       if (!ref.mounted) return;
       state = state.copyWith(
         isLoading: false,
-        snackType:
-            savedPath == null ? BackupSnackType.cancelled : BackupSnackType.saved,
+        snackType: savedPath == null
+            ? BackupSnackType.cancelled
+            : BackupSnackType.saved,
         isError: false,
       );
     } catch (e, st) {
@@ -330,7 +333,9 @@ class BackupNotifier extends Notifier<BackupState> {
 
       final categoryState = ref.read(categoryNotifierProvider);
       final allIncome = categoryState.activeCategories(TransactionType.income);
-      final allExpense = categoryState.activeCategories(TransactionType.expense);
+      final allExpense = categoryState.activeCategories(
+        TransactionType.expense,
+      );
 
       FinanceCategory matchCategory(
         String name,
@@ -378,7 +383,8 @@ class BackupNotifier extends Notifier<BackupState> {
             wallet = walletByLower[key];
             if (wallet == null) {
               final currency =
-                  currencyService.findByCode(row.currencyCode) ?? defaultCurrency;
+                  currencyService.findByCode(row.currencyCode) ??
+                  defaultCurrency;
               final newWallet = Wallet(
                 name: row.walletName,
                 currency: currency,

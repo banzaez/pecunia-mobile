@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
@@ -50,7 +51,7 @@ class PickDateField extends StatelessWidget {
       child: Material(
         color: isSelected ? accent : AppColors.surfaceElevated(context),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: AppRadius.mdAll,
           side: BorderSide(
             color: isSelected ? accent : AppColors.cardBorder(context),
           ),

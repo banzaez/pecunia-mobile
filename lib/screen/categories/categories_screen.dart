@@ -7,6 +7,7 @@ import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/providers/category_notifier.dart';
 import 'package:pecunia/screen/categories/widgets/category_form_sheet.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
@@ -92,180 +93,167 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(16, 12, 16, systemBottom + 24),
         children: [
-                AppSwitch<TransactionType>(
-                  onChange: (value) => setState(() => _type = value),
-                  values: [
-                    AppSwitchValue(
-                      label: l10n.settingTranExpenses,
-                      value: TransactionType.expense,
-                    ),
-                    AppSwitchValue(
-                      label: l10n.settingTranIncome,
-                      value: TransactionType.income,
-                    ),
-                  ],
-                  value: _type,
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          l10n.categoriesCustomSection,
-                          style: AppTextStyle.titleLg(
-                            color: AppColors.onSurface(context),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (hasAnyArchived)
-                      Material(
-                        color: _showArchived
-                            ? AppColors.inverseSurface(context)
-                            : AppColors.surfaceContainerLow(context),
-                        shape: StadiumBorder(
-                          side: BorderSide(
-                            color: AppColors.outlineVariant(context),
-                          ),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () =>
-                              setState(() => _showArchived = !_showArchived),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.inventory_2_outlined,
-                                  size: 14,
-                                  color: _showArchived
-                                      ? AppColors.inverseOnSurface(context)
-                                      : AppColors.onSurfaceVariant(context),
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  l10n.categoriesShowArchived,
-                                  style: AppTextStyle.labelSm(
-                                    color: _showArchived
-                                        ? AppColors.inverseOnSurface(context)
-                                        : AppColors.onSurfaceVariant(context),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                if (customRoots.isEmpty)
-                  _EmptyCustomCard(
-                    message: l10n.categoriesEmptyCustom,
-                    onAdd: () => CategoryFormSheet.show(context, type: _type),
-                  )
-                else
-                  for (final cat in customRoots) ...[
-                    _CustomCategoryCard(
-                      category: cat,
-                      isExpense: isExpense,
-                      onEdit: () => CategoryFormSheet.show(
-                        context,
-                        type: _type,
-                        existing: cat,
-                      ),
-                      onAddSubcategory: () => CategoryFormSheet.show(
-                        context,
-                        type: _type,
-                        parentId: cat.id,
-                        parentName: cat.localizedName(l10n),
-                      ),
-                      onEditSubcategory: (sub) => CategoryFormSheet.show(
-                        context,
-                        type: _type,
-                        parentId: cat.id,
-                        parentName: cat.localizedName(l10n),
-                        existing: sub,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                const SizedBox(height: 12),
-                Semantics(
+          AppSwitch<TransactionType>(
+            onChange: (value) => setState(() => _type = value),
+            values: [
+              AppSwitchValue(
+                label: l10n.settingTranExpenses,
+                value: TransactionType.expense,
+              ),
+              AppSwitchValue(
+                label: l10n.settingTranIncome,
+                value: TransactionType.income,
+              ),
+            ],
+            value: _type,
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
                   header: true,
                   child: Text(
-                    l10n.categoriesBuiltInSection,
+                    l10n.categoriesCustomSection,
                     style: AppTextStyle.titleLg(
                       color: AppColors.onSurface(context),
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLowest(context),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: AppColors.outlineVariant(context),
-                    ),
+              ),
+              if (hasAnyArchived)
+                Material(
+                  color: _showArchived
+                      ? AppColors.inverseSurface(context)
+                      : AppColors.surfaceContainerLow(context),
+                  shape: StadiumBorder(
+                    side: BorderSide(color: AppColors.outlineVariant(context)),
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < builtIns.length; i++) ...[
-                        if (i > 0)
-                          Divider(
-                            height: 1,
-                            thickness: 1,
-                            color: AppColors.outlineVariant(context),
+                  child: InkWell(
+                    onTap: () => setState(() => _showArchived = !_showArchived),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.inventory_2_outlined,
+                            size: 14,
+                            color: _showArchived
+                                ? AppColors.inverseOnSurface(context)
+                                : AppColors.onSurfaceVariant(context),
                           ),
-                        _BuiltInCategoryRow(
-                          category: builtIns[i],
-                          isExpense: isExpense,
-                          isHidden: categoryState.isHidden(builtIns[i].id),
-                          canToggleVisibility:
-                              builtIns[i].id != FinanceCategories.transfer.id,
-                          canAddSubcategory:
-                              builtIns[i].id != FinanceCategories.transfer.id,
-                          onToggleVisibility: () => ref
-                              .read(categoryNotifierProvider.notifier)
-                              .toggleBuiltInVisibility(builtIns[i].id),
-                          onAddSubcategory: () => CategoryFormSheet.show(
-                            context,
-                            type: _type,
-                            parentId: builtIns[i].id,
-                            parentName: builtIns[i].localizedName(l10n),
+                          const SizedBox(width: 5),
+                          Text(
+                            l10n.categoriesShowArchived,
+                            style: AppTextStyle.labelSm(
+                              color: _showArchived
+                                  ? AppColors.inverseOnSurface(context)
+                                  : AppColors.onSurfaceVariant(context),
+                            ),
                           ),
-                          onEditSubcategory: (sub) => CategoryFormSheet.show(
-                            context,
-                            type: _type,
-                            parentId: builtIns[i].id,
-                            parentName: builtIns[i].localizedName(l10n),
-                            existing: sub,
-                          ),
-                        ),
-                      ],
-                    ],
+                        ],
+                      ),
+                    ),
                   ),
                 ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (customRoots.isEmpty)
+            _EmptyCustomCard(
+              message: l10n.categoriesEmptyCustom,
+              onAdd: () => CategoryFormSheet.show(context, type: _type),
+            )
+          else
+            for (final cat in customRoots) ...[
+              _CustomCategoryCard(
+                category: cat,
+                isExpense: isExpense,
+                onEdit: () =>
+                    CategoryFormSheet.show(context, type: _type, existing: cat),
+                onAddSubcategory: () => CategoryFormSheet.show(
+                  context,
+                  type: _type,
+                  parentId: cat.id,
+                  parentName: cat.localizedName(l10n),
+                ),
+                onEditSubcategory: (sub) => CategoryFormSheet.show(
+                  context,
+                  type: _type,
+                  parentId: cat.id,
+                  parentName: cat.localizedName(l10n),
+                  existing: sub,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+          const SizedBox(height: 12),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.categoriesBuiltInSection,
+              style: AppTextStyle.titleLg(color: AppColors.onSurface(context)),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.surfaceContainerLowest(context),
+              borderRadius: AppRadius.lgAll,
+              border: Border.all(color: AppColors.outlineVariant(context)),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (var i = 0; i < builtIns.length; i++) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: AppColors.outlineVariant(context),
+                    ),
+                  _BuiltInCategoryRow(
+                    category: builtIns[i],
+                    isExpense: isExpense,
+                    isHidden: categoryState.isHidden(builtIns[i].id),
+                    canToggleVisibility:
+                        builtIns[i].id != FinanceCategories.transfer.id,
+                    canAddSubcategory:
+                        builtIns[i].id != FinanceCategories.transfer.id,
+                    onToggleVisibility: () => ref
+                        .read(categoryNotifierProvider.notifier)
+                        .toggleBuiltInVisibility(builtIns[i].id),
+                    onAddSubcategory: () => CategoryFormSheet.show(
+                      context,
+                      type: _type,
+                      parentId: builtIns[i].id,
+                      parentName: builtIns[i].localizedName(l10n),
+                    ),
+                    onEditSubcategory: (sub) => CategoryFormSheet.show(
+                      context,
+                      type: _type,
+                      parentId: builtIns[i].id,
+                      parentName: builtIns[i].localizedName(l10n),
+                      existing: sub,
+                    ),
+                  ),
+                ],
               ],
             ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _EmptyCustomCard extends StatelessWidget {
-  const _EmptyCustomCard({
-    required this.message,
-    required this.onAdd,
-  });
+  const _EmptyCustomCard({required this.message, required this.onAdd});
 
   final String message;
   final VoidCallback onAdd;
@@ -275,7 +263,7 @@ class _EmptyCustomCard extends StatelessWidget {
     return Material(
       color: AppColors.surfaceContainerLowest(context),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
         side: BorderSide(color: AppColors.outlineVariant(context)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -332,13 +320,13 @@ class _CustomCategoryCard extends StatelessWidget {
     final iconBg = isArchived
         ? AppColors.surfaceContainer(context)
         : (isExpense
-            ? AppColors.expenseContainerColor(context)
-            : AppColors.incomeContainerColor(context));
+              ? AppColors.expenseContainerColor(context)
+              : AppColors.incomeContainerColor(context));
     final iconFg = isArchived
         ? AppColors.onSurfaceVariant(context)
         : (isExpense
-            ? AppColors.onExpenseContainerColor(context)
-            : AppColors.onIncomeContainerColor(context));
+              ? AppColors.onExpenseContainerColor(context)
+              : AppColors.onIncomeContainerColor(context));
 
     return Opacity(
       opacity: isArchived ? 0.75 : 1.0,
@@ -348,7 +336,7 @@ class _CustomCategoryCard extends StatelessWidget {
           color: isArchived
               ? AppColors.surfaceContainerLow(context)
               : AppColors.surfaceContainerLowest(context),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.lgAll,
           border: Border.all(color: AppColors.outlineVariant(context)),
         ),
         child: Column(
@@ -361,7 +349,7 @@ class _CustomCategoryCard extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     color: iconBg,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.mdAll,
                   ),
                   child: Icon(
                     CategoryIconHelper.getCategoryIcon(category),
@@ -409,7 +397,7 @@ class _CustomCategoryCard extends StatelessWidget {
                   for (final sub in customSubs)
                     InkWell(
                       onTap: () => onEditSubcategory(sub),
-                      borderRadius: BorderRadius.circular(9999),
+                      borderRadius: AppRadius.fullAll,
                       child: Opacity(
                         opacity: sub.isArchived ? 0.5 : 1,
                         child: Container(
@@ -419,7 +407,7 @@ class _CustomCategoryCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.surfaceContainerLow(context),
-                            borderRadius: BorderRadius.circular(9999),
+                            borderRadius: AppRadius.fullAll,
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -443,17 +431,15 @@ class _CustomCategoryCard extends StatelessWidget {
                     ),
                   InkWell(
                     onTap: onAddSubcategory,
-                    borderRadius: BorderRadius.circular(9999),
+                    borderRadius: AppRadius.fullAll,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(9999),
-                        border: Border.all(
-                          color: AppColors.outline(context),
-                        ),
+                        borderRadius: AppRadius.fullAll,
+                        border: Border.all(color: AppColors.outline(context)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -531,7 +517,7 @@ class _BuiltInCategoryRow extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     color: iconBg,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.mdAll,
                   ),
                   child: Icon(
                     CategoryIconHelper.getCategoryIcon(category),
@@ -586,7 +572,7 @@ class _BuiltInCategoryRow extends StatelessWidget {
                 for (final sub in customSubs)
                   InkWell(
                     onTap: () => onEditSubcategory(sub),
-                    borderRadius: BorderRadius.circular(9999),
+                    borderRadius: AppRadius.fullAll,
                     child: Opacity(
                       opacity: sub.isArchived ? 0.5 : 1,
                       child: Container(
@@ -596,7 +582,7 @@ class _BuiltInCategoryRow extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.surfaceContainerLow(context),
-                          borderRadius: BorderRadius.circular(9999),
+                          borderRadius: AppRadius.fullAll,
                         ),
                         child: Text(
                           sub.localizedName(l10n),

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 /// Общий виджет для каскадной анимации появления (fade + slide).

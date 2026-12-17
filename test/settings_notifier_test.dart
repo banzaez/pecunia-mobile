@@ -31,25 +31,28 @@ void main() {
     expect(prefs.getString('themeMode'), ThemeMode.light.name);
   });
 
-  test('reads string themeMode and defaults to light on unknown value', () async {
-    final container = await createContainer({'themeMode': 'system'});
-    addTearDown(container.dispose);
+  test(
+    'reads string themeMode and defaults to light on unknown value',
+    () async {
+      final container = await createContainer({'themeMode': 'system'});
+      addTearDown(container.dispose);
 
-    expect(
-      container.read(settingsNotifierProvider).themeMode,
-      ThemeMode.system,
-    );
+      expect(
+        container.read(settingsNotifierProvider).themeMode,
+        ThemeMode.system,
+      );
 
-    final fallbackContainer = await createContainer({
-      'themeMode': 'invalid_value',
-    });
-    addTearDown(fallbackContainer.dispose);
+      final fallbackContainer = await createContainer({
+        'themeMode': 'invalid_value',
+      });
+      addTearDown(fallbackContainer.dispose);
 
-    expect(
-      fallbackContainer.read(settingsNotifierProvider).themeMode,
-      ThemeMode.light,
-    );
-  });
+      expect(
+        fallbackContainer.read(settingsNotifierProvider).themeMode,
+        ThemeMode.light,
+      );
+    },
+  );
 
   test('updates and persists themeMode and locale', () async {
     final container = await createContainer({});

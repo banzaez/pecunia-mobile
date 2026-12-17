@@ -4,6 +4,7 @@ import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/analytics_total.dart';
 import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/ext_double.dart';
 
@@ -73,7 +74,7 @@ class _TotalHeaderState extends State<TotalHeader> {
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest(context),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
         border: Border.all(color: outlineVariant),
         boxShadow: isDark
             ? null
@@ -86,7 +87,7 @@ class _TotalHeaderState extends State<TotalHeader> {
               ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
         child: Stack(
           children: [
             Positioned(
@@ -126,7 +127,7 @@ class _TotalHeaderState extends State<TotalHeader> {
                           const SizedBox(width: 6),
                           InkWell(
                             onTap: () => setState(() => _visible = !_visible),
-                            borderRadius: BorderRadius.circular(9999),
+                            borderRadius: AppRadius.fullAll,
                             child: SizedBox(
                               width: 28,
                               height: 28,
@@ -143,8 +144,9 @@ class _TotalHeaderState extends State<TotalHeader> {
                       ),
                       InkWell(
                         onTap: () =>
-                            GoRouter.maybeOf(context)?.push(AppRoute.analytics.path),
-                        borderRadius: BorderRadius.circular(9999),
+                            GoRouter.maybeOf(context)
+                                ?.push(AppRoute.analytics.path),
+                        borderRadius: AppRadius.fullAll,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 4,
@@ -197,7 +199,9 @@ class _TotalHeaderState extends State<TotalHeader> {
                           child: _SummaryMetric(
                             icon: Icons.south_west_rounded,
                             iconBg: AppColors.incomeContainerColor(context),
-                            iconColor: AppColors.onIncomeContainerColor(context),
+                            iconColor: AppColors.onIncomeContainerColor(
+                              context,
+                            ),
                             label: l10n.incomesSum,
                             value: _visible
                                 ? _formatCompactAmount(
@@ -278,10 +282,7 @@ class _SummaryMetric extends StatelessWidget {
           Container(
             width: 32,
             height: 32,
-            decoration: BoxDecoration(
-              color: iconBg,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
             child: Icon(icon, size: 16, color: iconColor),
           ),
           const SizedBox(width: 8),

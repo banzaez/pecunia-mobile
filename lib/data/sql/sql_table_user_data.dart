@@ -58,11 +58,10 @@ class SQLTableUserData {
   }
 
   Future<void> upsertBudget(int categoryId, double limit) async {
-    await _database.insert(
-      budgetsTableName,
-      {columnCategoryId: categoryId, columnMonthlyLimit: limit},
-      conflictAlgorithm: sql.ConflictAlgorithm.replace,
-    );
+    await _database.insert(budgetsTableName, {
+      columnCategoryId: categoryId,
+      columnMonthlyLimit: limit,
+    }, conflictAlgorithm: sql.ConflictAlgorithm.replace);
   }
 
   Future<void> deleteBudget(int categoryId) async {
@@ -109,21 +108,17 @@ class SQLTableUserData {
   }
 
   Future<void> upsertRecurringRule(RecurringRule rule) async {
-    await _database.insert(
-      recurringTableName,
-      {
-        columnRuleId: rule.id,
-        columnWalletId: rule.walletId,
-        columnAmount: rule.amount,
-        columnRuleCategoryId: rule.categoryId,
-        columnSubcategoryId: rule.subcategoryId,
-        columnDescription: rule.description,
-        columnFrequency: rule.frequency.name,
-        columnNextRunDate: rule.nextRunDate.toIso8601String(),
-        columnIsPaused: rule.isPaused ? 1 : 0,
-      },
-      conflictAlgorithm: sql.ConflictAlgorithm.replace,
-    );
+    await _database.insert(recurringTableName, {
+      columnRuleId: rule.id,
+      columnWalletId: rule.walletId,
+      columnAmount: rule.amount,
+      columnRuleCategoryId: rule.categoryId,
+      columnSubcategoryId: rule.subcategoryId,
+      columnDescription: rule.description,
+      columnFrequency: rule.frequency.name,
+      columnNextRunDate: rule.nextRunDate.toIso8601String(),
+      columnIsPaused: rule.isPaused ? 1 : 0,
+    }, conflictAlgorithm: sql.ConflictAlgorithm.replace);
   }
 
   Future<void> deleteRecurringRule(String id) async {
@@ -154,21 +149,17 @@ class SQLTableUserData {
       if (dirtyRules.isNotEmpty) {
         final ruleBatch = txn.batch();
         for (final rule in dirtyRules) {
-          ruleBatch.insert(
-            recurringTableName,
-            {
-              columnRuleId: rule.id,
-              columnWalletId: rule.walletId,
-              columnAmount: rule.amount,
-              columnRuleCategoryId: rule.categoryId,
-              columnSubcategoryId: rule.subcategoryId,
-              columnDescription: rule.description,
-              columnFrequency: rule.frequency.name,
-              columnNextRunDate: rule.nextRunDate.toIso8601String(),
-              columnIsPaused: rule.isPaused ? 1 : 0,
-            },
-            conflictAlgorithm: sql.ConflictAlgorithm.replace,
-          );
+          ruleBatch.insert(recurringTableName, {
+            columnRuleId: rule.id,
+            columnWalletId: rule.walletId,
+            columnAmount: rule.amount,
+            columnRuleCategoryId: rule.categoryId,
+            columnSubcategoryId: rule.subcategoryId,
+            columnDescription: rule.description,
+            columnFrequency: rule.frequency.name,
+            columnNextRunDate: rule.nextRunDate.toIso8601String(),
+            columnIsPaused: rule.isPaused ? 1 : 0,
+          }, conflictAlgorithm: sql.ConflictAlgorithm.replace);
         }
         await ruleBatch.commit(noResult: true);
       }
@@ -195,11 +186,10 @@ class SQLTableUserData {
   }
 
   Future<void> upsertCurrencyRate(String key, double rate) async {
-    await _database.insert(
-      ratesTableName,
-      {columnRateKey: key.toUpperCase(), columnRate: rate},
-      conflictAlgorithm: sql.ConflictAlgorithm.replace,
-    );
+    await _database.insert(ratesTableName, {
+      columnRateKey: key.toUpperCase(),
+      columnRate: rate,
+    }, conflictAlgorithm: sql.ConflictAlgorithm.replace);
   }
 
   Future<void> deleteCurrencyRate(String key) async {
@@ -271,14 +261,10 @@ class SQLTableUserData {
       for (final entry in rates.entries) {
         final rate = entry.value;
         if (!rate.isFinite || rate <= 0) continue;
-        batch.insert(
-          apiRatesTableName,
-          {
-            columnApiRateCode: entry.key.toUpperCase(),
-            columnApiRatePerUsd: rate,
-          },
-          conflictAlgorithm: sql.ConflictAlgorithm.replace,
-        );
+        batch.insert(apiRatesTableName, {
+          columnApiRateCode: entry.key.toUpperCase(),
+          columnApiRatePerUsd: rate,
+        }, conflictAlgorithm: sql.ConflictAlgorithm.replace);
       }
       await batch.commit(noResult: true);
       await _upsertRateSyncMetaExecutor(txn, meta);
@@ -288,15 +274,11 @@ class SQLTableUserData {
   Future<void> clearApiRates() async {
     await _database.transaction((txn) async {
       await txn.delete(apiRatesTableName);
-      await txn.update(
-        rateMetaTableName,
-        {
-          columnLastFetchedSource: null,
-          columnLastFetchedAt: null,
-          columnRatesDate: null,
-        },
-        where: '$columnMetaId = 1',
-      );
+      await txn.update(rateMetaTableName, {
+        columnLastFetchedSource: null,
+        columnLastFetchedAt: null,
+        columnRatesDate: null,
+      }, where: '$columnMetaId = 1');
     });
   }
 
@@ -304,16 +286,12 @@ class SQLTableUserData {
     sql.DatabaseExecutor executor,
     ExchangeRateSyncMeta meta,
   ) async {
-    await executor.insert(
-      rateMetaTableName,
-      {
-        columnMetaId: 1,
-        columnSelectedSource: meta.selectedSource.name,
-        columnLastFetchedSource: meta.lastFetchedSource?.name,
-        columnLastFetchedAt: meta.lastFetchedAt?.toUtc().toIso8601String(),
-        columnRatesDate: meta.ratesDate,
-      },
-      conflictAlgorithm: sql.ConflictAlgorithm.replace,
-    );
+    await executor.insert(rateMetaTableName, {
+      columnMetaId: 1,
+      columnSelectedSource: meta.selectedSource.name,
+      columnLastFetchedSource: meta.lastFetchedSource?.name,
+      columnLastFetchedAt: meta.lastFetchedAt?.toUtc().toIso8601String(),
+      columnRatesDate: meta.ratesDate,
+    }, conflictAlgorithm: sql.ConflictAlgorithm.replace);
   }
 }

@@ -40,8 +40,7 @@ class CategoryState {
     bool includeArchived = false,
   }) => customCategories
       .where(
-        (c) =>
-            c.parentId == parentId && (includeArchived || !c.isArchived),
+        (c) => c.parentId == parentId && (includeArchived || !c.isArchived),
       )
       .toList();
 
@@ -87,11 +86,7 @@ class CategoryState {
       includeArchived: false,
     );
 
-    return [
-      ...visibleBuiltIns,
-      ...activeCustomRoots,
-      ?otherCategory,
-    ];
+    return [...visibleBuiltIns, ...activeCustomRoots, ?otherCategory];
   }
 
   List<FinanceCategory> builtInCategories(

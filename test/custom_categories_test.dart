@@ -28,7 +28,10 @@ void main() {
   setUp(() async {
     FinanceCategories.clearCustomCategories();
     tempDir = await Directory.systemTemp.createTemp('pecunia_custom_cat_test_');
-    sqlProvider = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
+    sqlProvider = SQLProvider(
+      encrypt: false,
+      databasePath: '${tempDir.path}/pecunia.db',
+    );
     await sqlProvider.init();
   });
 
@@ -40,81 +43,96 @@ void main() {
     }
   });
 
-  test('custom category IDs start at 10000 and resolve via toCategory', () async {
-    final container = ProviderContainer(
-      overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
-    );
-    addTearDown(container.dispose);
+  test(
+    'custom category IDs start at 10000 and resolve via toCategory',
+    () async {
+      final container = ProviderContainer(
+        overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
+      );
+      addTearDown(container.dispose);
 
-    final notifier = container.read(categoryNotifierProvider.notifier);
-    await notifier.refresh();
+      final notifier = container.read(categoryNotifierProvider.notifier);
+      await notifier.refresh();
 
-    final created = await notifier.createCategory(
-      name: 'Coffee Shops',
-      type: TransactionType.expense,
-      iconKey: 'coffee',
-    );
+      final created = await notifier.createCategory(
+        name: 'Coffee Shops',
+        type: TransactionType.expense,
+        iconKey: 'coffee',
+      );
 
-    expect(created, isNotNull);
-    expect(created!.id, greaterThanOrEqualTo(FinanceCategories.customIdStart));
-    expect(created.isCustom, isTrue);
-    expect(created.iconKey, 'coffee');
-    expect(
-      CategoryIconHelper.getCategoryIcon(created),
-      CategoryIconHelper.iconCatalog['coffee'],
-    );
-    expect(toCategory(created.id), equals(created));
-    expect(
-      container
-          .read(categoryNotifierProvider)
+      expect(created, isNotNull);
+      expect(
+        created!.id,
+        greaterThanOrEqualTo(FinanceCategories.customIdStart),
+      );
+      expect(created.isCustom, isTrue);
+      expect(created.iconKey, 'coffee');
+      expect(
+        CategoryIconHelper.getCategoryIcon(created),
+        CategoryIconHelper.iconCatalog['coffee'],
+      );
+      expect(toCategory(created.id), equals(created));
+      expect(
+        container
+            .read(categoryNotifierProvider)
+            .activeCategories(TransactionType.expense)
+            .any((c) => c.id == created.id),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'custom subcategories work under both built-in and custom parents',
+    () async {
+      final container = ProviderContainer(
+        overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
+      );
+      addTearDown(container.dispose);
+
+      final notifier = container.read(categoryNotifierProvider.notifier);
+      await notifier.refresh();
+
+      final builtInSub = await notifier.createCategory(
+        name: 'Specialty Coffee',
+        type: TransactionType.expense,
+        iconKey: 'coffee',
+        parentId: FinanceCategories.foodAndDrinks.id,
+      );
+      expect(builtInSub, isNotNull);
+      expect(builtInSub!.parentId, FinanceCategories.foodAndDrinks.id);
+
+      final customRoot = await notifier.createCategory(
+        name: 'Side Hustle',
+        type: TransactionType.income,
+        iconKey: 'laptop',
+      );
+      final customSub = await notifier.createCategory(
+        name: 'Consulting',
+        type: TransactionType.income,
+        iconKey: 'work',
+        parentId: customRoot!.id,
+      );
+      expect(customSub, isNotNull);
+
+      final state = container.read(categoryNotifierProvider);
+      final mergedFood = state
           .activeCategories(TransactionType.expense)
-          .any((c) => c.id == created.id),
-      isTrue,
-    );
-  });
+          .firstWhere((c) => c.id == FinanceCategories.foodAndDrinks.id);
+      expect(
+        mergedFood.subcategories.any((s) => s.id == builtInSub.id),
+        isTrue,
+      );
 
-  test('custom subcategories work under both built-in and custom parents', () async {
-    final container = ProviderContainer(
-      overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
-    );
-    addTearDown(container.dispose);
-
-    final notifier = container.read(categoryNotifierProvider.notifier);
-    await notifier.refresh();
-
-    final builtInSub = await notifier.createCategory(
-      name: 'Specialty Coffee',
-      type: TransactionType.expense,
-      iconKey: 'coffee',
-      parentId: FinanceCategories.foodAndDrinks.id,
-    );
-    expect(builtInSub, isNotNull);
-    expect(builtInSub!.parentId, FinanceCategories.foodAndDrinks.id);
-
-    final customRoot = await notifier.createCategory(
-      name: 'Side Hustle',
-      type: TransactionType.income,
-      iconKey: 'laptop',
-    );
-    final customSub = await notifier.createCategory(
-      name: 'Consulting',
-      type: TransactionType.income,
-      iconKey: 'work',
-      parentId: customRoot!.id,
-    );
-    expect(customSub, isNotNull);
-
-    final state = container.read(categoryNotifierProvider);
-    final mergedFood = state
-        .activeCategories(TransactionType.expense)
-        .firstWhere((c) => c.id == FinanceCategories.foodAndDrinks.id);
-    expect(mergedFood.subcategories.any((s) => s.id == builtInSub.id), isTrue);
-
-    final mergedRoot = state
-        .activeCategories(TransactionType.income)
-        .firstWhere((c) => c.id == customRoot.id);
-    expect(mergedRoot.subcategories.any((s) => s.id == customSub!.id), isTrue);
-  });
+      final mergedRoot = state
+          .activeCategories(TransactionType.income)
+          .firstWhere((c) => c.id == customRoot.id);
+      expect(
+        mergedRoot.subcategories.any((s) => s.id == customSub!.id),
+        isTrue,
+      );
+    },
+  );
 
   test('archiving hides category from picker but preserves past transactions and analytics', () async {
     final container = ProviderContainer(
@@ -243,7 +261,9 @@ void main() {
           "${SQLTableTransactions.columnCreatedAt} TEXT DEFAULT CURRENT_TIMESTAMP,"
           "${SQLTableTransactions.columnDescription} TEXT(250) NOT NULL)",
         );
-        await db.execute("INSERT INTO ${SQLTableWallets.tableName} DEFAULT VALUES");
+        await db.execute(
+          "INSERT INTO ${SQLTableWallets.tableName} DEFAULT VALUES",
+        );
         await db.insert(SQLTableTransactions.tableName, {
           SQLTableTransactions.columnWalletId: 1,
           SQLTableTransactions.columnAmount: 500.0,

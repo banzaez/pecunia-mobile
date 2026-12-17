@@ -9,7 +9,9 @@ abstract final class AppSystemUi {
 
   static SystemUiOverlayStyle overlayFor(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
-    final barColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
+    final barColor = isDark
+        ? AppColors.darkBackground
+        : AppColors.lightBackground;
 
     return SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,

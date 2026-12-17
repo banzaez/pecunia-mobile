@@ -16,8 +16,13 @@ void main() {
   late Directory tempDir;
 
   setUp(() async {
-    tempDir = await Directory.systemTemp.createTemp('pecunia_sql_provider_test_');
-    sqlProvider = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
+    tempDir = await Directory.systemTemp.createTemp(
+      'pecunia_sql_provider_test_',
+    );
+    sqlProvider = SQLProvider(
+      encrypt: false,
+      databasePath: '${tempDir.path}/pecunia.db',
+    );
     await sqlProvider.init();
   });
 
@@ -105,73 +110,96 @@ void main() {
     expect(await SQLProvider.validateBackupDatabase(backupPath), isTrue);
   });
 
-  test('validateBackupDatabase rejects sqlite db without pecunia tables', () async {
-    final foreignPath = '${tempDir.path}/foreign.db';
-    final db = await databaseFactory.openDatabase(foreignPath);
-    await db.execute('CREATE TABLE other (id INTEGER PRIMARY KEY)');
-    await db.close();
+  test(
+    'validateBackupDatabase rejects sqlite db without pecunia tables',
+    () async {
+      final foreignPath = '${tempDir.path}/foreign.db';
+      final db = await databaseFactory.openDatabase(foreignPath);
+      await db.execute('CREATE TABLE other (id INTEGER PRIMARY KEY)');
+      await db.close();
 
-    expect(await SQLProvider.validateBackupDatabase(foreignPath), isFalse);
-  });
+      expect(await SQLProvider.validateBackupDatabase(foreignPath), isFalse);
+    },
+  );
 
-  test('validateBackupDatabase rejects v3 db missing categories table', () async {
-    final brokenPath = '${tempDir.path}/broken_v3.db';
-    final brokenProvider = SQLProvider(encrypt: false, databasePath: brokenPath);
-    await brokenProvider.init();
-    await brokenProvider.database.execute('DROP TABLE categories');
-    await brokenProvider.close();
+  test(
+    'validateBackupDatabase rejects v3 db missing categories table',
+    () async {
+      final brokenPath = '${tempDir.path}/broken_v3.db';
+      final brokenProvider = SQLProvider(
+        encrypt: false,
+        databasePath: brokenPath,
+      );
+      await brokenProvider.init();
+      await brokenProvider.database.execute('DROP TABLE categories');
+      await brokenProvider.close();
 
-    expect(await SQLProvider.validateBackupDatabase(brokenPath), isFalse);
-  });
+      expect(await SQLProvider.validateBackupDatabase(brokenPath), isFalse);
+    },
+  );
 
-  test('availableMonths and availableDays return sorted distinct dates', () async {
-    final walletId = (await sqlProvider.wallets.selectAll()).first.id;
-    await sqlProvider.transactions.addBatch(
-      values: [
-        Transaction(
-          walletId: walletId,
-          amount: -10,
-          category: FinanceCategories.foodAndDrinks,
-          createdAt: DateTime(2025, 3, 15, 10, 0),
-          description: 'a',
-        ),
-        Transaction(
-          walletId: walletId,
-          amount: -20,
-          category: FinanceCategories.foodAndDrinks,
-          createdAt: DateTime(2025, 3, 5, 12, 0),
-          description: 'b',
-        ),
-        Transaction(
-          walletId: walletId,
-          amount: -30,
-          category: FinanceCategories.foodAndDrinks,
-          createdAt: DateTime(2025, 11, 1, 9, 0),
-          description: 'c',
-        ),
-      ],
-    );
+  test(
+    'availableMonths and availableDays return sorted distinct dates',
+    () async {
+      final walletId = (await sqlProvider.wallets.selectAll()).first.id;
+      await sqlProvider.transactions.addBatch(
+        values: [
+          Transaction(
+            walletId: walletId,
+            amount: -10,
+            category: FinanceCategories.foodAndDrinks,
+            createdAt: DateTime(2025, 3, 15, 10, 0),
+            description: 'a',
+          ),
+          Transaction(
+            walletId: walletId,
+            amount: -20,
+            category: FinanceCategories.foodAndDrinks,
+            createdAt: DateTime(2025, 3, 5, 12, 0),
+            description: 'b',
+          ),
+          Transaction(
+            walletId: walletId,
+            amount: -30,
+            category: FinanceCategories.foodAndDrinks,
+            createdAt: DateTime(2025, 11, 1, 9, 0),
+            description: 'c',
+          ),
+        ],
+      );
 
-    expect(await sqlProvider.transactions.availableYears(walletId), [2025]);
-    expect(await sqlProvider.transactions.availableMonths(walletId, 2025), [3, 11]);
-    expect(await sqlProvider.transactions.availableDays(walletId, 2025, 3), [5, 15]);
-  });
+      expect(await sqlProvider.transactions.availableYears(walletId), [2025]);
+      expect(await sqlProvider.transactions.availableMonths(walletId, 2025), [
+        3,
+        11,
+      ]);
+      expect(await sqlProvider.transactions.availableDays(walletId, 2025, 3), [
+        5,
+        15,
+      ]);
+    },
+  );
 
-  test('init recovers when existing database has user_version reset to 0', () async {
-    await sqlProvider.database.execute('PRAGMA user_version = 0');
-    final dbPath = sqlProvider.databasePath;
-    await sqlProvider.close();
+  test(
+    'init recovers when existing database has user_version reset to 0',
+    () async {
+      await sqlProvider.database.execute('PRAGMA user_version = 0');
+      final dbPath = sqlProvider.databasePath;
+      await sqlProvider.close();
 
-    final reopened = SQLProvider(encrypt: false, databasePath: dbPath);
-    await reopened.init();
-    addTearDown(reopened.close);
+      final reopened = SQLProvider(encrypt: false, databasePath: dbPath);
+      await reopened.init();
+      addTearDown(reopened.close);
 
-    final wallets = await reopened.wallets.selectAll();
-    expect(wallets, hasLength(1));
+      final wallets = await reopened.wallets.selectAll();
+      expect(wallets, hasLength(1));
 
-    final versionRows = await reopened.database.rawQuery('PRAGMA user_version');
-    expect(versionRows.first.values.first, greaterThan(0));
-  });
+      final versionRows = await reopened.database.rawQuery(
+        'PRAGMA user_version',
+      );
+      expect(versionRows.first.values.first, greaterThan(0));
+    },
+  );
 
   test('onUpgrade from v1 creates idx_transactions_created_at index', () async {
     await sqlProvider.database.execute(

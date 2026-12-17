@@ -109,8 +109,8 @@ class AppLockNotifier extends Notifier<AppLockState> {
         : null;
     final activeLockout =
         lockoutUntil != null && DateTime.now().isBefore(lockoutUntil)
-            ? lockoutUntil
-            : null;
+        ? lockoutUntil
+        : null;
     Future.microtask(_refreshCapability);
     return AppLockState(
       enabled: enabled,
@@ -237,10 +237,7 @@ class AppLockNotifier extends Notifier<AppLockState> {
     return true;
   }
 
-  Future<bool> setBiometricEnabled(
-    bool enabled, {
-    String? verifyReason,
-  }) async {
+  Future<bool> setBiometricEnabled(bool enabled, {String? verifyReason}) async {
     if (enabled && verifyReason != null) {
       final verified = await _authenticate(reason: verifyReason);
       if (!verified) return false;
@@ -448,8 +445,7 @@ class AppLockNotifier extends Notifier<AppLockState> {
     final backgroundedAt = _backgroundedAt;
     _cancelPendingLock();
     final delay = Duration(seconds: state.lockDelaySeconds);
-    if (backgroundedAt != null &&
-        _now().difference(backgroundedAt) >= delay) {
+    if (backgroundedAt != null && _now().difference(backgroundedAt) >= delay) {
       lock();
     }
   }
@@ -462,5 +458,6 @@ class AppLockNotifier extends Notifier<AppLockState> {
   }
 }
 
-final appLockNotifierProvider =
-    NotifierProvider<AppLockNotifier, AppLockState>(AppLockNotifier.new);
+final appLockNotifierProvider = NotifierProvider<AppLockNotifier, AppLockState>(
+  AppLockNotifier.new,
+);

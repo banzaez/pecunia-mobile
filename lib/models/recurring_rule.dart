@@ -50,7 +50,8 @@ class RecurringRule {
   }
 
   Transaction toTransaction(DateTime date) {
-    final category = FinanceCategories.getCategoryById(categoryId) ??
+    final category =
+        FinanceCategories.getCategoryById(categoryId) ??
         (amount >= 0
             ? FinanceCategories.otherIncome
             : FinanceCategories.otherExpenses);
@@ -78,41 +79,41 @@ class RecurringRule {
     RecurringFrequency? frequency,
     DateTime? nextRunDate,
     bool? isPaused,
-  }) =>
-      RecurringRule(
-        id: id ?? this.id,
-        walletId: walletId ?? this.walletId,
-        amount: amount ?? this.amount,
-        categoryId: categoryId ?? this.categoryId,
-        subcategoryId: subcategoryId ?? this.subcategoryId,
-        description: description ?? this.description,
-        frequency: frequency ?? this.frequency,
-        nextRunDate: nextRunDate ?? this.nextRunDate,
-        isPaused: isPaused ?? this.isPaused,
-      );
+  }) => RecurringRule(
+    id: id ?? this.id,
+    walletId: walletId ?? this.walletId,
+    amount: amount ?? this.amount,
+    categoryId: categoryId ?? this.categoryId,
+    subcategoryId: subcategoryId ?? this.subcategoryId,
+    description: description ?? this.description,
+    frequency: frequency ?? this.frequency,
+    nextRunDate: nextRunDate ?? this.nextRunDate,
+    isPaused: isPaused ?? this.isPaused,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'walletId': walletId,
-        'amount': amount,
-        'categoryId': categoryId,
-        'subcategoryId': subcategoryId,
-        'description': description,
-        'frequency': frequency.name,
-        'nextRunDate': nextRunDate.toIso8601String(),
-        'isPaused': isPaused,
-      };
+    'id': id,
+    'walletId': walletId,
+    'amount': amount,
+    'categoryId': categoryId,
+    'subcategoryId': subcategoryId,
+    'description': description,
+    'frequency': frequency.name,
+    'nextRunDate': nextRunDate.toIso8601String(),
+    'isPaused': isPaused,
+  };
 
   factory RecurringRule.fromJson(Map<String, dynamic> json) => RecurringRule(
-        id: json['id'] as String? ?? '',
-        walletId: (json['walletId'] as num?)?.toInt() ?? 0,
-        amount: (json['amount'] as num?)?.toDouble() ?? 0,
-        categoryId: (json['categoryId'] as num?)?.toInt() ?? 0,
-        subcategoryId: (json['subcategoryId'] as num?)?.toInt(),
-        description: json['description'] as String? ?? '',
-        frequency: RecurringFrequency.fromName(json['frequency'] as String?),
-        nextRunDate: DateTime.tryParse(json['nextRunDate'] as String? ?? '') ??
-            DateTime.now(),
-        isPaused: json['isPaused'] as bool? ?? false,
-      );
+    id: json['id'] as String? ?? '',
+    walletId: (json['walletId'] as num?)?.toInt() ?? 0,
+    amount: (json['amount'] as num?)?.toDouble() ?? 0,
+    categoryId: (json['categoryId'] as num?)?.toInt() ?? 0,
+    subcategoryId: (json['subcategoryId'] as num?)?.toInt(),
+    description: json['description'] as String? ?? '',
+    frequency: RecurringFrequency.fromName(json['frequency'] as String?),
+    nextRunDate:
+        DateTime.tryParse(json['nextRunDate'] as String? ?? '') ??
+        DateTime.now(),
+    isPaused: json['isPaused'] as bool? ?? false,
+  );
 }

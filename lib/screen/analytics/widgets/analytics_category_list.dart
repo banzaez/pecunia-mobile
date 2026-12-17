@@ -11,10 +11,7 @@ import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
 
 class AnalyticsCategoryList extends ConsumerWidget {
-  const AnalyticsCategoryList({
-    super.key,
-    required this.bottomPadding,
-  });
+  const AnalyticsCategoryList({super.key, required this.bottomPadding});
 
   final double bottomPadding;
 
@@ -107,8 +104,7 @@ class AnalyticsCategoryList extends ConsumerWidget {
     for (final subcat in subcategories) {
       final category = subcat.category;
       if (category == null) continue;
-      final parentId =
-          category.parentId ?? _parentCategoryId(category.id);
+      final parentId = category.parentId ?? _parentCategoryId(category.id);
       if (parentId == null) continue;
       map.putIfAbsent(parentId, () => []).add(subcat);
     }

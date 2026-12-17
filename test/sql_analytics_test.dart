@@ -18,8 +18,13 @@ void main() {
   late Directory tempDir;
 
   setUp(() async {
-    tempDir = await Directory.systemTemp.createTemp('pecunia_sql_analytics_test_');
-    sqlProvider = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
+    tempDir = await Directory.systemTemp.createTemp(
+      'pecunia_sql_analytics_test_',
+    );
+    sqlProvider = SQLProvider(
+      encrypt: false,
+      databasePath: '${tempDir.path}/pecunia.db',
+    );
     await sqlProvider.init();
   });
 
@@ -158,61 +163,64 @@ void main() {
     expect(details.single.total, -25);
   });
 
-  test('selectAllBalancesBefore groups balances across multiple wallets', () async {
-    final w1 = (await sqlProvider.wallets.selectAll()).first.id;
-    final w2 = await sqlProvider.wallets.add(
-      value: Wallet(
-        id: 0,
-        name: 'Savings',
-        description: '',
-        currency: null,
-        showBalance: true,
-        isRoundUp: false,
-      ),
-    );
+  test(
+    'selectAllBalancesBefore groups balances across multiple wallets',
+    () async {
+      final w1 = (await sqlProvider.wallets.selectAll()).first.id;
+      final w2 = await sqlProvider.wallets.add(
+        value: Wallet(
+          id: 0,
+          name: 'Savings',
+          description: '',
+          currency: null,
+          showBalance: true,
+          isRoundUp: false,
+        ),
+      );
 
-    await sqlProvider.transactions.add(
-      value: Transaction(
-        walletId: w1,
-        amount: 500,
-        category: FinanceCategories.salary,
-        createdAt: DateTime(2024, 6, 1),
-        description: 'income w1',
-      ),
-    );
-    await sqlProvider.transactions.add(
-      value: Transaction(
-        walletId: w1,
-        amount: -120,
-        category: FinanceCategories.foodAndDrinks,
-        createdAt: DateTime(2024, 6, 5),
-        description: 'expense w1',
-      ),
-    );
-    await sqlProvider.transactions.add(
-      value: Transaction(
-        walletId: w2,
-        amount: 1000,
-        category: FinanceCategories.salary,
-        createdAt: DateTime(2024, 6, 10),
-        description: 'income w2',
-      ),
-    );
-    await sqlProvider.transactions.add(
-      value: Transaction(
-        walletId: w2,
-        amount: 200,
-        category: FinanceCategories.salary,
-        createdAt: DateTime(2024, 7, 1),
-        description: 'future w2',
-      ),
-    );
+      await sqlProvider.transactions.add(
+        value: Transaction(
+          walletId: w1,
+          amount: 500,
+          category: FinanceCategories.salary,
+          createdAt: DateTime(2024, 6, 1),
+          description: 'income w1',
+        ),
+      );
+      await sqlProvider.transactions.add(
+        value: Transaction(
+          walletId: w1,
+          amount: -120,
+          category: FinanceCategories.foodAndDrinks,
+          createdAt: DateTime(2024, 6, 5),
+          description: 'expense w1',
+        ),
+      );
+      await sqlProvider.transactions.add(
+        value: Transaction(
+          walletId: w2,
+          amount: 1000,
+          category: FinanceCategories.salary,
+          createdAt: DateTime(2024, 6, 10),
+          description: 'income w2',
+        ),
+      );
+      await sqlProvider.transactions.add(
+        value: Transaction(
+          walletId: w2,
+          amount: 200,
+          category: FinanceCategories.salary,
+          createdAt: DateTime(2024, 7, 1),
+          description: 'future w2',
+        ),
+      );
 
-    final balances = await sqlProvider.transactions.selectAllBalancesBefore(
-      DateTime(2024, 6, 30),
-    );
+      final balances = await sqlProvider.transactions.selectAllBalancesBefore(
+        DateTime(2024, 6, 30),
+      );
 
-    expect(balances[w1], 380);
-    expect(balances[w2], 1000);
-  });
+      expect(balances[w1], 380);
+      expect(balances[w2], 1000);
+    },
+  );
 }

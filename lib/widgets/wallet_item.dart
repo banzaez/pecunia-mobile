@@ -4,6 +4,7 @@ import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 
@@ -35,8 +36,9 @@ class WalletItem extends ConsumerWidget {
     final secondary = AppColors.onSurfaceVariant(context);
 
     final bgColor = AppColors.surfaceContainerLowest(context);
-    final borderColor =
-        isSelected ? primary : AppColors.outlineVariant(context);
+    final borderColor = isSelected
+        ? primary
+        : AppColors.outlineVariant(context);
 
     final iconBg = isSelected
         ? AppColors.expenseContainerColor(context)
@@ -50,11 +52,8 @@ class WalletItem extends ConsumerWidget {
       child: Container(
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: borderColor,
-            width: isSelected ? 1.5 : 1.0,
-          ),
+          borderRadius: AppRadius.lgAll,
+          border: Border.all(color: borderColor, width: isSelected ? 1.5 : 1.0),
         ),
         clipBehavior: Clip.antiAlias,
         child: Material(
@@ -70,7 +69,7 @@ class WalletItem extends ConsumerWidget {
                     height: 48,
                     decoration: BoxDecoration(
                       color: iconBg,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.mdAll,
                     ),
                     padding: const EdgeInsets.all(4),
                     child: Center(

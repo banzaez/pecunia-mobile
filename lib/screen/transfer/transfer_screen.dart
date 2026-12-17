@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,18 +8,17 @@ import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/screen/transfer/transfer_arguments.dart';
-import 'package:pecunia/screen/transfer/widgets/transfer_exchange_rate_row.dart';
-import 'package:pecunia/screen/transfer/widgets/transfer_wallet_card.dart';
+import 'package:pecunia/screen/transfer/widgets/transfer_hero_amount_section.dart';
+import 'package:pecunia/screen/transfer/widgets/transfer_wallet_direction_section.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/ext_datetime.dart';
-import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/widgets/app_date_picker.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
-import 'package:pecunia/widgets/fields/number_field.dart';
 import 'package:pecunia/widgets/text_error.dart';
 import 'package:pecunia/widgets/transfer/transfer_controller.dart';
 import 'package:pecunia/widgets/transfer/transfer_sheet.dart';
@@ -59,9 +57,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
       _transferDate = args.from.createdAt;
     } else {
       final activeWalletId = ref.read(transactionNotifierProvider).walletId;
-      initialFrom = wallets
-          .where((w) => w.id == activeWalletId)
-          .firstOrNull;
+      initialFrom = wallets.where((w) => w.id == activeWalletId).firstOrNull;
       initialTo = wallets.length == 2
           ? wallets.where((w) => w.id != activeWalletId).firstOrNull
           : null;
@@ -105,8 +101,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
       l10n: l10n,
       from: fromWallet,
       to: toWallet,
-      differentCurrencies:
-          fromWallet.currency?.code != toWallet.currency?.code,
+      differentCurrencies: fromWallet.currency?.code != toWallet.currency?.code,
       effectiveRate: args.from.amount.abs() > 0
           ? args.to.amount.abs() / args.from.amount.abs()
           : 1.0,
@@ -120,9 +115,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     final sql = ref.read(sqlProviderProvider);
     final futureDate = DateTime.now().add(const Duration(days: 36500));
     final byWallet = await sql.transactions.selectAllBalancesBefore(futureDate);
-    final result = {
-      for (final w in wallets) w.id: byWallet[w.id] ?? 0.0,
-    };
+    final result = {for (final w in wallets) w.id: byWallet[w.id] ?? 0.0};
     if (mounted) {
       setState(() => _balances = result);
     }
@@ -166,8 +159,9 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     return ListenableBuilder(
       listenable: _ctrl,
       builder: (context, _) {
-        final fromBalance =
-            _ctrl.from != null ? _balances[_ctrl.from!.id] : null;
+        final fromBalance = _ctrl.from != null
+            ? _balances[_ctrl.from!.id]
+            : null;
         final toBalance = _ctrl.to != null ? _balances[_ctrl.to!.id] : null;
 
         return Scaffold(
@@ -247,7 +241,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _WalletDirectionSection(
+                          TransferWalletDirectionSection(
                             controller: _ctrl,
                             fromBalance: fromBalance,
                             toBalance: toBalance,
@@ -257,7 +251,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                             TextError(text: l10n.transferErrorWallet),
                           ],
                           AppSpaces.v16,
-                          _HeroTransferAmountSection(
+                          TransferHeroAmountSection(
                             controller: _ctrl,
                             fromBalance: fromBalance,
                             onDone: () => _onDone(context, l10n),
@@ -267,7 +261,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                           Container(
                             decoration: BoxDecoration(
                               color: AppColors.surfaceContainerLowest(context),
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: AppRadius.lgAll,
                               border: Border.all(
                                 color: AppColors.outlineVariant(context),
                               ),
@@ -381,7 +375,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                     icon: const Icon(Icons.swap_horiz_rounded, size: 20),
                     label: Text(
                       l10n.transferDone,
-                      style: AppTextStyle.text16w600(color: AppColors.onIncome),
+                      style: AppTextStyle.button(color: AppColors.onIncome),
                     ),
                   ),
                 ),
@@ -465,307 +459,5 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
       );
       context.pop(true);
     }
-  }
-}
-
-class _WalletDirectionSection extends StatelessWidget {
-  const _WalletDirectionSection({
-    required this.controller,
-    required this.fromBalance,
-    required this.toBalance,
-  });
-
-  final TransferController controller;
-  final double? fromBalance;
-  final double? toBalance;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TransferWalletDirectionCard(
-              label: l10n.from,
-              wallet: controller.from,
-              balance: fromBalance,
-              emptyLabel: l10n.walletFieldEmpty,
-              icon: Icons.credit_card_rounded,
-              iconBg: AppColors.expenseContainerColor(context),
-              iconColor: AppColors.onExpenseContainerColor(context),
-              onChanged: (value) {
-                AppHaptics.selection();
-                controller.from = value;
-              },
-            ),
-            const SizedBox(height: 10),
-            TransferWalletDirectionCard(
-              label: l10n.to,
-              wallet: controller.to,
-              balance: toBalance,
-              emptyLabel: l10n.walletFieldEmpty,
-              icon: Icons.savings_rounded,
-              iconBg: AppColors.incomeContainerColor(context),
-              iconColor: AppColors.onIncomeContainerColor(context),
-              onChanged: (value) {
-                AppHaptics.selection();
-                controller.to = value;
-              },
-            ),
-          ],
-        ),
-        Material(
-          color: AppColors.surfaceContainerLowest(context),
-          shape: CircleBorder(
-            side: BorderSide(color: AppColors.outlineVariant(context)),
-          ),
-          elevation: 1,
-          shadowColor: Colors.black.withValues(alpha: 0.08),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () {
-              AppHaptics.selection();
-              controller.swapWallets();
-            },
-            child: Tooltip(
-              message: l10n.swapWallets,
-              child: SizedBox(
-                width: 40,
-                height: 40,
-                child: Icon(
-                  Icons.swap_vert_rounded,
-                  size: 20,
-                  color: AppColors.incomeOnSurface(context),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _HeroTransferAmountSection extends StatelessWidget {
-  const _HeroTransferAmountSection({
-    required this.controller,
-    required this.fromBalance,
-    required this.onDone,
-  });
-
-  final TransferController controller;
-  final double? fromBalance;
-  final VoidCallback onDone;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final onSurface = AppColors.onSurface(context);
-    final onSurfaceVariant = AppColors.onSurfaceVariant(context);
-    final singleCurrencySymbol =
-        controller.to?.currency?.symbol ?? controller.from?.currency?.symbol;
-    final activeController =
-        controller.differentCurrencies ? controller.amount : controller.total;
-
-    final quickAmounts = <double>[500, 1000, 5000, 10000];
-    final sym = controller.from?.currency?.symbol ?? singleCurrencySymbol ?? '';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLowest(context),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.outlineVariant(context)),
-            boxShadow: isDark
-                ? null
-                : [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-          ),
-          child: controller.differentCurrencies
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    NumberField(
-                      autofocus: true,
-                      controller: controller.amount,
-                      labelText:
-                          '${l10n.from}: ${controller.from?.currency?.code ?? l10n.transferAmount}',
-                      suffixText: controller.from?.currency?.symbol,
-                      textInputAction: TextInputAction.next,
-                    ),
-                    AppSpaces.v12,
-                    TransferExchangeRateRow(controller: controller),
-                    AppSpaces.v12,
-                    NumberField(
-                      controller: controller.total,
-                      labelText:
-                          '${l10n.to}: ${controller.to?.currency?.code ?? l10n.transferTotal}',
-                      suffixText: controller.to?.currency?.symbol,
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) {
-                        if (controller.enableDone) onDone();
-                      },
-                    ),
-                  ],
-                )
-              : Column(
-                  children: [
-                    Text(
-                      l10n.transferAmount,
-                      style: AppTextStyle.bodySm(color: onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: IntrinsicWidth(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minWidth: 84),
-                              child: Semantics(
-                                label: l10n.transferAmount,
-                                child: TextField(
-                                  controller: controller.total,
-                                  autofocus: true,
-                                  textAlign: TextAlign.center,
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      ),
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.allow(
-                                      RegExp(r'[0-9.,]'),
-                                    ),
-                                  ],
-                                  textInputAction: TextInputAction.done,
-                                  onSubmitted: (_) {
-                                    if (controller.enableDone) onDone();
-                                  },
-                                  style: AppTextStyle.displayLgMobile(
-                                    color: onSurface,
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: '0',
-                                    hintStyle: AppTextStyle.displayLgMobile(
-                                      color: onSurfaceVariant.withValues(
-                                        alpha: 0.4,
-                                      ),
-                                    ),
-                                    border: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
-                                    focusedBorder: InputBorder.none,
-                                    filled: false,
-                                    contentPadding: EdgeInsets.zero,
-                                    isDense: true,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (singleCurrencySymbol != null &&
-                            singleCurrencySymbol.isNotEmpty) ...[
-                          const SizedBox(width: 8),
-                          Text(
-                            singleCurrencySymbol,
-                            style: AppTextStyle.headlineMd(
-                              color: onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ],
-                ),
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 36,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final amt in quickAmounts) ...[
-                _QuickAmountChip(
-                  label: sym.isEmpty
-                      ? amt.formatSumCustom(roundUp: true)
-                      : '${amt.formatSumCustom(roundUp: true)} $sym',
-                  onTap: () {
-                    AppHaptics.selection();
-                    activeController.number = amt;
-                  },
-                ),
-                const SizedBox(width: 8),
-              ],
-              if (fromBalance != null && fromBalance! > 0)
-                _QuickAmountChip(
-                  label: sym.isEmpty
-                      ? fromBalance!.formatSumCustom(roundUp: false)
-                      : '${fromBalance!.formatSumCustom(roundUp: false)} $sym',
-                  isAccent: true,
-                  onTap: () {
-                    AppHaptics.selection();
-                    activeController.number = fromBalance!;
-                  },
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _QuickAmountChip extends StatelessWidget {
-  const _QuickAmountChip({
-    required this.label,
-    required this.onTap,
-    this.isAccent = false,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final bool isAccent;
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = isAccent
-        ? AppColors.surfaceContainerLow(context)
-        : AppColors.surfaceContainerLowest(context);
-    final fg = isAccent
-        ? AppColors.incomeOnSurface(context)
-        : AppColors.onSurface(context);
-
-    return Material(
-      color: bg,
-      shape: StadiumBorder(
-        side: BorderSide(color: AppColors.outlineVariant(context)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: Center(
-            child: Text(
-              label,
-              style: AppTextStyle.labelMd(color: fg),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

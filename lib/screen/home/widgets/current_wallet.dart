@@ -86,11 +86,7 @@ class CurrentWallet extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                Icon(
-                  Icons.expand_more_rounded,
-                  size: 18,
-                  color: muted,
-                ),
+                Icon(Icons.expand_more_rounded, size: 18, color: muted),
               ],
             ),
             if (subtitle.isNotEmpty) ...[

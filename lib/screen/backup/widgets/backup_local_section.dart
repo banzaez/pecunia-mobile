@@ -4,8 +4,10 @@ import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/screen/backup/backup_controller.dart';
 import 'package:pecunia/screen/backup/widgets/backup_password_dialog.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
+import 'package:pecunia/util/app_snackbars.dart';
 
 class BackupLocalSection extends ConsumerWidget {
   const BackupLocalSection({super.key});
@@ -30,7 +32,7 @@ class BackupLocalSection extends ConsumerWidget {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: AppColors.surfaceContainerLowest(context),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadius.lgAll,
             border: Border.all(color: outlineVariant),
             boxShadow: isDark
                 ? null
@@ -49,7 +51,7 @@ class BackupLocalSection extends ConsumerWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   color: AppColors.incomeContainerColor(context),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.mdAll,
                 ),
                 child: Icon(
                   Icons.storage_rounded,
@@ -84,7 +86,7 @@ class BackupLocalSection extends ConsumerWidget {
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLow(context),
-                  borderRadius: BorderRadius.circular(9999),
+                  borderRadius: AppRadius.fullAll,
                   border: Border.all(color: outlineVariant),
                 ),
                 child: Text(
@@ -102,7 +104,7 @@ class BackupLocalSection extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.surfaceContainerLowest(context),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadius.lgAll,
             border: Border.all(color: outlineVariant),
           ),
           child: Column(
@@ -116,7 +118,7 @@ class BackupLocalSection extends ConsumerWidget {
                     height: 40,
                     decoration: BoxDecoration(
                       color: AppColors.expenseContainerColor(context),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.mdAll,
                     ),
                     child: Icon(
                       Icons.enhanced_encryption_outlined,
@@ -161,7 +163,7 @@ class BackupLocalSection extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.surfaceContainerLowest(context),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadius.lgAll,
             border: Border.all(color: outlineVariant),
           ),
           child: Column(
@@ -175,7 +177,7 @@ class BackupLocalSection extends ConsumerWidget {
                     height: 40,
                     decoration: BoxDecoration(
                       color: AppColors.surfaceContainerLow(context),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.mdAll,
                     ),
                     child: Icon(
                       Icons.restore_page_outlined,
@@ -214,7 +216,11 @@ class BackupLocalSection extends ConsumerWidget {
                 onPressed: isBusy
                     ? null
                     : () => _confirmAndRecover(context, ref),
-                icon: Icon(Icons.upload_file_outlined, size: 18, color: primary),
+                icon: Icon(
+                  Icons.upload_file_outlined,
+                  size: 18,
+                  color: primary,
+                ),
                 label: Text(
                   l10n.backupRecovery,
                   style: AppTextStyle.labelLg(color: onSurface),
@@ -230,7 +236,7 @@ class BackupLocalSection extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.surfaceContainerLowest(context),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadius.lgAll,
             border: Border.all(color: outlineVariant),
           ),
           child: Row(
@@ -240,7 +246,7 @@ class BackupLocalSection extends ConsumerWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: AppColors.incomeContainerColor(context),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.mdAll,
                 ),
                 child: Icon(
                   Icons.table_view_outlined,
@@ -270,8 +276,8 @@ class BackupLocalSection extends ConsumerWidget {
                 onPressed: isBusy
                     ? null
                     : () => ref
-                        .read(backupNotifierProvider.notifier)
-                        .exportCsv(l10n),
+                          .read(backupNotifierProvider.notifier)
+                          .exportCsv(l10n),
                 child: Text(
                   l10n.backupExportCsv,
                   style: AppTextStyle.labelMd(color: onSurface),
@@ -287,7 +293,7 @@ class BackupLocalSection extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.surfaceContainerLowest(context),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadius.lgAll,
             border: Border.all(color: outlineVariant),
           ),
           child: Row(
@@ -297,7 +303,7 @@ class BackupLocalSection extends ConsumerWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLow(context),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.mdAll,
                 ),
                 child: Icon(
                   Icons.file_upload_outlined,
@@ -358,12 +364,7 @@ class BackupLocalSection extends ConsumerWidget {
     if (preview == null || !context.mounted) return;
 
     if (preview.rows.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.backupCsvEmpty),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showAppErrorSnackBar(context, l10n.backupCsvEmpty);
       return;
     }
 
@@ -399,7 +400,9 @@ class BackupLocalSection extends ConsumerWidget {
       confirmColor: AppColors.errorOnSurface(context),
     );
     if (confirmed != true || !context.mounted) return;
-    await ref.read(backupNotifierProvider.notifier).recovery(
+    await ref
+        .read(backupNotifierProvider.notifier)
+        .recovery(
           onPasswordRequired: () async {
             if (!context.mounted) return null;
             return showBackupPasswordDialog(context, isCreate: false);

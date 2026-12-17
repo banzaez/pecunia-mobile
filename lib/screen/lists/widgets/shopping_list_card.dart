@@ -3,6 +3,7 @@ import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/shopping_list.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/ext_double.dart';
 
@@ -66,7 +67,7 @@ class ShoppingListCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest(context),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.lgAll,
         border: Border.all(
           color: isExceeded
               ? AppColors.errorOnSurface(context).withValues(alpha: 0.45)
@@ -75,7 +76,7 @@ class ShoppingListCard extends StatelessWidget {
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.lgAll,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -97,7 +98,7 @@ class ShoppingListCard extends StatelessWidget {
                           color: list.isArchived
                               ? AppColors.surfaceContainer(context)
                               : AppColors.expenseContainerColor(context),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: AppRadius.mdAll,
                         ),
                         child: Icon(
                           list.isArchived
@@ -360,7 +361,7 @@ class _DualLimitProgressBar extends StatelessWidget {
     final checkedClamped = checkedProgress.clamp(0.0, 1.0);
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: AppRadius.fullAll,
       child: SizedBox(
         height: 6,
         child: Stack(
@@ -403,7 +404,7 @@ class _StatusChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: AppRadius.fullAll,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

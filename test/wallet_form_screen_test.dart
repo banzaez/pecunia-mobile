@@ -29,8 +29,13 @@ void main() {
   late SQLProvider sqlProvider;
 
   setUp(() async {
-    tempDir = await Directory.systemTemp.createTemp('pecunia_wallet_form_test_');
-    sqlProvider = SQLProvider(encrypt: false, databasePath: '${tempDir.path}/pecunia.db');
+    tempDir = await Directory.systemTemp.createTemp(
+      'pecunia_wallet_form_test_',
+    );
+    sqlProvider = SQLProvider(
+      encrypt: false,
+      databasePath: '${tempDir.path}/pecunia.db',
+    );
     await sqlProvider.init();
   });
 
@@ -53,10 +58,8 @@ void main() {
           builder: (context, _) => Scaffold(
             body: Center(
               child: ElevatedButton(
-                onPressed: () => context.push(
-                  AppRoute.walletForm.path,
-                  extra: args,
-                ),
+                onPressed: () =>
+                    context.push(AppRoute.walletForm.path, extra: args),
                 child: const Text('Open'),
               ),
             ),
@@ -64,9 +67,8 @@ void main() {
         ),
         GoRoute(
           path: AppRoute.walletForm.path,
-          builder: (_, state) => WalletFormScreen(
-            args: state.extra! as WalletFormArguments,
-          ),
+          builder: (_, state) =>
+              WalletFormScreen(args: state.extra! as WalletFormArguments),
         ),
       ],
     );
@@ -120,11 +122,15 @@ void main() {
 
     await tester.enterText(find.byType(TextField).first, 'Savings');
     await tester.tap(find.text('Save'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(WalletFormScreen), findsNothing);
-    final wallets = await tester.runAsync(() => sqlProvider.wallets.selectAll());
+    final wallets = await tester.runAsync(
+      () => sqlProvider.wallets.selectAll(),
+    );
     expect(wallets, isNotNull);
     expect(wallets!.any((w) => w.name == 'Savings'), isTrue);
     expect(tester.takeException(), isNull);

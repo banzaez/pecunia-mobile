@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 
 class AppSwitch<T> extends StatelessWidget {
@@ -23,7 +24,7 @@ class AppSwitch<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(9999);
+    final radius = AppRadius.fullAll;
     return ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: 44,
@@ -58,7 +59,7 @@ class AppSwitch<T> extends StatelessWidget {
     final activeFg = item.color != null
         ? Colors.white
         : AppColors.inverseOnSurface(context);
-    final pillRadius = BorderRadius.circular(9999);
+    final pillRadius = AppRadius.fullAll;
 
     final Color bgColor;
     final BoxBorder? border;
@@ -112,9 +113,8 @@ class AppSwitch<T> extends StatelessWidget {
                   Flexible(
                     child: Text(
                       item.label,
-                      style: AppTextStyle.text12w600(color: fgColor).copyWith(
-                        fontSize: 13,
-                      ),
+                      style: AppTextStyle.labelMd(color: fgColor)
+                          .copyWith(fontSize: 13),
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

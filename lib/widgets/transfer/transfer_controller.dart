@@ -128,10 +128,7 @@ class TransferController extends ChangeNotifier {
     try {
       final fromCode = _from?.currency?.code;
       final toCode = _to?.currency?.code;
-      differentCurrencies =
-          _from != null &&
-          _to != null &&
-          fromCode != toCode;
+      differentCurrencies = _from != null && _to != null && fromCode != toCode;
       hasWalletError = _from != null && _to != null && _from?.id == _to?.id;
 
       var resolvedRate = 1.0;

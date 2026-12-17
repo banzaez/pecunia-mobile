@@ -1,7 +1,1 @@
-enum DateType {
-  year,
-  month,
-  day,
-  hour,
-  minute,
-}
+enum DateType { year, month, day, hour, minute }

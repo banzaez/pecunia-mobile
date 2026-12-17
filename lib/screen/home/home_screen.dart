@@ -12,6 +12,7 @@ import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/screen/home/widgets/home_period_filter.dart';
 import 'package:pecunia/screen/home/widgets/home_transaction_list.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/widgets/list_edge_fade.dart';
 import 'package:pecunia/widgets/setting_wallet/setting_wallet.dart';
@@ -83,10 +84,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLowest(context),
-                  borderRadius: BorderRadius.circular(9999),
-                  border: Border.all(
-                    color: AppColors.outlineVariant(context),
-                  ),
+                  borderRadius: AppRadius.fullAll,
+                  border: Border.all(color: AppColors.outlineVariant(context)),
                 ),
                 child: Row(
                   children: [
@@ -132,9 +131,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               },
               child: Text(
                 l10n.bottomSheetClose,
-                style: AppTextStyle.labelMd(
-                  color: AppColors.primary(context),
-                ),
+                style: AppTextStyle.labelMd(color: AppColors.primary(context)),
               ),
             ),
           ],
@@ -169,10 +166,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 }
 
 class HomeScreenBody extends ConsumerWidget {
-  const HomeScreenBody({
-    super.key,
-    required this.isRoundUp,
-  });
+  const HomeScreenBody({super.key, required this.isRoundUp});
 
   final bool isRoundUp;
 
@@ -239,24 +233,24 @@ class HomeScreenBody extends ConsumerWidget {
               ),
             ),
           ),
-            const Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: bottomFadeHeight,
-              child: ListEdgeFade(height: bottomFadeHeight, forBottomNav: true),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: bottomFadeHeight,
+            child: ListEdgeFade(height: bottomFadeHeight, forBottomNav: true),
+          ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: FocusTraversalOrder(
+              order: NumericFocusOrder(2),
+              child: HomeBottomOverlay(),
             ),
-            const Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: FocusTraversalOrder(
-                order: NumericFocusOrder(2),
-                child: HomeBottomOverlay(),
-              ),
-            ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
   }
 }

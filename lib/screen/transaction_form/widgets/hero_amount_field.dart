@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/amount_expression_parser.dart';
 import 'package:pecunia/util/app_haptics.dart';
@@ -34,8 +35,9 @@ class HeroAmountField extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final hasError = errorText != null;
     final errorColor = AppColors.errorOnSurface(context);
-    final borderColor =
-        hasError ? errorColor : AppColors.outlineVariant(context);
+    final borderColor = hasError
+        ? errorColor
+        : AppColors.outlineVariant(context);
     final fillColor = AppColors.surfaceContainerLowest(context);
     final onSurface = AppColors.onSurface(context);
     final onSurfaceVariant = AppColors.onSurfaceVariant(context);
@@ -48,11 +50,8 @@ class HeroAmountField extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: fillColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: borderColor,
-              width: hasError ? 1.5 : 1.0,
-            ),
+            borderRadius: AppRadius.lgAll,
+            border: Border.all(color: borderColor, width: hasError ? 1.5 : 1.0),
             boxShadow: isDark
                 ? null
                 : [
@@ -127,10 +126,7 @@ class HeroAmountField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        _CalculatorBar(
-          controller: controller,
-          accentColor: accentColor,
-        ),
+        _CalculatorBar(controller: controller, accentColor: accentColor),
         if (errorText != null)
           Semantics(
             liveRegion: true,
@@ -138,9 +134,8 @@ class HeroAmountField extends StatelessWidget {
               padding: const EdgeInsets.only(left: 12, top: 6),
               child: Text(
                 errorText!,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: errorColor),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: errorColor),
               ),
             ),
           ),
@@ -150,10 +145,7 @@ class HeroAmountField extends StatelessWidget {
 }
 
 class _CalculatorBar extends StatelessWidget {
-  const _CalculatorBar({
-    required this.controller,
-    required this.accentColor,
-  });
+  const _CalculatorBar({required this.controller, required this.accentColor});
 
   final TextEditingController controller;
   final Color accentColor;
@@ -193,7 +185,9 @@ class _CalculatorBar extends StatelessWidget {
       valueListenable: controller,
       builder: (context, value, _) {
         final hasOp = AmountExpressionParser.hasOperator(value.text);
-        final preview = hasOp ? AmountExpressionParser.evaluate(value.text) : null;
+        final preview = hasOp
+            ? AmountExpressionParser.evaluate(value.text)
+            : null;
 
         return Row(
           children: [
@@ -248,20 +242,17 @@ class _CalcChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: surface,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: AppRadius.baseAll,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.baseAll,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: AppRadius.baseAll,
             border: Border.all(color: border),
           ),
-          child: Text(
-            label,
-            style: AppTextStyle.text14w600(color: textColor),
-          ),
+          child: Text(label, style: AppTextStyle.labelLg(color: textColor)),
         ),
       ),
     );

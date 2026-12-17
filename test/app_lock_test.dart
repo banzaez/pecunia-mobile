@@ -129,7 +129,10 @@ void main() {
 
     await notifier.setEnabled(true, pin: '12-34');
     expect(container.read(appLockNotifierProvider).enabled, isFalse);
-    expect(container.read(appLockNotifierProvider).error, AppLockError.pinRequired);
+    expect(
+      container.read(appLockNotifierProvider).error,
+      AppLockError.pinRequired,
+    );
 
     // Legacy plaintext migration
     storage.data[AppLockNotifier.pinStorageKey] = '5678';
@@ -142,10 +145,16 @@ void main() {
     notifier.lock();
     for (var i = 0; i < 4; i++) {
       expect(await notifier.unlockWithPin('0000'), isFalse);
-      expect(container.read(appLockNotifierProvider).error, AppLockError.badPin);
+      expect(
+        container.read(appLockNotifierProvider).error,
+        AppLockError.badPin,
+      );
     }
     expect(await notifier.unlockWithPin('0000'), isFalse);
-    expect(container.read(appLockNotifierProvider).error, AppLockError.lockedOut);
+    expect(
+      container.read(appLockNotifierProvider).error,
+      AppLockError.lockedOut,
+    );
     expect(container.read(appLockNotifierProvider).isLockedOut, isTrue);
     // Even correct PIN is blocked while locked out
     expect(await notifier.unlockWithPin('5678'), isFalse);
@@ -187,52 +196,55 @@ void main() {
     expect(await notifier.unlockWithPin('9999'), isTrue);
   });
 
-  test('biometric toggle and unlockWithBiometrics handle success/cancel/error', () async {
-    final container = await createContainer();
-    final notifier = container.read(appLockNotifierProvider.notifier);
+  test(
+    'biometric toggle and unlockWithBiometrics handle success/cancel/error',
+    () async {
+      final container = await createContainer();
+      final notifier = container.read(appLockNotifierProvider.notifier);
 
-    await notifier.setEnabled(true, pin: '1234');
+      await notifier.setEnabled(true, pin: '1234');
 
-    // Disable biometrics
-    await notifier.setBiometricEnabled(false);
-    expect(container.read(appLockNotifierProvider).biometricEnabled, isFalse);
+      // Disable biometrics
+      await notifier.setBiometricEnabled(false);
+      expect(container.read(appLockNotifierProvider).biometricEnabled, isFalse);
 
-    // Enabling fails if verification returns false
-    localAuth.authResult = false;
-    expect(
-      await notifier.setBiometricEnabled(true, verifyReason: 'Verify'),
-      isFalse,
-    );
-    expect(container.read(appLockNotifierProvider).biometricEnabled, isFalse);
+      // Enabling fails if verification returns false
+      localAuth.authResult = false;
+      expect(
+        await notifier.setBiometricEnabled(true, verifyReason: 'Verify'),
+        isFalse,
+      );
+      expect(container.read(appLockNotifierProvider).biometricEnabled, isFalse);
 
-    // Enabling succeeds if verification returns true
-    localAuth.authResult = true;
-    expect(
-      await notifier.setBiometricEnabled(true, verifyReason: 'Verify'),
-      isTrue,
-    );
-    expect(container.read(appLockNotifierProvider).biometricEnabled, isTrue);
+      // Enabling succeeds if verification returns true
+      localAuth.authResult = true;
+      expect(
+        await notifier.setBiometricEnabled(true, verifyReason: 'Verify'),
+        isTrue,
+      );
+      expect(container.read(appLockNotifierProvider).biometricEnabled, isTrue);
 
-    // Cancel on unlock does not show badPin
-    notifier.lock();
-    localAuth.authResult = false;
-    expect(await notifier.unlockWithBiometrics(reason: 'Unlock'), isFalse);
-    expect(container.read(appLockNotifierProvider).error, isNull);
+      // Cancel on unlock does not show badPin
+      notifier.lock();
+      localAuth.authResult = false;
+      expect(await notifier.unlockWithBiometrics(reason: 'Unlock'), isFalse);
+      expect(container.read(appLockNotifierProvider).error, isNull);
 
-    // Exception on unlock sets biometricFailed
-    localAuth.shouldThrow = true;
-    expect(await notifier.unlockWithBiometrics(reason: 'Unlock'), isFalse);
-    expect(
-      container.read(appLockNotifierProvider).error,
-      AppLockError.biometricFailed,
-    );
+      // Exception on unlock sets biometricFailed
+      localAuth.shouldThrow = true;
+      expect(await notifier.unlockWithBiometrics(reason: 'Unlock'), isFalse);
+      expect(
+        container.read(appLockNotifierProvider).error,
+        AppLockError.biometricFailed,
+      );
 
-    // Success unlocks
-    localAuth.shouldThrow = false;
-    localAuth.authResult = true;
-    expect(await notifier.unlockWithBiometrics(reason: 'Unlock'), isTrue);
-    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
-  });
+      // Success unlocks
+      localAuth.shouldThrow = false;
+      localAuth.authResult = true;
+      expect(await notifier.unlockWithBiometrics(reason: 'Unlock'), isTrue);
+      expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+    },
+  );
 
   testWidgets('AppLockScreen inside Overlay accepts PIN input and unlocks', (
     tester,
@@ -302,48 +314,52 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('onAppInactive locks after 3 seconds and cancels if resumed early', (
-    tester,
-  ) async {
-    var now = DateTime(2026, 1, 1, 12, 0, 0);
-    final container = await createContainer(clock: () => now);
-    final notifier = container.read(appLockNotifierProvider.notifier);
+  testWidgets(
+    'onAppInactive locks after 3 seconds and cancels if resumed early',
+    (tester) async {
+      var now = DateTime(2026, 1, 1, 12, 0, 0);
+      final container = await createContainer(clock: () => now);
+      final notifier = container.read(appLockNotifierProvider.notifier);
 
-    await tester.runAsync(() => notifier.setEnabled(true, pin: '1234'));
-    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+      await tester.runAsync(() => notifier.setEnabled(true, pin: '1234'));
+      expect(container.read(appLockNotifierProvider).unlocked, isTrue);
 
-    // Resumed within 2 seconds -> stays unlocked.
-    notifier.onAppInactive();
-    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
-    await tester.pump(const Duration(seconds: 2));
-    now = now.add(const Duration(seconds: 2));
-    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+      // Resumed within 2 seconds -> stays unlocked.
+      notifier.onAppInactive();
+      expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+      await tester.pump(const Duration(seconds: 2));
+      now = now.add(const Duration(seconds: 2));
+      expect(container.read(appLockNotifierProvider).unlocked, isTrue);
 
-    notifier.onAppResumed();
-    await tester.pump(const Duration(seconds: 5));
-    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+      notifier.onAppResumed();
+      await tester.pump(const Duration(seconds: 5));
+      expect(container.read(appLockNotifierProvider).unlocked, isTrue);
 
-    // Inactive for full 3 seconds -> locks via timer.
-    notifier.onAppInactive();
-    await tester.pump(const Duration(seconds: 3));
-    expect(container.read(appLockNotifierProvider).unlocked, isFalse);
-  });
+      // Inactive for full 3 seconds -> locks via timer.
+      notifier.onAppInactive();
+      await tester.pump(const Duration(seconds: 3));
+      expect(container.read(appLockNotifierProvider).unlocked, isFalse);
+    },
+  );
 
-  test('onAppResumed locks immediately if 3+ seconds elapsed while suspended', () async {
-    var now = DateTime(2026, 1, 1, 12, 0, 0);
-    final container = await createContainer(clock: () => now);
-    final notifier = container.read(appLockNotifierProvider.notifier);
+  test(
+    'onAppResumed locks immediately if 3+ seconds elapsed while suspended',
+    () async {
+      var now = DateTime(2026, 1, 1, 12, 0, 0);
+      final container = await createContainer(clock: () => now);
+      final notifier = container.read(appLockNotifierProvider.notifier);
 
-    await notifier.setEnabled(true, pin: '1234');
-    expect(container.read(appLockNotifierProvider).unlocked, isTrue);
+      await notifier.setEnabled(true, pin: '1234');
+      expect(container.read(appLockNotifierProvider).unlocked, isTrue);
 
-    notifier.onAppInactive();
-    // Simulate OS suspending timers for 4 seconds before resume.
-    now = now.add(const Duration(seconds: 4));
-    notifier.onAppResumed();
+      notifier.onAppInactive();
+      // Simulate OS suspending timers for 4 seconds before resume.
+      now = now.add(const Duration(seconds: 4));
+      notifier.onAppResumed();
 
-    expect(container.read(appLockNotifierProvider).unlocked, isFalse);
-  });
+      expect(container.read(appLockNotifierProvider).unlocked, isFalse);
+    },
+  );
 
   test('setLockDelaySeconds(0) locks immediately on onAppInactive', () async {
     final container = await createContainer();

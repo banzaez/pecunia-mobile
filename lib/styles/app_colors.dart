@@ -154,8 +154,9 @@ class AppColors {
   static Color surface(BuildContext context) =>
       _isDark(context) ? darkSurface : lightSurface;
 
-  static Color surfaceContainerLowest(BuildContext context) =>
-      _isDark(context) ? darkSurfaceContainerLowest : lightSurfaceContainerLowest;
+  static Color surfaceContainerLowest(BuildContext context) => _isDark(context)
+      ? darkSurfaceContainerLowest
+      : lightSurfaceContainerLowest;
 
   static Color surfaceContainerLow(BuildContext context) =>
       _isDark(context) ? darkSurfaceContainerLow : lightSurfaceContainerLow;
@@ -166,8 +167,9 @@ class AppColors {
   static Color surfaceContainerHigh(BuildContext context) =>
       _isDark(context) ? darkSurfaceContainerHigh : lightSurfaceContainerHigh;
 
-  static Color surfaceContainerHighest(BuildContext context) =>
-      _isDark(context) ? darkSurfaceContainerHighest : lightSurfaceContainerHighest;
+  static Color surfaceContainerHighest(BuildContext context) => _isDark(context)
+      ? darkSurfaceContainerHighest
+      : lightSurfaceContainerHighest;
 
   static Color onSurface(BuildContext context) =>
       _isDark(context) ? darkOnSurface : lightOnSurface;
@@ -222,7 +224,8 @@ class AppColors {
   static Color errorOnSurface(BuildContext context) =>
       _isDark(context) ? darkError : lightError;
 
-  static Color neutralSecondary(BuildContext context) => onSurfaceVariant(context);
+  static Color neutralSecondary(BuildContext context) =>
+      onSurfaceVariant(context);
 
   static Color neutralMuted(BuildContext context) => outline(context);
 

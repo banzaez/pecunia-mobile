@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_spaces.dart';
 
@@ -60,7 +61,7 @@ class SwitchLanguage extends ConsumerWidget {
       value: _matchLocale(currentLocale),
       items: _languages.map((e) => _item(item: e)).toList(),
       autofocus: false,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: AppRadius.baseAll,
       padding: EdgeInsets.zero,
       underline: const SizedBox.shrink(),
       elevation: 1,
@@ -85,10 +86,13 @@ class SwitchLanguage extends ConsumerWidget {
         child: Row(
           children: [
             ExcludeSemantics(
-              child: Text(item.flag.toFlag, style: const TextStyle(fontSize: 22)),
+              child: Text(
+                item.flag.toFlag,
+                style: const TextStyle(fontSize: 22),
+              ),
             ),
             AppSpaces.h12,
-            Text(item.name, style: AppTextStyle.text14w600()),
+            Text(item.name, style: AppTextStyle.labelLg()),
           ],
         ),
       );

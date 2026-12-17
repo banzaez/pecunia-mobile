@@ -53,8 +53,9 @@ class RecurringNotifier extends Notifier<List<RecurringRule>> {
     _isProcessing = true;
     try {
       final sql = ref.read(sqlProviderProvider);
-      final validWalletIds =
-          (await sql.wallets.selectAll()).map((w) => w.id).toSet();
+      final validWalletIds = (await sql.wallets.selectAll())
+          .map((w) => w.id)
+          .toSet();
       if (!ref.mounted) return 0;
 
       final current = now ?? DateTime.now();

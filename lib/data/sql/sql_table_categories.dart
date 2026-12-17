@@ -114,11 +114,9 @@ class SQLTableCategories {
 
   Future<void> setHidden(int categoryId, {required bool hidden}) async {
     if (hidden) {
-      await _database.insert(
-        hiddenTableName,
-        {columnHiddenCategoryId: categoryId},
-        conflictAlgorithm: sql.ConflictAlgorithm.ignore,
-      );
+      await _database.insert(hiddenTableName, {
+        columnHiddenCategoryId: categoryId,
+      }, conflictAlgorithm: sql.ConflictAlgorithm.ignore);
     } else {
       await _database.delete(
         hiddenTableName,

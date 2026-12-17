@@ -5,14 +5,12 @@ import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/analytics/analytics_palette.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_graph.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 
 class AnalyticsGraphSection extends ConsumerWidget {
-  const AnalyticsGraphSection({
-    super.key,
-    this.graphHeight = 192,
-  });
+  const AnalyticsGraphSection({super.key, this.graphHeight = 192});
 
   final double graphHeight;
 
@@ -40,7 +38,7 @@ class AnalyticsGraphSection extends ConsumerWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest(context),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
         border: Border.all(color: AppColors.outlineVariant(context)),
         boxShadow: isDark
             ? null
@@ -88,7 +86,9 @@ class AnalyticsGraphSection extends ConsumerWidget {
                     ref.read(analyticsNotifierProvider.notifier).shiftPeriod(1);
                   } else if (details.primaryVelocity! > 0) {
                     AppHaptics.selection();
-                    ref.read(analyticsNotifierProvider.notifier).shiftPeriod(-1);
+                    ref
+                        .read(analyticsNotifierProvider.notifier)
+                        .shiftPeriod(-1);
                   }
                 },
                 child: AnalyticsGraph(
@@ -104,37 +104,36 @@ class AnalyticsGraphSection extends ConsumerWidget {
             alignment: WrapAlignment.center,
             spacing: 14,
             runSpacing: 6,
-            children: List.generate(
-              category.length > 4 ? 4 : category.length,
-              (i) {
-                final item = category[i];
-                final color = AnalyticsPalette.colorAt(palette, i);
-                final pct = absTotal > 0
-                    ? (item.total.abs() / absTotal * 100).round()
-                    : 0;
-                final name = item.category?.localizedName(l10n) ?? '';
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                      ),
+            children: List.generate(category.length > 4 ? 4 : category.length, (
+              i,
+            ) {
+              final item = category[i];
+              final color = AnalyticsPalette.colorAt(palette, i);
+              final pct = absTotal > 0
+                  ? (item.total.abs() / absTotal * 100).round()
+                  : 0;
+              final name = item.category?.localizedName(l10n) ?? '';
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
                     ),
-                    const SizedBox(width: 5),
-                    Text(
-                      '$name $pct%',
-                      style: AppTextStyle.bodySm(
-                        color: AppColors.onSurfaceVariant(context),
-                      ),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    '$name $pct%',
+                    style: AppTextStyle.bodySm(
+                      color: AppColors.onSurfaceVariant(context),
                     ),
-                  ],
-                );
-              },
-            ),
+                  ),
+                ],
+              );
+            }),
           ),
         ],
       ),

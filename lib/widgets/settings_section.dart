@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/widgets/app_card.dart';
 
 class SettingsSectionHeader extends StatelessWidget {
   const SettingsSectionHeader({super.key, required this.title});
@@ -31,15 +32,7 @@ class SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest(context),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.outlineVariant(context)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: child,
-    );
+    return AppCard(clipBehavior: Clip.antiAlias, child: child);
   }
 }
 
@@ -94,10 +87,7 @@ class SettingsNavTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      title,
-                      style: AppTextStyle.titleMd(color: onSurface),
-                    ),
+                    Text(title, style: AppTextStyle.titleMd(color: onSurface)),
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
                       Text(

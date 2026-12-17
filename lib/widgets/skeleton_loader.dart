@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/util/app_spaces.dart';
 
 /// Pulsing skeleton placeholder box.
@@ -36,9 +37,10 @@ class _SkeletonBoxState extends State<SkeletonBox>
   Widget build(BuildContext context) {
     final baseColor = AppColors.cardBorder(context);
     return FadeTransition(
-      opacity: Tween<double>(begin: 0.35, end: 0.8).animate(
-        CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-      ),
+      opacity: Tween<double>(
+        begin: 0.35,
+        end: 0.8,
+      ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut)),
       child: Container(
         width: widget.width,
         height: widget.height,
@@ -86,25 +88,25 @@ class _TransactionSkeletonRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.surfaceElevated(context),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.lgAll,
         border: Border.all(color: AppColors.cardBorder(context)),
       ),
       child: Row(
         children: [
-          const SkeletonBox(width: 42, height: 42, borderRadius: 14),
+          const SkeletonBox(width: 42, height: 42, borderRadius: AppRadius.md),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: const [
-                SkeletonBox(width: 120, height: 14, borderRadius: 6),
+                SkeletonBox(width: 120, height: 14, borderRadius: AppRadius.sm),
                 SizedBox(height: 6),
-                SkeletonBox(width: 80, height: 11, borderRadius: 6),
+                SkeletonBox(width: 80, height: 11, borderRadius: AppRadius.sm),
               ],
             ),
           ),
           const SizedBox(width: 12),
-          const SkeletonBox(width: 64, height: 16, borderRadius: 6),
+          const SkeletonBox(width: 64, height: 16, borderRadius: AppRadius.sm),
         ],
       ),
     );
@@ -126,20 +128,32 @@ class HomeSkeletonScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: const [
-                  SkeletonBox(width: 42, height: 42, borderRadius: 21),
-                  SkeletonBox(width: 120, height: 22, borderRadius: 11),
-                  SkeletonBox(width: 42, height: 42, borderRadius: 21),
+                  SkeletonBox(
+                    width: 42,
+                    height: 42,
+                    borderRadius: AppRadius.full,
+                  ),
+                  SkeletonBox(
+                    width: 120,
+                    height: 22,
+                    borderRadius: AppRadius.full,
+                  ),
+                  SkeletonBox(
+                    width: 42,
+                    height: 42,
+                    borderRadius: AppRadius.full,
+                  ),
                 ],
               ),
             ),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: SkeletonBox(height: 104, borderRadius: 24),
+              child: SkeletonBox(height: 104, borderRadius: AppRadius.xl),
             ),
             AppSpaces.v12,
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: SkeletonBox(height: 40, borderRadius: 20),
+              child: SkeletonBox(height: 40, borderRadius: AppRadius.xl),
             ),
             AppSpaces.v12,
             const Expanded(child: TransactionsSkeletonList(topPadding: 4)),

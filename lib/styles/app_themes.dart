@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/styles/app_border_style.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_system_ui.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 
@@ -39,7 +40,7 @@ class AppThemes {
         color: AppColors.lightInverseOnSurface,
       ),
       actionTextColor: AppColors.lightInversePrimary,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.lgAll),
       elevation: 4,
     ),
     colorScheme: const ColorScheme(
@@ -80,7 +81,7 @@ class AppThemes {
       backgroundColor: AppColors.lightSurfaceContainerLowest,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: AppRadius.xlAll,
         side: const BorderSide(color: AppColors.lightOutlineVariant),
       ),
     ),
@@ -119,7 +120,7 @@ class AppThemes {
         color: AppColors.darkInverseOnSurface,
       ),
       actionTextColor: AppColors.darkInversePrimary,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.lgAll),
       elevation: 4,
     ),
     colorScheme: const ColorScheme(
@@ -160,7 +161,7 @@ class AppThemes {
       backgroundColor: AppColors.darkSurfaceContainerLow,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: AppRadius.xlAll,
         side: const BorderSide(color: AppColors.darkOutlineVariant),
       ),
     ),

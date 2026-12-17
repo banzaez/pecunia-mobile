@@ -121,10 +121,7 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
     } catch (e) {
       debugPrint('Currency rate cache persist failed: $e');
       if (ref.mounted && gen == _syncGeneration) {
-        state = state.copyWith(
-          isSyncing: false,
-          errorMessage: e.toString(),
-        );
+        state = state.copyWith(isSyncing: false, errorMessage: e.toString());
       }
       return false;
     }

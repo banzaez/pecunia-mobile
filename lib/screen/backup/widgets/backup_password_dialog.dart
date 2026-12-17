@@ -61,7 +61,7 @@ class _BackupPasswordDialogState extends State<_BackupPasswordDialog> {
               widget.isCreate
                   ? l10n.backupPasswordCreateHint
                   : l10n.backupPasswordRestoreHint,
-              style: AppTextStyle.text14w400(color: secondary),
+              style: AppTextStyle.bodyMd(color: secondary),
             ),
             AppSpaces.v16,
             TextFormField(
@@ -77,9 +77,8 @@ class _BackupPasswordDialogState extends State<_BackupPasswordDialog> {
               decoration: InputDecoration(
                 labelText: l10n.backupPasswordLabel,
                 suffixIcon: IconButton(
-                  onPressed: () => setState(
-                    () => _obscurePassword = !_obscurePassword,
-                  ),
+                  onPressed: () =>
+                      setState(() => _obscurePassword = !_obscurePassword),
                   icon: Icon(
                     _obscurePassword
                         ? Icons.visibility_off_outlined
@@ -109,9 +108,8 @@ class _BackupPasswordDialogState extends State<_BackupPasswordDialog> {
                 decoration: InputDecoration(
                   labelText: l10n.backupPasswordConfirmLabel,
                   suffixIcon: IconButton(
-                    onPressed: () => setState(
-                      () => _obscureConfirm = !_obscureConfirm,
-                    ),
+                    onPressed: () =>
+                        setState(() => _obscureConfirm = !_obscureConfirm),
                     icon: Icon(
                       _obscureConfirm
                           ? Icons.visibility_off_outlined
@@ -133,13 +131,13 @@ class _BackupPasswordDialogState extends State<_BackupPasswordDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.dialogDeleteCancel, style: AppTextStyle.text16w600()),
+          child: Text(l10n.dialogDeleteCancel, style: AppTextStyle.button()),
         ),
         TextButton(
           onPressed: _submit,
           child: Text(
             l10n.backupPasswordSubmit,
-            style: AppTextStyle.text16w600(
+            style: AppTextStyle.button(
               color: AppColors.accentOnSurface(context),
             ),
           ),

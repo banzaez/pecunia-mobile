@@ -14,10 +14,7 @@ import 'package:cryptography/cryptography.dart';
 ///   16-byte salt + 12-byte nonce + cipher+mac (header authenticated via AAD)
 /// Legacy raw SQLite `.db` files remain supported by restore paths.
 class BackupCrypto {
-  BackupCrypto({
-    this._secretKey,
-    this.iterations = defaultIterations,
-  });
+  BackupCrypto({this._secretKey, this.iterations = defaultIterations});
 
   static const magic = [0x50, 0x45, 0x43, 0x31]; // PEC1
   static const legacyVersion = 1;
@@ -77,12 +74,9 @@ class BackupCrypto {
       if (formatVersion >= v2Version) ...salt,
     ];
 
-    final key = _secretKey ??
-        await _keyFromPassphrase(
-          passphrase,
-          salt: salt,
-          iterations: iterCount,
-        );
+    final key =
+        _secretKey ??
+        await _keyFromPassphrase(passphrase, salt: salt, iterations: iterCount);
     final secretBox = await _aes.encrypt(
       plainBytes,
       secretKey: key,
@@ -97,7 +91,10 @@ class BackupCrypto {
     ]);
   }
 
-  Future<Uint8List> decrypt(List<int> packed, {required String passphrase}) async {
+  Future<Uint8List> decrypt(
+    List<int> packed, {
+    required String passphrase,
+  }) async {
     final ver = backupVersion(packed);
     if (ver == null) {
       throw const FormatException('Not a Pecunia encrypted backup');
@@ -111,7 +108,8 @@ class BackupCrypto {
     final int iterCount;
     final int saltOffset;
     if (ver == version) {
-      if (packed.length < prefixLen + iterLen + saltLength + nonceLen + macLen) {
+      if (packed.length <
+          prefixLen + iterLen + saltLength + nonceLen + macLen) {
         throw const FormatException('Encrypted backup is truncated');
       }
       iterCount = _readUint32BE(packed, prefixLen);
@@ -139,12 +137,9 @@ class BackupCrypto {
     final cipherText = body.sublist(0, body.length - macLen);
     final macBytes = body.sublist(body.length - macLen);
 
-    final key = _secretKey ??
-        await _keyFromPassphrase(
-          passphrase,
-          salt: salt,
-          iterations: iterCount,
-        );
+    final key =
+        _secretKey ??
+        await _keyFromPassphrase(passphrase, salt: salt, iterations: iterCount);
     final clear = await _aes.decrypt(
       SecretBox(cipherText, nonce: nonce, mac: Mac(macBytes)),
       secretKey: key,
@@ -159,7 +154,9 @@ class BackupCrypto {
   }
 
   static int _readUint32BE(List<int> bytes, int offset) {
-    final bd = ByteData.sublistView(Uint8List.fromList(bytes.sublist(offset, offset + 4)));
+    final bd = ByteData.sublistView(
+      Uint8List.fromList(bytes.sublist(offset, offset + 4)),
+    );
     return bd.getUint32(0, Endian.big);
   }
 

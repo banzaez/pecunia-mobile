@@ -9,6 +9,7 @@ import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/backup/backup_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_logger.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
@@ -47,7 +48,8 @@ class _HomeTipBannerState extends ConsumerState<HomeTipBanner> {
       const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
       const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
 
-      final backupOverdue = txCount >= 20 &&
+      final backupOverdue =
+          txCount >= 20 &&
           (lastBackupMs == null || (nowMs - lastBackupMs) > thirtyDaysMs) &&
           (snoozedMs == null || (nowMs - snoozedMs) > sevenDaysMs);
 
@@ -63,7 +65,9 @@ class _HomeTipBannerState extends ConsumerState<HomeTipBanner> {
   Future<void> _dismissTips() async {
     setState(() => _dismissedTips = true);
     try {
-      await ref.read(sharedPreferencesProvider).setBool(_tipsDismissedKey, true);
+      await ref
+          .read(sharedPreferencesProvider)
+          .setBool(_tipsDismissedKey, true);
     } catch (e, st) {
       AppLogger.error('HomeTipBanner.prefs', e, st);
     }
@@ -172,7 +176,7 @@ class _BannerCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLow(context),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,7 +219,7 @@ class _BannerCard extends StatelessWidget {
           const SizedBox(width: 4),
           InkWell(
             onTap: onDismiss,
-            borderRadius: BorderRadius.circular(9999),
+            borderRadius: AppRadius.fullAll,
             child: SizedBox(
               width: 24,
               height: 24,
@@ -266,7 +270,7 @@ class _OnboardingChecklistCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLow(context),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -283,7 +287,7 @@ class _OnboardingChecklistCard extends StatelessWidget {
               ),
               InkWell(
                 onTap: onDismiss,
-                borderRadius: BorderRadius.circular(9999),
+                borderRadius: AppRadius.fullAll,
                 child: SizedBox(
                   width: 24,
                   height: 24,
@@ -300,7 +304,7 @@ class _OnboardingChecklistCard extends StatelessWidget {
           for (final step in steps)
             InkWell(
               onTap: step.onTap,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: AppRadius.baseAll,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
                 child: Row(
@@ -310,18 +314,22 @@ class _OnboardingChecklistCard extends StatelessWidget {
                           ? Icons.check_circle_rounded
                           : Icons.radio_button_unchecked_rounded,
                       size: 18,
-                      color: step.done ? AppColors.incomeOnSurface(context) : primary,
+                      color: step.done
+                          ? AppColors.incomeOnSurface(context)
+                          : primary,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         step.label,
-                        style: AppTextStyle.bodyMd(
-                          color: step.done ? onSurfaceVariant : onSurface,
-                        ).copyWith(
-                          decoration:
-                              step.done ? TextDecoration.lineThrough : null,
-                        ),
+                        style:
+                            AppTextStyle.bodyMd(
+                              color: step.done ? onSurfaceVariant : onSurface,
+                            ).copyWith(
+                              decoration: step.done
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                            ),
                       ),
                     ),
                     Icon(

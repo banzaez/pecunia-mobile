@@ -10,6 +10,7 @@ import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_list_form_sheet.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
@@ -55,7 +56,9 @@ class FloatingBottomNav extends ConsumerWidget {
   Future<void> _createShoppingList(BuildContext context, WidgetRef ref) async {
     final result = await showShoppingListFormSheet(context);
     if (result == null || !context.mounted) return;
-    final id = await ref.read(shoppingListNotifierProvider.notifier).createList(
+    final id = await ref
+        .read(shoppingListNotifierProvider.notifier)
+        .createList(
           title: result.title,
           walletId: result.walletId,
           budgetLimit: result.budgetLimit,
@@ -105,9 +108,8 @@ class FloatingBottomNav extends ConsumerWidget {
 
     final primary = AppColors.primary(context);
     final onPrimary = AppColors.onPrimary(context);
-    final barBg = AppColors.surfaceContainerLowest(
-      context,
-    ).withValues(alpha: 0.90);
+    final barBg = AppColors.surfaceContainerLowest(context)
+        .withValues(alpha: 0.90);
     final borderColor = AppColors.outlineVariant(context);
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
@@ -121,10 +123,7 @@ class FloatingBottomNav extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (topWidget != null) ...[
-            topWidget!,
-            const SizedBox(height: 8),
-          ],
+          if (topWidget != null) ...[topWidget!, const SizedBox(height: 8)],
           Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(_barRadius),
@@ -170,10 +169,8 @@ class FloatingBottomNav extends ConsumerWidget {
                             label: l10n.listsTitle,
                             isActive: activeTab == FloatingNavTab.lists,
                             activeColor: primary,
-                            onTap: () => _navigateToTab(
-                              context,
-                              FloatingNavTab.lists,
-                            ),
+                            onTap: () =>
+                                _navigateToTab(context, FloatingNavTab.lists),
                           ),
                         ),
                         Expanded(
@@ -190,7 +187,9 @@ class FloatingBottomNav extends ConsumerWidget {
                                     color: primary,
                                     shape: const CircleBorder(),
                                     elevation: 2,
-                                    shadowColor: primary.withValues(alpha: 0.35),
+                                    shadowColor: primary.withValues(
+                                      alpha: 0.35,
+                                    ),
                                     clipBehavior: Clip.antiAlias,
                                     child: InkWell(
                                       onTap: () {
@@ -212,8 +211,9 @@ class FloatingBottomNav extends ConsumerWidget {
                                         width: 48,
                                         height: 48,
                                         child: AnimatedSwitcher(
-                                          duration:
-                                              const Duration(milliseconds: 180),
+                                          duration: const Duration(
+                                            milliseconds: 180,
+                                          ),
                                           child: Icon(
                                             isListsTab
                                                 ? Icons.playlist_add_rounded
@@ -287,15 +287,13 @@ class _NavTabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isActive
-        ? activeColor
-        : AppColors.onSurfaceVariant(context);
+    final color = isActive ? activeColor : AppColors.onSurfaceVariant(context);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: AppRadius.xlAll,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
           child: Column(
@@ -401,7 +399,7 @@ class _QuickAddTile extends StatelessWidget {
     return Material(
       color: AppColors.surfaceContainerLow(context),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
         side: BorderSide(color: AppColors.outlineVariant(context)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -416,7 +414,7 @@ class _QuickAddTile extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: iconBg,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.mdAll,
                 ),
                 child: Icon(icon, color: iconColor, size: 20),
               ),

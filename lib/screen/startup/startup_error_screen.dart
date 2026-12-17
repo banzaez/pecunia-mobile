@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/styles/app_themes.dart';
 import 'package:pecunia/styles/app_system_ui.dart';
@@ -33,17 +34,21 @@ class StartupErrorScreen extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.error_outline, color: Colors.red, size: 64),
+                    Icon(
+                      Icons.error_outline,
+                      color: AppColors.errorOnSurface(innerContext),
+                      size: 64,
+                    ),
                     const SizedBox(height: 24),
                     Text(
                       l10n.startupErrorTitle,
-                      style: AppTextStyle.text24w600(),
+                      style: AppTextStyle.headlineMd(),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 16),
                     Text(
                       message,
-                      style: AppTextStyle.text14w400(),
+                      style: AppTextStyle.bodyMd(),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 32),

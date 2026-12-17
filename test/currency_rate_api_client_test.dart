@@ -45,54 +45,62 @@ String _exchangeRatePayload({int unixSeconds = 1797292800}) => jsonEncode({
 });
 
 void main() {
-  test('parses Fawaz Ahmed primary CDN response and filters unsupported codes', () async {
-    final requested = <Uri>[];
-    final client = HttpCurrencyRateClient(
-      getBody: (uri) async {
-        requested.add(uri);
-        return _fawazPayload();
-      },
-    );
+  test(
+    'parses Fawaz Ahmed primary CDN response and filters unsupported codes',
+    () async {
+      final requested = <Uri>[];
+      final client = HttpCurrencyRateClient(
+        getBody: (uri) async {
+          requested.add(uri);
+          return _fawazPayload();
+        },
+      );
 
-    final result = await client.fetch(CurrencyRateSource.fawazAhmed);
+      final result = await client.fetch(CurrencyRateSource.fawazAhmed);
 
-    expect(requested, [HttpCurrencyRateClient.fawazPrimaryUri]);
-    expect(result.source, CurrencyRateSource.fawazAhmed);
-    expect(result.ratesDate, '2026-12-15');
-    expect(result.usdRates['USD'], 1.0);
-    expect(result.usdRates['EUR'], 0.91);
-    expect(result.usdRates['UAH'], 41.2);
-    expect(result.usdRates.containsKey('BTC'), isFalse);
-  });
+      expect(requested, [HttpCurrencyRateClient.fawazPrimaryUri]);
+      expect(result.source, CurrencyRateSource.fawazAhmed);
+      expect(result.ratesDate, '2026-12-15');
+      expect(result.usdRates['USD'], 1.0);
+      expect(result.usdRates['EUR'], 0.91);
+      expect(result.usdRates['UAH'], 41.2);
+      expect(result.usdRates.containsKey('BTC'), isFalse);
+    },
+  );
 
-  test('falls back to Fawaz Ahmed pages.dev mirror when jsDelivr fails', () async {
-    final requested = <Uri>[];
-    final client = HttpCurrencyRateClient(
-      getBody: (uri) async {
-        requested.add(uri);
-        if (uri == HttpCurrencyRateClient.fawazPrimaryUri) {
-          throw const CurrencyRateFetchException('CDN unreachable');
-        }
-        return _fawazPayload(date: '2026-12-14');
-      },
-    );
+  test(
+    'falls back to Fawaz Ahmed pages.dev mirror when jsDelivr fails',
+    () async {
+      final requested = <Uri>[];
+      final client = HttpCurrencyRateClient(
+        getBody: (uri) async {
+          requested.add(uri);
+          if (uri == HttpCurrencyRateClient.fawazPrimaryUri) {
+            throw const CurrencyRateFetchException('CDN unreachable');
+          }
+          return _fawazPayload(date: '2026-12-14');
+        },
+      );
 
-    final result = await client.fetch(CurrencyRateSource.fawazAhmed);
+      final result = await client.fetch(CurrencyRateSource.fawazAhmed);
 
-    expect(requested, [
-      HttpCurrencyRateClient.fawazPrimaryUri,
-      HttpCurrencyRateClient.fawazMirrorUri,
-    ]);
-    expect(result.ratesDate, '2026-12-14');
-    expect(result.usdRates['EUR'], 0.91);
-  });
+      expect(requested, [
+        HttpCurrencyRateClient.fawazPrimaryUri,
+        HttpCurrencyRateClient.fawazMirrorUri,
+      ]);
+      expect(result.ratesDate, '2026-12-14');
+      expect(result.usdRates['EUR'], 0.91);
+    },
+  );
 
   test('parses ExchangeRate-API response and formats UTC date', () async {
     final requested = <Uri>[];
     final client = HttpCurrencyRateClient(
       getBody: (uri) async {
         requested.add(uri);
-        return _exchangeRatePayload(unixSeconds: 1765756800); // 2025-12-15T00:00:00Z
+        return _exchangeRatePayload(
+          unixSeconds: 1765756800,
+        ); // 2025-12-15T00:00:00Z
       },
     );
 
@@ -105,17 +113,21 @@ void main() {
     expect(result.usdRates.containsKey('FAKE'), isFalse);
   });
 
-  test('throws CurrencyRateFetchException on error result or manual source', () async {
-    final errorClient = HttpCurrencyRateClient(
-      getBody: (_) async => jsonEncode({'result': 'error', 'error-type': 'quota'}),
-    );
-    await expectLater(
-      errorClient.fetch(CurrencyRateSource.exchangeRateApi),
-      throwsA(isA<CurrencyRateFetchException>()),
-    );
-    await expectLater(
-      errorClient.fetch(CurrencyRateSource.manual),
-      throwsA(isA<CurrencyRateFetchException>()),
-    );
-  });
+  test(
+    'throws CurrencyRateFetchException on error result or manual source',
+    () async {
+      final errorClient = HttpCurrencyRateClient(
+        getBody: (_) async =>
+            jsonEncode({'result': 'error', 'error-type': 'quota'}),
+      );
+      await expectLater(
+        errorClient.fetch(CurrencyRateSource.exchangeRateApi),
+        throwsA(isA<CurrencyRateFetchException>()),
+      );
+      await expectLater(
+        errorClient.fetch(CurrencyRateSource.manual),
+        throwsA(isA<CurrencyRateFetchException>()),
+      );
+    },
+  );
 }

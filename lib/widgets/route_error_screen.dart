@@ -23,14 +23,14 @@ class RouteErrorScreen extends StatelessWidget {
               const SizedBox(height: 24),
               Text(
                 l10n.routeErrorTitle,
-                style: AppTextStyle.text24w600(),
+                style: AppTextStyle.headlineMd(),
                 textAlign: TextAlign.center,
               ),
               if (error != null) ...[
                 const SizedBox(height: 16),
                 Text(
                   error.toString(),
-                  style: AppTextStyle.text14w400(),
+                  style: AppTextStyle.bodyMd(),
                   textAlign: TextAlign.center,
                 ),
               ],

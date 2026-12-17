@@ -20,9 +20,6 @@ void main() {
 
   test('AnalyticsPalette.colorAt wraps around palette length', () {
     final palette = AnalyticsPalette.income;
-    expect(
-      AnalyticsPalette.colorAt(palette, palette.length),
-      palette.first,
-    );
+    expect(AnalyticsPalette.colorAt(palette, palette.length), palette.first);
   });
 }

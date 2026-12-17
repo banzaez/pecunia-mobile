@@ -103,14 +103,14 @@ class SettingTransactionController extends ChangeNotifier {
   // ----------VALUES----------------------------------------------------------------------------
 
   Transaction buildTransaction() => transaction.copyWith(
-        walletId: _walletId,
-        amount: (amount.number * type.i).toDouble(),
-        category: _category,
-        subcategory: _subcategory,
-        clearSubcategory: _subcategory == null,
-        description: description.text.trim(),
-        createdAt: datetime,
-      );
+    walletId: _walletId,
+    amount: (amount.number * type.i).toDouble(),
+    category: _category,
+    subcategory: _subcategory,
+    clearSubcategory: _subcategory == null,
+    description: description.text.trim(),
+    createdAt: datetime,
+  );
 
   bool isOk(String amountError, String categoryError) {
     errorAmount = amount.number <= 0 ? amountError : null;

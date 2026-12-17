@@ -15,6 +15,7 @@ import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
 import 'package:pecunia/widgets/skeleton_loader.dart';
 import 'package:pecunia/widgets/staggered_fade_in.dart';
@@ -128,14 +129,14 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<int>(
-      transactionNotifierProvider.select((s) => s.revision),
-      (prev, next) {
-        if (prev != null && prev != next && mounted) {
-          _loadTransactions();
-        }
-      },
-    );
+    ref.listen<int>(transactionNotifierProvider.select((s) => s.revision), (
+      prev,
+      next,
+    ) {
+      if (prev != null && prev != next && mounted) {
+        _loadTransactions();
+      }
+    });
 
     final l10n = AppLocalizations.of(context);
     final isRoundUp = ref.watch(
@@ -167,7 +168,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             children: [
               Text(
                 _loadError!,
-                style: AppTextStyle.text14w400(),
+                style: AppTextStyle.bodyMd(),
                 textAlign: TextAlign.center,
               ),
               AppSpaces.v16,
@@ -222,7 +223,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: AppColors.surfaceContainerLowest(context),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: AppRadius.lgAll,
               border: Border.all(color: AppColors.outlineVariant(context)),
               boxShadow: isDark
                   ? null
@@ -241,7 +242,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   height: 48,
                   decoration: BoxDecoration(
                     color: iconBg,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.mdAll,
                   ),
                   child: Icon(
                     CategoryIconHelper.getCategoryIcon(category),
@@ -299,16 +300,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               color: AppColors.surfaceContainerLowest(context),
-              borderRadius: BorderRadius.circular(9999),
+              borderRadius: AppRadius.fullAll,
               border: Border.all(color: AppColors.outlineVariant(context)),
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.search_rounded,
-                  color: onSurfaceVariant,
-                  size: 20,
-                ),
+                Icon(Icons.search_rounded, color: onSurfaceVariant, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextField(
@@ -362,7 +359,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.surfaceContainerLowest(context),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.lgAll,
                         border: Border.all(
                           color: AppColors.outlineVariant(context),
                         ),
@@ -408,6 +405,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     icon: isSearchEmpty ? Icons.search_off_rounded : Icons.receipt_long_rounded,
     title: isSearchEmpty ? l10n.emptySearchTitle : l10n.emptyTransactionsTitle,
     subtitle: isSearchEmpty ? l10n.emptySearchDesc : l10n.emptyTransactionsDesc,
-    accentColor: isSearchEmpty ? Colors.grey : AppColors.accentIndigo,
+    accentColor: isSearchEmpty
+        ? AppColors.onSurfaceVariant(context)
+        : AppColors.primary(context),
   );
 }

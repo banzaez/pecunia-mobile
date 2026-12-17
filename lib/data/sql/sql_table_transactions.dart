@@ -23,10 +23,8 @@ class SQLTableTransactions {
 
   // ----------CRUD-----------------------------------------------------------------------------
 
-  Future<int> add({required Transaction value}) => _database.insert(
-        tableName,
-        value.toJson()..remove(columnId),
-      );
+  Future<int> add({required Transaction value}) =>
+      _database.insert(tableName, value.toJson()..remove(columnId));
 
   Future<List<int>> addBatch({required List<Transaction> values}) async {
     if (values.isEmpty) return const [];
@@ -40,7 +38,8 @@ class SQLTableTransactions {
     });
   }
 
-  Future<void> update({required Transaction value}) async => await _database.update(
+  Future<void> update({required Transaction value}) async =>
+      await _database.update(
         tableName,
         value.toJson()..remove(columnId),
         where: '$columnId = ?',
@@ -62,10 +61,10 @@ class SQLTableTransactions {
   }
 
   Future<void> delete({required int id}) async => await _database.delete(
-        tableName,
-        where: '$columnId = ?',
-        whereArgs: [id],
-      );
+    tableName,
+    where: '$columnId = ?',
+    whereArgs: [id],
+  );
 
   Future<void> deleteBatch({required List<int> ids}) async {
     if (ids.isEmpty) return;
@@ -160,7 +159,13 @@ class SQLTableTransactions {
       columns: null,
       where:
           "$columnWalletId = ? AND ($columnCategoryId = ? OR $columnSubCategoryId = ?) AND $columnCreatedAt BETWEEN ? AND ? $filterClause",
-      whereArgs: [walletId, categoryId, categoryId, fromDateTime(startDate), fromDateTime(endDate)],
+      whereArgs: [
+        walletId,
+        categoryId,
+        categoryId,
+        fromDateTime(startDate),
+        fromDateTime(endDate),
+      ],
       orderBy: "$columnCreatedAt DESC, $columnId DESC",
     );
 
@@ -261,13 +266,11 @@ class SQLTableTransactions {
 
   /// Sum of all transactions grouped by wallet id.
   Future<Map<int, double>> selectTotalsAllWallets() async {
-    final result = await _database.rawQuery(
-      '''
+    final result = await _database.rawQuery('''
       SELECT $columnWalletId AS wallet_id, COALESCE(SUM($columnAmount), 0) AS total
       FROM $tableName
       GROUP BY $columnWalletId
-      ''',
-    );
+      ''');
     return {
       for (final row in result)
         if (row['wallet_id'] is int)
@@ -340,11 +343,14 @@ class SQLTableTransactions {
       for (final row in rows) {
         final tx = Transaction.fromJson(row);
         final descMatch = tx.description.toLowerCase().contains(trimmed);
-        final amountMatch = tx.amount.abs().toString().contains(trimmed) ||
+        final amountMatch =
+            tx.amount.abs().toString().contains(trimmed) ||
             tx.amount.toString().contains(trimmed);
-        final catMatch = catSet.isNotEmpty &&
+        final catMatch =
+            catSet.isNotEmpty &&
             ((tx.category != null && catSet.contains(tx.category!.id)) ||
-                (tx.subcategory != null && catSet.contains(tx.subcategory!.id)));
+                (tx.subcategory != null &&
+                    catSet.contains(tx.subcategory!.id)));
         if (descMatch || amountMatch || catMatch) {
           matches.add(tx);
           if (matches.length >= limit) break;

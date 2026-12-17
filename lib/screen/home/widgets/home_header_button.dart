@@ -31,15 +31,11 @@ class HomeHeaderButton extends StatelessWidget {
       height: 40,
       child: Material(
         color: fillColor,
-        shape: CircleBorder(
-          side: BorderSide(color: border),
-        ),
+        shape: CircleBorder(side: BorderSide(color: border)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,
-          child: Center(
-            child: Icon(icon, size: 20, color: fgColor),
-          ),
+          child: Center(child: Icon(icon, size: 20, color: fgColor)),
         ),
       ),
     );

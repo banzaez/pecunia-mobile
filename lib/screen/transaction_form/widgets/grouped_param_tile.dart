@@ -26,9 +26,7 @@ class GroupedParamTile extends StatelessWidget {
       label,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: AppTextStyle.titleMd(
-        color: AppColors.onSurface(context),
-      ),
+      style: AppTextStyle.titleMd(color: AppColors.onSurface(context)),
     );
 
     return Material(

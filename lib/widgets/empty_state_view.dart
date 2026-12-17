@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_spaces.dart';
 
@@ -9,7 +11,7 @@ class EmptyStateView extends StatelessWidget {
     required this.icon,
     required this.title,
     this.subtitle,
-    this.accentColor = const Color(0xFF3F51B5),
+    this.accentColor,
     this.actionLabel,
     this.actionIcon,
     this.onAction,
@@ -18,7 +20,9 @@ class EmptyStateView extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
-  final Color accentColor;
+
+  /// Defaults to the brand primary color.
+  final Color? accentColor;
   final String? actionLabel;
   final IconData? actionIcon;
   final VoidCallback? onAction;
@@ -26,6 +30,7 @@ class EmptyStateView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = accentColor ?? AppColors.primary(context);
 
     return Center(
       child: SingleChildScrollView(
@@ -44,19 +49,19 @@ class EmptyStateView extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      accentColor.withValues(alpha: 0.15),
-                      accentColor.withValues(alpha: 0.05),
+                      accent.withValues(alpha: 0.15),
+                      accent.withValues(alpha: 0.05),
                     ],
                   ),
                   border: Border.all(
-                    color: accentColor.withValues(alpha: 0.25),
+                    color: accent.withValues(alpha: 0.25),
                     width: 1.5,
                   ),
                   boxShadow: isDark
                       ? null
                       : [
                           BoxShadow(
-                            color: accentColor.withValues(alpha: 0.04),
+                            color: accent.withValues(alpha: 0.04),
                             blurRadius: 20,
                             offset: const Offset(0, 8),
                           ),
@@ -65,7 +70,7 @@ class EmptyStateView extends StatelessWidget {
                 child: Center(
                   child: Icon(
                     icon,
-                    color: isDark ? Colors.white70 : accentColor,
+                    color: isDark ? AppColors.onSurface(context) : accent,
                     size: 32,
                   ),
                 ),
@@ -73,8 +78,8 @@ class EmptyStateView extends StatelessWidget {
               AppSpaces.v24,
               Text(
                 title,
-                style: AppTextStyle.text15w600(
-                  color: isDark ? Colors.white : Colors.black87,
+                style: AppTextStyle.titleMd(
+                  color: AppColors.onSurface(context),
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -82,8 +87,8 @@ class EmptyStateView extends StatelessWidget {
                 AppSpaces.v8,
                 Text(
                   subtitle!,
-                  style: AppTextStyle.text12w400(
-                    color: isDark ? Colors.white38 : Colors.black38,
+                  style: AppTextStyle.bodySm(
+                    color: AppColors.onSurfaceVariant(context),
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -95,14 +100,14 @@ class EmptyStateView extends StatelessWidget {
                   icon: Icon(actionIcon ?? Icons.add_rounded, size: 18),
                   label: Text(actionLabel!),
                   style: FilledButton.styleFrom(
-                    backgroundColor: accentColor,
-                    foregroundColor: Colors.white,
+                    backgroundColor: accent,
+                    foregroundColor: AppColors.onPrimary(context),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 12,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: AppRadius.mdAll,
                     ),
                   ),
                 ),

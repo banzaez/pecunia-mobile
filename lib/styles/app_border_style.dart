@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 
 abstract class AppBorderStyle {
-  static const borderRadius = BorderRadius.all(Radius.circular(16));
+  static const borderRadius = BorderRadius.all(Radius.circular(AppRadius.lg));
 
   static const contentPadding = EdgeInsets.symmetric(
     vertical: 14,
@@ -48,11 +49,7 @@ abstract class AppBorderStyle {
         color: enabled.withValues(alpha: 0.45),
       ),
       errorBorder: outline(brightness, color: errorColor),
-      focusedErrorBorder: outline(
-        brightness,
-        color: errorColor,
-        width: 1.5,
-      ),
+      focusedErrorBorder: outline(brightness, color: errorColor, width: 1.5),
     );
   }
 

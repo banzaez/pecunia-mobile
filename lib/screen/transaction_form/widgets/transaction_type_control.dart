@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 
 class TransactionTypeControl extends StatelessWidget {
@@ -34,7 +35,7 @@ class TransactionTypeControl extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLow(context),
-        borderRadius: BorderRadius.circular(9999),
+        borderRadius: AppRadius.fullAll,
         border: Border.all(color: AppColors.outlineVariant(context)),
       ),
       child: Row(
@@ -90,11 +91,11 @@ class _SegmentButton extends StatelessWidget {
       curve: Curves.easeOut,
       decoration: BoxDecoration(
         color: isSelected ? activeColor : Colors.transparent,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: AppRadius.fullAll,
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: AppRadius.fullAll,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: isSelected ? null : onTap,
@@ -105,7 +106,7 @@ class _SegmentButton extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.text14w600(
+                style: AppTextStyle.labelLg(
                   color: isSelected
                       ? Colors.white
                       : AppColors.neutralSecondary(context),

@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_constants.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
+import 'package:pecunia/util/app_snackbars.dart';
 
 class DonateScreen extends StatelessWidget {
   const DonateScreen({super.key});
@@ -36,7 +38,7 @@ class DonateScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLowest(context),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: AppRadius.lgAll,
                   border: Border.all(color: outlineVariant),
                   boxShadow: isDark
                       ? null
@@ -151,21 +153,17 @@ class DonateScreen extends StatelessWidget {
   Future<void> _launchMail(BuildContext context) async {
     final Uri url = Uri.parse('mailto:${AppConstants.supportEmail}');
     if (!await launchUrl(url) && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).error)),
-      );
+      showAppErrorSnackBar(context, AppLocalizations.of(context).error);
     }
   }
 
   void _copyToClipboard(BuildContext context, String address) {
     final l10n = AppLocalizations.of(context);
     Clipboard.setData(ClipboardData(text: address));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.donateCopied),
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
+    showAppSnackBar(
+      context,
+      l10n.donateCopied,
+      duration: const Duration(seconds: 2),
     );
   }
 }
@@ -192,7 +190,7 @@ class _CryptoCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest(context),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
         border: Border.all(color: outlineVariant),
       ),
       child: Column(
@@ -208,9 +206,7 @@ class _CryptoCard extends StatelessWidget {
               ),
               Material(
                 color: AppColors.surfaceContainerLow(context),
-                shape: StadiumBorder(
-                  side: BorderSide(color: outlineVariant),
-                ),
+                shape: StadiumBorder(side: BorderSide(color: outlineVariant)),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: onCopy,

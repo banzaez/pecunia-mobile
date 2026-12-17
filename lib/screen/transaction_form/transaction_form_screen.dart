@@ -16,23 +16,27 @@ import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
 import 'package:pecunia/screen/transaction_form/widgets/grouped_param_tile.dart';
 import 'package:pecunia/screen/transaction_form/widgets/hero_amount_field.dart';
+import 'package:pecunia/screen/transaction_form/widgets/linked_shopping_list_banner.dart';
+import 'package:pecunia/screen/transaction_form/widgets/repeat_picker_sheet.dart';
+import 'package:pecunia/screen/transaction_form/widgets/transaction_form_header.dart';
+import 'package:pecunia/screen/transaction_form/widgets/transaction_recent_presets.dart';
+import 'package:pecunia/screen/transaction_form/widgets/transaction_save_button.dart';
 import 'package:pecunia/screen/transaction_form/widgets/transaction_type_control.dart';
+import 'package:pecunia/screen/transaction_form/widgets/wallet_picker_sheet.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
-import 'package:pecunia/util/amount_expression_parser.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/budget_alert_helper.dart';
-import 'package:pecunia/util/category_icon_helper.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/sheet_save.dart';
 import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
+import 'package:pecunia/widgets/app_card.dart';
 import 'package:pecunia/widgets/app_date_picker.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/setting_transaction/category_grid_picker.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction_controller.dart';
-import 'package:pecunia/widgets/wallet_item.dart';
 
 /// Shows the redesigned New/Edit Transaction form as a modal bottom sheet.
 Future<bool?> showTransactionFormSheet(
@@ -86,9 +90,7 @@ class TransactionFormScreen extends StatelessWidget {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       backgroundColor: AppColors.surface(context),
-      body: SafeArea(
-        child: TransactionFormContent(args: args, isSheet: false),
-      ),
+      body: SafeArea(child: TransactionFormContent(args: args, isSheet: false)),
     );
   }
 }
@@ -138,6 +140,7 @@ class _TransactionFormContentState
             if (mounted) _amountFocus.requestFocus();
           }
         }
+
         animation.addStatusListener(onStatus);
       });
     }
@@ -160,7 +163,11 @@ class _TransactionFormContentState
     final now = DateTime.now();
     final firstDate = DateTime(2000);
     final lastDate = DateTime(now.year + 5, 12, 31);
-    var initial = DateTime(_ctrl.datetime.year, _ctrl.datetime.month, _ctrl.datetime.day);
+    var initial = DateTime(
+      _ctrl.datetime.year,
+      _ctrl.datetime.month,
+      _ctrl.datetime.day,
+    );
     if (initial.isBefore(firstDate)) initial = firstDate;
     if (initial.isAfter(lastDate)) initial = lastDate;
     final picked = await showAppDatePicker(
@@ -233,64 +240,11 @@ class _TransactionFormContentState
               const SizedBox(height: 10),
               const BottomSheetHandle(),
             ],
-            // Header row (40x40 close left, centered titleLg, 40x40 delete right)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: Row(
-                children: [
-                  Material(
-                    color: AppColors.surfaceContainerLowest(context),
-                    shape: CircleBorder(
-                      side: BorderSide(
-                        color: AppColors.outlineVariant(context),
-                      ),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => _close(),
-                      child: SizedBox(
-                        width: 40,
-                        height: 40,
-                        child: Icon(
-                          Icons.close_rounded,
-                          size: 20,
-                          color: titleColor,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyle.titleLg(color: titleColor),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: isEditing
-                        ? Material(
-                            color: AppColors.surfaceContainerLowest(context),
-                            shape: CircleBorder(
-                              side: BorderSide(
-                                color: AppColors.outlineVariant(context),
-                              ),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: InkWell(
-                              onTap: _delete,
-                              child: Icon(
-                                Icons.delete_outline_rounded,
-                                size: 20,
-                                color: AppColors.errorOnSurface(context),
-                              ),
-                            ),
-                          )
-                        : null,
-                  ),
-                ],
-              ),
+            TransactionFormHeader(
+              title: title,
+              isEditing: isEditing,
+              onClose: () => _close(),
+              onDelete: _delete,
             ),
             // Scrollable form body
             Flexible(
@@ -309,10 +263,9 @@ class _TransactionFormContentState
                         value: _ctrl.type,
                         expenseLabel: l10n.settingTranExpenses,
                         incomeLabel: l10n.settingTranIncome,
-                        transferLabel:
-                            !isEditing && wallets.length > 1
-                                ? l10n.rfcTransfer
-                                : null,
+                        transferLabel: !isEditing && wallets.length > 1
+                            ? l10n.rfcTransfer
+                            : null,
                         onTransferTap: !isEditing && wallets.length > 1
                             ? () {
                                 AppHaptics.selection();
@@ -333,59 +286,19 @@ class _TransactionFormContentState
                       ),
                       if (linkedShoppingList != null) ...[
                         AppSpaces.v12,
-                        Material(
-                          color: AppColors.surfaceContainerLow(context),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            side: BorderSide(
-                              color: AppColors.outlineVariant(context),
-                            ),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            onTap: () {
-                              final listId = linkedShoppingList.id;
-                              if (widget.args.sourceShoppingListId == listId) {
-                                _close();
-                                return;
-                              }
-                              if (widget.isSheet) {
-                                Navigator.of(context).pop();
-                              }
-                              context.push('/lists/$listId');
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.checklist_rounded,
-                                    size: 18,
-                                    color: AppColors.primary(context),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      '${l10n.shoppingListsTitle}: ${linkedShoppingList.title}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTextStyle.labelMd(
-                                        color: AppColors.onSurface(context),
-                                      ),
-                                    ),
-                                  ),
-                                  Icon(
-                                    Icons.chevron_right_rounded,
-                                    size: 18,
-                                    color: AppColors.onSurfaceVariant(context),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
+                        LinkedShoppingListBanner(
+                          list: linkedShoppingList,
+                          onTap: () {
+                            final listId = linkedShoppingList.id;
+                            if (widget.args.sourceShoppingListId == listId) {
+                              _close();
+                              return;
+                            }
+                            if (widget.isSheet) {
+                              Navigator.of(context).pop();
+                            }
+                            context.push('/lists/$listId');
+                          },
                         ),
                       ],
                       AppSpaces.v14,
@@ -401,11 +314,17 @@ class _TransactionFormContentState
                         onSubmitted: () => _descriptionFocus.requestFocus(),
                       ),
                       if (!isEditing)
-                        _buildRecentPresets(
-                          context,
-                          l10n,
-                          currencySymbol,
-                          accent,
+                        TransactionRecentPresets(
+                          type: _ctrl.type,
+                          currencySymbol: currencySymbol,
+                          accent: accent,
+                          onSelected: (preset) {
+                            AppHaptics.selection();
+                            _ctrl.amount.number = preset.amount.abs();
+                            _ctrl.category = preset.category;
+                            _ctrl.subcategory = preset.subcategory;
+                            _ctrl.description.text = preset.description;
+                          },
                         ),
                       AppSpaces.v16,
                       // Category section header + 4-column Category Grid
@@ -437,14 +356,7 @@ class _TransactionFormContentState
                       ),
                       AppSpaces.v14,
                       // Grouped Parameters Card (Date & Time, Wallet, Repeat)
-                      Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerLowest(context),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: AppColors.outlineVariant(context),
-                          ),
-                        ),
+                      AppCard(
                         clipBehavior: Clip.antiAlias,
                         child: Column(
                           children: [
@@ -511,14 +423,7 @@ class _TransactionFormContentState
                       ),
                       AppSpaces.v10,
                       // Description outlined card
-                      Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerLowest(context),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: AppColors.outlineVariant(context),
-                          ),
-                        ),
+                      AppCard(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 12,
@@ -550,42 +455,12 @@ class _TransactionFormContentState
                 ),
               ),
             ),
-            // Sticky Bottom Save CTA
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.surface(context).withValues(alpha: 0.95),
-                border: Border(
-                  top: BorderSide(color: AppColors.outlineVariant(context)),
-                ),
-              ),
-              padding: EdgeInsets.fromLTRB(
-                16,
-                12,
-                16,
-                widget.isSheet ? (systemBottom > 0 ? systemBottom : 16) : 14,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isExpense
-                        ? AppColors.primary(context)
-                        : AppColors.incomeOnSurface(context),
-                    foregroundColor: isExpense
-                        ? AppColors.onPrimary(context)
-                        : AppColors.onIncome,
-                    elevation: 0,
-                    shape: const StadiumBorder(),
-                  ),
-                  onPressed: _save,
-                  icon: const Icon(Icons.check_rounded, size: 20),
-                  label: Text(
-                    l10n.settingTranSave,
-                    style: AppTextStyle.text16w600(color: Colors.white),
-                  ),
-                ),
-              ),
+            TransactionSaveButton(
+              isExpense: isExpense,
+              bottomPadding: widget.isSheet
+                  ? (systemBottom > 0 ? systemBottom : 16)
+                  : 14,
+              onSave: _save,
             ),
           ],
         );
@@ -594,32 +469,9 @@ class _TransactionFormContentState
   }
 
   Future<void> _pickWallet(List<Wallet> wallets) async {
-    final l10n = AppLocalizations.of(context);
     final selected = await appBottomSheet<Wallet>(
       context,
-      SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.currentWalletBottomTitle,
-              style: AppTextStyle.text18w700().copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            AppSpaces.v16,
-            for (final wallet in wallets)
-              WalletItem(
-                wallet: wallet,
-                isEditing: false,
-                isSelected: wallet.id == _ctrl.walletId,
-                onTap: () => Navigator.of(context).pop(wallet),
-              ),
-            AppSpaces.v24,
-          ],
-        ),
-      ),
+      WalletPickerSheet(wallets: wallets, selectedWalletId: _ctrl.walletId),
     );
     if (selected != null && mounted) {
       AppHaptics.selection();
@@ -639,52 +491,9 @@ class _TransactionFormContentState
   }
 
   Future<void> _pickRepeat(AppLocalizations l10n) async {
-    final options = <(RecurringFrequency?, String)>[
-      (null, l10n.tranRepeatNone),
-      (RecurringFrequency.weekly, l10n.tranRepeatWeekly),
-      (RecurringFrequency.monthly, l10n.tranRepeatMonthly),
-    ];
     final picked = await appBottomSheet<(RecurringFrequency?,)>(
       context,
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.tranRepeatLabel,
-              textAlign: TextAlign.center,
-              style: AppTextStyle.text18w700().copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            AppSpaces.v16,
-            for (final (freq, label) in options)
-              ListTile(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                leading: Icon(
-                  freq == null
-                      ? Icons.block_rounded
-                      : Icons.repeat_rounded,
-                  color: _ctrl.repeatFrequency == freq
-                      ? AppColors.brandAccent(context)
-                      : AppColors.neutralSecondary(context),
-                ),
-                title: Text(label, style: AppTextStyle.text15w600()),
-                trailing: _ctrl.repeatFrequency == freq
-                    ? Icon(
-                        Icons.check_rounded,
-                        color: AppColors.brandAccent(context),
-                      )
-                    : null,
-                onTap: () => Navigator.of(context).pop((freq,)),
-              ),
-          ],
-        ),
-      ),
+      RepeatPickerSheet(currentFrequency: _ctrl.repeatFrequency),
     );
     if (picked != null && mounted) {
       AppHaptics.selection();
@@ -762,8 +571,9 @@ class _TransactionFormContentState
       );
 
       if (saved) {
-        final walletId =
-            updated.walletId != 0 ? updated.walletId : fallbackWalletId;
+        final walletId = updated.walletId != 0
+            ? updated.walletId
+            : fallbackWalletId;
         final savedTx = updated.copyWith(walletId: walletId);
 
         if (isNew && repeatFreq != null && updated.category != null) {
@@ -800,94 +610,5 @@ class _TransactionFormContentState
     } finally {
       _isSaving = false;
     }
-  }
-
-  Widget _buildRecentPresets(
-    BuildContext context,
-    AppLocalizations l10n,
-    String? currencySymbol,
-    Color accent,
-  ) {
-    final recent = ref.watch(
-      transactionNotifierProvider.select((s) => s.transactions),
-    );
-    final seen = <String>{};
-    final presets = <Transaction>[];
-    for (final tx in recent) {
-      if (tx.type != _ctrl.type || tx.category == null) continue;
-      final key =
-          '${tx.category?.id}_${tx.subcategory?.id}_${tx.amount.abs().toStringAsFixed(2)}_${tx.description}';
-      if (seen.add(key)) {
-        presets.add(tx);
-        if (presets.length >= 4) break;
-      }
-    }
-    if (presets.isEmpty) return const SizedBox.shrink();
-
-    final surface = AppColors.surfaceElevated(context);
-    final border = AppColors.cardBorder(context);
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: SizedBox(
-        height: 36,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: presets.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 8),
-          itemBuilder: (context, index) {
-            final preset = presets[index];
-            final catName = preset.category?.localizedName(l10n) ?? '';
-            final labelText = preset.description.isNotEmpty
-                ? preset.description
-                : catName;
-            final amountText = AmountExpressionParser.formatResult(
-              preset.amount.abs(),
-            );
-            final sym = currencySymbol ?? '';
-            final fullAmount = sym.isEmpty ? amountText : '$amountText $sym';
-
-            return Material(
-              color: surface,
-              borderRadius: BorderRadius.circular(18),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(18),
-                onTap: () {
-                  AppHaptics.selection();
-                  _ctrl.amount.number = preset.amount.abs();
-                  _ctrl.category = preset.category;
-                  _ctrl.subcategory = preset.subcategory;
-                  _ctrl.description.text = preset.description;
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: border),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        CategoryIconHelper.getCategoryIcon(preset.category),
-                        size: 15,
-                        color: accent,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '$labelText · $fullAmount',
-                        style: AppTextStyle.text12w600(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
   }
 }

@@ -7,6 +7,7 @@ import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/providers/category_notifier.dart';
 import 'package:pecunia/screen/categories/widgets/category_form_sheet.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
 
@@ -127,7 +128,7 @@ class CategoryGridPicker extends ConsumerWidget {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: accent.withValues(alpha: isDark ? 0.08 : 0.06),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: AppRadius.mdAll,
               border: Border.all(
                 color: accent.withValues(alpha: isDark ? 0.25 : 0.2),
               ),
@@ -146,7 +147,7 @@ class CategoryGridPicker extends ConsumerWidget {
                     const SizedBox(width: 4),
                     Text(
                       l10n.labelSubcategory,
-                      style: AppTextStyle.text12w400(
+                      style: AppTextStyle.bodySm(
                         color: AppColors.neutralSecondary(context),
                       ),
                     ),
@@ -199,9 +200,8 @@ class CategoryGridPicker extends ConsumerWidget {
               padding: const EdgeInsets.only(left: 12, top: 6),
               child: Text(
                 errorText!,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: errorColor),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: errorColor),
               ),
             ),
           ),
@@ -242,21 +242,19 @@ class _CategoryTile extends StatelessWidget {
 
     final bgColor = isSelected
         ? (isExpense
-            ? AppColors.expenseContainerColor(context)
-            : AppColors.incomeContainerColor(context))
+              ? AppColors.expenseContainerColor(context)
+              : AppColors.incomeContainerColor(context))
         : AppColors.surfaceContainerLowest(context);
 
     final iconColor = isSelected
         ? (isExpense
-            ? AppColors.onExpenseContainerColor(context)
-            : AppColors.onIncomeContainerColor(context))
+              ? AppColors.onExpenseContainerColor(context)
+              : AppColors.onIncomeContainerColor(context))
         : isMuted
         ? AppColors.onSurfaceVariant(context)
         : AppColors.onSurface(context);
 
-    final textColor = isSelected
-        ? iconColor
-        : AppColors.onSurface(context);
+    final textColor = isSelected ? iconColor : AppColors.onSurface(context);
 
     return Semantics(
       button: true,
@@ -266,15 +264,12 @@ class _CategoryTile extends StatelessWidget {
         duration: const Duration(milliseconds: 120),
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: borderColor,
-            width: isSelected ? 1.5 : 1.0,
-          ),
+          borderRadius: AppRadius.lgAll,
+          border: Border.all(color: borderColor, width: isSelected ? 1.5 : 1.0),
         ),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.lgAll,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
@@ -331,12 +326,12 @@ class _SubcategoryChip extends StatelessWidget {
         : AppColors.cardBorder(context);
     final fg = isSelected || isAction
         ? accent
-        : (isDark ? Colors.white70 : const Color(0xFF334155));
+        : AppColors.onSurfaceVariant(context);
 
     return Material(
       color: bg,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.baseAll,
         side: BorderSide(color: border),
       ),
       clipBehavior: Clip.antiAlias,
@@ -344,10 +339,7 @@ class _SubcategoryChip extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Text(
-            label,
-            style: AppTextStyle.text12w600(color: fg),
-          ),
+          child: Text(label, style: AppTextStyle.labelMd(color: fg)),
         ),
       ),
     );

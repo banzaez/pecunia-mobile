@@ -4,6 +4,7 @@ import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
@@ -39,7 +40,7 @@ class DialogChooseWallet extends ConsumerWidget {
     child: Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: AppRadius.xlAll,
         onTap: () => _handleTap(context, ref),
         child: child,
       ),
@@ -82,12 +83,7 @@ class DialogChooseWallet extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              l10n.currentWalletBottomTitle,
-              style: AppTextStyle.text18w700().copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            Text(l10n.currentWalletBottomTitle, style: AppTextStyle.titleLg()),
             AppSpaces.v16,
             FlexBuilder(
               mainAxisSize: MainAxisSize.min,
@@ -99,8 +95,7 @@ class DialogChooseWallet extends ConsumerWidget {
               AppSpaces.v4,
               _CreateWalletTile(
                 label: l10n.settingWalletButtonAdd,
-                onTap: () =>
-                    Navigator.of(context).pop(_CreateWalletResult()),
+                onTap: () => Navigator.of(context).pop(_CreateWalletResult()),
               ),
             ],
             AppSpaces.v24,
@@ -112,10 +107,7 @@ class DialogChooseWallet extends ConsumerWidget {
 }
 
 class _CreateWalletTile extends StatelessWidget {
-  const _CreateWalletTile({
-    required this.label,
-    required this.onTap,
-  });
+  const _CreateWalletTile({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback onTap;
@@ -127,7 +119,7 @@ class _CreateWalletTile extends StatelessWidget {
     return Material(
       color: AppColors.surfaceElevated(context),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
         side: BorderSide(color: accent.withValues(alpha: 0.4)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -148,10 +140,7 @@ class _CreateWalletTile extends StatelessWidget {
               ),
               AppSpaces.h12,
               Expanded(
-                child: Text(
-                  label,
-                  style: AppTextStyle.text15w600(color: accent),
-                ),
+                child: Text(label, style: AppTextStyle.titleMd(color: accent)),
               ),
               Icon(Icons.chevron_right_rounded, color: accent, size: 20),
             ],

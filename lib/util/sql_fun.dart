@@ -7,8 +7,8 @@ final CurrencyService _currencyService = CurrencyService();
 final DateFormat _sqlDateFormat = DateFormat("yyyy-MM-ddTHH:mm:ss", "en_US");
 
 DateTime toDateTime(String value) => DateTime.parse(
-      value.endsWith('Z') ? value.substring(0, value.length - 1) : value,
-    );
+  value.endsWith('Z') ? value.substring(0, value.length - 1) : value,
+);
 
 String fromDateTime(DateTime value) => _sqlDateFormat.format(value);
 

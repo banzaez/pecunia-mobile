@@ -89,7 +89,11 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
     final now = DateTime.now();
     final firstDate = DateTime(2000);
     final lastDate = DateTime(now.year + 5, 12, 31);
-    var initial = DateTime(_nextRunDate.year, _nextRunDate.month, _nextRunDate.day);
+    var initial = DateTime(
+      _nextRunDate.year,
+      _nextRunDate.month,
+      _nextRunDate.day,
+    );
     if (initial.isBefore(firstDate)) initial = firstDate;
     if (initial.isAfter(lastDate)) initial = lastDate;
     final picked = await showAppDatePicker(
@@ -112,15 +116,14 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
       _amountController.text.trim().replaceAll(',', '.'),
     );
 
-    final walletError =
-        (wallets.isEmpty || _walletId == 0) ? l10n.walletFieldEmpty : null;
-    final amountError = (rawAmount == null ||
-            !rawAmount.isFinite ||
-            rawAmount <= 0)
+    final walletError = (wallets.isEmpty || _walletId == 0)
+        ? l10n.walletFieldEmpty
+        : null;
+    final amountError =
+        (rawAmount == null || !rawAmount.isFinite || rawAmount <= 0)
         ? l10n.tranItemErrorAmount
         : null;
-    final categoryError =
-        _category == null ? l10n.tranItemErrorCategory : null;
+    final categoryError = _category == null ? l10n.tranItemErrorCategory : null;
 
     if (walletError != null || amountError != null || categoryError != null) {
       setState(() {
@@ -141,8 +144,9 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
 
     _isSaving = true;
     try {
-      final signedAmount =
-          _type == TransactionType.income ? rawAmount!.abs() : -rawAmount!.abs();
+      final signedAmount = _type == TransactionType.income
+          ? rawAmount!.abs()
+          : -rawAmount!.abs();
       final existing = widget.existing;
       final rule = RecurringRule(
         id: existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
@@ -305,7 +309,9 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
                     onPressed: _pickDate,
                     icon: const Icon(Icons.event_outlined, size: 18),
                     label: Text(
-                      l10n.recurringNextRun(_nextRunDate.toFormat('dd MMM yyyy')),
+                      l10n.recurringNextRun(
+                        _nextRunDate.toFormat('dd MMM yyyy'),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),

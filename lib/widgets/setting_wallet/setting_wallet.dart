@@ -21,7 +21,7 @@ class SettingWallet extends ConsumerWidget {
           icon: const Icon(Icons.add_circle),
           label: Text(
             AppLocalizations.of(context).settingWalletButtonAdd,
-            style: AppTextStyle.text14w400(),
+            style: AppTextStyle.bodyMd(),
           ),
         )
       : HomeHeaderButton(

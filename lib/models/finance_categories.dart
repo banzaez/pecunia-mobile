@@ -56,19 +56,25 @@ class FinanceCategories {
   );
 
   // Статические категории расходов
-  static const FinanceCategory foodAndDrinks =
-      FinanceCategory(12, "rfc_food_and_drinks", [
-        FinanceCategory(121, "rfc_groceries", []),
-        FinanceCategory(122, "rfc_restaurants_and_cafes", []),
-      ]);
+  static const FinanceCategory foodAndDrinks = FinanceCategory(
+    12,
+    "rfc_food_and_drinks",
+    [
+      FinanceCategory(121, "rfc_groceries", []),
+      FinanceCategory(122, "rfc_restaurants_and_cafes", []),
+    ],
+  );
 
-  static const FinanceCategory transport =
-      FinanceCategory(13, "rfc_transport", [
-        FinanceCategory(131, "rfc_public_transport", []),
-        FinanceCategory(132, "rfc_private_transport", []),
-        FinanceCategory(133, "rfc_fuel", []),
-        FinanceCategory(134, "rfc_parking", []),
-      ]);
+  static const FinanceCategory transport = FinanceCategory(
+    13,
+    "rfc_transport",
+    [
+      FinanceCategory(131, "rfc_public_transport", []),
+      FinanceCategory(132, "rfc_private_transport", []),
+      FinanceCategory(133, "rfc_fuel", []),
+      FinanceCategory(134, "rfc_parking", []),
+    ],
+  );
 
   static const FinanceCategory housing = FinanceCategory(14, "rfc_housing", [
     FinanceCategory(141, "rfc_rent_expenses", []),
@@ -89,30 +95,42 @@ class FinanceCategories {
     FinanceCategory(163, "rfc_doctor_visits", []),
   ]);
 
-  static const FinanceCategory entertainment =
-      FinanceCategory(17, "rfc_entertainment", [
-        FinanceCategory(171, "rfc_movies_and_theater", []),
-        FinanceCategory(172, "rfc_travel_and_vacations", []),
-        FinanceCategory(173, "rfc_hobbies", []),
-      ]);
+  static const FinanceCategory entertainment = FinanceCategory(
+    17,
+    "rfc_entertainment",
+    [
+      FinanceCategory(171, "rfc_movies_and_theater", []),
+      FinanceCategory(172, "rfc_travel_and_vacations", []),
+      FinanceCategory(173, "rfc_hobbies", []),
+    ],
+  );
 
-  static const FinanceCategory sportsAndFitness =
-      FinanceCategory(18, "rfc_sports_and_fitness", [
-        FinanceCategory(181, "rfc_gym_memberships", []),
-        FinanceCategory(182, "rfc_sports_events", []),
-      ]);
+  static const FinanceCategory sportsAndFitness = FinanceCategory(
+    18,
+    "rfc_sports_and_fitness",
+    [
+      FinanceCategory(181, "rfc_gym_memberships", []),
+      FinanceCategory(182, "rfc_sports_events", []),
+    ],
+  );
 
-  static const FinanceCategory education =
-      FinanceCategory(19, "rfc_education", [
-        FinanceCategory(191, "rfc_courses_and_training", []),
-        FinanceCategory(192, "rfc_learning_materials", []),
-      ]);
+  static const FinanceCategory education = FinanceCategory(
+    19,
+    "rfc_education",
+    [
+      FinanceCategory(191, "rfc_courses_and_training", []),
+      FinanceCategory(192, "rfc_learning_materials", []),
+    ],
+  );
 
-  static const FinanceCategory loansAndDebts =
-      FinanceCategory(20, "rfc_loans_and_debts", [
-        FinanceCategory(201, "rfc_loan_payments", []),
-        FinanceCategory(202, "rfc_loan_interest", []),
-      ]);
+  static const FinanceCategory loansAndDebts = FinanceCategory(
+    20,
+    "rfc_loans_and_debts",
+    [
+      FinanceCategory(201, "rfc_loan_payments", []),
+      FinanceCategory(202, "rfc_loan_interest", []),
+    ],
+  );
 
   static const FinanceCategory pets = FinanceCategory(21, "rfc_pets", [
     FinanceCategory(211, "rfc_food_and_care", []),

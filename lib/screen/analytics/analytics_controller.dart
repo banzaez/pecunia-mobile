@@ -63,24 +63,23 @@ class AnalyticsState {
     double? previousTotal,
     bool clearPreviousTotal = false,
     Map<String, double>? allWalletsTotals,
-  }) =>
-      AnalyticsState(
-        category: category ?? this.category,
-        subcategory: subcategory ?? this.subcategory,
-        date: date ?? this.date,
-        period: period ?? this.period,
-        customRange:
-            clearCustomRange ? null : (customRange ?? this.customRange),
-        filter: filter ?? this.filter,
-        isLoading: isLoading ?? this.isLoading,
-        error: clearError ? null : (error ?? this.error),
-        valuesYear: valuesYear ?? this.valuesYear,
-        valuesMonth: valuesMonth ?? this.valuesMonth,
-        valuesDay: valuesDay ?? this.valuesDay,
-        previousTotal:
-            clearPreviousTotal ? null : (previousTotal ?? this.previousTotal),
-        allWalletsTotals: allWalletsTotals ?? this.allWalletsTotals,
-      );
+  }) => AnalyticsState(
+    category: category ?? this.category,
+    subcategory: subcategory ?? this.subcategory,
+    date: date ?? this.date,
+    period: period ?? this.period,
+    customRange: clearCustomRange ? null : (customRange ?? this.customRange),
+    filter: filter ?? this.filter,
+    isLoading: isLoading ?? this.isLoading,
+    error: clearError ? null : (error ?? this.error),
+    valuesYear: valuesYear ?? this.valuesYear,
+    valuesMonth: valuesMonth ?? this.valuesMonth,
+    valuesDay: valuesDay ?? this.valuesDay,
+    previousTotal: clearPreviousTotal
+        ? null
+        : (previousTotal ?? this.previousTotal),
+    allWalletsTotals: allWalletsTotals ?? this.allWalletsTotals,
+  );
 
   // ----------DATA-------------------------------------------------------------------------------
 
@@ -98,26 +97,42 @@ class AnalyticsState {
   List<DateTime> get previousInterval {
     final range = customRange;
     if (range != null) {
-      final startUtc = DateTime.utc(range.start.year, range.start.month, range.start.day);
-      final endUtc = DateTime.utc(range.end.year, range.end.month, range.end.day);
+      final startUtc = DateTime.utc(
+        range.start.year,
+        range.start.month,
+        range.start.day,
+      );
+      final endUtc = DateTime.utc(
+        range.end.year,
+        range.end.month,
+        range.end.day,
+      );
       final days = endUtc.difference(startUtc).inDays + 1;
-      final prevEnd = DateTime(range.start.year, range.start.month, range.start.day - 1).endOfDay;
-      final prevStart = DateTime(range.start.year, range.start.month, range.start.day - days).startOfDay;
+      final prevEnd = DateTime(
+        range.start.year,
+        range.start.month,
+        range.start.day - 1,
+      ).endOfDay;
+      final prevStart = DateTime(
+        range.start.year,
+        range.start.month,
+        range.start.day - days,
+      ).startOfDay;
       return [prevStart, prevEnd];
     }
     return switch (period) {
       DateType.year => [
-          DateTime(date.year - 1).startOfYear,
-          DateTime(date.year - 1).endOfYear,
-        ],
+        DateTime(date.year - 1).startOfYear,
+        DateTime(date.year - 1).endOfYear,
+      ],
       DateType.month => [
-          DateTime(date.year, date.month - 1, 1).startOfMonth,
-          DateTime(date.year, date.month - 1, 1).endOfMonth,
-        ],
+        DateTime(date.year, date.month - 1, 1).startOfMonth,
+        DateTime(date.year, date.month - 1, 1).endOfMonth,
+      ],
       DateType.day || DateType.hour || DateType.minute => [
-          DateTime(date.year, date.month, date.day - 1).startOfDay,
-          DateTime(date.year, date.month, date.day - 1).endOfDay,
-        ],
+        DateTime(date.year, date.month, date.day - 1).startOfDay,
+        DateTime(date.year, date.month, date.day - 1).endOfDay,
+      ],
     };
   }
 
@@ -129,10 +144,9 @@ class AnalyticsState {
     return switch (period) {
       DateType.year => [date.startOfYear, date.endOfYear],
       DateType.month => [date.startOfMonth, date.endOfMonth],
-      DateType.day || DateType.hour || DateType.minute => [
-          date.startOfDay,
-          date.endOfDay,
-        ],
+      DateType.day ||
+      DateType.hour ||
+      DateType.minute => [date.startOfDay, date.endOfDay],
     };
   }
 
@@ -146,8 +160,7 @@ class AnalyticsState {
       DateType.month => date.toFormat("MMMM yyyy", locale: locale),
       DateType.day ||
       DateType.hour ||
-      DateType.minute =>
-        date.toFormat("dd MMMM yyyy", locale: locale),
+      DateType.minute => date.toFormat("dd MMMM yyyy", locale: locale),
     };
   }
 }
@@ -212,21 +225,30 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
     try {
       final prevInterval = state.previousInterval;
       final results = await Future.wait([
-        ref.read(sqlProviderProvider).analytics.selectByWalletId(
+        ref
+            .read(sqlProviderProvider)
+            .analytics
+            .selectByWalletId(
               walletId: _walletId,
               filter: state.filter,
               detail: false,
               startDate: state.interval.first,
               endDate: state.interval.last,
             ),
-        ref.read(sqlProviderProvider).analytics.selectByWalletId(
+        ref
+            .read(sqlProviderProvider)
+            .analytics
+            .selectByWalletId(
               walletId: _walletId,
               filter: state.filter,
               detail: true,
               startDate: state.interval.first,
               endDate: state.interval.last,
             ),
-        ref.read(sqlProviderProvider).analytics.selectByWalletId(
+        ref
+            .read(sqlProviderProvider)
+            .analytics
+            .selectByWalletId(
               walletId: _walletId,
               filter: state.filter,
               detail: false,
@@ -257,7 +279,10 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
     final gen = generation ?? _refreshGeneration;
     if (_walletId <= 0) return;
 
-    final years = await ref.read(sqlProviderProvider).transactions.availableYears(_walletId);
+    final years = await ref
+        .read(sqlProviderProvider)
+        .transactions
+        .availableYears(_walletId);
     if (gen != _refreshGeneration) return;
     state = state.copyWith(valuesYear: years);
   }
@@ -341,7 +366,11 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
     _applyFilterChange(generation);
   }
 
-  Future<void> _applyDateChange(int generation, DateTime value, DateTime prev) async {
+  Future<void> _applyDateChange(
+    int generation,
+    DateTime value,
+    DateTime prev,
+  ) async {
     try {
       await _refreshAnalytics(generation);
       if (generation != _refreshGeneration) return;
@@ -363,14 +392,30 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
   void shiftPeriod(int delta) {
     final range = state.customRange;
     if (range != null) {
-      final startUtc = DateTime.utc(range.start.year, range.start.month, range.start.day);
-      final endUtc = DateTime.utc(range.end.year, range.end.month, range.end.day);
+      final startUtc = DateTime.utc(
+        range.start.year,
+        range.start.month,
+        range.start.day,
+      );
+      final endUtc = DateTime.utc(
+        range.end.year,
+        range.end.month,
+        range.end.day,
+      );
       final days = endUtc.difference(startUtc).inDays + 1;
       final offset = days * delta;
       setCustomRange(
         DateTimeRange(
-          start: DateTime(range.start.year, range.start.month, range.start.day + offset),
-          end: DateTime(range.end.year, range.end.month, range.end.day + offset),
+          start: DateTime(
+            range.start.year,
+            range.start.month,
+            range.start.day + offset,
+          ),
+          end: DateTime(
+            range.end.year,
+            range.end.month,
+            range.end.day + offset,
+          ),
         ),
       );
       return;
@@ -443,10 +488,8 @@ class SelectedCategoryIndex extends Notifier<int?> {
   void reset() => state = null;
 }
 
-final selectedCategoryIndexProvider = NotifierProvider<SelectedCategoryIndex, int?>(
-  SelectedCategoryIndex.new,
-);
+final selectedCategoryIndexProvider =
+    NotifierProvider<SelectedCategoryIndex, int?>(SelectedCategoryIndex.new);
 
-final analyticsNotifierProvider = NotifierProvider<AnalyticsNotifier, AnalyticsState>(
-  AnalyticsNotifier.new,
-);
+final analyticsNotifierProvider =
+    NotifierProvider<AnalyticsNotifier, AnalyticsState>(AnalyticsNotifier.new);

@@ -7,6 +7,7 @@ import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/amount_expression_parser.dart';
 import 'package:pecunia/util/app_haptics.dart';
@@ -64,7 +65,8 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
     }
     final activeWalletId = ref.read(transactionNotifierProvider).walletId;
     final wallets = ref.read(walletNotifierProvider).wallets;
-    final candidateId = widget.existing?.walletId ??
+    final candidateId =
+        widget.existing?.walletId ??
         (activeWalletId > 0 ? activeWalletId : wallets.firstOrNull?.id);
     _walletId = wallets.any((w) => w.id == candidateId)
         ? candidateId
@@ -82,8 +84,9 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
     final l10n = AppLocalizations.of(context);
     final title = _titleCtrl.text.trim();
     final limitRaw = _limitCtrl.text.trim();
-    final parsedLimit =
-        limitRaw.isEmpty ? null : AmountExpressionParser.evaluate(limitRaw);
+    final parsedLimit = limitRaw.isEmpty
+        ? null
+        : AmountExpressionParser.evaluate(limitRaw);
 
     String? nextTitleError;
     String? nextLimitError;
@@ -156,13 +159,13 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
               filled: true,
               fillColor: AppColors.surfaceContainerLow(context),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.mdAll,
                 borderSide: BorderSide(
                   color: AppColors.outlineVariant(context),
                 ),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.mdAll,
                 borderSide: BorderSide(
                   color: AppColors.outlineVariant(context),
                 ),
@@ -191,13 +194,13 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
               filled: true,
               fillColor: AppColors.surfaceContainerLow(context),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.mdAll,
                 borderSide: BorderSide(
                   color: AppColors.outlineVariant(context),
                 ),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.mdAll,
                 borderSide: BorderSide(
                   color: AppColors.outlineVariant(context),
                 ),
@@ -213,13 +216,13 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
                 filled: true,
                 fillColor: AppColors.surfaceContainerLow(context),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: AppRadius.mdAll,
                   borderSide: BorderSide(
                     color: AppColors.outlineVariant(context),
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: AppRadius.mdAll,
                   borderSide: BorderSide(
                     color: AppColors.outlineVariant(context),
                   ),
@@ -227,10 +230,7 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
               ),
               items: [
                 for (final w in wallets)
-                  DropdownMenuItem<int>(
-                    value: w.id,
-                    child: Text(w.name),
-                  ),
+                  DropdownMenuItem<int>(value: w.id, child: Text(w.name)),
               ],
               onChanged: (value) {
                 setState(() => _walletId = value);

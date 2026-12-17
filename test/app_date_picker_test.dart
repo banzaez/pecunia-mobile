@@ -59,42 +59,43 @@ void main() {
     expect(result, expectedYesterday);
   });
 
-  testWidgets('showAppDatePicker selects a calendar day and confirms with Apply', (
-    tester,
-  ) async {
-    DateTime? result;
-    final initial = DateTime(2026, 6, 15);
+  testWidgets(
+    'showAppDatePicker selects a calendar day and confirms with Apply',
+    (tester) async {
+      DateTime? result;
+      final initial = DateTime(2026, 6, 15);
 
-    await tester.pumpWidget(
-      _wrapApp(
-        Scaffold(
-          body: Builder(
-            builder: (context) => ElevatedButton(
-              onPressed: () async {
-                result = await showAppDatePicker(
-                  context: context,
-                  initialDate: initial,
-                  firstDate: DateTime(2000),
-                  lastDate: DateTime(2030, 12, 31),
-                );
-              },
-              child: const Text('Pick Date'),
+      await tester.pumpWidget(
+        _wrapApp(
+          Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () async {
+                  result = await showAppDatePicker(
+                    context: context,
+                    initialDate: initial,
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2030, 12, 31),
+                  );
+                },
+                child: const Text('Pick Date'),
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Pick Date'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Pick Date'));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('20'));
-    await tester.pump();
-    await tester.tap(find.text('Apply'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('20'));
+      await tester.pump();
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
 
-    expect(result, DateTime(2026, 6, 20));
-  });
+      expect(result, DateTime(2026, 6, 20));
+    },
+  );
 
   testWidgets('showAppDateRangePicker applies Last 7 days preset', (
     tester,

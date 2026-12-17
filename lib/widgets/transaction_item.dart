@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
@@ -32,11 +33,12 @@ class TransactionItem extends StatelessWidget {
   final bool showCategoryIcon;
   final bool showDeleteButton;
 
-  String _formatAmount(bool isIncome) => transaction.amount.abs().formatCurrency(
-    currencySymbol,
-    roundUp: isRoundUp,
-    sign: isIncome ? '+' : '−',
-  );
+  String _formatAmount(bool isIncome) =>
+      transaction.amount.abs().formatCurrency(
+        currencySymbol,
+        roundUp: isRoundUp,
+        sign: isIncome ? '+' : '−',
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -55,12 +57,9 @@ class TransactionItem extends StatelessWidget {
     final rowBody = Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => SettingTransaction.setting(
-          context,
-          transaction.type,
-          transaction,
-        ),
+        borderRadius: AppRadius.mdAll,
+        onTap: () =>
+            SettingTransaction.setting(context, transaction.type, transaction),
         child: Padding(
           padding: groupedInCard
               ? const EdgeInsets.symmetric(vertical: 12, horizontal: 2)
@@ -73,7 +72,7 @@ class TransactionItem extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     color: iconBgColor,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.mdAll,
                   ),
                   child: Icon(
                     CategoryIconHelper.getCategoryIcon(transaction.category),
@@ -152,13 +151,10 @@ class TransactionItem extends StatelessWidget {
     final cardContent = Container(
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest(context),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
         border: Border.all(color: AppColors.outlineVariant(context)),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: rowBody,
-      ),
+      child: ClipRRect(borderRadius: AppRadius.lgAll, child: rowBody),
     );
 
     return Dismissible(
@@ -181,20 +177,19 @@ class TransactionItem extends StatelessWidget {
   Widget _deleteBackground(
     double horizontalPadding, {
     double verticalMargin = 5,
-  }) =>
-      Container(
-        decoration: BoxDecoration(
-          color: AppColors.error,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        margin: EdgeInsets.symmetric(
-          horizontal: horizontalPadding,
-          vertical: verticalMargin,
-        ),
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        child: const Icon(Icons.delete_outline_rounded, color: Colors.white),
-      );
+  }) => Container(
+    decoration: BoxDecoration(
+      color: AppColors.error,
+      borderRadius: AppRadius.mdAll,
+    ),
+    margin: EdgeInsets.symmetric(
+      horizontal: horizontalPadding,
+      vertical: verticalMargin,
+    ),
+    alignment: Alignment.centerRight,
+    padding: const EdgeInsets.only(right: 20),
+    child: const Icon(Icons.delete_outline_rounded, color: Colors.white),
+  );
 
   Widget _label(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -221,9 +216,7 @@ class TransactionItem extends StatelessWidget {
     if (transaction.description.isEmpty) return const SizedBox.shrink();
     return Text(
       transaction.description,
-      style: AppTextStyle.bodySm(
-        color: AppColors.onSurfaceVariant(context),
-      ),
+      style: AppTextStyle.bodySm(color: AppColors.onSurfaceVariant(context)),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );

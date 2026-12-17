@@ -4,6 +4,7 @@ import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/shopping_item_unit.dart';
 import 'package:pecunia/models/shopping_list_item.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/amount_expression_parser.dart';
 import 'package:pecunia/util/app_haptics.dart';
@@ -11,6 +12,7 @@ import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
+import 'package:pecunia/widgets/fields/quantity_stepper.dart';
 
 Future<ShoppingListItem?> showShoppingItemEditSheet(
   BuildContext context, {
@@ -87,16 +89,6 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
     return val;
   }
 
-  void _changeQty(double delta) {
-    AppHaptics.selection();
-    final current = _parseQty() ?? 1.0;
-    final next = (current + delta).clamp(1.0, 9999.0);
-    setState(() {
-      _qtyError = null;
-      _qtyCtrl.text = AmountExpressionParser.formatResult(next);
-    });
-  }
-
   void _submit() {
     final l10n = AppLocalizations.of(context);
     final name = _nameCtrl.text.trim();
@@ -155,7 +147,6 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
         livePrice > 0 &&
         liveQty != null &&
         (liveQty - 1.0).abs() > 1e-6;
-    final currentQty = liveQty ?? 1.0;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -183,13 +174,13 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
               filled: true,
               fillColor: AppColors.surfaceContainerLow(context),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.mdAll,
                 borderSide: BorderSide(
                   color: AppColors.outlineVariant(context),
                 ),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.mdAll,
                 borderSide: BorderSide(
                   color: AppColors.outlineVariant(context),
                 ),
@@ -223,13 +214,13 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
                     filled: true,
                     fillColor: AppColors.surfaceContainerLow(context),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: AppRadius.mdAll,
                       borderSide: BorderSide(
                         color: AppColors.outlineVariant(context),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: AppRadius.mdAll,
                       borderSide: BorderSide(
                         color: AppColors.outlineVariant(context),
                       ),
@@ -243,73 +234,15 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
+                    QuantityStepper(
+                      controller: _qtyCtrl,
                       height: 54,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLow(context),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: _qtyError != null
-                              ? AppColors.errorOnSurface(context)
-                              : AppColors.outlineVariant(context),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          IconButton(
-                            onPressed: currentQty > 1
-                                ? () => _changeQty(-1)
-                                : null,
-                            icon: const Icon(Icons.remove_rounded, size: 18),
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                              minWidth: 34,
-                              minHeight: 40,
-                            ),
-                          ),
-                          Expanded(
-                            child: TextField(
-                              controller: _qtyCtrl,
-                              textAlign: TextAlign.center,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                  RegExp(r'[0-9.,]'),
-                                ),
-                              ],
-                              onChanged: (_) =>
-                                  setState(() => _qtyError = null),
-                              onSubmitted: (_) => _submit(),
-                              style: AppTextStyle.monoMd(
-                                color: AppColors.onSurface(context),
-                              ),
-                              decoration: InputDecoration(
-                                hintText: l10n.shoppingItemQuantityLabel,
-                                isDense: true,
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                filled: false,
-                                contentPadding: EdgeInsets.zero,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () => _changeQty(1),
-                            icon: const Icon(Icons.add_rounded, size: 18),
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                              minWidth: 34,
-                              minHeight: 40,
-                            ),
-                          ),
-                        ],
-                      ),
+                      borderColor: _qtyError != null
+                          ? AppColors.errorOnSurface(context)
+                          : AppColors.outlineVariant(context),
+                      onSubmitted: (_) => _submit(),
+                      onChanged: () => setState(() => _qtyError = null),
+                      onTextChanged: () => setState(() => _qtyError = null),
                     ),
                     if (_qtyError != null) ...[
                       const SizedBox(height: 4),
@@ -348,13 +281,13 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
               filled: true,
               fillColor: AppColors.surfaceContainerLow(context),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.mdAll,
                 borderSide: BorderSide(
                   color: AppColors.outlineVariant(context),
                 ),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.mdAll,
                 borderSide: BorderSide(
                   color: AppColors.outlineVariant(context),
                 ),

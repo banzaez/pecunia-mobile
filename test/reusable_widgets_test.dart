@@ -1,0 +1,182 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/screen/currency_rates/widgets/edit_rate_dialog.dart';
+import 'package:pecunia/util/app_snackbars.dart';
+import 'package:pecunia/widgets/fields/app_search_field.dart';
+import 'package:pecunia/widgets/fields/quantity_stepper.dart';
+
+void main() {
+  Widget wrap(Widget child) {
+    return MaterialApp(
+      locale: const Locale('en'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      home: Scaffold(body: child),
+    );
+  }
+
+  group('QuantityStepper', () {
+    testWidgets('increments, formats and clamps to 1', (tester) async {
+      final controller = TextEditingController(text: '2');
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        wrap(Center(child: QuantityStepper(controller: controller))),
+      );
+
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pump();
+      expect(controller.text, '3');
+
+      await tester.tap(find.byIcon(Icons.remove_rounded));
+      await tester.pump();
+      expect(controller.text, '2');
+
+      controller.text = '1';
+      await tester.pump();
+      final minus = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.remove_rounded),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(minus.onPressed, isNull);
+
+      controller.text = '0.5';
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pump();
+      expect(controller.text, '1.5');
+    });
+
+    testWidgets('notifies onChanged after button press', (tester) async {
+      final controller = TextEditingController(text: '1');
+      addTearDown(controller.dispose);
+      var calls = 0;
+      await tester.pumpWidget(
+        wrap(
+          Center(
+            child: QuantityStepper(
+              controller: controller,
+              onChanged: () => calls++,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pump();
+      expect(calls, 1);
+      expect(controller.text, '2');
+    });
+  });
+
+  group('AppSearchField', () {
+    testWidgets('renders hint and reports changes', (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      String? changed;
+      await tester.pumpWidget(
+        wrap(
+          AppSearchField(
+            controller: controller,
+            hint: 'Search lists...',
+            onChanged: (v) => changed = v,
+          ),
+        ),
+      );
+
+      expect(find.text('Search lists...'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'milk');
+      expect(changed, 'milk');
+    });
+  });
+
+  group('app snackbars', () {
+    testWidgets('undo snackbar shows message and invokes callback', (
+      tester,
+    ) async {
+      var undone = false;
+      await tester.pumpWidget(
+        wrap(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showAppUndoSnackBar(
+                context,
+                message: 'Item deleted',
+                onUndo: () => undone = true,
+              ),
+              child: const Text('show'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('show'));
+      await tester.pumpAndSettle();
+      expect(find.text('Item deleted'), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pump();
+      expect(undone, isTrue);
+    });
+  });
+
+  group('EditRateDialog result', () {
+    testWidgets('reset pops EditRateReset, cancel null, save EditRateValue', (
+      tester,
+    ) async {
+      EditRateResult? captured;
+      await tester.pumpWidget(
+        wrap(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                captured = await showDialog<EditRateResult?>(
+                  context: context,
+                  builder: (_) => const EditRateDialog(
+                    code: 'EUR',
+                    baseCode: 'USD',
+                    initialText: '0.9',
+                    hintText: null,
+                    hasCustom: true,
+                  ),
+                );
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Use default'));
+      await tester.pumpAndSettle();
+      expect(captured, isA<EditRateReset>());
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(captured, isNull);
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '1.25');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(captured, isA<EditRateValue>());
+      expect((captured as EditRateValue).rate, 1.25);
+    });
+  });
+}

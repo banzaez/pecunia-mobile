@@ -19,12 +19,7 @@ void main() {
 
     final router = GoRouter(
       initialLocation: '/',
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (_, _) => const ProfileScreen(),
-        ),
-      ],
+      routes: [GoRoute(path: '/', builder: (_, _) => const ProfileScreen())],
     );
 
     await tester.binding.setSurfaceSize(const Size(360, 480));

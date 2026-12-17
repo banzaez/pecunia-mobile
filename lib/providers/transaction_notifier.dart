@@ -46,17 +46,16 @@ class TransactionState {
     int? revision,
     String? error,
     bool clearError = false,
-  }) =>
-      TransactionState(
-        walletId: walletId ?? this.walletId,
-        transactions: transactions ?? this.transactions,
-        analyticsTotal: analyticsTotal ?? this.analyticsTotal,
-        isLoading: isLoading ?? this.isLoading,
-        isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-        hasMore: hasMore ?? this.hasMore,
-        revision: revision ?? this.revision,
-        error: clearError ? null : (error ?? this.error),
-      );
+  }) => TransactionState(
+    walletId: walletId ?? this.walletId,
+    transactions: transactions ?? this.transactions,
+    analyticsTotal: analyticsTotal ?? this.analyticsTotal,
+    isLoading: isLoading ?? this.isLoading,
+    isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    hasMore: hasMore ?? this.hasMore,
+    revision: revision ?? this.revision,
+    error: clearError ? null : (error ?? this.error),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -120,11 +119,7 @@ class TransactionNotifier extends _$TransactionNotifier {
           : math.max(TransactionState.pageSize, state.transactions.length);
 
       final results = await Future.wait<Object>([
-        sql.selectByWalletId(
-          walletId,
-          limit: targetLimit + 1,
-          offset: 0,
-        ),
+        sql.selectByWalletId(walletId, limit: targetLimit + 1, offset: 0),
         sql.selectTotalByWallet(walletId),
       ]);
 
@@ -133,7 +128,9 @@ class TransactionNotifier extends _$TransactionNotifier {
       final list = hasMore ? fetched.sublist(0, targetLimit) : fetched;
       final analyticsTotal = results[1] as AnalyticsTotal;
 
-      if (!ref.mounted || reqId != _syncRequestId || state.walletId != walletId) {
+      if (!ref.mounted ||
+          reqId != _syncRequestId ||
+          state.walletId != walletId) {
         return;
       }
 
@@ -146,7 +143,9 @@ class TransactionNotifier extends _$TransactionNotifier {
         revision: state.revision + 1,
       );
     } catch (e) {
-      if (!ref.mounted || reqId != _syncRequestId || state.walletId != walletId) {
+      if (!ref.mounted ||
+          reqId != _syncRequestId ||
+          state.walletId != walletId) {
         return;
       }
       state = state.copyWith(
@@ -160,10 +159,14 @@ class TransactionNotifier extends _$TransactionNotifier {
   bool _affectsCurrentWallet(int walletId) => walletId == state.walletId;
 
   bool _transferAffectsCurrentWallet(Transaction from, Transaction to) =>
-      _affectsCurrentWallet(from.walletId) || _affectsCurrentWallet(to.walletId);
+      _affectsCurrentWallet(from.walletId) ||
+      _affectsCurrentWallet(to.walletId);
 
   Future<void> loadMore() async {
-    if (!state.hasMore || state.isLoadingMore || state.isLoading || _loadMoreInFlight) {
+    if (!state.hasMore ||
+        state.isLoadingMore ||
+        state.isLoading ||
+        _loadMoreInFlight) {
       return;
     }
 
@@ -276,8 +279,9 @@ class TransactionNotifier extends _$TransactionNotifier {
       final deletedIds = deleted.map((t) => t.id).toSet();
       final shoppingState = ref.read(shoppingListNotifierProvider);
       if (!shoppingState.hasLoadedLists ||
-          shoppingState.lists
-              .any((l) => deletedIds.contains(l.linkedTransactionId))) {
+          shoppingState.lists.any(
+            (l) => deletedIds.contains(l.linkedTransactionId),
+          )) {
         await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
         if (!ref.mounted) return deleted;
       }
@@ -300,9 +304,10 @@ class TransactionNotifier extends _$TransactionNotifier {
     if (transactions.isEmpty) return const [];
     state = state.copyWith(clearError: true);
     try {
-      final ids = await ref.read(sqlProviderProvider).transactions.addBatch(
-            values: [for (final t in transactions) t.copyWith(id: 0)],
-          );
+      final ids = await ref
+          .read(sqlProviderProvider)
+          .transactions
+          .addBatch(values: [for (final t in transactions) t.copyWith(id: 0)]);
       if (!ref.mounted) return ids;
       if (transactions.any((t) => _affectsCurrentWallet(t.walletId))) {
         await _syncCurrentWallet();
@@ -320,13 +325,19 @@ class TransactionNotifier extends _$TransactionNotifier {
   Future<void> addTransferSQL(Transaction from, Transaction to) async {
     state = state.copyWith(clearError: true);
     try {
-      final groupId = from.transferGroupId ??
+      final groupId =
+          from.transferGroupId ??
           to.transferGroupId ??
           DateTime.now().microsecondsSinceEpoch;
-      await ref.read(sqlProviderProvider).transactions.addBatch(values: [
-        from.copyWith(transferGroupId: groupId),
-        to.copyWith(transferGroupId: groupId),
-      ]);
+      await ref
+          .read(sqlProviderProvider)
+          .transactions
+          .addBatch(
+            values: [
+              from.copyWith(transferGroupId: groupId),
+              to.copyWith(transferGroupId: groupId),
+            ],
+          );
       if (!ref.mounted) return;
       if (_transferAffectsCurrentWallet(from, to)) {
         await _syncCurrentWallet();
@@ -368,17 +379,16 @@ class TransactionNotifier extends _$TransactionNotifier {
     DateTime startDate,
     DateTime endDate, {
     AnalyticsFilter filter = AnalyticsFilter.total,
-  }) =>
-      ref
-          .read(sqlProviderProvider)
-          .transactions
-          .selectByWalletIdAndCategoryAndByPeriod(
-            walletId,
-            categoryId,
-            startDate,
-            endDate,
-            filter: filter,
-          );
+  }) => ref
+      .read(sqlProviderProvider)
+      .transactions
+      .selectByWalletIdAndCategoryAndByPeriod(
+        walletId,
+        categoryId,
+        startDate,
+        endDate,
+        filter: filter,
+      );
 
   void clearError() => state = state.copyWith(clearError: true);
 }

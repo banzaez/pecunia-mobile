@@ -134,10 +134,10 @@ abstract final class CsvImportParser {
     for (var i = 1; i < rawRows.length; i++) {
       final raw = rawRows[i];
       final dateStr = cell(raw, dateIdx);
-      final amountStr = cell(raw, amountIdx).replaceAll(
-        RegExp(r'[\s\u00A0]+'),
-        '',
-      );
+      final amountStr = cell(
+        raw,
+        amountIdx,
+      ).replaceAll(RegExp(r'[\s\u00A0]+'), '');
 
       final date = DateTime.tryParse(dateStr);
       final parsedAmount = _parseAmount(amountStr);
@@ -159,8 +159,9 @@ abstract final class CsvImportParser {
         isIncome = parsedAmount > 0;
       }
 
-      final normalizedAmount =
-          isIncome ? parsedAmount.abs() : -parsedAmount.abs();
+      final normalizedAmount = isIncome
+          ? parsedAmount.abs()
+          : -parsedAmount.abs();
       final walletName = cell(raw, walletIdx);
       if (walletName.isNotEmpty) {
         final lower = walletName.toLowerCase();

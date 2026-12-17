@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/providers/app_lock_notifier.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 
@@ -162,235 +163,246 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen>
     return PopScope(
       canPop: false,
       child: Scaffold(
-      backgroundColor: AppColors.surface(context),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: (constraints.maxWidth - 32).clamp(0, double.infinity),
-                minHeight: (constraints.maxHeight - 40).clamp(0, double.infinity),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // Top Lock Header
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Column(
-                      children: [
-                        Container(
-                          width: 56,
-                          height: 56,
-                          decoration: BoxDecoration(
-                            color: AppColors.expenseContainerColor(context),
-                            shape: BoxShape.circle,
+        backgroundColor: AppColors.surface(context),
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: (constraints.maxWidth - 32).clamp(
+                    0,
+                    double.infinity,
+                  ),
+                  minHeight: (constraints.maxHeight - 40).clamp(
+                    0,
+                    double.infinity,
+                  ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Top Lock Header
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                              color: AppColors.expenseContainerColor(context),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.lock_rounded,
+                              size: 28,
+                              color: primary,
+                            ),
                           ),
-                          child: Icon(
-                            Icons.lock_rounded,
-                            size: 28,
-                            color: primary,
+                          const SizedBox(height: 16),
+                          Text(
+                            l10n.appLockTitle,
+                            textAlign: TextAlign.center,
+                            style: AppTextStyle.headlineMd(color: onSurface),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          l10n.appLockTitle,
-                          textAlign: TextAlign.center,
-                          style: AppTextStyle.headlineMd(color: onSurface),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          errorMessage ?? l10n.appLockSubtitle,
-                          textAlign: TextAlign.center,
-                          style: AppTextStyle.bodyMd(
-                            color: errorMessage != null
-                                ? AppColors.errorOnSurface(context)
-                                : onSurfaceVariant,
+                          const SizedBox(height: 4),
+                          Text(
+                            errorMessage ?? l10n.appLockSubtitle,
+                            textAlign: TextAlign.center,
+                            style: AppTextStyle.bodyMd(
+                              color: errorMessage != null
+                                  ? AppColors.errorOnSurface(context)
+                                  : onSurfaceVariant,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 20),
-                        AnimatedBuilder(
-                          animation: _shakeController,
-                          builder: (context, child) {
-                            final dx =
-                                math.sin(_shakeController.value * math.pi * 6) *
-                                (1 - _shakeController.value) *
-                                10;
-                            return Transform.translate(
-                              offset: Offset(dx, 0),
-                              child: child,
-                            );
-                          },
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 20),
-                              child: _pin.isEmpty
-                                  ? Center(
-                                      child: Container(
-                                        width: 32,
-                                        height: 2,
-                                        decoration: BoxDecoration(
-                                          color: outlineVariant,
-                                          borderRadius:
-                                              BorderRadius.circular(9999),
-                                        ),
-                                      ),
-                                    )
-                                  : Wrap(
-                                      alignment: WrapAlignment.center,
-                                      spacing: 12,
-                                      runSpacing: 8,
-                                      children: List.generate(
-                                        _pin.length,
-                                        (_) => Container(
-                                          width: 14,
-                                          height: 14,
+                          const SizedBox(height: 20),
+                          AnimatedBuilder(
+                            animation: _shakeController,
+                            builder: (context, child) {
+                              final dx =
+                                  math.sin(
+                                    _shakeController.value * math.pi * 6,
+                                  ) *
+                                  (1 - _shakeController.value) *
+                                  10;
+                              return Transform.translate(
+                                offset: Offset(dx, 0),
+                                child: child,
+                              );
+                            },
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: 20,
+                                ),
+                                child: _pin.isEmpty
+                                    ? Center(
+                                        child: Container(
+                                          width: 32,
+                                          height: 2,
                                           decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: primary,
+                                            color: outlineVariant,
+                                            borderRadius: AppRadius.fullAll,
+                                          ),
+                                        ),
+                                      )
+                                    : Wrap(
+                                        alignment: WrapAlignment.center,
+                                        spacing: 12,
+                                        runSpacing: 8,
+                                        children: List.generate(
+                                          _pin.length,
+                                          (_) => Container(
+                                            width: 14,
+                                            height: 14,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: primary,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
 
-                  const SizedBox(height: 20),
+                    const SizedBox(height: 20),
 
-                  // Numeric Keypad + Confirm Button
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        width: 264,
-                        child: Column(
-                          children: [
-                            for (final row in const [
-                              ['1', '2', '3'],
-                              ['4', '5', '6'],
-                              ['7', '8', '9'],
-                            ]) ...[
+                    // Numeric Keypad + Confirm Button
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 264,
+                          child: Column(
+                            children: [
+                              for (final row in const [
+                                ['1', '2', '3'],
+                                ['4', '5', '6'],
+                                ['7', '8', '9'],
+                              ]) ...[
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    for (final digit in row)
+                                      _KeypadDigitButton(
+                                        digit: digit,
+                                        onTap: controlsDisabled
+                                            ? null
+                                            : () => _onDigit(digit),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 14),
+                              ],
                               Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  for (final digit in row)
-                                    _KeypadDigitButton(
-                                      digit: digit,
-                                      onTap: controlsDisabled
-                                          ? null
-                                          : () => _onDigit(digit),
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: 14),
-                            ],
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                SizedBox(
-                                  width: 64,
-                                  height: 64,
-                                  child: lock.canUseBiometrics
-                                      ? Material(
-                                          color: AppColors.incomeContainerColor(
-                                            context,
-                                          ),
-                                          shape: const CircleBorder(),
-                                          clipBehavior: Clip.antiAlias,
-                                          child: InkWell(
-                                            onTap:
-                                                _busy ? null : _tryBiometric,
-                                            child: Icon(
-                                              Icons.fingerprint_rounded,
-                                              size: 26,
-                                              color: AppColors
-                                                  .onIncomeContainerColor(
-                                                    context,
-                                                  ),
+                                  SizedBox(
+                                    width: 64,
+                                    height: 64,
+                                    child: lock.canUseBiometrics
+                                        ? Material(
+                                            color:
+                                                AppColors.incomeContainerColor(
+                                                  context,
+                                                ),
+                                            shape: const CircleBorder(),
+                                            clipBehavior: Clip.antiAlias,
+                                            child: InkWell(
+                                              onTap: _busy
+                                                  ? null
+                                                  : _tryBiometric,
+                                              child: Icon(
+                                                Icons.fingerprint_rounded,
+                                                size: 26,
+                                                color:
+                                                    AppColors.onIncomeContainerColor(
+                                                      context,
+                                                    ),
+                                              ),
                                             ),
-                                          ),
-                                        )
-                                      : null,
-                                ),
-                                _KeypadDigitButton(
-                                  digit: '0',
-                                  onTap: controlsDisabled
-                                      ? null
-                                      : () => _onDigit('0'),
-                                ),
-                                SizedBox(
-                                  width: 64,
-                                  height: 64,
-                                  child: Material(
-                                    color: Colors.transparent,
-                                    shape: const CircleBorder(),
-                                    clipBehavior: Clip.antiAlias,
-                                    child: InkWell(
-                                      onTap: controlsDisabled ? null : _onBackspace,
-                                      child: Icon(
-                                        Icons.backspace_outlined,
-                                        size: 24,
-                                        color: onSurfaceVariant,
+                                          )
+                                        : null,
+                                  ),
+                                  _KeypadDigitButton(
+                                    digit: '0',
+                                    onTap: controlsDisabled
+                                        ? null
+                                        : () => _onDigit('0'),
+                                  ),
+                                  SizedBox(
+                                    width: 64,
+                                    height: 64,
+                                    child: Material(
+                                      color: Colors.transparent,
+                                      shape: const CircleBorder(),
+                                      clipBehavior: Clip.antiAlias,
+                                      child: InkWell(
+                                        onTap: controlsDisabled
+                                            ? null
+                                            : _onBackspace,
+                                        child: Icon(
+                                          Icons.backspace_outlined,
+                                          size: 24,
+                                          color: onSurfaceVariant,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 20),
-                            SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton(
-                                onPressed: (controlsDisabled || _pin.isEmpty)
-                                    ? null
-                                    : _submitPin,
-                                child: Text(l10n.appLockUnlock),
+                                ],
                               ),
+                              const SizedBox(height: 20),
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton(
+                                  onPressed: (controlsDisabled || _pin.isEmpty)
+                                      ? null
+                                      : _submitPin,
+                                  child: Text(l10n.appLockUnlock),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (lock.canUseBiometrics) ...[
+                          const SizedBox(height: 12),
+                          TextButton.icon(
+                            onPressed: _busy ? null : _tryBiometric,
+                            icon: Icon(
+                              Icons.face_rounded,
+                              size: 18,
+                              color: secondary,
                             ),
-                          ],
-                        ),
-                      ),
-                      if (lock.canUseBiometrics) ...[
-                        const SizedBox(height: 12),
-                        TextButton.icon(
-                          onPressed: _busy ? null : _tryBiometric,
-                          icon: Icon(
-                            Icons.face_rounded,
-                            size: 18,
-                            color: secondary,
+                            label: Text(
+                              l10n.appLockUseBiometric,
+                              style: AppTextStyle.labelMd(color: secondary),
+                            ),
                           ),
-                          label: Text(
-                            l10n.appLockUseBiometric,
-                            style: AppTextStyle.labelMd(color: secondary),
-                          ),
-                        ),
+                        ],
                       ],
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 }
 
 class _KeypadDigitButton extends StatelessWidget {
-  const _KeypadDigitButton({
-    required this.digit,
-    required this.onTap,
-  });
+  const _KeypadDigitButton({required this.digit, required this.onTap});
 
   final String digit;
   final VoidCallback? onTap;

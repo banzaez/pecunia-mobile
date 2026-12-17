@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/widgets/app_date_picker.dart';
 
@@ -14,7 +15,11 @@ class HomePeriodFilter extends ConsumerWidget {
     final now = DateTime.now();
     final firstDate = DateTime(2000);
     final lastDate = DateTime(now.year + 5, 12, 31);
-    var start = DateTime(current.start.year, current.start.month, current.start.day);
+    var start = DateTime(
+      current.start.year,
+      current.start.month,
+      current.start.day,
+    );
     var end = DateTime(current.end.year, current.end.month, current.end.day);
     if (start.isBefore(firstDate)) start = firstDate;
     if (start.isAfter(lastDate)) start = lastDate;
@@ -97,14 +102,14 @@ class _PeriodChip extends StatelessWidget {
       curve: Curves.easeOut,
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(9999),
+        borderRadius: AppRadius.fullAll,
         border: isSelected
             ? null
             : Border.all(color: AppColors.outlineVariant(context)),
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(9999),
+        borderRadius: AppRadius.fullAll,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,

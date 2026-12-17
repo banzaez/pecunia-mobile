@@ -40,12 +40,12 @@ class Wallet {
   });
 
   factory Wallet.empty() => Wallet(
-        name: "",
-        currency: null,
-        description: "",
-        showBalance: true,
-        isRoundUp: true,
-      );
+    name: "",
+    currency: null,
+    description: "",
+    showBalance: true,
+    isRoundUp: true,
+  );
 
   Wallet copyWith({
     int? id,
@@ -55,21 +55,21 @@ class Wallet {
     String? description,
     bool? showBalance,
     bool? isRoundUp,
-  }) =>
-      Wallet(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        category: category ?? this.category,
-        currency: currency ?? this.currency,
-        description: description ?? this.description,
-        showBalance: showBalance ?? this.showBalance,
-        isRoundUp: isRoundUp ?? this.isRoundUp,
-      );
+  }) => Wallet(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    category: category ?? this.category,
+    currency: currency ?? this.currency,
+    description: description ?? this.description,
+    showBalance: showBalance ?? this.showBalance,
+    isRoundUp: isRoundUp ?? this.isRoundUp,
+  );
 
   factory Wallet.fromJson(Map<String, dynamic> json) => _$WalletFromJson(json);
 
   Map<String, dynamic> toJson() => _$WalletToJson(this);
 
   @override
-  String toString() => "id: $id, name: $name, currency: $currency, description: $description";
+  String toString() =>
+      "id: $id, name: $name, currency: $currency, description: $description";
 }
