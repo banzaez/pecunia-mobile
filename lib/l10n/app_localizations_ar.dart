@@ -1264,6 +1264,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchListsHint => 'البحث في القوائم...';
 
   @override
+  String get searchLoansHint => 'Search loans...';
+
+  @override
   String get searchItemsHint => 'البحث في العناصر...';
 
   @override

@@ -932,6 +932,8 @@
   "@shoppingListLimitReachedText": {},
   "searchListsHint": "Search lists...",
   "@searchListsHint": {},
+  "searchLoansHint": "Search loans...",
+  "@searchLoansHint": {},
   "searchItemsHint": "Search items...",
   "@searchItemsHint": {},
   "searchNothingFound": "Nothing found",

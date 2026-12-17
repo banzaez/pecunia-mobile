@@ -1245,6 +1245,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get searchListsHint => '목록 검색...';
 
   @override
+  String get searchLoansHint => 'Search loans...';
+
+  @override
   String get searchItemsHint => '항목 검색...';
 
   @override

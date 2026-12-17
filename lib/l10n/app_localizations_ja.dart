@@ -1244,6 +1244,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchListsHint => 'リストを検索...';
 
   @override
+  String get searchLoansHint => 'Search loans...';
+
+  @override
   String get searchItemsHint => '商品を検索...';
 
   @override

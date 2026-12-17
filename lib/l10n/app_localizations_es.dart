@@ -1270,6 +1270,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchListsHint => 'Buscar listas...';
 
   @override
+  String get searchLoansHint => 'Search loans...';
+
+  @override
   String get searchItemsHint => 'Buscar artículos...';
 
   @override

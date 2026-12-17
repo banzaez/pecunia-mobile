@@ -17,6 +17,7 @@ import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
+import 'package:pecunia/widgets/nav_icons.dart';
 import 'package:pecunia/widgets/skeleton_loader.dart';
 import 'package:pecunia/widgets/staggered_fade_in.dart';
 import 'package:pecunia/widgets/transaction_item.dart';
@@ -399,6 +400,14 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     required bool isSearchEmpty,
   }) => EmptyStateView(
     icon: isSearchEmpty ? Icons.search_off_rounded : Icons.receipt_long_rounded,
+    iconBuilder: isSearchEmpty
+        ? null
+        : (color) => NavIcon(
+            kind: NavIconKind.transactions,
+            color: color,
+            isActive: true,
+            size: 34,
+          ),
     title: isSearchEmpty ? l10n.emptySearchTitle : l10n.emptyTransactionsTitle,
     subtitle: isSearchEmpty ? l10n.emptySearchDesc : l10n.emptyTransactionsDesc,
     accentColor: isSearchEmpty

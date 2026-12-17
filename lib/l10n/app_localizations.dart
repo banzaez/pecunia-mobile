@@ -2435,6 +2435,12 @@ abstract class AppLocalizations {
   /// **'Search lists...'**
   String get searchListsHint;
 
+  /// No description provided for @searchLoansHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search loans...'**
+  String get searchLoansHint;
+
   /// No description provided for @searchItemsHint.
   ///
   /// In en, this message translates to:

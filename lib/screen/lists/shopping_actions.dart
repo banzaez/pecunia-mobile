@@ -389,52 +389,6 @@ extension _ShoppingActions on _ShoppingListDetailScreenState {
     }
   }
 
-  Widget _forecast(
-    ShoppingList list,
-    List<ShoppingListItem> items,
-    String? symbol,
-  ) {
-    final l = _l;
-    final plan = items.fold<double>(
-      0,
-      (sum, i) => sum + (i.price ?? 0) * i.quantity,
-    );
-    final missing = items.where((i) => i.effectivePrice == null).length;
-    final estimated =
-        missing > 0 ||
-        items.any(
-          (i) => i.estimated && (!i.isChecked || i.actualPrice == null),
-        );
-    final delta = list.totalAmount - plan;
-    if (!estimated && delta.abs() < 0.005 && list.checkedCount == 0) {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 4,
-        children: [
-          Text('${l.shopPlan} ${plan.formatCurrency(symbol)}'),
-          Text(
-            '${l.shopForecast} ${estimated ? "≈" : ""}${list.totalAmount.formatCurrency(symbol)}${delta.abs() < 0.005 ? "" : " (${delta > 0 ? "+" : ""}${delta.formatCurrency(symbol)})"}',
-          ),
-          if (list.budgetLimit != null)
-            Text(
-              list.isLimitExceeded
-                  ? l.shoppingListLimitExceededBanner(
-                      list.limitOverage.formatCurrency(symbol),
-                    )
-                  : l.shoppingListLimitRemainingText(
-                      list.limitRemaining.formatCurrency(symbol),
-                    ),
-            ),
-          if (missing > 0) Text('${l.shopMissing} · $missing'),
-        ],
-      ),
-    );
-  }
-
   Future<void> _finish(
     ShoppingList list,
     Wallet? wallet,

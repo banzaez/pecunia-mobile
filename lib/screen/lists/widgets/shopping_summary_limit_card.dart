@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/shopping_list.dart';
+import 'package:pecunia/models/shopping_list_item.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_limit_alert_banner.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
@@ -16,6 +17,7 @@ class ShoppingSummaryLimitCard extends StatelessWidget {
     required this.roundUp,
     required this.canEditLimit,
     required this.onSetLimitTap,
+    this.items = const [],
   });
 
   final ShoppingList list;
@@ -23,6 +25,7 @@ class ShoppingSummaryLimitCard extends StatelessWidget {
   final bool roundUp;
   final bool canEditLimit;
   final VoidCallback onSetLimitTap;
+  final List<ShoppingListItem> items;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +44,20 @@ class ShoppingSummaryLimitCard extends StatelessWidget {
         : (isWarning || isReached)
         ? AppColors.warningColor(context)
         : AppColors.primary(context);
+
+    final plan = items.fold<double>(
+      0,
+      (sum, i) => sum + (i.price ?? 0) * i.quantity,
+    );
+    final missing = items.where((i) => i.effectivePrice == null).length;
+    final estimated =
+        missing > 0 ||
+        items.any(
+          (i) => i.estimated && (!i.isChecked || i.actualPrice == null),
+        );
+    final delta = list.totalAmount - plan;
+    final hasDelta = items.isNotEmpty && delta.abs() >= 0.005;
+    final showFooter = items.isNotEmpty && (hasDelta || missing > 0);
 
     return AppCard(
       padding: const EdgeInsets.all(16),
@@ -118,10 +135,7 @@ class ShoppingSummaryLimitCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               l10n.shoppingListTotalPlannedValue(
-                list.totalAmount.formatCurrency(
-                  currencySymbol,
-                  roundUp: roundUp,
-                ),
+                '${estimated ? '≈' : ''}${list.totalAmount.formatCurrency(currencySymbol, roundUp: roundUp)}',
               ),
               style: AppTextStyle.bodySm(
                 color: AppColors.onSurfaceVariant(context),
@@ -202,8 +216,83 @@ class ShoppingSummaryLimitCard extends StatelessWidget {
                 ),
               ),
           ],
+          if (showFooter) ...[
+            const SizedBox(height: 12),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: AppColors.outlineVariant(context).withValues(alpha: 0.5),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 12,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (hasDelta) ...[
+                  _ForecastStat(
+                    label: l10n.shopPlan,
+                    value: plan.formatCurrency(
+                      currencySymbol,
+                      roundUp: roundUp,
+                    ),
+                  ),
+                  _ForecastStat(
+                    label: l10n.shopForecast,
+                    value:
+                        '${delta > 0 ? '+' : ''}${delta.formatCurrency(currencySymbol, roundUp: roundUp)}',
+                  ),
+                ],
+                if (missing > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceContainer(context),
+                      borderRadius: AppRadius.fullAll,
+                    ),
+                    child: Text(
+                      '${l10n.shopMissing} · $missing',
+                      style: AppTextStyle.labelSm(
+                        color: AppColors.onSurfaceVariant(context),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
+    );
+  }
+}
+
+class _ForecastStat extends StatelessWidget {
+  const _ForecastStat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '$label ',
+          style: AppTextStyle.bodySm(
+            color: AppColors.onSurfaceVariant(context),
+          ),
+        ),
+        Text(
+          value,
+          style: AppTextStyle.labelSm(
+            color: AppColors.onSurface(context),
+          ).copyWith(fontFeatures: AppTextStyle.tabularFigures),
+        ),
+      ],
     );
   }
 }

@@ -1266,6 +1266,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get searchListsHint => 'Пошук списків...';
 
   @override
+  String get searchLoansHint => 'Search loans...';
+
+  @override
   String get searchItemsHint => 'Пошук товарів...';
 
   @override

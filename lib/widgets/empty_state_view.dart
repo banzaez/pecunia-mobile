@@ -10,6 +10,7 @@ class EmptyStateView extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
+    this.iconBuilder,
     this.subtitle,
     this.accentColor,
     this.actionLabel,
@@ -18,6 +19,7 @@ class EmptyStateView extends StatelessWidget {
   });
 
   final IconData icon;
+  final Widget Function(Color color)? iconBuilder;
   final String title;
   final String? subtitle;
 
@@ -68,11 +70,15 @@ class EmptyStateView extends StatelessWidget {
                         ],
                 ),
                 child: Center(
-                  child: Icon(
-                    icon,
-                    color: isDark ? AppColors.onSurface(context) : accent,
-                    size: 32,
-                  ),
+                  child: iconBuilder != null
+                      ? iconBuilder!(
+                          isDark ? AppColors.onSurface(context) : accent,
+                        )
+                      : Icon(
+                          icon,
+                          color: isDark ? AppColors.onSurface(context) : accent,
+                          size: 32,
+                        ),
                 ),
               ),
               AppSpaces.v24,

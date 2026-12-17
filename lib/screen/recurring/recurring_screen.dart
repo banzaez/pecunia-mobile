@@ -50,11 +50,6 @@ class RecurringScreen extends ConsumerWidget {
               title: l10n.recurringEmptyTitle,
               subtitle: l10n.recurringEmptySubtitle,
               accentColor: primary,
-              actionLabel: wallets.isEmpty ? null : l10n.recurringAdd,
-              actionIcon: Icons.add_rounded,
-              onAction: wallets.isEmpty
-                  ? null
-                  : () => context.push(AppRoute.recurringForm.path),
             )
           : ListView.separated(
               padding: EdgeInsets.fromLTRB(16, 12, 16, systemBottom + 24),

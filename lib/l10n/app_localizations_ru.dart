@@ -1266,6 +1266,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get searchListsHint => 'Поиск списков...';
 
   @override
+  String get searchLoansHint => 'Поиск кредитов...';
+
+  @override
   String get searchItemsHint => 'Поиск товаров...';
 
   @override

@@ -11,10 +11,8 @@ import 'package:pecunia/screen/home/widgets/home_error_listener.dart';
 import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/screen/home/widgets/home_period_filter.dart';
 import 'package:pecunia/screen/home/widgets/home_transaction_list.dart';
-import 'package:pecunia/styles/app_colors.dart';
-import 'package:pecunia/styles/app_radius.dart';
-import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/widgets/list_edge_fade.dart';
+import 'package:pecunia/widgets/search_app_bar.dart';
 import 'package:pecunia/widgets/setting_wallet/setting_wallet.dart';
 import 'package:pecunia/widgets/skeleton_loader.dart';
 import 'package:pecunia/widgets/total_header.dart';
@@ -64,7 +62,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  AppBar _appBar(
+  PreferredSizeWidget _appBar(
     BuildContext context,
     Wallet? currentWallet,
     bool isSearching,
@@ -72,70 +70,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final l10n = AppLocalizations.of(context);
 
     if (isSearching) {
-      return AppBar(
-        toolbarHeight: 64,
-        automaticallyImplyLeading: false,
-        titleSpacing: 16,
-        title: Row(
-          children: [
-            Expanded(
-              child: Container(
-                height: 42,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLowest(context),
-                  borderRadius: AppRadius.fullAll,
-                  border: Border.all(color: AppColors.outlineVariant(context)),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.search_rounded,
-                      size: 18,
-                      color: AppColors.onSurfaceVariant(context),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: _searchController,
-                        autofocus: true,
-                        onChanged: (value) => ref
-                            .read(homeNotifierProvider.notifier)
-                            .setSearchQuery(value, l10n: l10n),
-                        style: AppTextStyle.bodyMd(
-                          color: AppColors.onSurface(context),
-                        ),
-                        decoration: InputDecoration(
-                          hintText: l10n.searchPlaceholder,
-                          hintStyle: AppTextStyle.bodyMd(
-                            color: AppColors.onSurfaceVariant(context),
-                          ),
-                          filled: false,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          isDense: true,
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            TextButton(
-              onPressed: () {
-                _searchController.clear();
-                ref.read(homeNotifierProvider.notifier).toggleSearch();
-              },
-              child: Text(
-                l10n.bottomSheetClose,
-                style: AppTextStyle.labelMd(color: AppColors.primary(context)),
-              ),
-            ),
-          ],
-        ),
+      return SearchAppBar(
+        controller: _searchController,
+        hintText: l10n.searchPlaceholder,
+        onChanged: (value) => ref
+            .read(homeNotifierProvider.notifier)
+            .setSearchQuery(value, l10n: l10n),
+        onClose: () {
+          _searchController.clear();
+          ref.read(homeNotifierProvider.notifier).toggleSearch();
+        },
       );
     }
 

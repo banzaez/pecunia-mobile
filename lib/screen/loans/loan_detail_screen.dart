@@ -21,6 +21,7 @@ import 'package:pecunia/widgets/app_card.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
+import 'package:pecunia/widgets/nav_icons.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
 
 class LoanDetailScreen extends ConsumerStatefulWidget {
@@ -108,6 +109,12 @@ class _LoanDetailScreenState extends ConsumerState<LoanDetailScreen> {
         body: loanState.hasLoaded
             ? EmptyStateView(
                 icon: Icons.account_balance_outlined,
+                iconBuilder: (color) => NavIcon(
+                  kind: NavIconKind.loans,
+                  color: color,
+                  isActive: true,
+                  size: 34,
+                ),
                 title: l10n.loanNotFound,
                 subtitle: '',
               )

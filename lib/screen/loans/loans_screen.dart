@@ -18,9 +18,11 @@ import 'package:pecunia/util/loan_calculator.dart';
 import 'package:pecunia/widgets/app_card.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
+import 'package:pecunia/widgets/nav_icons.dart';
 import 'package:pecunia/widgets/floating_bottom_nav.dart';
 import 'package:pecunia/widgets/list_edge_fade.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
+import 'package:pecunia/widgets/search_app_bar.dart';
 import 'package:pecunia/widgets/skeleton_loader.dart';
 
 enum _LoanFilter { all, credits, creditCards, debts, closed }
@@ -34,6 +36,8 @@ class LoansScreen extends ConsumerStatefulWidget {
 
 class _LoansScreenState extends ConsumerState<LoansScreen> {
   _LoanFilter _filter = _LoanFilter.all;
+  bool _isSearching = false;
+  final TextEditingController _searchCtrl = TextEditingController();
 
   @override
   void initState() {
@@ -42,6 +46,20 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
       if (mounted) {
         ref.read(loanNotifierProvider.notifier).refreshLoans();
       }
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  void _toggleSearch() {
+    AppHaptics.selection();
+    setState(() {
+      _isSearching = !_isSearching;
+      if (!_isSearching) _searchCtrl.clear();
     });
   }
 
@@ -92,22 +110,35 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
 
     final mainCurrency = settings.currency ?? Loan.defaultCurrency;
     final activeLoans = loanState.activeLoans;
-    final filtered = _applyFilter(loanState.loans, _filter);
+    final query = _searchCtrl.text.trim().toLowerCase();
+    final filtered = _applyFilter(loanState.loans, _filter).where((loan) {
+      if (query.isEmpty) return true;
+      return loan.name.toLowerCase().contains(query) ||
+          loan.lender.toLowerCase().contains(query) ||
+          loan.notes.toLowerCase().contains(query);
+    }).toList();
     final systemBottom = MediaQuery.paddingOf(context).bottom;
     final primary = AppColors.primary(context);
 
     return Scaffold(
-      appBar: CustomAppBar(
-        title: l10n.loansTitle,
-        showBackButton: false,
-        actions: [
-          HomeHeaderButton(
-            icon: Icons.add_rounded,
-            tooltip: l10n.loanFormNewTitle,
-            onPressed: _createLoan,
-          ),
-        ],
-      ),
+      appBar: _isSearching
+          ? SearchAppBar(
+              controller: _searchCtrl,
+              hintText: l10n.searchLoansHint,
+              onChanged: (_) => setState(() {}),
+              onClose: _toggleSearch,
+            )
+          : CustomAppBar(
+              title: l10n.loansTitle,
+              showBackButton: false,
+              actions: [
+                HomeHeaderButton(
+                  icon: Icons.search_rounded,
+                  tooltip: l10n.searchLoansHint,
+                  onPressed: _toggleSearch,
+                ),
+              ],
+            ),
       body: Stack(
         children: [
           if (!loanState.hasLoaded && loanState.isLoading)
@@ -128,12 +159,15 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
               padding: EdgeInsets.only(bottom: systemBottom + 88),
               child: EmptyStateView(
                 icon: Icons.account_balance_outlined,
+                iconBuilder: (color) => NavIcon(
+                  kind: NavIconKind.loans,
+                  color: color,
+                  isActive: true,
+                  size: 34,
+                ),
                 title: l10n.loansEmptyTitle,
                 subtitle: l10n.loansEmptySubtitle,
                 accentColor: primary,
-                actionLabel: l10n.loanCreateAction,
-                actionIcon: Icons.add_rounded,
-                onAction: _createLoan,
               ),
             )
           else
@@ -208,7 +242,9 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                       ),
                       child: Center(
                         child: Text(
-                          l10n.loansEmptyFiltered,
+                          query.isNotEmpty
+                              ? l10n.searchNothingFound
+                              : l10n.loansEmptyFiltered,
                           style: AppTextStyle.bodyMd(
                             color: AppColors.onSurfaceVariant(context),
                           ),

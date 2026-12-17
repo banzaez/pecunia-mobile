@@ -308,7 +308,8 @@ void main() {
       await tester.pumpWidget(wrapWithRouter(const ListsScreen()));
       await flushDb(tester);
 
-      expect(find.byType(HomeHeaderButton), findsNothing);
+      expect(find.byIcon(Icons.add_rounded), findsNothing);
+      expect(find.byType(HomeHeaderButton), findsOneWidget);
       final addBtn = find.byType(NavAddIcon);
       expect(addBtn, findsOneWidget);
 

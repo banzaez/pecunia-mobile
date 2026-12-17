@@ -34,6 +34,7 @@ import 'package:pecunia/screen/lists/widgets/shopping_summary_limit_card.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_transaction_link_section.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/shopping_quantity.dart';
 import 'package:pecunia/util/app_haptics.dart';
@@ -45,6 +46,7 @@ import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
 import 'package:pecunia/widgets/fields/app_search_field.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
+import 'package:pecunia/widgets/nav_icons.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
 
 part 'shopping_actions.dart';
@@ -834,11 +836,11 @@ class _ShoppingListDetailScreenState
                                           roundUp: roundUp,
                                           canEditLimit: !list.isArchived,
                                           onSetLimitTap: () => _editList(list),
+                                          items: items,
                                         ),
-                                        if (items.isNotEmpty)
-                                          _forecast(list, items, symbol),
                                         if (!list.isArchived &&
-                                            list.checkedCount > 0)
+                                            list.checkedCount > 0) ...[
+                                          AppSpaces.v12,
                                           FilledButton.tonalIcon(
                                             onPressed: _finishing
                                                 ? null
@@ -850,6 +852,7 @@ class _ShoppingListDetailScreenState
                                             icon: const Icon(Icons.done_all),
                                             label: Text(l10n.shopFinish),
                                           ),
+                                        ],
                                         if ((!list.isArchived &&
                                                 list.checkedCount == 0) ||
                                             list.linkedTransactionId !=
@@ -919,7 +922,11 @@ class _ShoppingListDetailScreenState
                                 ],
                               ),
                             ],
-                            AppSpaces.v16,
+                            if (!itemsLoaded && list.totalCount > 0 ||
+                                items.isEmpty ||
+                                unchecked.isNotEmpty ||
+                                (unchecked.isEmpty && checked.isEmpty))
+                              AppSpaces.v12,
                             if (!itemsLoaded && list.totalCount > 0)
                               const Padding(
                                 padding: EdgeInsets.symmetric(vertical: 48),
@@ -934,6 +941,12 @@ class _ShoppingListDetailScreenState
                                 ),
                                 child: EmptyStateView(
                                   icon: Icons.add_shopping_cart_rounded,
+                                  iconBuilder: (color) => NavIcon(
+                                    kind: NavIconKind.lists,
+                                    color: color,
+                                    isActive: true,
+                                    size: 34,
+                                  ),
                                   title: l10n.shoppingListEmptyItemsTitle,
                                   subtitle: l10n.shoppingListEmptyItemsSubtitle,
                                 ),
@@ -1036,25 +1049,45 @@ class _ShoppingListDetailScreenState
                     if (itemsLoaded && checked.isNotEmpty) ...[
                       SliverToBoxAdapter(
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                           child: Row(
                             children: [
-                              IconButton(
-                                onPressed: () =>
-                                    setState(() => _collapsed = !_collapsed),
-                                icon: Icon(
-                                  _collapsed
-                                      ? Icons.expand_more
-                                      : Icons.expand_less,
-                                ),
-                              ),
                               Expanded(
-                                child: Text(
-                                  l10n.shoppingListCheckedSection(
-                                    checked.length,
+                                child: InkWell(
+                                  borderRadius: AppRadius.smAll,
+                                  onTap: () => setState(
+                                    () => _collapsed = !_collapsed,
                                   ),
-                                  style: AppTextStyle.labelMd(
-                                    color: AppColors.onSurfaceVariant(context),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 4,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          _collapsed
+                                              ? Icons.expand_more
+                                              : Icons.expand_less,
+                                          size: 20,
+                                          color: AppColors.onSurfaceVariant(
+                                            context,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: Text(
+                                            l10n.shoppingListCheckedSection(
+                                              checked.length,
+                                            ),
+                                            style: AppTextStyle.labelMd(
+                                              color: AppColors.onSurfaceVariant(
+                                                context,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1062,6 +1095,9 @@ class _ShoppingListDetailScreenState
                                 TextButton(
                                   style: TextButton.styleFrom(
                                     visualDensity: VisualDensity.compact,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    minimumSize: Size.zero,
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 8,
                                       vertical: 4,

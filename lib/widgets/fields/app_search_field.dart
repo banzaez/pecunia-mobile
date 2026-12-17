@@ -3,7 +3,7 @@ import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 
-/// Standard inline search field (tonal fill, leading search icon).
+/// Standard pill search field matching the main screen's search bar.
 class AppSearchField extends StatelessWidget {
   const AppSearchField({
     super.key,
@@ -24,32 +24,46 @@ class AppSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final field = TextField(
-      controller: controller,
-      autofocus: autofocus,
-      textInputAction: TextInputAction.search,
-      onChanged: onChanged,
-      onSubmitted: onSubmitted,
-      style: AppTextStyle.bodyMd(color: AppColors.onSurface(context)),
-      decoration: InputDecoration(
-        hintText: hint,
-        isDense: true,
-        prefixIcon: Icon(Icons.search_rounded, size: compact ? 18 : 20),
-        prefixIconConstraints: compact
-            ? const BoxConstraints(minWidth: 36, minHeight: 38)
-            : null,
-        contentPadding: compact
-            ? const EdgeInsets.symmetric(horizontal: 12, vertical: 9)
-            : null,
-        filled: true,
-        fillColor: AppColors.surfaceContainerLow(context),
-        border: OutlineInputBorder(
-          borderRadius: compact ? AppRadius.fullAll : AppRadius.mdAll,
-          borderSide: BorderSide.none,
-        ),
+    return Container(
+      height: compact ? 38 : 42,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest(context),
+        borderRadius: AppRadius.fullAll,
+        border: Border.all(color: AppColors.outlineVariant(context)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.search_rounded,
+            size: 18,
+            color: AppColors.onSurfaceVariant(context),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              autofocus: autofocus,
+              textInputAction: TextInputAction.search,
+              onChanged: onChanged,
+              onSubmitted: onSubmitted,
+              style: AppTextStyle.bodyMd(color: AppColors.onSurface(context)),
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle: AppTextStyle.bodyMd(
+                  color: AppColors.onSurfaceVariant(context),
+                ),
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          ),
+        ],
       ),
     );
-    if (!compact) return field;
-    return SizedBox(height: 38, child: field);
   }
 }

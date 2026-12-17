@@ -74,7 +74,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               ],
             ),
       centerTitle: true,
-      actions: actions != null ? [...actions!, const SizedBox(width: 8)] : null,
+      actions: actions != null ? [...actions!, const SizedBox(width: 16)] : null,
     );
   }
 

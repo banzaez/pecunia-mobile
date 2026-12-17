@@ -1267,6 +1267,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get searchListsHint => 'Pesquisar listas...';
 
   @override
+  String get searchLoansHint => 'Search loans...';
+
+  @override
   String get searchItemsHint => 'Pesquisar itens...';
 
   @override

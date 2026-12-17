@@ -1270,6 +1270,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get searchListsHint => 'Listen durchsuchen...';
 
   @override
+  String get searchLoansHint => 'Search loans...';
+
+  @override
   String get searchItemsHint => 'Einträge durchsuchen...';
 
   @override

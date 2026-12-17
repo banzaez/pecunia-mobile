@@ -413,6 +413,7 @@
   "shoppingItemLineTotal": "Итого: {amount}",
   "shoppingListLimitReachedText": "Лимит достигнут",
   "searchListsHint": "Поиск списков...",
+  "searchLoansHint": "Поиск кредитов...",
   "searchItemsHint": "Поиск товаров...",
   "searchNothingFound": "Ничего не найдено",
   "shoppingListCopyTitle": "{title} (копия)",

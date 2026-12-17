@@ -6,6 +6,7 @@ import 'package:pecunia/models/shopping_list.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_list_card.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_list_form_sheet.dart';
 import 'package:pecunia/styles/app_colors.dart';
@@ -15,10 +16,11 @@ import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_snackbars.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
-import 'package:pecunia/widgets/fields/app_search_field.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
 import 'package:pecunia/widgets/floating_bottom_nav.dart';
+import 'package:pecunia/widgets/nav_icons.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
+import 'package:pecunia/widgets/search_app_bar.dart';
 
 class ListsScreen extends ConsumerStatefulWidget {
   const ListsScreen({super.key});
@@ -179,37 +181,29 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
         .toList();
 
     return Scaffold(
-      appBar: CustomAppBar(
-        title: l10n.shoppingListsTitle,
-        showBackButton: false,
-        actions: [
-          IconButton(
-            tooltip: _isSearching
-                ? MaterialLocalizations.of(context).closeButtonTooltip
-                : l10n.searchListsHint,
-            onPressed: _toggleSearch,
-            icon: Icon(
-              _isSearching ? Icons.close_rounded : Icons.search_rounded,
-              color: AppColors.onSurface(context),
+      appBar: _isSearching
+          ? SearchAppBar(
+              controller: _searchCtrl,
+              hintText: l10n.searchListsHint,
+              onChanged: (_) => setState(() {}),
+              onClose: _toggleSearch,
+            )
+          : CustomAppBar(
+              title: l10n.shoppingListsTitle,
+              showBackButton: false,
+              actions: [
+                HomeHeaderButton(
+                  icon: Icons.search_rounded,
+                  tooltip: l10n.searchListsHint,
+                  onPressed: _toggleSearch,
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
       body: Stack(
         children: [
           Positioned.fill(
             child: Column(
               children: [
-                if (_isSearching)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: AppSearchField(
-                      controller: _searchCtrl,
-                      hint: l10n.searchListsHint,
-                      autofocus: true,
-                      onChanged: (_) => setState(() {}),
-                    ),
-                  ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                   child: _ListsSegmentToggle(
@@ -241,6 +235,14 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
                             icon: _showArchived
                                 ? Icons.inventory_2_outlined
                                 : Icons.checklist_rounded,
+                            iconBuilder: _showArchived
+                                ? null
+                                : (color) => NavIcon(
+                                    kind: NavIconKind.lists,
+                                    color: color,
+                                    isActive: true,
+                                    size: 34,
+                                  ),
                             title: _showArchived
                                 ? l10n.shoppingListsArchiveEmptyTitle
                                 : l10n.shoppingListsEmptyTitle,
@@ -248,13 +250,6 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
                                 ? l10n.shoppingListsArchiveEmptySubtitle
                                 : l10n.shoppingListsEmptySubtitle,
                             accentColor: AppColors.primary(context),
-                            actionLabel: _showArchived
-                                ? null
-                                : l10n.shoppingListCreateTitle,
-                            actionIcon: _showArchived
-                                ? null
-                                : Icons.add_rounded,
-                            onAction: _showArchived ? null : _createList,
                           ),
                         )
                       : ListView.builder(

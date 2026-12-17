@@ -12,8 +12,8 @@ import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
+import 'package:pecunia/widgets/nav_icons.dart';
 import 'package:pecunia/widgets/home_tip_banner.dart';
-import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
 import 'package:pecunia/widgets/skeleton_loader.dart';
 import 'package:pecunia/widgets/staggered_fade_in.dart';
 import 'package:pecunia/widgets/transaction_item.dart';
@@ -205,14 +205,22 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     required bool isFiltered,
   }) => EmptyStateView(
     icon: isFiltered ? Icons.search_off_rounded : Icons.receipt_long_rounded,
+    iconBuilder: isFiltered
+        ? null
+        : (color) => NavIcon(
+            kind: NavIconKind.transactions,
+            color: color,
+            isActive: true,
+            size: 34,
+          ),
     title: isFiltered ? l10n.emptySearchTitle : l10n.emptyHistoryTitle,
     subtitle: isFiltered ? l10n.emptySearchDesc : l10n.emptyHistoryDesc,
     accentColor: AppColors.primary(context),
-    actionLabel: isFiltered ? l10n.resetFilters : l10n.settingTranTitleNew,
-    actionIcon: isFiltered ? Icons.filter_alt_off_rounded : Icons.add_rounded,
+    actionLabel: isFiltered ? l10n.resetFilters : null,
+    actionIcon: isFiltered ? Icons.filter_alt_off_rounded : null,
     onAction: isFiltered
         ? () => ref.read(homeNotifierProvider.notifier).resetFilters()
-        : () => SettingTransaction.setting(context, TransactionType.expense),
+        : null,
   );
 
   @override

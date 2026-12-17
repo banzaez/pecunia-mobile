@@ -1239,6 +1239,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchListsHint => '搜索清单...';
 
   @override
+  String get searchLoansHint => 'Search loans...';
+
+  @override
   String get searchItemsHint => '搜索商品...';
 
   @override
