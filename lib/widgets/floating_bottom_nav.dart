@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/transaction_type.dart';
+import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
+import 'package:pecunia/screen/lists/widgets/shopping_list_form_sheet.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
@@ -20,10 +22,12 @@ class FloatingBottomNav extends ConsumerWidget {
     super.key,
     required this.activeTab,
     this.topWidget,
+    this.onPrimaryAction,
   });
 
   final FloatingNavTab activeTab;
   final Widget? topWidget;
+  final VoidCallback? onPrimaryAction;
 
   static const double _barRadius = 9999;
 
@@ -48,25 +52,47 @@ class FloatingBottomNav extends ConsumerWidget {
     }
   }
 
+  Future<void> _createShoppingList(BuildContext context, WidgetRef ref) async {
+    final result = await showShoppingListFormSheet(context);
+    if (result == null || !context.mounted) return;
+    final id = await ref.read(shoppingListNotifierProvider.notifier).createList(
+          title: result.title,
+          walletId: result.walletId,
+          budgetLimit: result.budgetLimit,
+        );
+    if (id != null && context.mounted) {
+      await context.push('/lists/$id');
+    }
+  }
+
   void _showQuickAddMenu(BuildContext context, WidgetRef ref) {
     final hasMultipleWallets =
         ref.read(walletNotifierProvider).wallets.length > 1;
+    final rootContext = context;
     AppHaptics.medium();
     appBottomSheet(
       context,
       _QuickAddMenuSheet(
         hasMultipleWallets: hasMultipleWallets,
         onExpense: () {
-          Navigator.of(context).pop();
-          SettingTransaction.setting(context, TransactionType.expense);
+          Navigator.of(rootContext).pop();
+          SettingTransaction.setting(rootContext, TransactionType.expense);
         },
         onIncome: () {
-          Navigator.of(context).pop();
-          SettingTransaction.setting(context, TransactionType.income);
+          Navigator.of(rootContext).pop();
+          SettingTransaction.setting(rootContext, TransactionType.income);
         },
         onTransfer: () {
-          Navigator.of(context).pop();
-          context.push(AppRoute.transfer.path);
+          Navigator.of(rootContext).pop();
+          rootContext.push(AppRoute.transfer.path);
+        },
+        onNewList: () {
+          Navigator.of(rootContext).pop();
+          if (onPrimaryAction != null && activeTab == FloatingNavTab.lists) {
+            onPrimaryAction!();
+          } else {
+            _createShoppingList(rootContext, ref);
+          }
         },
       ),
     );
@@ -152,35 +178,56 @@ class FloatingBottomNav extends ConsumerWidget {
                         ),
                         Expanded(
                           child: Center(
-                            child: Tooltip(
-                              message: l10n.settingTranTitleNew,
-                              child: Material(
-                                color: primary,
-                                shape: const CircleBorder(),
-                                elevation: 2,
-                                shadowColor: primary.withValues(alpha: 0.35),
-                                clipBehavior: Clip.antiAlias,
-                                child: InkWell(
-                                  onTap: () {
-                                    AppHaptics.medium();
-                                    SettingTransaction.setting(
-                                      context,
-                                      TransactionType.expense,
-                                    );
-                                  },
-                                  onLongPress: () =>
-                                      _showQuickAddMenu(context, ref),
-                                  child: SizedBox(
-                                    width: 48,
-                                    height: 48,
-                                    child: Icon(
-                                      Icons.add_rounded,
-                                      size: 26,
-                                      color: onPrimary,
+                            child: Builder(
+                              builder: (context) {
+                                final isListsTab =
+                                    activeTab == FloatingNavTab.lists;
+                                return Tooltip(
+                                  message: isListsTab
+                                      ? l10n.shoppingListCreateTitle
+                                      : l10n.settingTranTitleNew,
+                                  child: Material(
+                                    color: primary,
+                                    shape: const CircleBorder(),
+                                    elevation: 2,
+                                    shadowColor: primary.withValues(alpha: 0.35),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: InkWell(
+                                      onTap: () {
+                                        AppHaptics.medium();
+                                        if (onPrimaryAction != null) {
+                                          onPrimaryAction!();
+                                        } else if (isListsTab) {
+                                          _createShoppingList(context, ref);
+                                        } else {
+                                          SettingTransaction.setting(
+                                            context,
+                                            TransactionType.expense,
+                                          );
+                                        }
+                                      },
+                                      onLongPress: () =>
+                                          _showQuickAddMenu(context, ref),
+                                      child: SizedBox(
+                                        width: 48,
+                                        height: 48,
+                                        child: AnimatedSwitcher(
+                                          duration:
+                                              const Duration(milliseconds: 180),
+                                          child: Icon(
+                                            isListsTab
+                                                ? Icons.playlist_add_rounded
+                                                : Icons.add_rounded,
+                                            key: ValueKey(isListsTab),
+                                            size: 26,
+                                            color: onPrimary,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ),
+                                );
+                              },
                             ),
                           ),
                         ),
@@ -277,12 +324,14 @@ class _QuickAddMenuSheet extends StatelessWidget {
     required this.onExpense,
     required this.onIncome,
     required this.onTransfer,
+    required this.onNewList,
   });
 
   final bool hasMultipleWallets;
   final VoidCallback onExpense;
   final VoidCallback onIncome;
   final VoidCallback onTransfer;
+  final VoidCallback onNewList;
 
   @override
   Widget build(BuildContext context) {
@@ -318,6 +367,14 @@ class _QuickAddMenuSheet extends StatelessWidget {
               onTap: onTransfer,
             ),
           ],
+          const SizedBox(height: 8),
+          _QuickAddTile(
+            icon: Icons.playlist_add_rounded,
+            iconBg: AppColors.surfaceContainer(context),
+            iconColor: AppColors.primary(context),
+            title: l10n.shoppingListCreateTitle,
+            onTap: onNewList,
+          ),
         ],
       ),
     );

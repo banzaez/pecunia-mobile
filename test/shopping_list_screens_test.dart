@@ -12,6 +12,8 @@ import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/shopping_list_item.dart';
 import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
+import 'package:pecunia/screen/home/widgets/home_header_button.dart';
+import 'package:pecunia/screen/lists/lists_screen.dart';
 import 'package:pecunia/screen/lists/shopping_list_detail_screen.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_item_edit_sheet.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_list_form_sheet.dart';
@@ -246,6 +248,30 @@ void main() {
 
     await tester.tap(find.text('Open Item Form'));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ListsScreen has no duplicate AppBar + and uses contextual bottom nav action', (
+    tester,
+  ) async {
+    await tester.pumpWidget(wrapWithRouter(const ListsScreen()));
+    await flushDb(tester);
+
+    expect(find.byType(HomeHeaderButton), findsNothing);
+    expect(find.byIcon(Icons.playlist_add_rounded), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.playlist_add_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('New list'), findsWidgets);
+
+    Navigator.of(tester.element(find.text('List name'))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byIcon(Icons.playlist_add_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Expense'), findsOneWidget);
+    expect(find.text('Income'), findsOneWidget);
+    expect(find.text('New list'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

@@ -7,7 +7,6 @@ import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
-import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_list_card.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_list_form_sheet.dart';
 import 'package:pecunia/styles/app_colors.dart';
@@ -169,18 +168,6 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
       appBar: CustomAppBar(
         title: l10n.shoppingListsTitle,
         showBackButton: false,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: HomeHeaderButton(
-                icon: Icons.add_rounded,
-                tooltip: l10n.shoppingListCreateTitle,
-                onPressed: _createList,
-              ),
-            ),
-          ),
-        ],
       ),
       body: Stack(
         children: [
@@ -254,11 +241,14 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
               ],
             ),
           ),
-          const Positioned(
+          Positioned(
             left: 0,
             right: 0,
             bottom: 0,
-            child: FloatingBottomNav(activeTab: FloatingNavTab.lists),
+            child: FloatingBottomNav(
+              activeTab: FloatingNavTab.lists,
+              onPrimaryAction: _createList,
+            ),
           ),
         ],
       ),
