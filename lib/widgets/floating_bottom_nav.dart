@@ -155,8 +155,8 @@ class FloatingBottomNav extends ConsumerWidget {
                         Expanded(
                           child: _NavTabItem(
                             icon: activeTab == FloatingNavTab.home
-                                ? Icons.home_rounded
-                                : Icons.home_outlined,
+                                ? Icons.receipt_long_rounded
+                                : Icons.receipt_long_outlined,
                             label: l10n.navHome,
                             isActive: activeTab == FloatingNavTab.home,
                             activeColor: primary,
@@ -167,8 +167,8 @@ class FloatingBottomNav extends ConsumerWidget {
                         Expanded(
                           child: _NavTabItem(
                             icon: activeTab == FloatingNavTab.lists
-                                ? Icons.checklist_rounded
-                                : Icons.checklist_outlined,
+                                ? Icons.shopping_bag_rounded
+                                : Icons.shopping_bag_outlined,
                             label: l10n.listsTitle,
                             isActive: activeTab == FloatingNavTab.lists,
                             activeColor: primary,
@@ -198,36 +198,51 @@ class FloatingBottomNav extends ConsumerWidget {
                                       alpha: 0.35,
                                     ),
                                     clipBehavior: Clip.antiAlias,
-                                    child: InkWell(
-                                      onTap: () {
-                                        AppHaptics.medium();
-                                        if (onPrimaryAction != null) {
-                                          onPrimaryAction!();
-                                        } else if (isListsTab) {
-                                          _createShoppingList(context, ref);
-                                        } else {
-                                          SettingTransaction.setting(
-                                            context,
-                                            TransactionType.expense,
-                                          );
-                                        }
-                                      },
-                                      onLongPress: () =>
-                                          _showQuickAddMenu(context, ref),
-                                      child: SizedBox(
-                                        width: 48,
-                                        height: 48,
-                                        child: AnimatedSwitcher(
-                                          duration: const Duration(
-                                            milliseconds: 180,
-                                          ),
-                                          child: Icon(
-                                            isListsTab
-                                                ? Icons.playlist_add_rounded
-                                                : Icons.add_rounded,
-                                            key: ValueKey(isListsTab),
-                                            size: 26,
-                                            color: onPrimary,
+                                    child: Ink(
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [
+                                            AppColors.primaryContainer(context),
+                                            primary,
+                                          ],
+                                        ),
+                                      ),
+                                      child: InkWell(
+                                        onTap: () {
+                                          AppHaptics.medium();
+                                          if (onPrimaryAction != null) {
+                                            onPrimaryAction!();
+                                          } else if (isListsTab) {
+                                            _createShoppingList(context, ref);
+                                          } else {
+                                            SettingTransaction.setting(
+                                              context,
+                                              TransactionType.expense,
+                                            );
+                                          }
+                                        },
+                                        onLongPress: () =>
+                                            _showQuickAddMenu(context, ref),
+                                        child: SizedBox(
+                                          width: 48,
+                                          height: 48,
+                                          child: AnimatedSwitcher(
+                                            duration: const Duration(
+                                              milliseconds: 180,
+                                            ),
+                                            child: Icon(
+                                              isListsTab
+                                                  ? Icons.playlist_add_rounded
+                                                  : isLoansTab
+                                                  ? Icons.add_card_rounded
+                                                  : Icons.add_rounded,
+                                              key: ValueKey(activeTab),
+                                              size: 26,
+                                              color: onPrimary,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -241,8 +256,8 @@ class FloatingBottomNav extends ConsumerWidget {
                         Expanded(
                           child: _NavTabItem(
                             icon: activeTab == FloatingNavTab.loans
-                                ? Icons.account_balance_rounded
-                                : Icons.account_balance_outlined,
+                                ? Icons.credit_card_rounded
+                                : Icons.credit_card_outlined,
                             label: l10n.loansTitle,
                             isActive: activeTab == FloatingNavTab.loans,
                             activeColor: primary,
