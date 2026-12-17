@@ -1,6 +1,4 @@
-Version 2.7.0:
-• Analytics is now a full tab in the bottom bar, plus quick transfer access in the transaction form
-• Redesigned date & period pickers with quick presets (Today, Yesterday, 7/30 days, Month, Year)
-• Total balance across all accounts and one-tap wallet switching on the Wallets screen
-• Configurable auto-lock delay and tactile feedback on wrong PIN
-• Quick-start checklist for new users
+Version 3.0.0:
+• Shopping Lists: templates, favorites, price history, smart quick input & multi-line paste, department grouping, planned vs actual prices, expense checkout, plus on-device receipt OCR & barcode scanner
+• Loans & Credits: annuity/differentiated loans, credit cards with grace period, personal debts, payment schedules, and early repayment strategies
+• Navigation & UI: swipeable tabs, custom icons, and Last Year date preset

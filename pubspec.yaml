@@ -3,7 +3,7 @@ description: "Personal finance and expense tracking app."
 
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
-version: 2.7.0+44 # check version in const folder
+version: 3.0.0+45 # check version in const folder
 
 environment:
   sdk: ^3.14.0

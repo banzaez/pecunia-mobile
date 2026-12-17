@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.0.0
+
+- **Shopping Lists**:
+  - Dedicated Lists screen with templates (4 built-in + custom saved templates), favorites, and local price history
+  - Smart quick-input parsing (quantity, units, price) and multi-line bulk import
+  - Department grouping, manual sorting, planned vs actual prices, and live total forecast
+  - Checkout flow to create or update a linked expense transaction and move remaining items to a new list
+  - On-device Android receipt OCR (English, Russian, Ukrainian) and barcode scanning (EAN-8, EAN-13, UPC-A, UPC-E, Code 128)
+- **Loans & Credits**:
+  - Track annuity and differentiated loans, credit cards (credit limit and grace period), and personal debts (owed by you or to you)
+  - Payment schedule calculator, early repayment strategies (reduce term or reduce payment), payment history, and search
+- **Navigation & UI**:
+  - Swipeable main navigation shell with custom vector icons and standardized bottom sheets
+  - Added "Last year" preset in date pickers
+
 ## 2.7.0
 
 - Analytics is now a full tab in the bottom navigation bar
