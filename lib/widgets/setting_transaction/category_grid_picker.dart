@@ -106,9 +106,25 @@ class CategoryGridPicker extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (errorText != null)
+          Semantics(
+            liveRegion: true,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                errorText!,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: errorColor),
+              ),
+            ),
+          ),
         LayoutBuilder(
           builder: (context, constraints) {
-            const columns = 4;
+            final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
+            final columns = (constraints.maxWidth / (78 * scale)).floor().clamp(
+              2,
+              4,
+            );
             const spacing = 8.0;
             final tileWidth =
                 (constraints.maxWidth - spacing * (columns - 1)) / columns;
@@ -117,7 +133,11 @@ class CategoryGridPicker extends ConsumerWidget {
               runSpacing: spacing,
               children: [
                 for (final tile in tiles)
-                  SizedBox(width: tileWidth, height: 68, child: tile),
+                  SizedBox(
+                    width: tileWidth,
+                    height: 46 + 32 * scale,
+                    child: tile,
+                  ),
               ],
             );
           },
@@ -193,18 +213,6 @@ class CategoryGridPicker extends ConsumerWidget {
             ),
           ),
         ],
-        if (errorText != null)
-          Semantics(
-            liveRegion: true,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 12, top: 6),
-              child: Text(
-                errorText!,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: errorColor),
-              ),
-            ),
-          ),
       ],
     );
   }
@@ -282,7 +290,7 @@ class _CategoryTile extends StatelessWidget {
                   const SizedBox(height: 5),
                   Text(
                     label,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: AppTextStyle.labelSm(color: textColor),

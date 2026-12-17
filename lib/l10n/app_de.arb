@@ -425,5 +425,20 @@
   "shoppingItemEditPriceHint": "Preis bearbeiten",
   "shoppingItemUnitLabel": "Einheit",
   "shoppingListLinkSearchHint": "Ausgaben durchsuchen...",
-  "shoppingItemReorderHint": "Eintrag verschieben"
+  "shoppingItemReorderHint": "Eintrag verschieben",
+  "transferFullBalance": "Gesamtes Guthaben",
+  "loanAddCard": "Karte hinzufügen",
+  "loanAddDebt": "Schuld hinzufügen",
+  "loanDebtAmount": "Schuldbetrag",
+  "loanReceiveAction": "Erhalten",
+  "loanPaymentDate": "Zahlungsdatum",
+  "loanPaymentExceedsBalance": "Die Tilgung übersteigt die Restschuld",
+  "loanValidationRate": "Zinssatz von 0 bis 999 % eingeben",
+  "loanValidationTerm": "Laufzeit von 1 bis 600 Monaten eingeben",
+  "loanFieldRate": "Jahreszins",
+  "loanWalletAmountHint": "Wallet: {amount}",
+  "shoppingNoWallet": "Ohne Wallet",
+  "loanFullPrincipal": "Gesamte Restschuld",
+  "loanBalanceAfterPayment": "Restschuld nach Zahlung",
+  "clearAmount": "Betrag löschen"
 }

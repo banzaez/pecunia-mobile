@@ -14,7 +14,9 @@ import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
+import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
+import 'package:pecunia/screen/recurring/recurring_form_screen.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_screen.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart' hide Transaction;
@@ -87,6 +89,46 @@ void main() {
       ),
     );
   }
+
+  testWidgets(
+    'Recurring amount supports calculations and reveals missing category',
+    (tester) async {
+      tester.view.physicalSize = const Size(340, 580);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final container = ProviderContainer(
+        overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
+      );
+      addTearDown(container.dispose);
+      await tester.runAsync(
+        () => container.read(walletNotifierProvider.notifier).refreshWallets(),
+      );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            locale: const Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: const RecurringFormScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '123456789,5+5');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('= '), findsOneWidget);
+      await tester.ensureVisible(find.byType(TextField).last);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter the category').hitTestable(), findsOneWidget);
+      expect(find.text('Enter the amount'), findsNothing);
+      await tester.tap(find.text('Food & Drinks'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter the category'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('validates empty form and saves new expense transaction', (
     tester,

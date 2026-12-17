@@ -7,6 +7,8 @@ class BaseField extends StatelessWidget {
     super.key,
     this.onChanged,
     this.autofocus = false,
+    this.textCapitalization = TextCapitalization.none,
+    this.selectAllOnFocus,
     this.autofillHints,
     this.focusNode,
     this.enabled = true,
@@ -34,6 +36,8 @@ class BaseField extends StatelessWidget {
 
   final ValueChanged<String>? onChanged;
   final bool autofocus;
+  final TextCapitalization textCapitalization;
+  final bool? selectAllOnFocus;
   final Iterable<String>? autofillHints;
   final FocusNode? focusNode;
   final bool enabled;
@@ -63,6 +67,8 @@ class BaseField extends StatelessWidget {
     return TextFormField(
       onChanged: onChanged,
       autofocus: autofocus,
+      textCapitalization: textCapitalization,
+      selectAllOnFocus: selectAllOnFocus,
       autofillHints: autofillHints,
       focusNode: focusNode,
       enabled: enabled,

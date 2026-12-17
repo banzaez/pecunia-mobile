@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,13 +9,16 @@ import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/screen/transaction_form/widgets/hero_amount_field.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/ext_datetime.dart';
+import 'package:pecunia/util/reveal_field.dart';
 import 'package:pecunia/widgets/app_date_picker.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/fields/app_switch.dart';
+import 'package:pecunia/widgets/fields/number_field.dart';
 import 'package:pecunia/widgets/setting_transaction/category_grid_picker.dart';
 
 class RecurringFormScreen extends ConsumerStatefulWidget {
@@ -36,9 +38,12 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
   FinanceCategory? _subcategory;
   late RecurringFrequency _frequency;
   late DateTime _nextRunDate;
-  late TextEditingController _amountController;
+  final _amountController = NumberEditingController();
+  final _amountFocus = FocusNode();
+  final _amountKey = GlobalKey();
+  final _categoryKey = GlobalKey();
+  final _walletKey = GlobalKey();
   late TextEditingController _descController;
-  final ScrollController _scrollController = ScrollController();
   String? _walletError;
   String? _amountError;
   String? _categoryError;
@@ -47,24 +52,25 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
   @override
   void initState() {
     super.initState();
+    _amountController.addListener(() {
+      if (_amountError != null && (_amountController.completeAmount ?? 0) > 0) {
+        setState(() => _amountError = null);
+      }
+    });
     final wallets = ref.read(walletNotifierProvider).wallets;
     final existing = widget.existing;
     if (existing != null) {
       _type = existing.amount >= 0
           ? TransactionType.income
           : TransactionType.expense;
-      _walletId = wallets.any((w) => w.id == existing.walletId)
-          ? existing.walletId
-          : (wallets.isNotEmpty ? wallets.first.id : 0);
+      _walletId = existing.walletId;
       _category = FinanceCategories.getCategoryById(existing.categoryId);
       _subcategory = existing.subcategoryId != null
           ? FinanceCategories.getCategoryById(existing.subcategoryId!)
           : null;
       _frequency = existing.frequency;
       _nextRunDate = existing.nextRunDate;
-      _amountController = TextEditingController(
-        text: existing.amount.abs().toString(),
-      );
+      _amountController.number = existing.amount.abs();
       _descController = TextEditingController(text: existing.description);
     } else {
       _type = TransactionType.expense;
@@ -72,14 +78,13 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
       _frequency = RecurringFrequency.monthly;
       final now = DateTime.now();
       _nextRunDate = DateTime(now.year, now.month, now.day);
-      _amountController = TextEditingController();
       _descController = TextEditingController();
     }
   }
 
   @override
   void dispose() {
-    _scrollController.dispose();
+    _amountFocus.dispose();
     _amountController.dispose();
     _descController.dispose();
     super.dispose();
@@ -112,15 +117,12 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
   Future<void> _save(List<Wallet> wallets) async {
     if (_isSaving) return;
     final l10n = AppLocalizations.of(context);
-    final rawAmount = double.tryParse(
-      _amountController.text.trim().replaceAll(',', '.'),
-    );
+    final rawAmount = _amountController.completeAmount ?? 0.0;
 
-    final walletError = (wallets.isEmpty || _walletId == 0)
+    final walletError = !wallets.any((w) => w.id == _walletId)
         ? l10n.walletFieldEmpty
         : null;
-    final amountError =
-        (rawAmount == null || !rawAmount.isFinite || rawAmount <= 0)
+    final amountError = (!rawAmount.isFinite || rawAmount <= 0)
         ? l10n.tranItemErrorAmount
         : null;
     final categoryError = _category == null ? l10n.tranItemErrorCategory : null;
@@ -131,22 +133,21 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
         _amountError = amountError;
         _categoryError = categoryError;
       });
-      if ((walletError != null || amountError != null) &&
-          _scrollController.hasClients) {
-        await _scrollController.animateTo(
-          0,
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOut,
-        );
+      if (walletError != null) {
+        revealField(context, _walletKey);
+      } else if (amountError != null) {
+        revealField(context, _amountKey, focus: _amountFocus);
+      } else {
+        revealField(context, _categoryKey);
       }
       return;
     }
 
-    _isSaving = true;
+    setState(() => _isSaving = true);
     try {
       final signedAmount = _type == TransactionType.income
-          ? rawAmount!.abs()
-          : -rawAmount!.abs();
+          ? rawAmount
+          : -rawAmount;
       final existing = widget.existing;
       final rule = RecurringRule(
         id: existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
@@ -170,7 +171,7 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
         context.pop(true);
       }
     } finally {
-      _isSaving = false;
+      if (mounted) setState(() => _isSaving = false);
     }
   }
 
@@ -192,10 +193,12 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
     final onSurfaceVariant = AppColors.onSurfaceVariant(context);
     final systemBottom = MediaQuery.paddingOf(context).bottom;
 
-    if (wallets.isNotEmpty && !wallets.any((w) => w.id == _walletId)) {
+    if (wallets.isNotEmpty && _walletId == 0 && widget.existing == null) {
       _walletId = wallets.first.id;
     }
 
+    final wallet = wallets.where((w) => w.id == _walletId).firstOrNull;
+    final isExpense = _type == TransactionType.expense;
     return Scaffold(
       appBar: CustomAppBar(
         title: widget.existing == null ? l10n.recurringAdd : l10n.recurringEdit,
@@ -203,7 +206,7 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
           if (widget.existing != null)
             IconButton(
               tooltip: l10n.dialogDeleteDelete,
-              onPressed: _delete,
+              onPressed: _isSaving ? null : _delete,
               icon: Icon(
                 Icons.delete_outline_rounded,
                 color: AppColors.errorOnSurface(context),
@@ -215,7 +218,7 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              controller: _scrollController,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -224,6 +227,7 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
                     value: _type,
                     onChange: (next) {
                       setState(() {
+                        if (_type == next) return;
                         _type = next;
                         _category = null;
                         _subcategory = null;
@@ -244,10 +248,12 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
                   const SizedBox(height: 14),
                   if (wallets.isNotEmpty)
                     DropdownButtonFormField<int>(
-                      initialValue: _walletId,
+                      key: _walletKey,
+                      isExpanded: true,
+                      initialValue: wallet?.id,
                       decoration: InputDecoration(
                         labelText: l10n.walletLabel,
-                        errorText: _walletError,
+                        errorText: wallet == null ? _walletError : null,
                         border: const OutlineInputBorder(),
                       ),
                       items: [
@@ -268,26 +274,47 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
                           });
                         }
                       },
+                    )
+                  else
+                    OutlinedButton.icon(
+                      key: _walletKey,
+                      onPressed: () => context.push('/wallet-form'),
+                      icon: const Icon(Icons.add_rounded),
+                      label: Text(l10n.settingWalletButtonAdd),
                     ),
                   const SizedBox(height: 12),
-                  TextField(
+                  HeroAmountField(
+                    key: _amountKey,
                     controller: _amountController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                    ],
-                    onChanged: (_) {
-                      if (_amountError != null) {
-                        setState(() => _amountError = null);
-                      }
-                    },
-                    decoration: InputDecoration(
-                      labelText: l10n.transferAmount,
-                      errorText: _amountError,
-                      border: const OutlineInputBorder(),
-                    ),
+                    focusNode: _amountFocus,
+                    autofocus: false,
+                    isExpense: isExpense,
+                    accentColor: isExpense
+                        ? AppColors.expenseAccent(context)
+                        : AppColors.incomeOnSurface(context),
+                    currencySymbol: wallet?.currency?.symbol,
+                    errorText: _amountError,
+                    onSubmitted: () => revealField(context, _categoryKey),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.categoriesTitle,
+                    style: AppTextStyle.labelLg(color: onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 8),
+                  CategoryGridPicker(
+                    key: _categoryKey,
+                    type: _type,
+                    selectedCategory: _category,
+                    selectedSubcategory: _subcategory,
+                    errorText: _categoryError,
+                    onCategoryChanged: (cat) => setState(() {
+                      _category = cat;
+                      _subcategory = null;
+                      _categoryError = null;
+                    }),
+                    onSubcategoryChanged: (sub) =>
+                        setState(() => _subcategory = sub),
                   ),
                   const SizedBox(height: 12),
                   AppSwitch<RecurringFrequency>(
@@ -310,7 +337,10 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
                     icon: const Icon(Icons.event_outlined, size: 18),
                     label: Text(
                       l10n.recurringNextRun(
-                        _nextRunDate.toFormat('dd MMM yyyy'),
+                        _nextRunDate.toFormat(
+                          'dd MMM yyyy',
+                          locale: Localizations.localeOf(context).toString(),
+                        ),
                       ),
                     ),
                   ),
@@ -323,25 +353,6 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
                       border: const OutlineInputBorder(),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.categoriesTitle,
-                    style: AppTextStyle.labelLg(color: onSurfaceVariant),
-                  ),
-                  const SizedBox(height: 8),
-                  CategoryGridPicker(
-                    type: _type,
-                    selectedCategory: _category,
-                    selectedSubcategory: _subcategory,
-                    errorText: _categoryError,
-                    onCategoryChanged: (cat) => setState(() {
-                      _category = cat;
-                      _subcategory = null;
-                      _categoryError = null;
-                    }),
-                    onSubcategoryChanged: (sub) =>
-                        setState(() => _subcategory = sub),
-                  ),
                 ],
               ),
             ),
@@ -351,7 +362,9 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () => _save(wallets),
+                onPressed: _isSaving || wallets.isEmpty
+                    ? null
+                    : () => _save(wallets),
                 child: Text(l10n.settingTranSave),
               ),
             ),

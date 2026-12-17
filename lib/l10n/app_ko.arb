@@ -425,5 +425,20 @@
   "shoppingItemEditPriceHint": "가격 편집",
   "shoppingItemUnitLabel": "단위",
   "shoppingListLinkSearchHint": "지출 검색...",
-  "shoppingItemReorderHint": "항목 순서 변경"
+  "shoppingItemReorderHint": "항목 순서 변경",
+  "transferFullBalance": "잔액 전액",
+  "loanAddCard": "카드 추가",
+  "loanAddDebt": "채무 추가",
+  "loanDebtAmount": "채무 금액",
+  "loanReceiveAction": "받기",
+  "loanPaymentDate": "결제일",
+  "loanPaymentExceedsBalance": "원금 상환액이 남은 채무를 초과합니다",
+  "loanValidationRate": "0~999% 사이의 금리를 입력하세요",
+  "loanValidationTerm": "1~600개월 사이의 기간을 입력하세요",
+  "loanFieldRate": "연이율",
+  "loanWalletAmountHint": "지갑: {amount}",
+  "shoppingNoWallet": "지갑 없음",
+  "loanFullPrincipal": "원금 전액",
+  "loanBalanceAfterPayment": "결제 후 잔액",
+  "clearAmount": "금액 지우기"
 }

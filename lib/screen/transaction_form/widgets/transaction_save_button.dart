@@ -13,7 +13,7 @@ class TransactionSaveButton extends StatelessWidget {
 
   final bool isExpense;
   final double bottomPadding;
-  final VoidCallback onSave;
+  final VoidCallback? onSave;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +41,12 @@ class TransactionSaveButton extends StatelessWidget {
             shape: const StadiumBorder(),
           ),
           onPressed: onSave,
-          icon: const Icon(Icons.check_rounded, size: 20),
+          icon: onSave == null
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.check_rounded, size: 20),
           label: Text(
             l10n.settingTranSave,
             style: AppTextStyle.button(

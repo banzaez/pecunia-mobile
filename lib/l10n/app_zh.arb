@@ -425,5 +425,20 @@
   "shoppingItemEditPriceHint": "编辑价格",
   "shoppingItemUnitLabel": "单位",
   "shoppingListLinkSearchHint": "搜索支出...",
-  "shoppingItemReorderHint": "重新排序"
+  "shoppingItemReorderHint": "重新排序",
+  "transferFullBalance": "全部余额",
+  "loanAddCard": "添加卡片",
+  "loanAddDebt": "添加债务",
+  "loanDebtAmount": "债务金额",
+  "loanReceiveAction": "收款",
+  "loanPaymentDate": "付款日期",
+  "loanPaymentExceedsBalance": "偿还本金不能超过剩余债务",
+  "loanValidationRate": "请输入 0 到 999% 之间的利率",
+  "loanValidationTerm": "请输入 1 到 600 个月的期限",
+  "loanFieldRate": "年利率",
+  "loanWalletAmountHint": "钱包: {amount}",
+  "shoppingNoWallet": "无钱包",
+  "loanFullPrincipal": "全部本金",
+  "loanBalanceAfterPayment": "还款后余额",
+  "clearAmount": "清空金额"
 }

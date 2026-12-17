@@ -7,6 +7,7 @@ import 'package:pecunia/data/sql/sql_analytics.dart';
 import 'package:pecunia/data/sql/sql_migrations.dart';
 import 'package:pecunia/data/sql/sql_open.dart';
 import 'package:pecunia/data/sql/sql_table_categories.dart';
+import 'package:pecunia/data/sql/sql_table_loans.dart';
 import 'package:pecunia/data/sql/sql_table_shopping_lists.dart';
 import 'package:pecunia/data/sql/sql_table_transactions.dart';
 import 'package:pecunia/data/sql/sql_table_user_data.dart';
@@ -34,6 +35,7 @@ class SQLProvider {
 
   late SQLAnalytics analytics;
   late SQLTableCategories categories;
+  late SQLTableLoans loans;
   late SQLTableShoppingLists shoppingLists;
   late SQLTableTransactions transactions;
   late SQLTableUserData userData;
@@ -92,6 +94,7 @@ class SQLProvider {
       _database = db;
       analytics = SQLAnalytics(_database!);
       categories = SQLTableCategories(_database!);
+      loans = SQLTableLoans(_database!);
       shoppingLists = SQLTableShoppingLists(_database!);
       transactions = SQLTableTransactions(_database!);
       userData = SQLTableUserData(_database!);

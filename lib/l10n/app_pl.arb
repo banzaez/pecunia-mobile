@@ -425,5 +425,20 @@
   "shoppingItemEditPriceHint": "Edytuj cenę",
   "shoppingItemUnitLabel": "Jednostka",
   "shoppingListLinkSearchHint": "Szukaj wydatków...",
-  "shoppingItemReorderHint": "Zmień kolejność"
+  "shoppingItemReorderHint": "Zmień kolejność",
+  "transferFullBalance": "Całe saldo",
+  "loanAddCard": "Dodaj kartę",
+  "loanAddDebt": "Dodaj dług",
+  "loanDebtAmount": "Kwota długu",
+  "loanReceiveAction": "Odbierz",
+  "loanPaymentDate": "Data płatności",
+  "loanPaymentExceedsBalance": "Spłata kapitału przekracza pozostały dług",
+  "loanValidationRate": "Podaj oprocentowanie od 0 do 999%",
+  "loanValidationTerm": "Podaj okres od 1 do 600 miesięcy",
+  "loanFieldRate": "Oprocentowanie roczne",
+  "loanWalletAmountHint": "Portfel: {amount}",
+  "shoppingNoWallet": "Bez portfela",
+  "loanFullPrincipal": "Cały kapitał",
+  "loanBalanceAfterPayment": "Saldo po spłacie",
+  "clearAmount": "Wyczyść kwotę"
 }

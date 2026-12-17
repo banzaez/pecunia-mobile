@@ -7,6 +7,8 @@ import 'package:pecunia/models/shopping_item_unit.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/ext_double.dart';
+import 'package:pecunia/util/shopping_quantity.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
 import 'package:pecunia/widgets/fields/quantity_stepper.dart';
 
@@ -60,6 +62,7 @@ class ShoppingQuickAddBar extends StatelessWidget {
                   focusNode: nameFocus,
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.done,
+                  onEditingComplete: () {},
                   onSubmitted: (_) => onSubmit(),
                   decoration: InputDecoration(
                     hintText: l10n.shoppingItemAddHint,
@@ -82,24 +85,27 @@ class ShoppingQuickAddBar extends StatelessWidget {
                 valueListenable: nameController,
                 builder: (context, value, _) {
                   final hasName = value.text.trim().isNotEmpty;
-                  return Material(
-                    key: const ValueKey('quick_add_submit_btn'),
-                    color: hasName
-                        ? AppColors.primary(context)
-                        : AppColors.surfaceContainer(context),
-                    shape: const CircleBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: onSubmit,
-                      child: SizedBox(
-                        width: 44,
-                        height: 44,
-                        child: Icon(
-                          Icons.add_rounded,
-                          color: hasName
-                              ? AppColors.onPrimary(context)
-                              : AppColors.onSurfaceVariant(context),
-                          size: 24,
+                  return Tooltip(
+                    message: l10n.shoppingItemAddHint,
+                    child: Material(
+                      key: const ValueKey('quick_add_submit_btn'),
+                      color: hasName
+                          ? AppColors.primary(context)
+                          : AppColors.surfaceContainer(context),
+                      shape: const CircleBorder(),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: onSubmit,
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Icon(
+                            Icons.add_rounded,
+                            color: hasName
+                                ? AppColors.onPrimary(context)
+                                : AppColors.onSurfaceVariant(context),
+                            size: 24,
+                          ),
                         ),
                       ),
                     ),
@@ -114,35 +120,42 @@ class ShoppingQuickAddBar extends StatelessWidget {
               QuantityStepper(
                 controller: qtyController,
                 focusNode: qtyFocus,
-                width: 116,
+                width: 124,
                 onSubmitted: (_) => onSubmit(),
               ),
               const SizedBox(width: 6),
-              Container(
-                height: 44,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow(context),
-                  borderRadius: AppRadius.mdAll,
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<ShoppingItemUnit>(
-                    value: unit ?? ShoppingItemUnit.pcs,
-                    isDense: true,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 74),
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainerLow(context),
                     borderRadius: AppRadius.mdAll,
-                    style: AppTextStyle.labelMd(
-                      color: AppColors.onSurface(context),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<ShoppingItemUnit>(
+                      value: unit ?? ShoppingItemUnit.pcs,
+                      isDense: true,
+                      isExpanded: true,
+                      borderRadius: AppRadius.mdAll,
+                      style: AppTextStyle.labelMd(
+                        color: AppColors.onSurface(context),
+                      ),
+                      icon: const Icon(Icons.arrow_drop_down_rounded, size: 20),
+                      items: [
+                        for (final u in ShoppingItemUnit.values)
+                          DropdownMenuItem(
+                            value: u,
+                            child: Text(
+                              u.localizedName(l10n),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (u) =>
+                          onUnitChanged(u == ShoppingItemUnit.pcs ? null : u),
                     ),
-                    icon: const Icon(Icons.arrow_drop_down_rounded, size: 20),
-                    items: [
-                      for (final u in ShoppingItemUnit.values)
-                        DropdownMenuItem(
-                          value: u,
-                          child: Text(u.localizedName(l10n)),
-                        ),
-                    ],
-                    onChanged: (u) =>
-                        onUnitChanged(u == ShoppingItemUnit.pcs ? null : u),
                   ),
                 ),
               ),
@@ -162,7 +175,7 @@ class ShoppingQuickAddBar extends StatelessWidget {
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => onSubmit(),
                   decoration: InputDecoration(
-                    hintText: l10n.shoppingItemPriceHint,
+                    labelText: l10n.shoppingItemPriceHint,
                     suffixText: currencySymbol,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(
@@ -179,6 +192,47 @@ class ShoppingQuickAddBar extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          ListenableBuilder(
+            listenable: Listenable.merge([qtyController, priceController]),
+            builder: (context, _) {
+              final quantity = qtyController.text.trim().isEmpty
+                  ? 1.0
+                  : ShoppingQuantity.parse(qtyController.text);
+              final price = priceController.completeAmount;
+              if (priceController.text.trim().isEmpty ||
+                  price == null ||
+                  price <= 0 ||
+                  quantity == null) {
+                return const SizedBox.shrink();
+              }
+              final unitName = (unit ?? ShoppingItemUnit.pcs).localizedName(
+                l10n,
+              );
+              return Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Wrap(
+                  spacing: 10,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    Text(
+                      '${ShoppingQuantity.format(quantity)} $unitName × ${price.formatCurrency(currencySymbol)}',
+                      style: AppTextStyle.bodySm(
+                        color: AppColors.onSurfaceVariant(context),
+                      ),
+                    ),
+                    Text(
+                      l10n.shoppingItemLineTotal(
+                        (quantity * price).formatCurrency(currencySymbol),
+                      ),
+                      style: AppTextStyle.labelMd(
+                        color: AppColors.onSurface(context),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
         ],
       ),

@@ -9,6 +9,7 @@ import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_spaces.dart';
+import 'package:pecunia/util/reveal_field.dart';
 import 'package:pecunia/util/sheet_save.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/fields/base_field.dart';
@@ -25,6 +26,9 @@ class WalletFormScreen extends ConsumerStatefulWidget {
 }
 
 class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
+  final _nameKey = GlobalKey();
+  final _currencyKey = GlobalKey();
+  final _nameFocus = FocusNode();
   late SettingWalletController _ctrl;
   final FocusNode _descriptionFocus = FocusNode();
   var _isSaving = false;
@@ -40,6 +44,7 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
 
   @override
   void dispose() {
+    _nameFocus.dispose();
     _descriptionFocus.dispose();
     _ctrl.dispose();
     super.dispose();
@@ -104,6 +109,8 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 BaseField(
+                  key: _nameKey,
+                  focusNode: _nameFocus,
                   controller: _ctrl.nameController,
                   labelText: l10n.settingWalletName,
                   errorText: _ctrl.errorName,
@@ -129,6 +136,7 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
                 ),
                 const SizedBox(height: 8),
                 CurrencyField(
+                  key: _currencyKey,
                   semanticLabel: l10n.settingWalletCurrency,
                   onChange: (value) => _ctrl.currency = value,
                   currency: _ctrl.currency,
@@ -227,10 +235,18 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
 
       await saveSheetAndPop(
         context: context,
-        validate: () => _ctrl.isOk(
-          l10n.settingWalletErrorName,
-          l10n.settingWalletErrorCurrency,
-        ),
+        validate: () {
+          final valid = _ctrl.isOk(
+            l10n.settingWalletErrorName,
+            l10n.settingWalletErrorCurrency,
+          );
+          if (_ctrl.errorName != null) {
+            revealField(context, _nameKey, focus: _nameFocus);
+          } else if (_ctrl.errorCurrency != null) {
+            revealField(context, _currencyKey);
+          }
+          return valid;
+        },
         applyChanges: () {},
         persist: () async {
           final updated = _ctrl.buildWallet();

@@ -16,7 +16,7 @@ import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
 
-enum FloatingNavTab { home, lists, analytics, profile }
+enum FloatingNavTab { home, lists, loans, profile }
 
 class FloatingBottomNav extends ConsumerWidget {
   const FloatingBottomNav({
@@ -40,7 +40,7 @@ class FloatingBottomNav extends ConsumerWidget {
     final targetPath = switch (target) {
       FloatingNavTab.home => AppRoute.home.path,
       FloatingNavTab.lists => AppRoute.lists.path,
-      FloatingNavTab.analytics => AppRoute.analytics.path,
+      FloatingNavTab.loans => AppRoute.loans.path,
       FloatingNavTab.profile => AppRoute.profile.path,
     };
 
@@ -179,9 +179,13 @@ class FloatingBottomNav extends ConsumerWidget {
                               builder: (context) {
                                 final isListsTab =
                                     activeTab == FloatingNavTab.lists;
+                                final isLoansTab =
+                                    activeTab == FloatingNavTab.loans;
                                 return Tooltip(
                                   message: isListsTab
                                       ? l10n.shoppingListCreateTitle
+                                      : isLoansTab
+                                      ? l10n.loanFormNewTitle
                                       : l10n.settingTranTitleNew,
                                   child: Material(
                                     color: primary,
@@ -233,15 +237,15 @@ class FloatingBottomNav extends ConsumerWidget {
                         ),
                         Expanded(
                           child: _NavTabItem(
-                            icon: activeTab == FloatingNavTab.analytics
-                                ? Icons.donut_large_rounded
-                                : Icons.donut_large_outlined,
-                            label: l10n.analyticsTitle,
-                            isActive: activeTab == FloatingNavTab.analytics,
+                            icon: activeTab == FloatingNavTab.loans
+                                ? Icons.account_balance_rounded
+                                : Icons.account_balance_outlined,
+                            label: l10n.loansTitle,
+                            isActive: activeTab == FloatingNavTab.loans,
                             activeColor: primary,
                             onTap: () => _navigateToTab(
                               context,
-                              FloatingNavTab.analytics,
+                              FloatingNavTab.loans,
                             ),
                           ),
                         ),

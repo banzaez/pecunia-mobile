@@ -46,87 +46,99 @@ class HeroAmountField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: fillColor,
-            borderRadius: AppRadius.lgAll,
-            border: Border.all(color: borderColor, width: hasError ? 1.5 : 1.0),
-            boxShadow: isDark
-                ? null
-                : [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ExcludeSemantics(
-                child: Text(
-                  sign,
-                  style: AppTextStyle.displayLgMobile(color: accentColor),
-                ),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: () => focusNode?.requestFocus(),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: fillColor,
+              borderRadius: AppRadius.lgAll,
+              border: Border.all(
+                color: borderColor,
+                width: hasError ? 1.5 : 1.0,
               ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: IntrinsicWidth(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minWidth: 84),
-                    child: Semantics(
-                      label: l10n.transferAmount,
-                      child: TextField(
-                        controller: controller,
-                        focusNode: focusNode,
-                        autofocus: autofocus,
-                        textAlign: TextAlign.center,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'[0-9\.,+\-*/]'),
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 10,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ExcludeSemantics(
+                  child: Text(
+                    sign,
+                    style: AppTextStyle.displayLgMobile(color: accentColor),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: IntrinsicWidth(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 84),
+                      child: Semantics(
+                        label: l10n.transferAmount,
+                        child: TextField(
+                          controller: controller,
+                          focusNode: focusNode,
+                          autofocus: autofocus,
+                          textAlign: TextAlign.center,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
                           ),
-                        ],
-                        textInputAction: TextInputAction.next,
-                        onSubmitted: (_) => onSubmitted(),
-                        style: AppTextStyle.displayLgMobile(color: onSurface),
-                        decoration: InputDecoration(
-                          hintText: '0.00',
-                          hintStyle: AppTextStyle.displayLgMobile(
-                            color: onSurfaceVariant.withValues(alpha: 0.4),
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                              RegExp(r'[0-9.,+\-*/×÷−]'),
+                            ),
+                          ],
+                          textInputAction: TextInputAction.next,
+                          onSubmitted: (_) => onSubmitted(),
+                          style: AppTextStyle.displayLgMobile(color: onSurface),
+                          decoration: InputDecoration(
+                            hintText: '0.00',
+                            hintStyle: AppTextStyle.displayLgMobile(
+                              color: onSurfaceVariant.withValues(alpha: 0.4),
+                            ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: EdgeInsets.zero,
+                            isDense: true,
                           ),
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          filled: false,
-                          contentPadding: EdgeInsets.zero,
-                          isDense: true,
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              if (currencySymbol != null && currencySymbol!.isNotEmpty) ...[
-                const SizedBox(width: 8),
-                Text(
-                  currencySymbol!,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.neutralSecondary(context),
+                if (currencySymbol != null && currencySymbol!.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    currencySymbol!,
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.neutralSecondary(context),
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 8),
-        _CalculatorBar(controller: controller, accentColor: accentColor),
+        _CalculatorBar(
+          controller: controller,
+          focusNode: focusNode,
+          accentColor: accentColor,
+        ),
         if (errorText != null)
           Semantics(
             liveRegion: true,
@@ -145,28 +157,38 @@ class HeroAmountField extends StatelessWidget {
 }
 
 class _CalculatorBar extends StatelessWidget {
-  const _CalculatorBar({required this.controller, required this.accentColor});
+  const _CalculatorBar({
+    required this.controller,
+    required this.accentColor,
+    this.focusNode,
+  });
+  final FocusNode? focusNode;
 
   final TextEditingController controller;
   final Color accentColor;
 
-  void _appendOperator(String op) {
-    AppHaptics.selection();
+  void _insertOperator(String op) {
+    focusNode?.requestFocus();
     final text = controller.text;
-    if (text.isEmpty) return;
-    final last = text[text.length - 1];
-    final nextText = (last == '+' || last == '-' || last == '*' || last == '/')
-        ? '${text.substring(0, text.length - 1)}$op'
-        : '$text$op';
+    final selection = controller.selection;
+    var start = selection.isValid ? selection.start : text.length;
+    var end = selection.isValid ? selection.end : text.length;
+    if (start == 0) return;
+    if (AmountExpressionParser.hasOperator(text[start - 1])) start--;
+    if (end < text.length && AmountExpressionParser.hasOperator(text[end])) {
+      end++;
+    }
+    if (start == 0) return;
+    AppHaptics.selection();
     controller.value = TextEditingValue(
-      text: nextText,
-      selection: TextSelection.collapsed(offset: nextText.length),
+      text: text.replaceRange(start, end, op),
+      selection: TextSelection.collapsed(offset: start + 1),
     );
   }
 
   void _evaluate() {
     AppHaptics.selection();
-    final value = AmountExpressionParser.evaluate(controller.text);
+    final value = AmountExpressionParser.evaluateComplete(controller.text);
     if (value == null) return;
     final formatted = AmountExpressionParser.formatResult(value);
     controller.value = TextEditingValue(
@@ -186,35 +208,47 @@ class _CalculatorBar extends StatelessWidget {
       builder: (context, value, _) {
         final hasOp = AmountExpressionParser.hasOperator(value.text);
         final preview = hasOp
-            ? AmountExpressionParser.evaluate(value.text)
+            ? AmountExpressionParser.evaluateComplete(value.text)
             : null;
 
-        return Row(
+        return Wrap(
+          spacing: 6,
+          runSpacing: 6,
           children: [
             for (final pair in const [
               ('+', '+'),
               ('−', '-'),
               ('×', '*'),
               ('÷', '/'),
-            ]) ...[
+            ])
               _CalcChip(
                 label: pair.$1,
                 surface: surface,
                 border: border,
                 textColor: textColor,
-                onTap: () => _appendOperator(pair.$2),
+                onTap: () => _insertOperator(pair.$2),
               ),
-              const SizedBox(width: 6),
-            ],
-            if (hasOp)
+            if (preview != null)
               _CalcChip(
-                label: preview != null
-                    ? '= ${AmountExpressionParser.formatResult(preview)}'
-                    : '=',
+                label: '= ${AmountExpressionParser.formatResult(preview)}',
                 surface: accentColor.withValues(alpha: 0.14),
                 border: accentColor.withValues(alpha: 0.45),
                 textColor: accentColor,
                 onTap: _evaluate,
+              ),
+            if (value.text.isNotEmpty)
+              Tooltip(
+                message: AppLocalizations.of(context).clearAmount,
+                child: _CalcChip(
+                  label: 'C',
+                  surface: surface,
+                  border: border,
+                  textColor: textColor,
+                  onTap: () {
+                    controller.clear();
+                    focusNode?.requestFocus();
+                  },
+                ),
               ),
           ],
         );
@@ -247,7 +281,7 @@ class _CalcChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadius.baseAll,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
           decoration: BoxDecoration(
             borderRadius: AppRadius.baseAll,
             border: Border.all(color: border),

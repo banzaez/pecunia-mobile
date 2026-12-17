@@ -2512,6 +2512,546 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reorder item'**
   String get shoppingItemReorderHint;
+
+  /// No description provided for @loansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans'**
+  String get loansTitle;
+
+  /// No description provided for @loansEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No loans yet'**
+  String get loansEmptyTitle;
+
+  /// No description provided for @loansEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track mortgages, car loans, credit cards, and personal debts with payment schedules.'**
+  String get loansEmptySubtitle;
+
+  /// No description provided for @loansEmptyFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this category'**
+  String get loansEmptyFiltered;
+
+  /// No description provided for @loansTotalDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Total debt'**
+  String get loansTotalDebt;
+
+  /// No description provided for @loansActiveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active'**
+  String loansActiveCount(int count);
+
+  /// No description provided for @loanMonthlyPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly payment'**
+  String get loanMonthlyPayment;
+
+  /// No description provided for @loanOwedToMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to me'**
+  String get loanOwedToMe;
+
+  /// No description provided for @loanIOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'I owe'**
+  String get loanIOwe;
+
+  /// No description provided for @loanUpcomingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming: {name}'**
+  String loanUpcomingPayment(String name);
+
+  /// No description provided for @loanDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment due today'**
+  String get loanDueToday;
+
+  /// No description provided for @loanDueInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in {days} d.'**
+  String loanDueInDays(int days);
+
+  /// No description provided for @loanFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get loanFilterAll;
+
+  /// No description provided for @loanFilterCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get loanFilterCredits;
+
+  /// No description provided for @loanFilterCreditCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get loanFilterCreditCards;
+
+  /// No description provided for @loanFilterDebts.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts'**
+  String get loanFilterDebts;
+
+  /// No description provided for @loanFilterClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get loanFilterClosed;
+
+  /// No description provided for @loanFormNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New loan'**
+  String get loanFormNewTitle;
+
+  /// No description provided for @loanFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit loan'**
+  String get loanFormEditTitle;
+
+  /// No description provided for @loanTypeAnnuity.
+  ///
+  /// In en, this message translates to:
+  /// **'Annuity'**
+  String get loanTypeAnnuity;
+
+  /// No description provided for @loanTypeDifferentiated.
+  ///
+  /// In en, this message translates to:
+  /// **'Differentiated'**
+  String get loanTypeDifferentiated;
+
+  /// No description provided for @loanTypeCreditCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit card'**
+  String get loanTypeCreditCard;
+
+  /// No description provided for @loanTypePersonalDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal debt'**
+  String get loanTypePersonalDebt;
+
+  /// No description provided for @loanFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get loanFieldName;
+
+  /// No description provided for @loanFieldLender.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank / Lender'**
+  String get loanFieldLender;
+
+  /// No description provided for @loanFieldPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get loanFieldPerson;
+
+  /// No description provided for @loanFieldPrincipal.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan amount'**
+  String get loanFieldPrincipal;
+
+  /// No description provided for @loanFieldCreditLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit'**
+  String get loanFieldCreditLimit;
+
+  /// No description provided for @loanFieldRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining debt'**
+  String get loanFieldRemaining;
+
+  /// No description provided for @loanFieldRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual interest rate'**
+  String get loanFieldRate;
+
+  /// No description provided for @loanFieldTermMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Term (months)'**
+  String get loanFieldTermMonths;
+
+  /// No description provided for @loanFieldPaymentDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment day'**
+  String get loanFieldPaymentDay;
+
+  /// No description provided for @loanFieldGraceEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Grace period end'**
+  String get loanFieldGraceEnd;
+
+  /// No description provided for @loanFieldGraceDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Grace period (days)'**
+  String get loanFieldGraceDays;
+
+  /// No description provided for @loanFieldNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get loanFieldNotes;
+
+  /// No description provided for @loanValidationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title'**
+  String get loanValidationName;
+
+  /// No description provided for @loanValidationAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount'**
+  String get loanValidationAmount;
+
+  /// No description provided for @loanCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add loan'**
+  String get loanCreateAction;
+
+  /// No description provided for @loanPayAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get loanPayAction;
+
+  /// No description provided for @loanAvailableCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get loanAvailableCredit;
+
+  /// No description provided for @loanClosedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get loanClosedBadge;
+
+  /// No description provided for @loanArchiveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as closed'**
+  String get loanArchiveAction;
+
+  /// No description provided for @loanRestoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get loanRestoreAction;
+
+  /// No description provided for @loanPaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get loanPaidLabel;
+
+  /// No description provided for @loanOverpaymentRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining interest'**
+  String get loanOverpaymentRemaining;
+
+  /// No description provided for @loanNextPaymentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payment'**
+  String get loanNextPaymentDate;
+
+  /// No description provided for @loanPaymentRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get loanPaymentRegular;
+
+  /// No description provided for @loanPaymentEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Early'**
+  String get loanPaymentEarly;
+
+  /// No description provided for @loanPrincipalPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Principal'**
+  String get loanPrincipalPart;
+
+  /// No description provided for @loanInterestPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest'**
+  String get loanInterestPart;
+
+  /// No description provided for @loanStrategyReduceTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce term'**
+  String get loanStrategyReduceTerm;
+
+  /// No description provided for @loanStrategyReducePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce payment'**
+  String get loanStrategyReducePayment;
+
+  /// No description provided for @loanSavedInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest saved'**
+  String get loanSavedInterest;
+
+  /// No description provided for @loanMonthsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Months saved'**
+  String get loanMonthsSaved;
+
+  /// No description provided for @loanNewMonthlyPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'New monthly payment'**
+  String get loanNewMonthlyPayment;
+
+  /// No description provided for @loanCreateTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create wallet transaction'**
+  String get loanCreateTransaction;
+
+  /// No description provided for @loanScheduleTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get loanScheduleTab;
+
+  /// No description provided for @loanHistoryTab.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get loanHistoryTab;
+
+  /// No description provided for @loanNoSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'No scheduled payments'**
+  String get loanNoSchedule;
+
+  /// No description provided for @loanNoPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments recorded yet'**
+  String get loanNoPayments;
+
+  /// No description provided for @loanSaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get loanSaveAction;
+
+  /// No description provided for @loanEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get loanEditAction;
+
+  /// No description provided for @loanDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get loanDeleteAction;
+
+  /// No description provided for @loanOverdueDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue by {days} d.'**
+  String loanOverdueDays(int days);
+
+  /// No description provided for @loanNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan not found'**
+  String get loanNotFound;
+
+  /// No description provided for @loanFieldStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get loanFieldStartDate;
+
+  /// No description provided for @loanValidationRemainingExceedsPrincipal.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining cannot exceed principal'**
+  String get loanValidationRemainingExceedsPrincipal;
+
+  /// No description provided for @loanValidationTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a term from 1 to 600 months'**
+  String get loanValidationTerm;
+
+  /// No description provided for @loanValidationRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a rate from 0 to 999%'**
+  String get loanValidationRate;
+
+  /// No description provided for @loanPaymentExceedsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Principal cannot exceed the remaining debt'**
+  String get loanPaymentExceedsBalance;
+
+  /// No description provided for @loanAddCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Add card'**
+  String get loanAddCard;
+
+  /// No description provided for @loanAddDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add debt'**
+  String get loanAddDebt;
+
+  /// No description provided for @loanDebtAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt amount'**
+  String get loanDebtAmount;
+
+  /// No description provided for @loanReceiveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive'**
+  String get loanReceiveAction;
+
+  /// No description provided for @transferFullBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Full balance'**
+  String get transferFullBalance;
+
+  /// No description provided for @loanPaymentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment date'**
+  String get loanPaymentDate;
+
+  /// No description provided for @loanWalletAmountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet: {amount}'**
+  String loanWalletAmountHint(String amount);
+
+  /// No description provided for @loanCategoryCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan'**
+  String get loanCategoryCredit;
+
+  /// No description provided for @loanSchemeAnnuityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Equal monthly payments'**
+  String get loanSchemeAnnuityHint;
+
+  /// No description provided for @loanSchemeDifferentiatedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments decrease each month'**
+  String get loanSchemeDifferentiatedHint;
+
+  /// No description provided for @loanSectionMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Basics'**
+  String get loanSectionMain;
+
+  /// No description provided for @loanSectionTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get loanSectionTerms;
+
+  /// No description provided for @loanSectionSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule & wallet'**
+  String get loanSectionSchedule;
+
+  /// No description provided for @loanNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get loanNotSet;
+
+  /// No description provided for @loanPaymentDayValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String loanPaymentDayValue(int day);
+
+  /// No description provided for @loanTotalInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Total interest'**
+  String get loanTotalInterest;
+
+  /// No description provided for @shoppingNoWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'No wallet'**
+  String get shoppingNoWallet;
+
+  /// No description provided for @loanFullPrincipal.
+  ///
+  /// In en, this message translates to:
+  /// **'Full principal'**
+  String get loanFullPrincipal;
+
+  /// No description provided for @loanBalanceAfterPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance after payment'**
+  String get loanBalanceAfterPayment;
+
+  /// No description provided for @clearAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear amount'**
+  String get clearAmount;
 }
 
 class _AppLocalizationsDelegate

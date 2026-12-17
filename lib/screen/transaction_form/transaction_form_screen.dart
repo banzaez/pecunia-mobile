@@ -29,6 +29,7 @@ import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/budget_alert_helper.dart';
 import 'package:pecunia/util/ext_datetime.dart';
+import 'package:pecunia/util/reveal_field.dart';
 import 'package:pecunia/util/sheet_save.dart';
 import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
@@ -113,6 +114,8 @@ class TransactionFormContent extends ConsumerStatefulWidget {
 class _TransactionFormContentState
     extends ConsumerState<TransactionFormContent> {
   late SettingTransactionController _ctrl;
+  final _amountKey = GlobalKey();
+  final _categoryKey = GlobalKey();
   final FocusNode _amountFocus = FocusNode();
   final FocusNode _descriptionFocus = FocusNode();
   var _isSaving = false;
@@ -302,8 +305,27 @@ class _TransactionFormContentState
                         ),
                       ],
                       AppSpaces.v14,
+                      if (wallets.length > 1) ...[
+                        AppCard(
+                          clipBehavior: Clip.antiAlias,
+                          child: GroupedParamTile(
+                            icon: Icons.account_balance_wallet_outlined,
+                            iconColor: accent,
+                            label: activeWallet == null
+                                ? l10n.walletsTitle
+                                : [
+                                    activeWallet.name,
+                                    ?activeWallet.currency?.code,
+                                  ].join(' · '),
+                            trailingIcon: Icons.unfold_more_rounded,
+                            onTap: () => _pickWallet(wallets),
+                          ),
+                        ),
+                        AppSpaces.v10,
+                      ],
                       // Hero Amount Field
                       HeroAmountField(
+                        key: _amountKey,
                         controller: _ctrl.amount,
                         focusNode: _amountFocus,
                         autofocus: !isEditing && !widget.isSheet,
@@ -311,10 +333,17 @@ class _TransactionFormContentState
                         accentColor: accent,
                         currencySymbol: currencySymbol,
                         errorText: _ctrl.errorAmount,
-                        onSubmitted: () => _descriptionFocus.requestFocus(),
+                        onSubmitted: () {
+                          if (_ctrl.category == null) {
+                            revealField(context, _categoryKey);
+                          } else {
+                            _descriptionFocus.requestFocus();
+                          }
+                        },
                       ),
                       if (!isEditing)
                         TransactionRecentPresets(
+                          walletId: activeWallet?.id ?? _ctrl.walletId,
                           type: _ctrl.type,
                           currencySymbol: currencySymbol,
                           accent: accent,
@@ -324,6 +353,7 @@ class _TransactionFormContentState
                             _ctrl.category = preset.category;
                             _ctrl.subcategory = preset.subcategory;
                             _ctrl.description.text = preset.description;
+                            FocusScope.of(context).unfocus();
                           },
                         ),
                       AppSpaces.v16,
@@ -338,18 +368,27 @@ class _TransactionFormContentState
                             ),
                           ),
                           if (_ctrl.category != null)
-                            Text(
-                              _ctrl.category!.localizedName(l10n),
-                              style: AppTextStyle.labelMd(color: accent),
+                            Flexible(
+                              child: Text(
+                                _ctrl.category!.localizedName(l10n),
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyle.labelMd(color: accent),
+                              ),
                             ),
                         ],
                       ),
                       const SizedBox(height: 8),
                       CategoryGridPicker(
+                        key: _categoryKey,
                         type: _ctrl.type,
                         selectedCategory: _ctrl.category,
                         selectedSubcategory: _ctrl.subcategory,
-                        onCategoryChanged: (value) => _ctrl.category = value,
+                        onCategoryChanged: (value) {
+                          FocusScope.of(context).unfocus();
+                          if (value?.id != _ctrl.category?.id) {
+                            _ctrl.category = value;
+                          }
+                        },
                         onSubcategoryChanged: (value) =>
                             _ctrl.subcategory = value,
                         errorText: _ctrl.errorCategory,
@@ -389,20 +428,6 @@ class _TransactionFormContentState
                                 ],
                               ),
                             ),
-                            if (wallets.length > 1) ...[
-                              Divider(
-                                height: 1,
-                                thickness: 1,
-                                color: AppColors.outlineVariant(context),
-                              ),
-                              GroupedParamTile(
-                                icon: Icons.account_balance_wallet_outlined,
-                                iconColor: accent,
-                                label: activeWallet?.name ?? l10n.walletsTitle,
-                                trailingIcon: Icons.chevron_right_rounded,
-                                onTap: () => _pickWallet(wallets),
-                              ),
-                            ],
                             if (!isEditing) ...[
                               Divider(
                                 height: 1,
@@ -431,6 +456,7 @@ class _TransactionFormContentState
                         child: TextField(
                           focusNode: _descriptionFocus,
                           controller: _ctrl.description,
+                          textCapitalization: TextCapitalization.sentences,
                           minLines: 1,
                           maxLines: 3,
                           textInputAction: TextInputAction.done,
@@ -460,7 +486,7 @@ class _TransactionFormContentState
               bottomPadding: widget.isSheet
                   ? (systemBottom > 0 ? systemBottom : 16)
                   : 14,
-              onSave: _save,
+              onSave: _isSaving ? null : _save,
             ),
           ],
         );
@@ -532,7 +558,7 @@ class _TransactionFormContentState
 
   Future<void> _save() async {
     if (_isSaving) return;
-    _isSaving = true;
+    setState(() => _isSaving = true);
     try {
       final l10n = AppLocalizations.of(context);
       final messenger = ScaffoldMessenger.of(context);
@@ -551,8 +577,18 @@ class _TransactionFormContentState
 
       final saved = await saveSheetAndPop(
         context: context,
-        validate: () =>
-            _ctrl.isOk(l10n.tranItemErrorAmount, l10n.tranItemErrorCategory),
+        validate: () {
+          final valid = _ctrl.isOk(
+            l10n.tranItemErrorAmount,
+            l10n.tranItemErrorCategory,
+          );
+          if (_ctrl.errorAmount != null) {
+            revealField(context, _amountKey, focus: _amountFocus);
+          } else if (_ctrl.errorCategory != null) {
+            revealField(context, _categoryKey);
+          }
+          return valid;
+        },
         applyChanges: () {},
         persist: () async {
           final tx = _ctrl.buildTransaction();
@@ -608,7 +644,7 @@ class _TransactionFormContentState
         );
       }
     } finally {
-      _isSaving = false;
+      if (mounted) setState(() => _isSaving = false);
     }
   }
 }

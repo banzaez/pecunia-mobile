@@ -1,6 +1,7 @@
 import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
 
 import 'package:pecunia/data/sql/sql_table_categories.dart';
+import 'package:pecunia/data/sql/sql_table_loans.dart';
 import 'package:pecunia/data/sql/sql_table_shopping_lists.dart';
 import 'package:pecunia/data/sql/sql_table_transactions.dart';
 import 'package:pecunia/data/sql/sql_table_user_data.dart';
@@ -9,7 +10,7 @@ import 'package:pecunia/models/finance_categories.dart';
 
 /// Текущая версия схемы БД. При изменении схемы увеличить и добавить шаг в [_migrateTo].
 abstract final class SqlMigrations {
-  static const int currentVersion = 8;
+  static const int currentVersion = 9;
 
   static Future<void> onCreate(sql.Database db) async {
     final existingWallets = await db.rawQuery(
@@ -67,6 +68,7 @@ abstract final class SqlMigrations {
     await _createUserDataTables(db);
     await _createExchangeRateCacheTables(db);
     await _createShoppingListsTables(db);
+    await _createLoansTables(db);
 
     await db.execute("INSERT INTO ${SQLTableWallets.tableName} DEFAULT VALUES");
   }
@@ -221,7 +223,62 @@ abstract final class SqlMigrations {
         await _addTransferGroupId(db);
       case 8:
         await _addShoppingItemUnit(db);
+      case 9:
+        await _createLoansTables(db);
     }
+  }
+
+  static Future<void> _createLoansTables(sql.Database db) async {
+    await db.execute(
+      "CREATE TABLE IF NOT EXISTS ${SQLTableLoans.loansTableName} ("
+      "${SQLTableLoans.columnId} INTEGER PRIMARY KEY AUTOINCREMENT,"
+      "${SQLTableLoans.columnName} TEXT(120) NOT NULL,"
+      "${SQLTableLoans.columnLender} TEXT(120) NOT NULL DEFAULT '',"
+      "${SQLTableLoans.columnType} TEXT(24) NOT NULL DEFAULT 'annuity',"
+      "${SQLTableLoans.columnCurrency} TEXT(10) NOT NULL DEFAULT 'USD',"
+      "${SQLTableLoans.columnPrincipalAmount} DOUBLE NOT NULL DEFAULT 0,"
+      "${SQLTableLoans.columnRemainingPrincipal} DOUBLE NOT NULL DEFAULT 0,"
+      "${SQLTableLoans.columnInterestRate} DOUBLE NOT NULL DEFAULT 0,"
+      "${SQLTableLoans.columnTermMonths} INTEGER NOT NULL DEFAULT 12,"
+      "${SQLTableLoans.columnStartDate} TEXT NOT NULL,"
+      "${SQLTableLoans.columnPaymentDay} INTEGER NOT NULL DEFAULT 1,"
+      "${SQLTableLoans.columnWalletId} INTEGER REFERENCES ${SQLTableWallets.tableName}(${SQLTableWallets.columnId}) ON DELETE SET NULL,"
+      "${SQLTableLoans.columnCreditLimit} DOUBLE,"
+      "${SQLTableLoans.columnGracePeriodDays} INTEGER,"
+      "${SQLTableLoans.columnGraceEndDate} TEXT,"
+      "${SQLTableLoans.columnIsOwedToMe} INTEGER NOT NULL DEFAULT 0,"
+      "${SQLTableLoans.columnIsArchived} INTEGER NOT NULL DEFAULT 0,"
+      "${SQLTableLoans.columnNotes} TEXT(500) NOT NULL DEFAULT '',"
+      "${SQLTableLoans.columnCreatedAt} TEXT NOT NULL,"
+      "${SQLTableLoans.columnUpdatedAt} TEXT NOT NULL)",
+    );
+
+    await db.execute(
+      "CREATE TABLE IF NOT EXISTS ${SQLTableLoans.paymentsTableName} ("
+      "${SQLTableLoans.columnPaymentId} INTEGER PRIMARY KEY AUTOINCREMENT,"
+      "${SQLTableLoans.columnLoanId} INTEGER NOT NULL REFERENCES ${SQLTableLoans.loansTableName}(${SQLTableLoans.columnId}) ON DELETE CASCADE,"
+      "${SQLTableLoans.columnTotalAmount} DOUBLE NOT NULL,"
+      "${SQLTableLoans.columnPrincipalPart} DOUBLE NOT NULL,"
+      "${SQLTableLoans.columnInterestPart} DOUBLE NOT NULL DEFAULT 0,"
+      "${SQLTableLoans.columnIsEarlyRepayment} INTEGER NOT NULL DEFAULT 0,"
+      "${SQLTableLoans.columnStrategy} TEXT(24),"
+      "${SQLTableLoans.columnPaymentWalletId} INTEGER REFERENCES ${SQLTableWallets.tableName}(${SQLTableWallets.columnId}) ON DELETE SET NULL,"
+      "${SQLTableLoans.columnTransactionId} INTEGER REFERENCES ${SQLTableTransactions.tableName}(${SQLTableTransactions.columnId}) ON DELETE SET NULL,"
+      "${SQLTableLoans.columnPaymentDate} TEXT NOT NULL,"
+      "${SQLTableLoans.columnNote} TEXT(250) NOT NULL DEFAULT '')",
+    );
+
+    await db.execute(
+      "CREATE INDEX IF NOT EXISTS idx_loans_archived "
+      "ON ${SQLTableLoans.loansTableName} "
+      "(${SQLTableLoans.columnIsArchived}, ${SQLTableLoans.columnUpdatedAt} DESC)",
+    );
+
+    await db.execute(
+      "CREATE INDEX IF NOT EXISTS idx_loan_payments_loan_date "
+      "ON ${SQLTableLoans.paymentsTableName} "
+      "(${SQLTableLoans.columnLoanId}, ${SQLTableLoans.columnPaymentDate} DESC)",
+    );
   }
 
   static Future<void> _addShoppingItemUnit(sql.Database db) async {

@@ -425,5 +425,20 @@
   "shoppingItemEditPriceHint": "価格を編集",
   "shoppingItemUnitLabel": "単位",
   "shoppingListLinkSearchHint": "支出を検索...",
-  "shoppingItemReorderHint": "並べ替え"
+  "shoppingItemReorderHint": "並べ替え",
+  "transferFullBalance": "全額",
+  "loanAddCard": "カードを追加",
+  "loanAddDebt": "借入・貸付を追加",
+  "loanDebtAmount": "金額",
+  "loanReceiveAction": "受け取る",
+  "loanPaymentDate": "支払日",
+  "loanPaymentExceedsBalance": "元金の返済額が残高を超えています",
+  "loanValidationRate": "金利は0～999%で入力してください",
+  "loanValidationTerm": "期間は1～600か月で入力してください",
+  "loanFieldRate": "年利",
+  "loanWalletAmountHint": "ウォレット: {amount}",
+  "shoppingNoWallet": "ウォレットなし",
+  "loanFullPrincipal": "元金全額",
+  "loanBalanceAfterPayment": "支払い後の残高",
+  "clearAmount": "金額をクリア"
 }

@@ -23,18 +23,21 @@ class TransactionFormHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Row(
         children: [
-          Material(
-            color: AppColors.surfaceContainerLowest(context),
-            shape: CircleBorder(
-              side: BorderSide(color: AppColors.outlineVariant(context)),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onClose,
-              child: SizedBox(
-                width: 40,
-                height: 40,
-                child: Icon(Icons.close_rounded, size: 20, color: titleColor),
+          Tooltip(
+            message: MaterialLocalizations.of(context).closeButtonTooltip,
+            child: Material(
+              color: AppColors.surfaceContainerLowest(context),
+              shape: CircleBorder(
+                side: BorderSide(color: AppColors.outlineVariant(context)),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onClose,
+                child: SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(Icons.close_rounded, size: 20, color: titleColor),
+                ),
               ),
             ),
           ),
@@ -49,20 +52,24 @@ class TransactionFormHeader extends StatelessWidget {
             width: 40,
             height: 40,
             child: isEditing
-                ? Material(
-                    color: AppColors.surfaceContainerLowest(context),
-                    shape: CircleBorder(
-                      side: BorderSide(
-                        color: AppColors.outlineVariant(context),
+                ? Tooltip(
+                    message: MaterialLocalizations.of(context)
+                        .deleteButtonTooltip,
+                    child: Material(
+                      color: AppColors.surfaceContainerLowest(context),
+                      shape: CircleBorder(
+                        side: BorderSide(
+                          color: AppColors.outlineVariant(context),
+                        ),
                       ),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: onDelete,
-                      child: Icon(
-                        Icons.delete_outline_rounded,
-                        size: 20,
-                        color: AppColors.errorOnSurface(context),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: onDelete,
+                        child: Icon(
+                          Icons.delete_outline_rounded,
+                          size: 20,
+                          color: AppColors.errorOnSurface(context),
+                        ),
                       ),
                     ),
                   )

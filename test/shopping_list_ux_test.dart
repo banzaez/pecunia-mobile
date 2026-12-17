@@ -318,6 +318,7 @@ void main() {
       await flushDb(tester);
 
       expect(find.text('×2 kg'), findsOneWidget);
+      expect(find.text('pcs'), findsOneWidget);
       final items = container
           .read(shoppingListNotifierProvider)
           .itemsByListId[listId]!;

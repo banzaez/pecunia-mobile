@@ -10,6 +10,8 @@ import 'package:pecunia/util/amount_expression_parser.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/ext_double.dart';
+import 'package:pecunia/util/reveal_field.dart';
+import 'package:pecunia/util/shopping_quantity.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
 import 'package:pecunia/widgets/fields/quantity_stepper.dart';
@@ -54,6 +56,9 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
   late final NumberEditingController _priceCtrl;
   late final TextEditingController _qtyCtrl;
   ShoppingItemUnit? _unit;
+  final _nameKey = GlobalKey();
+  final _priceKey = GlobalKey();
+  final _qtyKey = GlobalKey();
   String? _nameError;
   String? _priceError;
   String? _qtyError;
@@ -67,10 +72,14 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
     if (widget.item.price != null && widget.item.price! > 0) {
       _priceCtrl.text = AmountExpressionParser.formatResult(widget.item.price!);
     }
+    if (widget.focusPrice) {
+      _priceCtrl.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _priceCtrl.text.length,
+      );
+    }
     final initialQty = widget.item.quantity > 0 ? widget.item.quantity : 1.0;
-    _qtyCtrl = TextEditingController(
-      text: AmountExpressionParser.formatResult(initialQty),
-    );
+    _qtyCtrl = TextEditingController(text: ShoppingQuantity.format(initialQty));
   }
 
   @override
@@ -81,22 +90,12 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
     super.dispose();
   }
 
-  double? _parseQty() {
-    final normalized = _qtyCtrl.text.trim().replaceAll(',', '.');
-    if (normalized.isEmpty) return null;
-    final val = double.tryParse(normalized);
-    if (val == null || !val.isFinite || val <= 0) return null;
-    return val;
-  }
-
   void _submit() {
     final l10n = AppLocalizations.of(context);
     final name = _nameCtrl.text.trim();
     final priceRaw = _priceCtrl.text.trim();
-    final parsedPrice = priceRaw.isEmpty
-        ? null
-        : AmountExpressionParser.evaluate(priceRaw);
-    final parsedQty = _parseQty();
+    final parsedPrice = priceRaw.isEmpty ? null : _priceCtrl.completeAmount;
+    final parsedQty = ShoppingQuantity.parse(_qtyCtrl.text);
 
     String? nextNameError;
     String? nextPriceError;
@@ -120,6 +119,14 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
         _priceError = nextPriceError;
         _qtyError = nextQtyError;
       });
+      revealField(
+        context,
+        nextNameError != null
+            ? _nameKey
+            : nextPriceError != null
+            ? _priceKey
+            : _qtyKey,
+      );
       return;
     }
 
@@ -140,8 +147,8 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final sym = widget.currencySymbol ?? '';
-    final livePrice = AmountExpressionParser.evaluate(_priceCtrl.text);
-    final liveQty = _parseQty();
+    final livePrice = _priceCtrl.completeAmount;
+    final liveQty = ShoppingQuantity.parse(_qtyCtrl.text);
     final showLiveTotal =
         livePrice != null &&
         livePrice > 0 &&
@@ -161,6 +168,7 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
           ),
           AppSpaces.v16,
           TextField(
+            key: _nameKey,
             controller: _nameCtrl,
             autofocus: !widget.focusPrice,
             textCapitalization: TextCapitalization.sentences,
@@ -188,53 +196,46 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
             ),
           ),
           AppSpaces.v12,
+          TextField(
+            key: _priceKey,
+            controller: _priceCtrl,
+            autofocus: widget.focusPrice,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,+\-*/×÷− ]')),
+            ],
+            textInputAction: TextInputAction.next,
+            onChanged: (_) => setState(() => _priceError = null),
+            decoration: InputDecoration(
+              labelText: l10n.shoppingItemPriceLabel,
+              errorText: _priceError,
+              suffixText: sym.isNotEmpty ? sym : null,
+              filled: true,
+              fillColor: AppColors.surfaceContainerLow(context),
+              border: OutlineInputBorder(
+                borderRadius: AppRadius.mdAll,
+                borderSide: BorderSide(
+                  color: AppColors.outlineVariant(context),
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: AppRadius.mdAll,
+                borderSide: BorderSide(
+                  color: AppColors.outlineVariant(context),
+                ),
+              ),
+            ),
+          ),
+          AppSpaces.v12,
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                flex: 3,
-                child: TextField(
-                  controller: _priceCtrl,
-                  autofocus: widget.focusPrice,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(
-                      RegExp(r'[0-9.,+\-*/×÷− ]'),
-                    ),
-                  ],
-                  textInputAction: TextInputAction.done,
-                  onChanged: (_) => setState(() => _priceError = null),
-                  onSubmitted: (_) => _submit(),
-                  decoration: InputDecoration(
-                    labelText: l10n.shoppingItemPriceLabel,
-                    errorText: _priceError,
-                    suffixText: sym.isNotEmpty ? sym : null,
-                    filled: true,
-                    fillColor: AppColors.surfaceContainerLow(context),
-                    border: OutlineInputBorder(
-                      borderRadius: AppRadius.mdAll,
-                      borderSide: BorderSide(
-                        color: AppColors.outlineVariant(context),
-                      ),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: AppRadius.mdAll,
-                      borderSide: BorderSide(
-                        color: AppColors.outlineVariant(context),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 2,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     QuantityStepper(
+                      key: _qtyKey,
                       controller: _qtyCtrl,
                       height: 54,
                       borderColor: _qtyError != null
@@ -256,6 +257,8 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
                   ],
                 ),
               ),
+              const SizedBox(width: 10),
+              Expanded(child: _unitField(l10n)),
             ],
           ),
           if (showLiveTotal) ...[
@@ -273,33 +276,6 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
               ),
             ),
           ],
-          AppSpaces.v12,
-          DropdownButtonFormField<ShoppingItemUnit>(
-            initialValue: _unit ?? ShoppingItemUnit.pcs,
-            decoration: InputDecoration(
-              labelText: l10n.shoppingItemUnitLabel,
-              filled: true,
-              fillColor: AppColors.surfaceContainerLow(context),
-              border: OutlineInputBorder(
-                borderRadius: AppRadius.mdAll,
-                borderSide: BorderSide(
-                  color: AppColors.outlineVariant(context),
-                ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: AppRadius.mdAll,
-                borderSide: BorderSide(
-                  color: AppColors.outlineVariant(context),
-                ),
-              ),
-            ),
-            items: [
-              for (final u in ShoppingItemUnit.values)
-                DropdownMenuItem(value: u, child: Text(u.localizedName(l10n))),
-            ],
-            onChanged: (u) =>
-                setState(() => _unit = u == ShoppingItemUnit.pcs ? null : u),
-          ),
           AppSpaces.v20,
           FilledButton(
             style: FilledButton.styleFrom(
@@ -318,4 +294,29 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
       ),
     );
   }
+
+  Widget _unitField(AppLocalizations l10n) =>
+      DropdownButtonFormField<ShoppingItemUnit>(
+        isExpanded: true,
+        initialValue: _unit ?? ShoppingItemUnit.pcs,
+        decoration: InputDecoration(
+          labelText: l10n.shoppingItemUnitLabel,
+          filled: true,
+          fillColor: AppColors.surfaceContainerLow(context),
+          border: OutlineInputBorder(
+            borderRadius: AppRadius.mdAll,
+            borderSide: BorderSide(color: AppColors.outlineVariant(context)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: AppRadius.mdAll,
+            borderSide: BorderSide(color: AppColors.outlineVariant(context)),
+          ),
+        ),
+        items: [
+          for (final u in ShoppingItemUnit.values)
+            DropdownMenuItem(value: u, child: Text(u.localizedName(l10n))),
+        ],
+        onChanged: (u) =>
+            setState(() => _unit = u == ShoppingItemUnit.pcs ? null : u),
+      );
 }

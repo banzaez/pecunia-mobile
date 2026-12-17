@@ -5,7 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/screen/currency_rates/widgets/edit_rate_dialog.dart';
+import 'package:pecunia/models/transaction.dart';
+import 'package:pecunia/screen/transaction_form/widgets/hero_amount_field.dart';
 import 'package:pecunia/util/app_snackbars.dart';
+import 'package:pecunia/widgets/transaction_item.dart';
 import 'package:pecunia/widgets/fields/app_search_field.dart';
 import 'package:pecunia/widgets/fields/quantity_stepper.dart';
 
@@ -23,6 +26,69 @@ void main() {
       home: Scaffold(body: child),
     );
   }
+
+  testWidgets(
+    'Calculator uses the caret, replaces operators and clears the amount',
+    (tester) async {
+      final controller = TextEditingController(text: '1234');
+      final focus = FocusNode();
+      addTearDown(controller.dispose);
+      addTearDown(focus.dispose);
+      await tester.pumpWidget(
+        wrap(
+          HeroAmountField(
+            controller: controller,
+            autofocus: true,
+            focusNode: focus,
+            isExpense: true,
+            accentColor: Colors.red,
+            onSubmitted: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      controller.selection = const TextSelection.collapsed(offset: 2);
+      await tester.tap(find.text('×'));
+      await tester.pump();
+      expect(controller.text, '12*34');
+      await tester.tap(find.text('+'));
+      await tester.pump();
+      expect(controller.text, '12+34');
+      await tester.tap(find.text('= 46'));
+      await tester.pump();
+      expect(controller.text, '46');
+      await tester.tap(find.byTooltip('Clear amount'));
+      await tester.pump();
+      expect(controller.text, isEmpty);
+      expect(focus.hasFocus, isTrue);
+    },
+  );
+
+  testWidgets(
+    'Transaction row fits a large amount and delete action at 320px',
+    (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          SizedBox(
+            width: 320,
+            child: TransactionItem(
+              transaction: Transaction.empty().copyWith(
+                amount: -123456789.25,
+                description: 'Rent',
+              ),
+              currencySymbol: 'USD',
+              isRoundUp: false,
+              showDeleteButton: true,
+              onDelete: () async => true,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Rent'), findsOneWidget);
+      expect(find.textContaining('123 456 789.25'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   group('QuantityStepper', () {
     testWidgets('increments, formats and clamps to 1', (tester) async {
@@ -55,6 +121,14 @@ void main() {
       await tester.tap(find.byIcon(Icons.add_rounded));
       await tester.pump();
       expect(controller.text, '1.5');
+      controller.text = '0,125';
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pump();
+      expect(controller.text, '1.125');
+      await tester.tap(find.byIcon(Icons.remove_rounded));
+      await tester.pump();
+      expect(controller.text, '0.125');
     });
 
     testWidgets('notifies onChanged after button press', (tester) async {

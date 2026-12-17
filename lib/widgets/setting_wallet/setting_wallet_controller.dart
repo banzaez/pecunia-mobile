@@ -21,6 +21,7 @@ class SettingWalletController extends ChangeNotifier {
   Currency? get currency => _currency;
   set currency(Currency? value) {
     _currency = value;
+    if (value != null) errorCurrency = null;
     notifyListeners();
   }
 
@@ -45,10 +46,18 @@ class SettingWalletController extends ChangeNotifier {
 
   void _init(Currency? defaultCurrency) {
     nameController.text = wallet.name;
+    nameController.addListener(_onNameChanged);
     descriptionController.text = wallet.description;
     _currency = wallet.id == 0 ? defaultCurrency : wallet.currency;
     _showBalance = wallet.showBalance;
     _isRoundUp = wallet.isRoundUp;
+  }
+
+  void _onNameChanged() {
+    if (errorName != null && nameController.text.trim().isNotEmpty) {
+      errorName = null;
+      notifyListeners();
+    }
   }
 
   @override

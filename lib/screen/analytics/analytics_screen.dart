@@ -18,7 +18,6 @@ import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/widgets/app_date_picker.dart';
 import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
-import 'package:pecunia/widgets/floating_bottom_nav.dart';
 import 'package:pecunia/widgets/list_edge_fade.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
 
@@ -81,7 +80,7 @@ class AnalyticsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 64,
-        automaticallyImplyLeading: false,
+        automaticallyImplyLeading: true,
         title: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -150,7 +149,7 @@ class AnalyticsScreenBody extends ConsumerWidget {
                     const SliverToBoxAdapter(
                       child: AnalyticsGraphSection(graphHeight: graphHeight),
                     ),
-                  AnalyticsCategoryList(bottomPadding: systemBottom + 232),
+                  AnalyticsCategoryList(bottomPadding: systemBottom + 168),
                 ],
               ),
             ),
@@ -170,19 +169,16 @@ class AnalyticsScreenBody extends ConsumerWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            height: 120,
-            child: ListEdgeFade(height: 120, forBottomNav: true),
+            height: 96,
+            child: ListEdgeFade(height: 96, forBottomNav: false),
           ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: FocusTraversalOrder(
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: (systemBottom > 0 ? systemBottom : 8) + 8,
+            child: const FocusTraversalOrder(
               order: NumericFocusOrder(2),
-              child: FloatingBottomNav(
-                activeTab: FloatingNavTab.analytics,
-                topWidget: AnalyticsBottomOverlay(embedded: true),
-              ),
+              child: AnalyticsBottomOverlay(embedded: false),
             ),
           ),
         ],

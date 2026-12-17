@@ -161,7 +161,21 @@ class TransferHeroAmountSection extends StatelessWidget {
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
-              for (final amt in quickAmounts) ...[
+              if (fromBalance != null && fromBalance! > 0) ...[
+                TransferQuickAmountChip(
+                  label:
+                      '${l10n.transferFullBalance} · ${fromBalance!.formatCurrency(sym)}',
+                  isAccent: true,
+                  onTap: () {
+                    AppHaptics.selection();
+                    activeController.number = fromBalance!;
+                  },
+                ),
+                const SizedBox(width: 8),
+              ],
+              for (final amt in quickAmounts.where(
+                (amt) => amt != fromBalance,
+              )) ...[
                 TransferQuickAmountChip(
                   label: sym.isEmpty
                       ? amt.formatSumCustom(roundUp: true)
@@ -173,17 +187,6 @@ class TransferHeroAmountSection extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
               ],
-              if (fromBalance != null && fromBalance! > 0)
-                TransferQuickAmountChip(
-                  label: sym.isEmpty
-                      ? fromBalance!.formatSumCustom(roundUp: false)
-                      : '${fromBalance!.formatSumCustom(roundUp: false)} $sym',
-                  isAccent: true,
-                  onTap: () {
-                    AppHaptics.selection();
-                    activeController.number = fromBalance!;
-                  },
-                ),
             ],
           ),
         ),

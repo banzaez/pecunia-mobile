@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/providers/loan_notifier.dart';
 import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
@@ -117,6 +118,7 @@ class WalletNotifier extends _$WalletNotifier {
       ref.invalidate(recurringNotifierProvider);
       ref.read(transactionNotifierProvider.notifier).notifyExternalMutation();
       await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
+      await ref.read(loanNotifierProvider.notifier).refreshLoans();
       await refreshWallets();
     } catch (e) {
       if (!ref.mounted) return;

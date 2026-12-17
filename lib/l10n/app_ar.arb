@@ -425,5 +425,20 @@
   "shoppingItemEditPriceHint": "تعديل السعر",
   "shoppingItemUnitLabel": "الوحدة",
   "shoppingListLinkSearchHint": "البحث في النفقات...",
-  "shoppingItemReorderHint": "إعادة ترتيب العنصر"
+  "shoppingItemReorderHint": "إعادة ترتيب العنصر",
+  "transferFullBalance": "كامل الرصيد",
+  "loanAddCard": "إضافة بطاقة",
+  "loanAddDebt": "إضافة دين",
+  "loanDebtAmount": "مبلغ الدين",
+  "loanReceiveAction": "استلام",
+  "loanPaymentDate": "تاريخ الدفع",
+  "loanPaymentExceedsBalance": "مبلغ السداد يتجاوز الدين المتبقي",
+  "loanValidationRate": "أدخل نسبة من 0 إلى 999٪",
+  "loanValidationTerm": "أدخل مدة من 1 إلى 600 شهر",
+  "loanFieldRate": "الفائدة السنوية",
+  "loanWalletAmountHint": "المحفظة: {amount}",
+  "shoppingNoWallet": "بلا محفظة",
+  "loanFullPrincipal": "كامل أصل الدين",
+  "loanBalanceAfterPayment": "الرصيد بعد الدفع",
+  "clearAmount": "مسح المبلغ"
 }

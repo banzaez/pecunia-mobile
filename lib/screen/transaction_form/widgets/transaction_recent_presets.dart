@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
@@ -15,12 +16,14 @@ class TransactionRecentPresets extends ConsumerWidget {
   const TransactionRecentPresets({
     super.key,
     required this.type,
+    required this.walletId,
     required this.currencySymbol,
     required this.accent,
     required this.onSelected,
   });
 
   final TransactionType type;
+  final int walletId;
   final String? currencySymbol;
   final Color accent;
   final ValueChanged<Transaction> onSelected;
@@ -34,7 +37,13 @@ class TransactionRecentPresets extends ConsumerWidget {
     final seen = <String>{};
     final presets = <Transaction>[];
     for (final tx in recent) {
-      if (tx.type != type || tx.category == null) continue;
+      if (tx.walletId != walletId ||
+          tx.type != type ||
+          tx.category == null ||
+          tx.transferGroupId != null ||
+          tx.category!.id == FinanceCategories.transfer.id) {
+        continue;
+      }
       final key =
           '${tx.category?.id}_${tx.subcategory?.id}_${tx.amount.abs().toStringAsFixed(2)}_${tx.description}';
       if (seen.add(key)) {
@@ -50,7 +59,7 @@ class TransactionRecentPresets extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: SizedBox(
-        height: 36,
+        height: 42,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: presets.length,
@@ -88,8 +97,19 @@ class TransactionRecentPresets extends ConsumerWidget {
                         color: accent,
                       ),
                       const SizedBox(width: 6),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.sizeOf(context).width * 0.36,
+                        ),
+                        child: Text(
+                          labelText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyle.labelMd(),
+                        ),
+                      ),
                       Text(
-                        '$labelText · $fullAmount',
+                        ' · $fullAmount',
                         style: AppTextStyle.labelMd(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

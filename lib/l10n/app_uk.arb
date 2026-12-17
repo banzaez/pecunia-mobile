@@ -425,5 +425,20 @@
   "shoppingItemEditPriceHint": "Змінити ціну",
   "shoppingItemUnitLabel": "Одиниця",
   "shoppingListLinkSearchHint": "Пошук витрат...",
-  "shoppingItemReorderHint": "Перемістити товар"
+  "shoppingItemReorderHint": "Перемістити товар",
+  "transferFullBalance": "Весь баланс",
+  "loanAddCard": "Додати картку",
+  "loanAddDebt": "Додати борг",
+  "loanDebtAmount": "Сума боргу",
+  "loanReceiveAction": "Отримати",
+  "loanPaymentDate": "Дата платежу",
+  "loanPaymentExceedsBalance": "Сума погашення перевищує залишок боргу",
+  "loanValidationRate": "Укажіть ставку від 0 до 999%",
+  "loanValidationTerm": "Укажіть строк від 1 до 600 місяців",
+  "loanFieldRate": "Річна ставка",
+  "loanWalletAmountHint": "У гаманці: {amount}",
+  "shoppingNoWallet": "Без гаманця",
+  "loanFullPrincipal": "Увесь борг",
+  "loanBalanceAfterPayment": "Залишок після платежу",
+  "clearAmount": "Очистити суму"
 }

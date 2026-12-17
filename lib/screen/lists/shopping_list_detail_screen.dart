@@ -25,7 +25,7 @@ import 'package:pecunia/screen/lists/widgets/shopping_transaction_link_section.d
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
-import 'package:pecunia/util/amount_expression_parser.dart';
+import 'package:pecunia/util/shopping_quantity.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_snackbars.dart';
 import 'package:pecunia/util/app_spaces.dart';
@@ -56,6 +56,7 @@ class _ShoppingListDetailScreenState
   final FocusNode _nameFocus = FocusNode();
   final FocusNode _priceFocus = FocusNode();
   final FocusNode _qtyFocus = FocusNode();
+  final _uncheckedEnd = GlobalKey();
   final ScrollController _scrollCtrl = ScrollController();
 
   Transaction? _linkedTx;
@@ -64,6 +65,7 @@ class _ShoppingListDetailScreenState
   bool _showStickySummary = false;
   bool _isSearchingItems = false;
   ShoppingItemUnit? _quickUnit;
+  bool _addingItem = false;
 
   @override
   void initState() {
@@ -168,15 +170,8 @@ class _ShoppingListDetailScreenState
     return null;
   }
 
-  double? _parseQuickQty() {
-    final normalized = _qtyCtrl.text.trim().replaceAll(',', '.');
-    if (normalized.isEmpty) return 1.0;
-    final val = double.tryParse(normalized);
-    if (val == null || !val.isFinite || val <= 0) return null;
-    return val;
-  }
-
   Future<void> _addQuickItem(ShoppingList list) async {
+    if (_addingItem) return;
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
       _nameFocus.requestFocus();
@@ -185,16 +180,15 @@ class _ShoppingListDetailScreenState
 
     final l10n = AppLocalizations.of(context);
     final priceRaw = _priceCtrl.text.trim();
-    final evaluated = priceRaw.isEmpty
-        ? null
-        : AmountExpressionParser.evaluate(priceRaw);
+    final evaluated = priceRaw.isEmpty ? null : _priceCtrl.completeAmount;
     if (priceRaw.isNotEmpty && (evaluated == null || evaluated <= 0)) {
       _priceFocus.requestFocus();
       showAppSnackBar(context, l10n.shoppingItemInvalidNumber);
       return;
     }
 
-    final qty = _parseQuickQty();
+    final qtyRaw = _qtyCtrl.text.trim();
+    final qty = qtyRaw.isEmpty ? 1.0 : ShoppingQuantity.parse(qtyRaw);
     if (qty == null) {
       _qtyFocus.requestFocus();
       showAppSnackBar(context, l10n.shoppingItemInvalidNumber);
@@ -209,24 +203,48 @@ class _ShoppingListDetailScreenState
         (list.totalAmount + ((price ?? 0) * qty)) > list.budgetLimit!;
 
     AppHaptics.light();
-    final ok = await ref
-        .read(shoppingListNotifierProvider.notifier)
-        .addItem(
-          listId: list.id,
-          name: name,
-          price: price,
-          quantity: qty,
-          unit: _quickUnit,
-        );
+    final unit = _quickUnit;
+    _addingItem = true;
+    try {
+      final ok = await ref
+          .read(shoppingListNotifierProvider.notifier)
+          .addItem(
+            listId: list.id,
+            name: name,
+            price: price,
+            quantity: qty,
+            unit: unit,
+          );
 
-    if (!ok || !mounted) return;
-    _nameCtrl.clear();
-    _priceCtrl.clear();
-    _qtyCtrl.text = '1';
-    if (willExceed) {
-      AppHaptics.medium();
+      if (!ok || !mounted) return;
+      // A new draft may already be in progress while the database was busy.
+      if (_nameCtrl.text.trim() != name ||
+          _priceCtrl.text.trim() != priceRaw ||
+          _qtyCtrl.text.trim() != qtyRaw ||
+          unit != _quickUnit) {
+        return;
+      }
+      _nameCtrl.clear();
+      _priceCtrl.clear();
+      _qtyCtrl.text = '1';
+      if (unit != null) setState(() => _quickUnit = null);
+      if (willExceed) {
+        AppHaptics.medium();
+      }
+      _nameFocus.requestFocus();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final end = _uncheckedEnd.currentContext;
+        if (end == null) return;
+        Scrollable.ensureVisible(
+          end,
+          alignment: 1,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+        );
+      });
+    } finally {
+      _addingItem = false;
     }
-    _nameFocus.requestFocus();
   }
 
   Future<void> _editList(ShoppingList list) async {
@@ -531,8 +549,8 @@ class _ShoppingListDetailScreenState
         : null;
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final showCompactSticky =
-        _showStickySummary &&
-        !keyboardOpen &&
+        !_isSearchingItems &&
+        (_showStickySummary || keyboardOpen) &&
         (list.totalCount > 0 || list.budgetLimit != null);
 
     return Scaffold(
@@ -726,41 +744,45 @@ class _ShoppingListDetailScreenState
                             ),
                             AppSpaces.v12,
                           ],
-                          ShoppingSummaryLimitCard(
-                            list: list,
-                            currencySymbol: symbol,
-                            roundUp: roundUp,
-                            canEditLimit: !list.isArchived,
-                            onSetLimitTap: () => _editList(list),
-                          ),
-                          if (!list.isArchived ||
-                              list.linkedTransactionId != null) ...[
-                            AppSpaces.v12,
-                            ShoppingTransactionLinkSection(
+                          if (!keyboardOpen && !_isSearchingItems) ...[
+                            ShoppingSummaryLimitCard(
                               list: list,
-                              linkedTx: _linkedTx,
-                              isLoadingLinkedTx: _isLoadingLinkedTx,
-                              listWallet: wallet,
-                              txWallet: txWallet ?? wallet,
-                              onTransferTap: () =>
-                                  _transferToTransaction(list, wallet),
-                              onOpenLinkedTap: _linkedTx == null
-                                  ? null
-                                  : () => _openLinkedTransaction(
-                                      list,
-                                      _linkedTx!,
-                                    ),
-                              onSyncAmountTap: _linkedTx == null
-                                  ? null
-                                  : () => _syncLinkedAmount(list, _linkedTx!),
-                              onUnlinkTap: () async {
-                                await ref
-                                    .read(shoppingListNotifierProvider.notifier)
-                                    .linkTransaction(list.id, null);
-                              },
+                              currencySymbol: symbol,
+                              roundUp: roundUp,
+                              canEditLimit: !list.isArchived,
+                              onSetLimitTap: () => _editList(list),
                             ),
+                            if (!list.isArchived ||
+                                list.linkedTransactionId != null) ...[
+                              AppSpaces.v12,
+                              ShoppingTransactionLinkSection(
+                                list: list,
+                                linkedTx: _linkedTx,
+                                isLoadingLinkedTx: _isLoadingLinkedTx,
+                                listWallet: wallet,
+                                txWallet: txWallet ?? wallet,
+                                onTransferTap: () =>
+                                    _transferToTransaction(list, wallet),
+                                onOpenLinkedTap: _linkedTx == null
+                                    ? null
+                                    : () => _openLinkedTransaction(
+                                        list,
+                                        _linkedTx!,
+                                      ),
+                                onSyncAmountTap: _linkedTx == null
+                                    ? null
+                                    : () => _syncLinkedAmount(list, _linkedTx!),
+                                onUnlinkTap: () async {
+                                  await ref
+                                      .read(
+                                        shoppingListNotifierProvider.notifier,
+                                      )
+                                      .linkTransaction(list.id, null);
+                                },
+                              ),
+                            ],
+                            AppSpaces.v16,
                           ],
-                          AppSpaces.v16,
                           if (!itemsLoaded && list.totalCount > 0)
                             const Padding(
                               padding: EdgeInsets.symmetric(vertical: 48),
@@ -825,6 +847,10 @@ class _ShoppingListDetailScreenState
                               ),
                             ),
                     ),
+                  if (unchecked.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: SizedBox(key: _uncheckedEnd, height: 4),
+                    ),
                   if (itemsLoaded && checked.isNotEmpty) ...[
                     SliverToBoxAdapter(
                       child: Padding(
@@ -877,7 +903,7 @@ class _ShoppingListDetailScreenState
               ),
             ),
           ),
-          if (!list.isArchived)
+          if (!list.isArchived && !_isSearchingItems)
             ShoppingQuickAddBar(
               nameController: _nameCtrl,
               priceController: _priceCtrl,

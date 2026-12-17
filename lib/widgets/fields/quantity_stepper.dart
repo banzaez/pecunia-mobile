@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
-import 'package:pecunia/util/amount_expression_parser.dart';
+import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/util/shopping_quantity.dart';
 import 'package:pecunia/util/app_haptics.dart';
 
-/// −/+ stepper for a quantity text controller. Clamps to 1..9999 and
-/// formats the value without trailing zeros.
+/// Steps by whole units while preserving fractional quantities.
 class QuantityStepper extends StatelessWidget {
   const QuantityStepper({
     super.key,
@@ -39,12 +39,13 @@ class QuantityStepper extends StatelessWidget {
   final VoidCallback? onTextChanged;
   final ValueChanged<String>? onSubmitted;
 
-  void _change(double delta) {
+  void _change(int delta) {
     AppHaptics.selection();
-    final current =
-        double.tryParse(controller.text.trim().replaceAll(',', '.')) ?? 1.0;
-    final next = (current + delta).clamp(1.0, 9999.0);
-    controller.text = AmountExpressionParser.formatResult(next);
+    final next = ShoppingQuantity.step(controller.text, delta);
+    controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
     onChanged?.call();
   }
 
@@ -53,7 +54,8 @@ class QuantityStepper extends StatelessWidget {
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: controller,
       builder: (context, value, _) {
-        final parsed = double.tryParse(value.text.trim().replaceAll(',', '.'));
+        final parsed = ShoppingQuantity.parse(value.text);
+        final label = AppLocalizations.of(context).shoppingItemQuantityLabel;
         final canDecrement = parsed != null && parsed > 1;
         return Container(
           height: height,
@@ -69,6 +71,7 @@ class QuantityStepper extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
+                tooltip: '−1 · $label',
                 onPressed: canDecrement ? () => _change(-1) : null,
                 icon: const Icon(Icons.remove_rounded, size: 18),
                 visualDensity: VisualDensity.compact,
@@ -76,34 +79,46 @@ class QuantityStepper extends StatelessWidget {
                 constraints: BoxConstraints(minWidth: 32, minHeight: height),
               ),
               Flexible(
-                child: TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  textAlign: TextAlign.center,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                  ],
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: onSubmitted,
-                  onChanged: (_) => onTextChanged?.call(),
-                  style: AppTextStyle.monoMd(
-                    color: AppColors.onSurface(context),
-                  ),
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    filled: false,
-                    contentPadding: EdgeInsets.zero,
+                child: Semantics(
+                  label: label,
+                  child: TextField(
+                    onTap: () {
+                      if (controller.text == '1') {
+                        controller.selection = const TextSelection(
+                          baseOffset: 0,
+                          extentOffset: 1,
+                        );
+                      }
+                    },
+                    controller: controller,
+                    focusNode: focusNode,
+                    textAlign: TextAlign.center,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                    ],
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: onSubmitted,
+                    onChanged: (_) => onTextChanged?.call(),
+                    style: AppTextStyle.monoMd(
+                      color: AppColors.onSurface(context),
+                    ),
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                      contentPadding: EdgeInsets.zero,
+                    ),
                   ),
                 ),
               ),
               IconButton(
-                onPressed: () => _change(1),
+                tooltip: '+1 · $label',
+                onPressed: (parsed ?? 1) < 9999 ? () => _change(1) : null,
                 icon: const Icon(Icons.add_rounded, size: 18),
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,

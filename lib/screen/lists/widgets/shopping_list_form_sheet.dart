@@ -12,6 +12,7 @@ import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/amount_expression_parser.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
+import 'package:pecunia/util/reveal_field.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
 
@@ -51,6 +52,8 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
   late final TextEditingController _titleCtrl;
   late final NumberEditingController _limitCtrl;
   int? _walletId;
+  final _titleKey = GlobalKey();
+  final _limitKey = GlobalKey();
   String? _titleError;
   String? _limitError;
 
@@ -65,11 +68,10 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
     }
     final activeWalletId = ref.read(transactionNotifierProvider).walletId;
     final wallets = ref.read(walletNotifierProvider).wallets;
-    final candidateId =
-        widget.existing?.walletId ??
-        (activeWalletId > 0 ? activeWalletId : wallets.firstOrNull?.id);
-    _walletId = wallets.any((w) => w.id == candidateId)
-        ? candidateId
+    _walletId = widget.existing != null
+        ? widget.existing!.walletId
+        : activeWalletId > 0
+        ? activeWalletId
         : wallets.firstOrNull?.id;
   }
 
@@ -84,9 +86,7 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
     final l10n = AppLocalizations.of(context);
     final title = _titleCtrl.text.trim();
     final limitRaw = _limitCtrl.text.trim();
-    final parsedLimit = limitRaw.isEmpty
-        ? null
-        : AmountExpressionParser.evaluate(limitRaw);
+    final parsedLimit = limitRaw.isEmpty ? null : _limitCtrl.completeAmount;
 
     String? nextTitleError;
     String? nextLimitError;
@@ -101,6 +101,7 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
         _titleError = nextTitleError;
         _limitError = nextLimitError;
       });
+      revealField(context, nextTitleError != null ? _titleKey : _limitKey);
       return;
     }
 
@@ -125,7 +126,6 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
         break;
       }
     }
-    selectedWallet ??= wallets.firstOrNull;
     final currencySymbol = selectedWallet?.currency?.symbol ?? '';
 
     return SingleChildScrollView(
@@ -143,6 +143,7 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
           ),
           AppSpaces.v16,
           TextField(
+            key: _titleKey,
             controller: _titleCtrl,
             autofocus: widget.existing == null,
             textCapitalization: TextCapitalization.sentences,
@@ -174,6 +175,7 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
           ),
           AppSpaces.v12,
           TextField(
+            key: _limitKey,
             controller: _limitCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [
@@ -207,10 +209,11 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
               ),
             ),
           ),
-          if (wallets.length > 1) ...[
+          if (wallets.isNotEmpty) ...[
             AppSpaces.v12,
             DropdownButtonFormField<int>(
-              initialValue: selectedWallet?.id,
+              initialValue: selectedWallet?.id ?? 0,
+              isExpanded: true,
               decoration: InputDecoration(
                 labelText: l10n.shoppingListWalletLabel,
                 filled: true,
@@ -229,11 +232,21 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
                 ),
               ),
               items: [
+                DropdownMenuItem<int>(
+                  value: 0,
+                  child: Text(l10n.shoppingNoWallet),
+                ),
                 for (final w in wallets)
-                  DropdownMenuItem<int>(value: w.id, child: Text(w.name)),
+                  DropdownMenuItem<int>(
+                    value: w.id,
+                    child: Text(
+                      [w.name, ?w.currency?.code].join(' · '),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
               ],
               onChanged: (value) {
-                setState(() => _walletId = value);
+                setState(() => _walletId = value == 0 ? null : value);
               },
             ),
           ],

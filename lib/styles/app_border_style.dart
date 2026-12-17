@@ -37,6 +37,7 @@ abstract class AppBorderStyle {
     final focusColor = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
     final errorColor = isDark ? AppColors.darkError : AppColors.lightError;
     return InputDecorationTheme(
+      errorMaxLines: 3,
       alignLabelWithHint: true,
       contentPadding: contentPadding,
       filled: true,

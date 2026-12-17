@@ -425,5 +425,20 @@
   "shoppingItemEditPriceHint": "Fiyatı düzenle",
   "shoppingItemUnitLabel": "Birim",
   "shoppingListLinkSearchHint": "Giderlerde ara...",
-  "shoppingItemReorderHint": "Ürünü taşı"
+  "shoppingItemReorderHint": "Ürünü taşı",
+  "transferFullBalance": "Tüm bakiye",
+  "loanAddCard": "Kart ekle",
+  "loanAddDebt": "Borç ekle",
+  "loanDebtAmount": "Borç tutarı",
+  "loanReceiveAction": "Tahsil et",
+  "loanPaymentDate": "Ödeme tarihi",
+  "loanPaymentExceedsBalance": "Anapara ödemesi kalan borcu aşamaz",
+  "loanValidationRate": "%0 ile %999 arasında bir oran girin",
+  "loanValidationTerm": "1 ile 600 ay arasında bir süre girin",
+  "loanFieldRate": "Yıllık faiz oranı",
+  "loanWalletAmountHint": "Cüzdan: {amount}",
+  "shoppingNoWallet": "Cüzdan yok",
+  "loanFullPrincipal": "Tüm anapara",
+  "loanBalanceAfterPayment": "Ödeme sonrası bakiye",
+  "clearAmount": "Tutarı temizle"
 }

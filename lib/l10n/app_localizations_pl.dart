@@ -1306,4 +1306,289 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get shoppingItemReorderHint => 'Zmień kolejność';
+
+  @override
+  String get loansTitle => 'Loans';
+
+  @override
+  String get loansEmptyTitle => 'No loans yet';
+
+  @override
+  String get loansEmptySubtitle =>
+      'Track mortgages, car loans, credit cards, and personal debts with payment schedules.';
+
+  @override
+  String get loansEmptyFiltered => 'Nothing in this category';
+
+  @override
+  String get loansTotalDebt => 'Total debt';
+
+  @override
+  String loansActiveCount(int count) {
+    return '$count active';
+  }
+
+  @override
+  String get loanMonthlyPayment => 'Monthly payment';
+
+  @override
+  String get loanOwedToMe => 'Owed to me';
+
+  @override
+  String get loanIOwe => 'I owe';
+
+  @override
+  String loanUpcomingPayment(String name) {
+    return 'Upcoming: $name';
+  }
+
+  @override
+  String get loanDueToday => 'Payment due today';
+
+  @override
+  String loanDueInDays(int days) {
+    return 'Due in $days d.';
+  }
+
+  @override
+  String get loanFilterAll => 'All';
+
+  @override
+  String get loanFilterCredits => 'Credits';
+
+  @override
+  String get loanFilterCreditCards => 'Cards';
+
+  @override
+  String get loanFilterDebts => 'Debts';
+
+  @override
+  String get loanFilterClosed => 'Closed';
+
+  @override
+  String get loanFormNewTitle => 'New loan';
+
+  @override
+  String get loanFormEditTitle => 'Edit loan';
+
+  @override
+  String get loanTypeAnnuity => 'Annuity';
+
+  @override
+  String get loanTypeDifferentiated => 'Differentiated';
+
+  @override
+  String get loanTypeCreditCard => 'Credit card';
+
+  @override
+  String get loanTypePersonalDebt => 'Personal debt';
+
+  @override
+  String get loanFieldName => 'Title';
+
+  @override
+  String get loanFieldLender => 'Bank / Lender';
+
+  @override
+  String get loanFieldPerson => 'Person';
+
+  @override
+  String get loanFieldPrincipal => 'Loan amount';
+
+  @override
+  String get loanFieldCreditLimit => 'Credit limit';
+
+  @override
+  String get loanFieldRemaining => 'Remaining debt';
+
+  @override
+  String get loanFieldRate => 'Oprocentowanie roczne';
+
+  @override
+  String get loanFieldTermMonths => 'Term (months)';
+
+  @override
+  String get loanFieldPaymentDay => 'Payment day';
+
+  @override
+  String get loanFieldGraceEnd => 'Grace period end';
+
+  @override
+  String get loanFieldGraceDays => 'Grace period (days)';
+
+  @override
+  String get loanFieldNotes => 'Notes';
+
+  @override
+  String get loanValidationName => 'Enter a title';
+
+  @override
+  String get loanValidationAmount => 'Enter a valid amount';
+
+  @override
+  String get loanCreateAction => 'Add loan';
+
+  @override
+  String get loanPayAction => 'Pay';
+
+  @override
+  String get loanAvailableCredit => 'Available';
+
+  @override
+  String get loanClosedBadge => 'Closed';
+
+  @override
+  String get loanArchiveAction => 'Mark as closed';
+
+  @override
+  String get loanRestoreAction => 'Reopen';
+
+  @override
+  String get loanPaidLabel => 'Paid';
+
+  @override
+  String get loanOverpaymentRemaining => 'Remaining interest';
+
+  @override
+  String get loanNextPaymentDate => 'Next payment';
+
+  @override
+  String get loanPaymentRegular => 'Regular';
+
+  @override
+  String get loanPaymentEarly => 'Early';
+
+  @override
+  String get loanPrincipalPart => 'Principal';
+
+  @override
+  String get loanInterestPart => 'Interest';
+
+  @override
+  String get loanStrategyReduceTerm => 'Reduce term';
+
+  @override
+  String get loanStrategyReducePayment => 'Reduce payment';
+
+  @override
+  String get loanSavedInterest => 'Interest saved';
+
+  @override
+  String get loanMonthsSaved => 'Months saved';
+
+  @override
+  String get loanNewMonthlyPayment => 'New monthly payment';
+
+  @override
+  String get loanCreateTransaction => 'Create wallet transaction';
+
+  @override
+  String get loanScheduleTab => 'Schedule';
+
+  @override
+  String get loanHistoryTab => 'History';
+
+  @override
+  String get loanNoSchedule => 'No scheduled payments';
+
+  @override
+  String get loanNoPayments => 'No payments recorded yet';
+
+  @override
+  String get loanSaveAction => 'Save';
+
+  @override
+  String get loanEditAction => 'Edit';
+
+  @override
+  String get loanDeleteAction => 'Delete';
+
+  @override
+  String loanOverdueDays(int days) {
+    return 'Overdue by $days d.';
+  }
+
+  @override
+  String get loanNotFound => 'Loan not found';
+
+  @override
+  String get loanFieldStartDate => 'Start date';
+
+  @override
+  String get loanValidationRemainingExceedsPrincipal =>
+      'Remaining cannot exceed principal';
+
+  @override
+  String get loanValidationTerm => 'Podaj okres od 1 do 600 miesięcy';
+
+  @override
+  String get loanValidationRate => 'Podaj oprocentowanie od 0 do 999%';
+
+  @override
+  String get loanPaymentExceedsBalance =>
+      'Spłata kapitału przekracza pozostały dług';
+
+  @override
+  String get loanAddCard => 'Dodaj kartę';
+
+  @override
+  String get loanAddDebt => 'Dodaj dług';
+
+  @override
+  String get loanDebtAmount => 'Kwota długu';
+
+  @override
+  String get loanReceiveAction => 'Odbierz';
+
+  @override
+  String get transferFullBalance => 'Całe saldo';
+
+  @override
+  String get loanPaymentDate => 'Data płatności';
+
+  @override
+  String loanWalletAmountHint(String amount) {
+    return 'Portfel: $amount';
+  }
+
+  @override
+  String get loanCategoryCredit => 'Loan';
+
+  @override
+  String get loanSchemeAnnuityHint => 'Equal monthly payments';
+
+  @override
+  String get loanSchemeDifferentiatedHint => 'Payments decrease each month';
+
+  @override
+  String get loanSectionMain => 'Basics';
+
+  @override
+  String get loanSectionTerms => 'Terms';
+
+  @override
+  String get loanSectionSchedule => 'Schedule & wallet';
+
+  @override
+  String get loanNotSet => 'Not set';
+
+  @override
+  String loanPaymentDayValue(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get loanTotalInterest => 'Total interest';
+
+  @override
+  String get shoppingNoWallet => 'Bez portfela';
+
+  @override
+  String get loanFullPrincipal => 'Cały kapitał';
+
+  @override
+  String get loanBalanceAfterPayment => 'Saldo po spłacie';
+
+  @override
+  String get clearAmount => 'Wyczyść kwotę';
 }

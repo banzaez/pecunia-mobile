@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/models/loan.dart';
 import 'package:pecunia/models/recurring_rule.dart';
 import 'package:pecunia/screen/analytics/analytics_screen.dart';
 import 'package:pecunia/screen/backup/backup_screen.dart';
@@ -8,6 +9,9 @@ import 'package:pecunia/screen/currency_rates/currency_rates_screen.dart';
 import 'package:pecunia/screen/home/home_screen.dart';
 import 'package:pecunia/screen/lists/lists_screen.dart';
 import 'package:pecunia/screen/lists/shopping_list_detail_screen.dart';
+import 'package:pecunia/screen/loans/loan_detail_screen.dart';
+import 'package:pecunia/screen/loans/loan_form_screen.dart';
+import 'package:pecunia/screen/loans/loans_screen.dart';
 import 'package:pecunia/screen/profile/profile_screen.dart';
 import 'package:pecunia/screen/recurring/recurring_form_screen.dart';
 import 'package:pecunia/screen/recurring/recurring_screen.dart';
@@ -27,6 +31,9 @@ enum AppRoute {
   home,
   lists,
   shoppingListDetail,
+  loans,
+  loanDetail,
+  loanForm,
   analytics,
   backup,
   categories,
@@ -45,6 +52,9 @@ enum AppRoute {
     home => '/',
     lists => '/lists',
     shoppingListDetail => '/lists/:id',
+    loans => '/loans',
+    loanDetail => '/loans/:id',
+    loanForm => '/loan-form',
     analytics => '/analytics',
     backup => '/backup',
     categories => '/categories',
@@ -64,6 +74,9 @@ enum AppRoute {
     home => 'home',
     lists => 'lists',
     shoppingListDetail => 'shoppingListDetail',
+    loans => 'loans',
+    loanDetail => 'loanDetail',
+    loanForm => 'loanForm',
     analytics => 'analytics',
     backup => 'backup',
     categories => 'categories',
@@ -103,6 +116,53 @@ final appRouter = GoRouter(
           return const RouteErrorScreen();
         }
         return ShoppingListDetailScreen(listId: id);
+      },
+    ),
+    GoRoute(
+      path: AppRoute.loans.path,
+      name: AppRoute.loans.name,
+      builder: (context, state) => const LoansScreen(),
+    ),
+    GoRoute(
+      path: AppRoute.loanDetail.path,
+      name: AppRoute.loanDetail.name,
+      builder: (context, state) {
+        final id = int.tryParse(state.pathParameters['id'] ?? '');
+        if (id == null || id <= 0) {
+          return const RouteErrorScreen();
+        }
+        return LoanDetailScreen(loanId: id);
+      },
+    ),
+    GoRoute(
+      path: AppRoute.loanForm.path,
+      name: AppRoute.loanForm.name,
+      pageBuilder: (context, state) {
+        final extra = state.extra;
+        return CustomTransitionPage<bool>(
+          key: state.pageKey,
+          transitionDuration: const Duration(milliseconds: 220),
+          reverseTransitionDuration: const Duration(milliseconds: 200),
+          child: LoanFormScreen(
+            existing: extra is Loan ? extra : null,
+          ),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            final curved = CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            );
+            return FadeTransition(
+              opacity: curved,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.12),
+                  end: Offset.zero,
+                ).animate(curved),
+                child: child,
+              ),
+            );
+          },
+        );
       },
     ),
     GoRoute(

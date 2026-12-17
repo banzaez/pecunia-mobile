@@ -23,6 +23,12 @@ void main() {
       expect(AmountExpressionParser.evaluate(''), isNull);
     });
 
+    test('does not commit an incomplete calculation', () {
+      expect(AmountExpressionParser.evaluateComplete('100+'), isNull);
+      expect(AmountExpressionParser.evaluateComplete('5÷ '), isNull);
+      expect(AmountExpressionParser.evaluateComplete('100+2,5'), 102.5);
+    });
+
     test('formats results cleanly without trailing zeros', () {
       expect(AmountExpressionParser.formatResult(150.0), '150');
       expect(AmountExpressionParser.formatResult(42.5), '42.5');

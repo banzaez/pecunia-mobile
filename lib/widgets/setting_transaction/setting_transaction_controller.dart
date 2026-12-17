@@ -86,7 +86,7 @@ class SettingTransactionController extends ChangeNotifier {
   }
 
   void _onAmountChanged() {
-    if (errorAmount != null && amount.number > 0) {
+    if (errorAmount != null && (amount.completeAmount ?? 0) > 0) {
       errorAmount = null;
       notifyListeners();
     }
@@ -113,7 +113,7 @@ class SettingTransactionController extends ChangeNotifier {
   );
 
   bool isOk(String amountError, String categoryError) {
-    errorAmount = amount.number <= 0 ? amountError : null;
+    errorAmount = (amount.completeAmount ?? 0) <= 0 ? amountError : null;
     errorCategory = _category == null ? categoryError : null;
     notifyListeners();
     return errorAmount == null && errorCategory == null;

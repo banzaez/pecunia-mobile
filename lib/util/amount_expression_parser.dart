@@ -1,6 +1,14 @@
 /// Evaluates simple positive arithmetic expressions (`+`, `-`, `*`, `/`)
 /// for amount fields (e.g. `120+45.5` -> `165.5`).
 abstract final class AmountExpressionParser {
+  /// Editing previews may show the prefix of "12+", but saving requires
+  /// a value on both sides of every operator.
+  static double? evaluateComplete(String raw) {
+    final text = raw.trim();
+    if (text.isEmpty || hasOperator(text[text.length - 1])) return null;
+    return evaluate(text);
+  }
+
   static double? evaluate(String raw) {
     final normalized = raw
         .replaceAll(',', '.')

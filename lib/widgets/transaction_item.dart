@@ -83,30 +83,67 @@ class TransactionItem extends StatelessWidget {
                 const SizedBox(width: 12),
               ],
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _label(context),
-                    if (transaction.description.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      _description(context),
-                    ],
-                  ],
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final amount = _formatAmount(isIncome);
+                    final amountStyle = AppTextStyle.monoMd(color: amountColor);
+                    final compact =
+                        constraints.maxWidth < 225 ||
+                        MediaQuery.textScalerOf(context).scale(14) > 17 ||
+                        amount.length > 14;
+                    final details = Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _label(context),
+                        if (transaction.description.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          _description(context),
+                        ],
+                      ],
+                    );
+                    final value = FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(amount, style: amountStyle),
+                    );
+                    if (compact) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          details,
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Flexible(child: value),
+                              const SizedBox(width: 8),
+                              _date(context),
+                            ],
+                          ),
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: details),
+                        const SizedBox(width: 12),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: constraints.maxWidth * 0.52,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              value,
+                              const SizedBox(height: 2),
+                              _date(context),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    _formatAmount(isIncome),
-                    style: AppTextStyle.monoMd(color: amountColor),
-                  ),
-                  const SizedBox(height: 2),
-                  _date(context),
-                ],
               ),
               if (showDeleteButton) ...[
                 const SizedBox(width: 6),

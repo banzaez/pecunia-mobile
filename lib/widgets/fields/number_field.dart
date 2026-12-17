@@ -69,6 +69,8 @@ class NumberField extends StatelessWidget {
 }
 
 class NumberEditingController extends TextEditingController {
+  double? get completeAmount => AmountExpressionParser.evaluateComplete(text);
+
   num get number => AmountExpressionParser.evaluate(super.text) ?? 0;
 
   set number(num? value) => (value == null || value == 0)

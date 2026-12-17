@@ -121,6 +121,8 @@ void main() {
     expect(find.text('Enter the name'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'Savings');
+    await tester.pumpAndSettle();
+    expect(find.text('Enter the name'), findsNothing);
     await tester.tap(find.text('Save'));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 200)),

@@ -9,7 +9,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/shopping_list.dart';
 import 'package:pecunia/models/shopping_list_item.dart';
+import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/screen/home/widgets/home_header_button.dart';
@@ -155,6 +157,43 @@ void main() {
     expect(find.byType(Dismissible), findsNothing);
   });
 
+  testWidgets('Editing an unbound shopping list keeps the wallet optional', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => container.read(walletNotifierProvider.notifier).refreshWallets(),
+    );
+    final now = DateTime.now();
+    ShoppingListFormResult? result;
+    await tester.pumpWidget(
+      wrapWithRouter(
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                result = await showShoppingListFormSheet(
+                  context,
+                  existing: ShoppingList(
+                    title: 'Market',
+                    createdAt: now,
+                    updatedAt: now,
+                  ),
+                );
+              },
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('No wallet'), findsOneWidget);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(result!.walletId, isNull);
+  });
+
   testWidgets('Quick-add bar supports entering quantity and price directly', (
     tester,
   ) async {
@@ -168,6 +207,11 @@ void main() {
     );
     await flushDb(tester);
 
+    tester.view.physicalSize = const Size(320, 580);
+    tester.view.devicePixelRatio = 1;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 240);
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
     final fields = find.byType(TextField);
     expect(fields, findsNWidgets(3));
 
@@ -176,6 +220,8 @@ void main() {
     await tester.enterText(fields.at(2), '10');
     await tester.pump();
 
+    expect(find.text('Total: 25.00'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
     await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
     await flushDb(tester);
 

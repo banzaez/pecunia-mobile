@@ -45,30 +45,40 @@ class ShoppingStickySummaryStrip extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                hasChecked
-                    ? l10n.shoppingListCheckedTotalLabel
-                    : l10n.shoppingListPlannedTotalLabel,
-                style: AppTextStyle.labelSm(
-                  color: AppColors.onSurfaceVariant(context),
+              Expanded(
+                child: Wrap(
+                  spacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      hasChecked
+                          ? l10n.shoppingListCheckedTotalLabel
+                          : l10n.shoppingListPlannedTotalLabel,
+                      style: AppTextStyle.labelSm(
+                        color: AppColors.onSurfaceVariant(context),
+                      ),
+                    ),
+                    Text(
+                      heroAmount.formatCurrency(
+                        currencySymbol,
+                        roundUp: roundUp,
+                      ),
+                      style: AppTextStyle.monoMd(
+                        color: isHeroOver
+                            ? AppColors.errorOnSurface(context)
+                            : AppColors.onSurface(context),
+                      ),
+                    ),
+                    if (list.budgetLimit != null) ...[
+                      Text(
+                        ' / ${list.budgetLimit!.formatCurrency(currencySymbol, roundUp: roundUp)}',
+                        style: AppTextStyle.labelSm(color: statusColor),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Text(
-                heroAmount.formatCurrency(currencySymbol, roundUp: roundUp),
-                style: AppTextStyle.monoMd(
-                  color: isHeroOver
-                      ? AppColors.errorOnSurface(context)
-                      : AppColors.onSurface(context),
-                ),
-              ),
-              if (list.budgetLimit != null) ...[
-                Text(
-                  ' / ${list.budgetLimit!.formatCurrency(currencySymbol, roundUp: roundUp)}',
-                  style: AppTextStyle.labelSm(color: statusColor),
-                ),
-              ],
-              const Spacer(),
+              const SizedBox(width: 6),
               Text(
                 '${list.checkedCount}/${list.totalCount}',
                 style: AppTextStyle.labelMd(

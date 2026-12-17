@@ -20,6 +20,7 @@ import 'package:pecunia/providers/budget_notifier.dart';
 import 'package:pecunia/providers/category_notifier.dart';
 import 'package:pecunia/providers/currency_rate_notifier.dart';
 import 'package:pecunia/providers/currency_rate_sync_notifier.dart';
+import 'package:pecunia/providers/loan_notifier.dart';
 import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/shopping_list_notifier.dart';
@@ -116,6 +117,8 @@ class BackupNotifier extends Notifier<BackupState> {
     ref.invalidate(currencyRateNotifierProvider);
     ref.invalidate(shoppingListNotifierProvider);
     await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
+    ref.invalidate(loanNotifierProvider);
+    await ref.read(loanNotifierProvider.notifier).refreshLoans();
     await ref.read(categoryNotifierProvider.notifier).refresh();
     await ref.read(walletNotifierProvider.notifier).refreshWallets();
     if (!ref.mounted) return;

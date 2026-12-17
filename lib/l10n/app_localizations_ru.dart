@@ -103,7 +103,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tranItemErrorAmount => 'Введите сумму';
 
   @override
-  String get tranItemErrorCategory => 'Введите категорию';
+  String get tranItemErrorCategory => 'Выберите категорию';
 
   @override
   String get dialogDeleteTitle => 'Подтвердите';
@@ -1222,7 +1222,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shoppingItemNameRequired => 'Введите название товара';
 
   @override
-  String get shoppingItemPriceLabel => 'Цена за штуку';
+  String get shoppingItemPriceLabel => 'Цена за единицу';
 
   @override
   String get shoppingListDuplicateAction => 'Дублировать';
@@ -1305,4 +1305,289 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shoppingItemReorderHint => 'Переместить товар';
+
+  @override
+  String get loansTitle => 'Кредиты';
+
+  @override
+  String get loansEmptyTitle => 'Кредитов и долгов нет';
+
+  @override
+  String get loansEmptySubtitle =>
+      'Ведите учёт ипотеки, кредитов, кредитных карт и личных долгов с графиком платежей.';
+
+  @override
+  String get loansEmptyFiltered => 'В этой категории ничего нет';
+
+  @override
+  String get loansTotalDebt => 'Общий долг';
+
+  @override
+  String loansActiveCount(int count) {
+    return 'Активных: $count';
+  }
+
+  @override
+  String get loanMonthlyPayment => 'Платёж в месяц';
+
+  @override
+  String get loanOwedToMe => 'Мне должны';
+
+  @override
+  String get loanIOwe => 'Я должен';
+
+  @override
+  String loanUpcomingPayment(String name) {
+    return 'Скоро платёж: $name';
+  }
+
+  @override
+  String get loanDueToday => 'Платёж сегодня';
+
+  @override
+  String loanDueInDays(int days) {
+    return 'Через $days дн.';
+  }
+
+  @override
+  String get loanFilterAll => 'Все';
+
+  @override
+  String get loanFilterCredits => 'Кредиты';
+
+  @override
+  String get loanFilterCreditCards => 'Карты';
+
+  @override
+  String get loanFilterDebts => 'Долги';
+
+  @override
+  String get loanFilterClosed => 'Закрытые';
+
+  @override
+  String get loanFormNewTitle => 'Новый кредит';
+
+  @override
+  String get loanFormEditTitle => 'Редактировать кредит';
+
+  @override
+  String get loanTypeAnnuity => 'Аннуитет';
+
+  @override
+  String get loanTypeDifferentiated => 'Дифференцированный';
+
+  @override
+  String get loanTypeCreditCard => 'Кредитка';
+
+  @override
+  String get loanTypePersonalDebt => 'Личный долг';
+
+  @override
+  String get loanFieldName => 'Название';
+
+  @override
+  String get loanFieldLender => 'Банк или кредитор';
+
+  @override
+  String get loanFieldPerson => 'Имя человека';
+
+  @override
+  String get loanFieldPrincipal => 'Сумма кредита';
+
+  @override
+  String get loanFieldCreditLimit => 'Кредитный лимит';
+
+  @override
+  String get loanFieldRemaining => 'Остаток долга';
+
+  @override
+  String get loanFieldRate => 'Годовая ставка';
+
+  @override
+  String get loanFieldTermMonths => 'Срок (мес.)';
+
+  @override
+  String get loanFieldPaymentDay => 'День платежа';
+
+  @override
+  String get loanFieldGraceEnd => 'Конец льготного периода';
+
+  @override
+  String get loanFieldGraceDays => 'Льготный период (дней)';
+
+  @override
+  String get loanFieldNotes => 'Заметка';
+
+  @override
+  String get loanValidationName => 'Введите название';
+
+  @override
+  String get loanValidationAmount => 'Введите сумму больше 0';
+
+  @override
+  String get loanCreateAction => 'Добавить кредит';
+
+  @override
+  String get loanPayAction => 'Внести платёж';
+
+  @override
+  String get loanAvailableCredit => 'Доступно';
+
+  @override
+  String get loanClosedBadge => 'Закрыт';
+
+  @override
+  String get loanArchiveAction => 'Отметить закрытым';
+
+  @override
+  String get loanRestoreAction => 'Восстановить';
+
+  @override
+  String get loanPaidLabel => 'Погашено';
+
+  @override
+  String get loanOverpaymentRemaining => 'Остаток процентов';
+
+  @override
+  String get loanNextPaymentDate => 'Следующий платёж';
+
+  @override
+  String get loanPaymentRegular => 'Обычный';
+
+  @override
+  String get loanPaymentEarly => 'Досрочно';
+
+  @override
+  String get loanPrincipalPart => 'Основной долг';
+
+  @override
+  String get loanInterestPart => 'Проценты';
+
+  @override
+  String get loanStrategyReduceTerm => 'Сократить срок';
+
+  @override
+  String get loanStrategyReducePayment => 'Снизить платёж';
+
+  @override
+  String get loanSavedInterest => 'Экономия на процентах';
+
+  @override
+  String get loanMonthsSaved => 'Сокращение срока (мес.)';
+
+  @override
+  String get loanNewMonthlyPayment => 'Новый платёж в месяц';
+
+  @override
+  String get loanCreateTransaction => 'Создать транзакцию в кошельке';
+
+  @override
+  String get loanScheduleTab => 'График';
+
+  @override
+  String get loanHistoryTab => 'История';
+
+  @override
+  String get loanNoSchedule => 'График платежей не сформирован';
+
+  @override
+  String get loanNoPayments => 'Платежей пока нет';
+
+  @override
+  String get loanSaveAction => 'Сохранить';
+
+  @override
+  String get loanEditAction => 'Редактировать';
+
+  @override
+  String get loanDeleteAction => 'Удалить';
+
+  @override
+  String loanOverdueDays(int days) {
+    return 'Просрочено на $days дн.';
+  }
+
+  @override
+  String get loanNotFound => 'Кредит не найден';
+
+  @override
+  String get loanFieldStartDate => 'Дата начала';
+
+  @override
+  String get loanValidationRemainingExceedsPrincipal =>
+      'Остаток не может превышать сумму';
+
+  @override
+  String get loanValidationTerm => 'Укажите срок от 1 до 600 месяцев';
+
+  @override
+  String get loanValidationRate => 'Укажите ставку от 0 до 999%';
+
+  @override
+  String get loanPaymentExceedsBalance =>
+      'Сумма погашения больше остатка долга';
+
+  @override
+  String get loanAddCard => 'Добавить карту';
+
+  @override
+  String get loanAddDebt => 'Добавить долг';
+
+  @override
+  String get loanDebtAmount => 'Сумма долга';
+
+  @override
+  String get loanReceiveAction => 'Получить';
+
+  @override
+  String get transferFullBalance => 'Весь баланс';
+
+  @override
+  String get loanPaymentDate => 'Дата платежа';
+
+  @override
+  String loanWalletAmountHint(String amount) {
+    return 'В кошельке: $amount';
+  }
+
+  @override
+  String get loanCategoryCredit => 'Кредит';
+
+  @override
+  String get loanSchemeAnnuityHint => 'Равные платежи каждый месяц';
+
+  @override
+  String get loanSchemeDifferentiatedHint => 'Платёж уменьшается каждый месяц';
+
+  @override
+  String get loanSectionMain => 'Основное';
+
+  @override
+  String get loanSectionTerms => 'Условия';
+
+  @override
+  String get loanSectionSchedule => 'График и кошелёк';
+
+  @override
+  String get loanNotSet => 'Не указано';
+
+  @override
+  String loanPaymentDayValue(int day) {
+    return '$day-го числа';
+  }
+
+  @override
+  String get loanTotalInterest => 'Переплата';
+
+  @override
+  String get shoppingNoWallet => 'Без кошелька';
+
+  @override
+  String get loanFullPrincipal => 'Весь долг';
+
+  @override
+  String get loanBalanceAfterPayment => 'Остаток после платежа';
+
+  @override
+  String get clearAmount => 'Очистить сумму';
 }
