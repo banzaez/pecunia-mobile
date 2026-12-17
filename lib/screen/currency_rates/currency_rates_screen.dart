@@ -13,6 +13,7 @@ import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/exchange_rate_format.dart';
+import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/fields/currency_picker_sheet.dart';
@@ -193,15 +194,9 @@ class _CurrencyRatesScreenState extends ConsumerState<CurrencyRatesScreen> {
         const SizedBox(height: 16),
         OutlinedButton.icon(
           onPressed: () async {
-            final picked = await showModalBottomSheet<Currency>(
-              context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
-              backgroundColor: AppColors.sheetBackground(context),
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-              ),
-              builder: (_) => CurrencyPickerSheet(
+            final picked = await appBottomSheet<Currency>(
+              context,
+              CurrencyPickerSheet(
                 selectedCode: null,
                 favoriteCode: baseCode,
               ),

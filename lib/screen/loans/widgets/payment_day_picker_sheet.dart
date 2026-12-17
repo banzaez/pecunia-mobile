@@ -9,21 +9,11 @@ import 'package:pecunia/widgets/app_bottom_sheet.dart';
 Future<int?> showPaymentDayPickerSheet(
   BuildContext context, {
   required int selectedDay,
-}) {
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  return showModalBottomSheet<int>(
-    context: context,
-    backgroundColor: AppColors.sheetBackground(context),
-    barrierColor: isDark ? Colors.black.withValues(alpha: 0.7) : Colors.black54,
-    shape: RoundedRectangleBorder(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      side: BorderSide(color: AppColors.cardBorder(context)),
-    ),
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (_) => _PaymentDayPickerSheet(selectedDay: selectedDay),
-  );
-}
+}) =>
+    appBottomSheet<int>(
+      context,
+      _PaymentDayPickerSheet(selectedDay: selectedDay),
+    );
 
 class _PaymentDayPickerSheet extends StatelessWidget {
   const _PaymentDayPickerSheet({required this.selectedDay});
@@ -33,20 +23,16 @@ class _PaymentDayPickerSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final bottomPadding = MediaQuery.paddingOf(context).bottom;
     final primary = AppColors.primary(context);
     final onPrimary = AppColors.onPrimary(context);
     final onSurface = AppColors.onSurface(context);
     final clamped = selectedDay.clamp(1, 31);
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(16, 10, 16, bottomPadding + 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Center(child: BottomSheetHandle()),
-          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(

@@ -47,9 +47,6 @@ abstract final class CategoryIconHelper {
     'star': Icons.star_rounded,
   };
 
-  static IconData getIconByKey(String? key) =>
-      iconCatalog[key] ?? Icons.category_rounded;
-
   static IconData getCategoryIcon(FinanceCategory? category) {
     if (category == null) return Icons.category_rounded;
     final iconKey = category.iconKey;

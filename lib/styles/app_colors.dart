@@ -107,7 +107,6 @@ class AppColors {
   static const Color error = lightError;
   static const Color edit = lightError;
   static const Color disable = Color(0xFF8D7168);
-  static const Color accentIndigo = lightPrimary;
   static const Color borderColor = lightOutlineVariant;
   static const MaterialColor primarySwatch = Colors.deepOrange;
 
@@ -210,13 +209,8 @@ class AppColors {
   // Existing helper methods preserved & remapped to Warm Terracotta
   static Color brandAccent(BuildContext context) => primary(context);
 
-  static Color settingsIcon(BuildContext context) => primary(context);
-
   static Color incomeOnSurface(BuildContext context) =>
       _isDark(context) ? incomeDark : income;
-
-  static Color expenseOnSurface(BuildContext context) =>
-      _isDark(context) ? expenseDark : expense;
 
   static Color expenseAccent(BuildContext context) =>
       _isDark(context) ? expenseDark : expense;
@@ -238,12 +232,6 @@ class AppColors {
       surfaceContainerLowest(context);
 
   static Color cardBorder(BuildContext context) => outlineVariant(context);
-
-  static Color activePillFill(BuildContext context) =>
-      _isDark(context) ? expenseContainerDark : expenseContainer;
-
-  static Color backgroundContent(BuildContext context) =>
-      surfaceContainerLow(context);
 
   static Color panel(BuildContext context) {
     final baseColor = surface(context);

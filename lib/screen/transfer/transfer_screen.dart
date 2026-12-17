@@ -20,7 +20,6 @@ import 'package:pecunia/widgets/fields/app_date_time_field.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/text_error.dart';
 import 'package:pecunia/widgets/transfer/transfer_controller.dart';
-import 'package:pecunia/widgets/transfer/transfer_sheet.dart';
 
 class TransferScreen extends ConsumerStatefulWidget {
   const TransferScreen({super.key, this.args});

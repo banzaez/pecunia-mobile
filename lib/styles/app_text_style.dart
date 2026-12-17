@@ -17,16 +17,6 @@ class AppTextStyle {
   // Canonical Design System Tokens (pecunia_design_system.md)
   // ---------------------------------------------------------------------------
 
-  static TextStyle displayLg({Color? color}) => TextStyle(
-    fontFamily: onest,
-    color: color,
-    fontSize: 40,
-    fontWeight: FontWeight.w700,
-    height: 46 / 40,
-    letterSpacing: -0.75,
-    fontFeatures: tabularFigures,
-  );
-
   static TextStyle displayLgMobile({Color? color}) => TextStyle(
     fontFamily: onest,
     color: color,
@@ -34,16 +24,6 @@ class AppTextStyle {
     fontWeight: FontWeight.w700,
     height: 38 / 32,
     letterSpacing: -0.5,
-    fontFeatures: tabularFigures,
-  );
-
-  static TextStyle headlineLg({Color? color}) => TextStyle(
-    fontFamily: onest,
-    color: color,
-    fontSize: 28,
-    fontWeight: FontWeight.w600,
-    height: 34 / 28,
-    letterSpacing: -0.25,
     fontFeatures: tabularFigures,
   );
 

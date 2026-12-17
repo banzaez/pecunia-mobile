@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/recurring_rule.dart';
-import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/budget_notifier.dart';
@@ -37,48 +36,6 @@ import 'package:pecunia/widgets/fields/app_date_time_field.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/setting_transaction/category_grid_picker.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction_controller.dart';
-
-/// Shows the redesigned New/Edit Transaction form as a modal bottom sheet.
-Future<bool?> showTransactionFormSheet(
-  BuildContext context, {
-  required TransactionType type,
-  Transaction? transaction,
-}) {
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  return showModalBottomSheet<bool>(
-    context: context,
-    backgroundColor: AppColors.sheetBackground(context),
-    barrierColor: isDark ? Colors.black.withValues(alpha: 0.7) : Colors.black54,
-    shape: RoundedRectangleBorder(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      side: BorderSide(color: AppColors.cardBorder(context)),
-    ),
-    isScrollControlled: true,
-    useSafeArea: true,
-    enableDrag: true,
-    builder: (sheetContext) {
-      final mediaQuery = MediaQuery.of(sheetContext);
-      final bottomInset = mediaQuery.viewInsets.bottom;
-      final maxHeight = mediaQuery.size.height * 0.9 - bottomInset;
-
-      return Padding(
-        padding: EdgeInsets.only(bottom: bottomInset),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: maxHeight.clamp(240, double.infinity),
-          ),
-          child: TransactionFormContent(
-            args: TransactionFormArguments(
-              type: type,
-              transaction: transaction,
-            ),
-            isSheet: true,
-          ),
-        ),
-      );
-    },
-  );
-}
 
 class TransactionFormScreen extends StatelessWidget {
   const TransactionFormScreen({super.key, required this.args});

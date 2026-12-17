@@ -11,8 +11,6 @@ extension DoubleExtension on double {
           .format(this)
           .replaceAll(',', ' ');
 
-  String get formatDouble => _decimalFormat.format(this).replaceAll(',', ' ');
-
   String formatCurrency(
     String? symbol, {
     bool roundUp = false,

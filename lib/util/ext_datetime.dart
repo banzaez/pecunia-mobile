@@ -20,12 +20,6 @@ extension DateTimeExtension on DateTime {
 
   String get formatDDMMM => _formatter("dd MMM").format(this);
 
-  String get formatMMMM => _formatter("MMMM").format(this);
-
-  String get formatHourMin => _formatter("HH:mm").format(this);
-
-  String get formatYYYYMMDD => _formatter("yyyy.MM.dd").format(this);
-
   String toFormat(String format, {String? locale}) =>
       _formatter(format, locale).format(this);
 

@@ -1,7 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/finance_categories.dart';
+import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/util/amount_expression_parser.dart';
 import 'package:pecunia/util/exchange_rate_format.dart';
+import 'package:pecunia/util/sheet_save.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
 
 /// ChangeNotifier for the transfer form fields and validation.
@@ -230,4 +236,79 @@ class TransferController extends ChangeNotifier {
     if (total.number <= 0) return false;
     return true;
   }
+}
+
+/// Persists a new transfer pair (debit from [ctrl.from], credit to [ctrl.to])
+/// and pops the route on success.
+Future<void> persistTransfer({
+  required BuildContext context,
+  required WidgetRef ref,
+  required TransferController ctrl,
+  required AppLocalizations l10n,
+  DateTime? createdAt,
+  String? customDescription,
+}) async {
+  if (!ctrl.isOk()) return;
+
+  final from = ctrl.from;
+  final to = ctrl.to;
+  if (from == null || to == null) return;
+
+  final description = buildTransferDescription(
+    l10n: l10n,
+    from: from,
+    to: to,
+    differentCurrencies: ctrl.differentCurrencies,
+    effectiveRate: ctrl.effectiveRate,
+    customDescription: customDescription,
+  );
+
+  final fromTransaction = Transaction.empty().copyWith(
+    walletId: from.id,
+    category: FinanceCategories.transfer,
+    description: description,
+    amount: -ctrl.amount.number.toDouble(),
+    createdAt: createdAt,
+  );
+
+  final toTransaction = Transaction.empty().copyWith(
+    walletId: to.id,
+    category: FinanceCategories.transfer,
+    description: description,
+    amount: ctrl.total.number.toDouble(),
+    createdAt: createdAt,
+  );
+
+  await saveSheetAndPop(
+    context: context,
+    validate: () => true,
+    applyChanges: () {},
+    persist: () => ref
+        .read(transactionNotifierProvider.notifier)
+        .addTransferSQL(fromTransaction, toTransaction),
+    hasError: () => ref.read(transactionNotifierProvider).error != null,
+    popResult: true,
+  );
+}
+
+/// Description stored on both transfer legs: the custom text when provided,
+/// otherwise an auto-generated label for the wallets and effective rate.
+String buildTransferDescription({
+  required AppLocalizations l10n,
+  required Wallet from,
+  required Wallet to,
+  required bool differentCurrencies,
+  required double effectiveRate,
+  String? customDescription,
+}) {
+  final trimmed = customDescription?.trim() ?? '';
+  if (trimmed.isNotEmpty) return trimmed;
+  if (!differentCurrencies) {
+    return l10n.transferDescriptionSameCurrency(from.name, to.name);
+  }
+  return l10n.transferDescription(
+    from.name,
+    to.name,
+    formatExchangeRate(effectiveRate),
+  );
 }
