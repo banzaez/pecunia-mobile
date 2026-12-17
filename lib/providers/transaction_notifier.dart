@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:pecunia/models/analytics_filter.dart';
 import 'package:pecunia/models/analytics_total.dart';
 import 'package:pecunia/models/transaction.dart';
+import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 
 part 'transaction_notifier.g.dart';
@@ -203,7 +204,7 @@ class TransactionNotifier extends _$TransactionNotifier {
     }
   }
 
-  Future<void> addSQL(Transaction transaction) async {
+  Future<int?> addSQL(Transaction transaction) async {
     final showLoading = state.transactions.isEmpty;
     if (showLoading) {
       state = state.copyWith(isLoading: true, clearError: true);
@@ -214,8 +215,11 @@ class TransactionNotifier extends _$TransactionNotifier {
       final effective = transaction.walletId == 0
           ? transaction.copyWith(walletId: state.walletId)
           : transaction;
-      await ref.read(sqlProviderProvider).transactions.add(value: effective);
-      if (!ref.mounted) return;
+      final insertedId = await ref
+          .read(sqlProviderProvider)
+          .transactions
+          .add(value: effective);
+      if (!ref.mounted) return insertedId;
       if (_affectsCurrentWallet(effective.walletId)) {
         await _syncCurrentWallet();
       } else {
@@ -224,9 +228,11 @@ class TransactionNotifier extends _$TransactionNotifier {
           revision: state.revision + 1,
         );
       }
+      return insertedId;
     } catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted) return null;
       state = state.copyWith(isLoading: false, error: e.toString());
+      return null;
     }
   }
 
@@ -254,6 +260,12 @@ class TransactionNotifier extends _$TransactionNotifier {
     try {
       await ref.read(sqlProviderProvider).transactions.delete(id: id);
       if (!ref.mounted) return;
+      final shoppingState = ref.read(shoppingListNotifierProvider);
+      if (!shoppingState.hasLoadedLists ||
+          shoppingState.lists.any((l) => l.linkedTransactionId == id)) {
+        await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
+        if (!ref.mounted) return;
+      }
       if (state.walletId > 0) {
         await _syncCurrentWallet();
       } else {

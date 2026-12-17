@@ -71,5 +71,26 @@ void main() {
 
       ctrl.dispose();
     });
+
+    test('preserves prefilled amount and walletId for new draft transaction', () {
+      final draft = Transaction(
+        walletId: 3,
+        amount: -245.50,
+        createdAt: DateTime(2026, 12, 17, 10, 0),
+        description: 'Groceries',
+      );
+      final ctrl = SettingTransactionController(
+        type: TransactionType.expense,
+        transaction: draft,
+        defaultWalletId: 1,
+      );
+
+      expect(ctrl.walletId, 3);
+      expect(ctrl.amount.number, 245.50);
+      expect(ctrl.description.text, 'Groceries');
+      expect(ctrl.type, TransactionType.expense);
+
+      ctrl.dispose();
+    });
   });
 }

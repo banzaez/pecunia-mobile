@@ -1,6 +1,7 @@
 import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
 
 import 'package:pecunia/data/sql/sql_table_categories.dart';
+import 'package:pecunia/data/sql/sql_table_shopping_lists.dart';
 import 'package:pecunia/data/sql/sql_table_transactions.dart';
 import 'package:pecunia/data/sql/sql_table_user_data.dart';
 import 'package:pecunia/data/sql/sql_table_wallets.dart';
@@ -8,7 +9,7 @@ import 'package:pecunia/models/finance_categories.dart';
 
 /// Текущая версия схемы БД. При изменении схемы увеличить и добавить шаг в [_migrateTo].
 abstract final class SqlMigrations {
-  static const int currentVersion = 5;
+  static const int currentVersion = 6;
 
   static Future<void> onCreate(sql.Database db) async {
     final existingWallets = await db.rawQuery(
@@ -59,6 +60,7 @@ abstract final class SqlMigrations {
     await _createCategoriesTables(db);
     await _createUserDataTables(db);
     await _createExchangeRateCacheTables(db);
+    await _createShoppingListsTables(db);
 
     await db.execute(
       "INSERT INTO ${SQLTableWallets.tableName} DEFAULT VALUES",
@@ -140,6 +142,43 @@ abstract final class SqlMigrations {
     );
   }
 
+  static Future<void> _createShoppingListsTables(sql.Database db) async {
+    await db.execute(
+      "CREATE TABLE IF NOT EXISTS ${SQLTableShoppingLists.listsTableName} ("
+      "${SQLTableShoppingLists.columnId} INTEGER PRIMARY KEY AUTOINCREMENT,"
+      "${SQLTableShoppingLists.columnTitle} TEXT(120) NOT NULL,"
+      "${SQLTableShoppingLists.columnWalletId} INTEGER REFERENCES ${SQLTableWallets.tableName}(${SQLTableWallets.columnId}) ON DELETE SET NULL,"
+      "${SQLTableShoppingLists.columnBudgetLimit} DOUBLE,"
+      "${SQLTableShoppingLists.columnIsArchived} INTEGER NOT NULL DEFAULT 0,"
+      "${SQLTableShoppingLists.columnLinkedTransactionId} INTEGER REFERENCES ${SQLTableTransactions.tableName}(${SQLTableTransactions.columnId}) ON DELETE SET NULL,"
+      "${SQLTableShoppingLists.columnCreatedAt} TEXT NOT NULL,"
+      "${SQLTableShoppingLists.columnUpdatedAt} TEXT NOT NULL)",
+    );
+
+    await db.execute(
+      "CREATE TABLE IF NOT EXISTS ${SQLTableShoppingLists.itemsTableName} ("
+      "${SQLTableShoppingLists.columnItemId} INTEGER PRIMARY KEY AUTOINCREMENT,"
+      "${SQLTableShoppingLists.columnListId} INTEGER NOT NULL REFERENCES ${SQLTableShoppingLists.listsTableName}(${SQLTableShoppingLists.columnId}) ON DELETE CASCADE,"
+      "${SQLTableShoppingLists.columnItemName} TEXT(150) NOT NULL,"
+      "${SQLTableShoppingLists.columnPrice} DOUBLE,"
+      "${SQLTableShoppingLists.columnQuantity} DOUBLE NOT NULL DEFAULT 1,"
+      "${SQLTableShoppingLists.columnIsChecked} INTEGER NOT NULL DEFAULT 0,"
+      "${SQLTableShoppingLists.columnSort} INTEGER NOT NULL DEFAULT 0)",
+    );
+
+    await db.execute(
+      "CREATE INDEX IF NOT EXISTS idx_shopping_lists_archived "
+      "ON ${SQLTableShoppingLists.listsTableName} "
+      "(${SQLTableShoppingLists.columnIsArchived}, ${SQLTableShoppingLists.columnUpdatedAt} DESC)",
+    );
+
+    await db.execute(
+      "CREATE INDEX IF NOT EXISTS idx_shopping_items_list_id "
+      "ON ${SQLTableShoppingLists.itemsTableName} "
+      "(${SQLTableShoppingLists.columnListId}, ${SQLTableShoppingLists.columnIsChecked}, ${SQLTableShoppingLists.columnSort})",
+    );
+  }
+
   static Future<void> onUpgrade(
     sql.Database db,
     int oldVersion,
@@ -171,6 +210,8 @@ abstract final class SqlMigrations {
         await _createUserDataTables(db);
       case 5:
         await _createExchangeRateCacheTables(db);
+      case 6:
+        await _createShoppingListsTables(db);
     }
   }
 }

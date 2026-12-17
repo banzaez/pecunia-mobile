@@ -1026,12 +1026,212 @@ class AppLocalizationsKo extends AppLocalizations {
   String get datePickerApply => '적용';
 
   @override
-  String get listsTitle => 'Lists';
+  String get listsTitle => '목록';
 
   @override
-  String get shoppingListsTitle => 'Shopping lists';
+  String get shoppingListsTitle => '쇼핑 목록';
 
   @override
-  String get listsPlaceholderSubtitle =>
-      'Shopping lists will appear here soon.';
+  String get listsPlaceholderSubtitle => '쇼핑 목록이 곧 추가될 예정입니다.';
+
+  @override
+  String get shoppingListsActiveTab => '진행 중';
+
+  @override
+  String get shoppingListsArchiveTab => '보관함';
+
+  @override
+  String get shoppingListsEmptyTitle => '쇼핑 목록이 없습니다';
+
+  @override
+  String get shoppingListsEmptySubtitle =>
+      '목록을 만들어 구매 항목을 체크하고 예산을 관리하며 지출로 전환하세요.';
+
+  @override
+  String get shoppingListsArchiveEmptyTitle => '보관함이 비어 있습니다';
+
+  @override
+  String get shoppingListsArchiveEmptySubtitle => '보관된 쇼핑 목록이 여기에 표시됩니다.';
+
+  @override
+  String get shoppingListCreateTitle => '새 목록';
+
+  @override
+  String get shoppingListEditTitle => '목록 수정';
+
+  @override
+  String get shoppingListNameLabel => '목록 이름';
+
+  @override
+  String get shoppingListNameHint => '예: 장보기';
+
+  @override
+  String get shoppingListTitleRequired => '목록 이름을 입력하세요';
+
+  @override
+  String get shoppingListLimitLabel => '예산 한도';
+
+  @override
+  String get shoppingListLimitHint => '선택 사항';
+
+  @override
+  String get shoppingListWalletLabel => '지갑';
+
+  @override
+  String shoppingListBoughtProgress(Object checked, Object total) {
+    return '$total개 중 $checked개 구매';
+  }
+
+  @override
+  String get shoppingListEditAction => '수정';
+
+  @override
+  String get shoppingListArchiveAction => '보관';
+
+  @override
+  String get shoppingListRestoreAction => '복원';
+
+  @override
+  String get shoppingListLinkedBadge => '지출 연결됨';
+
+  @override
+  String shoppingListLimitExceededShort(Object amount) {
+    return '$amount 초과';
+  }
+
+  @override
+  String shoppingListLimitWarningShort(Object percent) {
+    return '한도의 $percent%';
+  }
+
+  @override
+  String get shoppingListArchivedToast => '목록이 보관되었습니다';
+
+  @override
+  String get shoppingListRestoredToast => '목록이 복원되었습니다';
+
+  @override
+  String get shoppingListUndoAction => '실행 취소';
+
+  @override
+  String get shoppingListNotFound => '쇼핑 목록을 찾을 수 없습니다';
+
+  @override
+  String get shoppingListCheckedTotalLabel => '구매함';
+
+  @override
+  String get shoppingListPlannedTotalLabel => '합계';
+
+  @override
+  String get shoppingListAddLimitButton => '한도 설정';
+
+  @override
+  String shoppingListTotalPlannedValue(Object amount) {
+    return '목록 합계: $amount';
+  }
+
+  @override
+  String shoppingListLimitExceededBanner(Object amount) {
+    return '한도를 $amount 초과했습니다';
+  }
+
+  @override
+  String shoppingListLimitWarningBanner(Object percent, Object remaining) {
+    return '한도의 $percent% 사용 · $remaining 남음';
+  }
+
+  @override
+  String shoppingListLimitRemainingText(Object amount) {
+    return '남은 한도: $amount';
+  }
+
+  @override
+  String get shoppingListTransferToExpense => '지출로 이동';
+
+  @override
+  String shoppingListTransferWithAmount(Object amount) {
+    return '지출로 이동 · $amount';
+  }
+
+  @override
+  String get shoppingListTransferredPrompt => '지출이 저장되고 연결되었습니다';
+
+  @override
+  String get shoppingListLinkedExpenseTitle => '지출에 연결됨';
+
+  @override
+  String get shoppingListSyncAmountAction => '지출 금액 업데이트';
+
+  @override
+  String get shoppingListLinkedAmountUpdated => '지출 금액이 업데이트되었습니다';
+
+  @override
+  String get shoppingListUnlinkAction => '연결 해제';
+
+  @override
+  String get shoppingListLinkExistingAction => '기존 지출 연결';
+
+  @override
+  String get shoppingListNoExpensesToLink => '이 지갑에 최근 지출이 없습니다';
+
+  @override
+  String get shoppingListEmptyItemsTitle => '목록이 비어 있습니다';
+
+  @override
+  String get shoppingListEmptyItemsSubtitle => '아래에서 항목을 추가하세요 — 가격은 선택 사항입니다.';
+
+  @override
+  String shoppingListCheckedSection(Object count) {
+    return '구매 완료 ($count)';
+  }
+
+  @override
+  String get shoppingItemAddHint => '항목 추가...';
+
+  @override
+  String get shoppingItemPriceHint => '가격';
+
+  @override
+  String get shoppingItemEditTitle => '항목 수정';
+
+  @override
+  String get shoppingItemNameLabel => '항목 이름';
+
+  @override
+  String get shoppingItemNameRequired => '항목 이름을 입력하세요';
+
+  @override
+  String get shoppingItemPriceLabel => '단가';
+
+  @override
+  String get shoppingListDuplicateAction => '복제';
+
+  @override
+  String get shoppingListDuplicatedToast => '목록이 복제되었습니다';
+
+  @override
+  String get shoppingListUncheckAllAction => '모두 선택 해제';
+
+  @override
+  String get shoppingListClearCheckedAction => '구매 항목 삭제';
+
+  @override
+  String get shoppingListArchivedBanner => '보관된 목록 — 읽기 전용';
+
+  @override
+  String get shoppingItemDeletedToast => '항목이 삭제되었습니다';
+
+  @override
+  String get shoppingItemInvalidNumber => '올바른 숫자를 입력하세요';
+
+  @override
+  String get shoppingItemQuantityLabel => '수량';
+
+  @override
+  String shoppingItemLineTotal(Object amount) {
+    return '합계: $amount';
+  }
+
+  @override
+  String get shoppingListLimitReachedText => '한도 도달';
 }

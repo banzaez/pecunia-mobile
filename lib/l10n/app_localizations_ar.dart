@@ -1042,12 +1042,215 @@ class AppLocalizationsAr extends AppLocalizations {
   String get datePickerApply => 'تطبيق';
 
   @override
-  String get listsTitle => 'Lists';
+  String get listsTitle => 'القوائم';
 
   @override
-  String get shoppingListsTitle => 'Shopping lists';
+  String get shoppingListsTitle => 'قوائم التسوق';
 
   @override
-  String get listsPlaceholderSubtitle =>
-      'Shopping lists will appear here soon.';
+  String get listsPlaceholderSubtitle => 'ستظهر قوائم التسوق هنا قريباً.';
+
+  @override
+  String get shoppingListsActiveTab => 'النشطة';
+
+  @override
+  String get shoppingListsArchiveTab => 'الأرشيف';
+
+  @override
+  String get shoppingListsEmptyTitle => 'لا توجد قوائم تسوق بعد';
+
+  @override
+  String get shoppingListsEmptySubtitle =>
+      'أنشئ قائمة لتحديد المشتريات ومتابعة الميزانية وتحويلها إلى مصروف.';
+
+  @override
+  String get shoppingListsArchiveEmptyTitle => 'الأرشيف فارغ';
+
+  @override
+  String get shoppingListsArchiveEmptySubtitle =>
+      'ستظهر قوائم التسوق المؤرشفة هنا.';
+
+  @override
+  String get shoppingListCreateTitle => 'قائمة جديدة';
+
+  @override
+  String get shoppingListEditTitle => 'تعديل القائمة';
+
+  @override
+  String get shoppingListNameLabel => 'اسم القائمة';
+
+  @override
+  String get shoppingListNameHint => 'مثال: البقالة';
+
+  @override
+  String get shoppingListTitleRequired => 'أدخل اسم القائمة';
+
+  @override
+  String get shoppingListLimitLabel => 'حد الميزانية';
+
+  @override
+  String get shoppingListLimitHint => 'اختياري';
+
+  @override
+  String get shoppingListWalletLabel => 'المحفظة';
+
+  @override
+  String shoppingListBoughtProgress(Object checked, Object total) {
+    return 'تم شراء $checked من $total';
+  }
+
+  @override
+  String get shoppingListEditAction => 'تعديل';
+
+  @override
+  String get shoppingListArchiveAction => 'أرشفة';
+
+  @override
+  String get shoppingListRestoreAction => 'استعادة';
+
+  @override
+  String get shoppingListLinkedBadge => 'في المصروفات';
+
+  @override
+  String shoppingListLimitExceededShort(Object amount) {
+    return 'تجاوز بمقدار $amount';
+  }
+
+  @override
+  String shoppingListLimitWarningShort(Object percent) {
+    return '$percent% من الحد';
+  }
+
+  @override
+  String get shoppingListArchivedToast => 'تمت أرشفة القائمة';
+
+  @override
+  String get shoppingListRestoredToast => 'تمت استعادة القائمة';
+
+  @override
+  String get shoppingListUndoAction => 'تراجع';
+
+  @override
+  String get shoppingListNotFound => 'قائمة التسوق غير موجودة';
+
+  @override
+  String get shoppingListCheckedTotalLabel => 'تم شراؤه';
+
+  @override
+  String get shoppingListPlannedTotalLabel => 'الإجمالي';
+
+  @override
+  String get shoppingListAddLimitButton => 'تحديد الحد';
+
+  @override
+  String shoppingListTotalPlannedValue(Object amount) {
+    return 'إجمالي القائمة: $amount';
+  }
+
+  @override
+  String shoppingListLimitExceededBanner(Object amount) {
+    return 'تم تجاوز الحد بمقدار $amount';
+  }
+
+  @override
+  String shoppingListLimitWarningBanner(Object percent, Object remaining) {
+    return 'تم استخدام $percent% من الحد · المتبقي $remaining';
+  }
+
+  @override
+  String shoppingListLimitRemainingText(Object amount) {
+    return 'المتبقي: $amount';
+  }
+
+  @override
+  String get shoppingListTransferToExpense => 'تحويل إلى مصروف';
+
+  @override
+  String shoppingListTransferWithAmount(Object amount) {
+    return 'تحويل إلى مصروف · $amount';
+  }
+
+  @override
+  String get shoppingListTransferredPrompt => 'تم حفظ المصروف وربطه';
+
+  @override
+  String get shoppingListLinkedExpenseTitle => 'مرتبط بمصروف';
+
+  @override
+  String get shoppingListSyncAmountAction => 'تحديث مبلغ المصروف';
+
+  @override
+  String get shoppingListLinkedAmountUpdated => 'تم تحديث مبلغ المصروف';
+
+  @override
+  String get shoppingListUnlinkAction => 'إلغاء الربط';
+
+  @override
+  String get shoppingListLinkExistingAction => 'ربط مصروف حالي';
+
+  @override
+  String get shoppingListNoExpensesToLink =>
+      'لا توجد مصروفات حديثة في هذه المحفظة';
+
+  @override
+  String get shoppingListEmptyItemsTitle => 'القائمة فارغة';
+
+  @override
+  String get shoppingListEmptyItemsSubtitle =>
+      'أضف عناصر بالأسفل — السعر اختياري.';
+
+  @override
+  String shoppingListCheckedSection(Object count) {
+    return 'تم شراؤه ($count)';
+  }
+
+  @override
+  String get shoppingItemAddHint => 'إضافة عنصر...';
+
+  @override
+  String get shoppingItemPriceHint => 'السعر';
+
+  @override
+  String get shoppingItemEditTitle => 'تعديل العنصر';
+
+  @override
+  String get shoppingItemNameLabel => 'اسم العنصر';
+
+  @override
+  String get shoppingItemNameRequired => 'أدخل اسم العنصر';
+
+  @override
+  String get shoppingItemPriceLabel => 'سعر الوحدة';
+
+  @override
+  String get shoppingListDuplicateAction => 'تكرار';
+
+  @override
+  String get shoppingListDuplicatedToast => 'تم تكرار القائمة';
+
+  @override
+  String get shoppingListUncheckAllAction => 'إلغاء تحديد الكل';
+
+  @override
+  String get shoppingListClearCheckedAction => 'حذف المشتراة';
+
+  @override
+  String get shoppingListArchivedBanner => 'قائمة مؤرشفة — للعرض فقط';
+
+  @override
+  String get shoppingItemDeletedToast => 'تم حذف العنصر';
+
+  @override
+  String get shoppingItemInvalidNumber => 'أدخل رقماً صحيحاً';
+
+  @override
+  String get shoppingItemQuantityLabel => 'الكمية';
+
+  @override
+  String shoppingItemLineTotal(Object amount) {
+    return 'الإجمالي: $amount';
+  }
+
+  @override
+  String get shoppingListLimitReachedText => 'تم الوصول للحد';
 }

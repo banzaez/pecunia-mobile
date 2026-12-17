@@ -8,6 +8,7 @@ import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/budget_notifier.dart';
 import 'package:pecunia/providers/recurring_notifier.dart';
+import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
@@ -202,6 +203,16 @@ class _TransactionFormContentState
     final title = isEditing ? l10n.settingTranTitle : l10n.settingTranTitleNew;
 
     final wallets = ref.watch(walletNotifierProvider.select((s) => s.wallets));
+    final existingId = _ctrl.transaction.id;
+    final linkedShoppingList = existingId == 0
+        ? null
+        : ref.watch(
+            shoppingListNotifierProvider.select(
+              (s) => s.lists
+                  .where((l) => l.linkedTransactionId == existingId)
+                  .firstOrNull,
+            ),
+          );
     final systemBottom = MediaQuery.paddingOf(context).bottom;
 
     return ListenableBuilder(
@@ -320,6 +331,63 @@ class _TransactionFormContentState
                           _ctrl.type = value;
                         },
                       ),
+                      if (linkedShoppingList != null) ...[
+                        AppSpaces.v12,
+                        Material(
+                          color: AppColors.surfaceContainerLow(context),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            side: BorderSide(
+                              color: AppColors.outlineVariant(context),
+                            ),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () {
+                              final listId = linkedShoppingList.id;
+                              if (widget.args.sourceShoppingListId == listId) {
+                                _close();
+                                return;
+                              }
+                              if (widget.isSheet) {
+                                Navigator.of(context).pop();
+                              }
+                              context.push('/lists/$listId');
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.checklist_rounded,
+                                    size: 18,
+                                    color: AppColors.primary(context),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      '${l10n.shoppingListsTitle}: ${linkedShoppingList.title}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTextStyle.labelMd(
+                                        color: AppColors.onSurface(context),
+                                      ),
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 18,
+                                    color: AppColors.onSurfaceVariant(context),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                       AppSpaces.v14,
                       // Hero Amount Field
                       HeroAmountField(
@@ -628,6 +696,13 @@ class _TransactionFormContentState
     final confirmed = await showConfirmDeleteDialog(context);
     if (!confirmed || !mounted) return;
     final deleted = _ctrl.transaction;
+    final linkedListId = ref
+        .read(shoppingListNotifierProvider)
+        .lists
+        .where((l) => l.linkedTransactionId == deleted.id)
+        .firstOrNull
+        ?.id;
+    final shoppingNotifier = ref.read(shoppingListNotifierProvider.notifier);
     await ref
         .read(transactionNotifierProvider.notifier)
         .deleteSQL(deleted.id);
@@ -638,6 +713,9 @@ class _TransactionFormContentState
         ref,
         deleted,
         bottomMargin: widget.isSheet ? 108 : 16,
+        onRestored: linkedListId == null
+            ? null
+            : (newId) => shoppingNotifier.linkTransaction(linkedListId, newId),
       );
       _close(true);
     }
@@ -670,7 +748,11 @@ class _TransactionFormContentState
         persist: () async {
           final tx = _ctrl.buildTransaction();
           if (tx.id == 0) {
-            await txNotifier.addSQL(tx);
+            final createdId = await txNotifier.addSQL(tx);
+            if (createdId != null &&
+                ref.read(transactionNotifierProvider).error == null) {
+              await widget.args.onCreated?.call(createdId, tx);
+            }
           } else {
             await txNotifier.updateSQL(tx);
           }

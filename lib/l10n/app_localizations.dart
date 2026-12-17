@@ -2056,6 +2056,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shopping lists will appear here soon.'**
   String get listsPlaceholderSubtitle;
+
+  /// No description provided for @shoppingListsActiveTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get shoppingListsActiveTab;
+
+  /// No description provided for @shoppingListsArchiveTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get shoppingListsArchiveTab;
+
+  /// No description provided for @shoppingListsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No shopping lists yet'**
+  String get shoppingListsEmptyTitle;
+
+  /// No description provided for @shoppingListsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a list to check off items, track a limit, and turn it into an expense.'**
+  String get shoppingListsEmptySubtitle;
+
+  /// No description provided for @shoppingListsArchiveEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive is empty'**
+  String get shoppingListsArchiveEmptyTitle;
+
+  /// No description provided for @shoppingListsArchiveEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived shopping lists will appear here.'**
+  String get shoppingListsArchiveEmptySubtitle;
+
+  /// No description provided for @shoppingListCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New list'**
+  String get shoppingListCreateTitle;
+
+  /// No description provided for @shoppingListEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit list'**
+  String get shoppingListEditTitle;
+
+  /// No description provided for @shoppingListNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'List name'**
+  String get shoppingListNameLabel;
+
+  /// No description provided for @shoppingListNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Groceries'**
+  String get shoppingListNameHint;
+
+  /// No description provided for @shoppingListTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a list name'**
+  String get shoppingListTitleRequired;
+
+  /// No description provided for @shoppingListLimitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget limit'**
+  String get shoppingListLimitLabel;
+
+  /// No description provided for @shoppingListLimitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get shoppingListLimitHint;
+
+  /// No description provided for @shoppingListWalletLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get shoppingListWalletLabel;
+
+  /// No description provided for @shoppingListBoughtProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought {checked} of {total}'**
+  String shoppingListBoughtProgress(Object checked, Object total);
+
+  /// No description provided for @shoppingListEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get shoppingListEditAction;
+
+  /// No description provided for @shoppingListArchiveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get shoppingListArchiveAction;
+
+  /// No description provided for @shoppingListRestoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get shoppingListRestoreAction;
+
+  /// No description provided for @shoppingListLinkedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'In expenses'**
+  String get shoppingListLinkedBadge;
+
+  /// No description provided for @shoppingListLimitExceededShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Over by {amount}'**
+  String shoppingListLimitExceededShort(Object amount);
+
+  /// No description provided for @shoppingListLimitWarningShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of limit'**
+  String shoppingListLimitWarningShort(Object percent);
+
+  /// No description provided for @shoppingListArchivedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'List moved to archive'**
+  String get shoppingListArchivedToast;
+
+  /// No description provided for @shoppingListRestoredToast.
+  ///
+  /// In en, this message translates to:
+  /// **'List restored'**
+  String get shoppingListRestoredToast;
+
+  /// No description provided for @shoppingListUndoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get shoppingListUndoAction;
+
+  /// No description provided for @shoppingListNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping list not found'**
+  String get shoppingListNotFound;
+
+  /// No description provided for @shoppingListCheckedTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get shoppingListCheckedTotalLabel;
+
+  /// No description provided for @shoppingListPlannedTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get shoppingListPlannedTotalLabel;
+
+  /// No description provided for @shoppingListAddLimitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Set limit'**
+  String get shoppingListAddLimitButton;
+
+  /// No description provided for @shoppingListTotalPlannedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total in list: {amount}'**
+  String shoppingListTotalPlannedValue(Object amount);
+
+  /// No description provided for @shoppingListLimitExceededBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit exceeded by {amount}'**
+  String shoppingListLimitExceededBanner(Object amount);
+
+  /// No description provided for @shoppingListLimitWarningBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of limit used · {remaining} left'**
+  String shoppingListLimitWarningBanner(Object percent, Object remaining);
+
+  /// No description provided for @shoppingListLimitRemainingText.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining: {amount}'**
+  String shoppingListLimitRemainingText(Object amount);
+
+  /// No description provided for @shoppingListTransferToExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to expense'**
+  String get shoppingListTransferToExpense;
+
+  /// No description provided for @shoppingListTransferWithAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to expense · {amount}'**
+  String shoppingListTransferWithAmount(Object amount);
+
+  /// No description provided for @shoppingListTransferredPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense saved and linked'**
+  String get shoppingListTransferredPrompt;
+
+  /// No description provided for @shoppingListLinkedExpenseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to expense'**
+  String get shoppingListLinkedExpenseTitle;
+
+  /// No description provided for @shoppingListSyncAmountAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update expense amount'**
+  String get shoppingListSyncAmountAction;
+
+  /// No description provided for @shoppingListLinkedAmountUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense amount updated'**
+  String get shoppingListLinkedAmountUpdated;
+
+  /// No description provided for @shoppingListUnlinkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get shoppingListUnlinkAction;
+
+  /// No description provided for @shoppingListLinkExistingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Link existing expense'**
+  String get shoppingListLinkExistingAction;
+
+  /// No description provided for @shoppingListNoExpensesToLink.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent expenses found in this wallet'**
+  String get shoppingListNoExpensesToLink;
+
+  /// No description provided for @shoppingListEmptyItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'List is empty'**
+  String get shoppingListEmptyItemsTitle;
+
+  /// No description provided for @shoppingListEmptyItemsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add items below — prices are optional.'**
+  String get shoppingListEmptyItemsSubtitle;
+
+  /// No description provided for @shoppingListCheckedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought ({count})'**
+  String shoppingListCheckedSection(Object count);
+
+  /// No description provided for @shoppingItemAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item...'**
+  String get shoppingItemAddHint;
+
+  /// No description provided for @shoppingItemPriceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get shoppingItemPriceHint;
+
+  /// No description provided for @shoppingItemEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit item'**
+  String get shoppingItemEditTitle;
+
+  /// No description provided for @shoppingItemNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name'**
+  String get shoppingItemNameLabel;
+
+  /// No description provided for @shoppingItemNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an item name'**
+  String get shoppingItemNameRequired;
+
+  /// No description provided for @shoppingItemPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price'**
+  String get shoppingItemPriceLabel;
+
+  /// No description provided for @shoppingListDuplicateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get shoppingListDuplicateAction;
+
+  /// No description provided for @shoppingListDuplicatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'List duplicated'**
+  String get shoppingListDuplicatedToast;
+
+  /// No description provided for @shoppingListUncheckAllAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncheck all'**
+  String get shoppingListUncheckAllAction;
+
+  /// No description provided for @shoppingListClearCheckedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear bought'**
+  String get shoppingListClearCheckedAction;
+
+  /// No description provided for @shoppingListArchivedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived list — read-only'**
+  String get shoppingListArchivedBanner;
+
+  /// No description provided for @shoppingItemDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Item removed'**
+  String get shoppingItemDeletedToast;
+
+  /// No description provided for @shoppingItemInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number'**
+  String get shoppingItemInvalidNumber;
+
+  /// No description provided for @shoppingItemQuantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get shoppingItemQuantityLabel;
+
+  /// No description provided for @shoppingItemLineTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {amount}'**
+  String shoppingItemLineTotal(Object amount);
+
+  /// No description provided for @shoppingListLimitReachedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit reached'**
+  String get shoppingListLimitReachedText;
 }
 
 class _AppLocalizationsDelegate

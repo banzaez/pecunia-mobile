@@ -11,6 +11,7 @@ void showTransactionUndoSnackBar(
   WidgetRef ref,
   Transaction transaction, {
   double bottomMargin = 16,
+  Future<void> Function(int restoredId)? onRestored,
 }) {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -24,9 +25,12 @@ void showTransactionUndoSnackBar(
       duration: const Duration(seconds: 4),
       action: SnackBarAction(
         label: l10n.undoAction,
-        onPressed: () {
+        onPressed: () async {
           AppHaptics.selection();
-          txNotifier.addSQL(transaction.copyWith(id: 0));
+          final restoredId = await txNotifier.addSQL(transaction.copyWith(id: 0));
+          if (restoredId != null && onRestored != null) {
+            await onRestored(restoredId);
+          }
         },
       ),
     ),

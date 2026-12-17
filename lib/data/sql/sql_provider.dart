@@ -7,6 +7,7 @@ import 'package:pecunia/data/sql/sql_analytics.dart';
 import 'package:pecunia/data/sql/sql_migrations.dart';
 import 'package:pecunia/data/sql/sql_open.dart';
 import 'package:pecunia/data/sql/sql_table_categories.dart';
+import 'package:pecunia/data/sql/sql_table_shopping_lists.dart';
 import 'package:pecunia/data/sql/sql_table_transactions.dart';
 import 'package:pecunia/data/sql/sql_table_user_data.dart';
 import 'package:pecunia/data/sql/sql_table_wallets.dart';
@@ -33,6 +34,7 @@ class SQLProvider {
 
   late SQLAnalytics analytics;
   late SQLTableCategories categories;
+  late SQLTableShoppingLists shoppingLists;
   late SQLTableTransactions transactions;
   late SQLTableUserData userData;
   late SQLTableWallets wallets;
@@ -90,6 +92,7 @@ class SQLProvider {
       _database = db;
       analytics = SQLAnalytics(_database!);
       categories = SQLTableCategories(_database!);
+      shoppingLists = SQLTableShoppingLists(_database!);
       transactions = SQLTableTransactions(_database!);
       userData = SQLTableUserData(_database!);
       wallets = SQLTableWallets(_database!);
@@ -392,6 +395,10 @@ class SQLProvider {
         if (userVersion >= 5) ...[
           SQLTableUserData.apiRatesTableName,
           SQLTableUserData.rateMetaTableName,
+        ],
+        if (userVersion >= 6) ...[
+          SQLTableShoppingLists.listsTableName,
+          SQLTableShoppingLists.itemsTableName,
         ],
       ];
       final placeholders = List.filled(requiredTables.length, '?').join(', ');

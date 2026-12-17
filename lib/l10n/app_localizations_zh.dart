@@ -1021,12 +1021,211 @@ class AppLocalizationsZh extends AppLocalizations {
   String get datePickerApply => '应用';
 
   @override
-  String get listsTitle => 'Lists';
+  String get listsTitle => '清单';
 
   @override
-  String get shoppingListsTitle => 'Shopping lists';
+  String get shoppingListsTitle => '购物清单';
 
   @override
-  String get listsPlaceholderSubtitle =>
-      'Shopping lists will appear here soon.';
+  String get listsPlaceholderSubtitle => '购物清单功能即将推出。';
+
+  @override
+  String get shoppingListsActiveTab => '进行中';
+
+  @override
+  String get shoppingListsArchiveTab => '已归档';
+
+  @override
+  String get shoppingListsEmptyTitle => '暂无购物清单';
+
+  @override
+  String get shoppingListsEmptySubtitle => '创建清单以勾选商品、跟踪预算上限并一键转为支出。';
+
+  @override
+  String get shoppingListsArchiveEmptyTitle => '归档为空';
+
+  @override
+  String get shoppingListsArchiveEmptySubtitle => '已归档的购物清单将显示在这里。';
+
+  @override
+  String get shoppingListCreateTitle => '新建清单';
+
+  @override
+  String get shoppingListEditTitle => '编辑清单';
+
+  @override
+  String get shoppingListNameLabel => '清单名称';
+
+  @override
+  String get shoppingListNameHint => '例如：日用品';
+
+  @override
+  String get shoppingListTitleRequired => '请输入清单名称';
+
+  @override
+  String get shoppingListLimitLabel => '预算上限';
+
+  @override
+  String get shoppingListLimitHint => '可选';
+
+  @override
+  String get shoppingListWalletLabel => '钱包';
+
+  @override
+  String shoppingListBoughtProgress(Object checked, Object total) {
+    return '已购 $checked / $total';
+  }
+
+  @override
+  String get shoppingListEditAction => '编辑';
+
+  @override
+  String get shoppingListArchiveAction => '归档';
+
+  @override
+  String get shoppingListRestoreAction => '恢复';
+
+  @override
+  String get shoppingListLinkedBadge => '已计入支出';
+
+  @override
+  String shoppingListLimitExceededShort(Object amount) {
+    return '超出 $amount';
+  }
+
+  @override
+  String shoppingListLimitWarningShort(Object percent) {
+    return '已用 $percent%';
+  }
+
+  @override
+  String get shoppingListArchivedToast => '清单已归档';
+
+  @override
+  String get shoppingListRestoredToast => '清单已恢复';
+
+  @override
+  String get shoppingListUndoAction => '撤销';
+
+  @override
+  String get shoppingListNotFound => '未找到购物清单';
+
+  @override
+  String get shoppingListCheckedTotalLabel => '已购';
+
+  @override
+  String get shoppingListPlannedTotalLabel => '总计';
+
+  @override
+  String get shoppingListAddLimitButton => '设置上限';
+
+  @override
+  String shoppingListTotalPlannedValue(Object amount) {
+    return '清单总计：$amount';
+  }
+
+  @override
+  String shoppingListLimitExceededBanner(Object amount) {
+    return '已超出预算 $amount';
+  }
+
+  @override
+  String shoppingListLimitWarningBanner(Object percent, Object remaining) {
+    return '已使用 $percent% · 剩余 $remaining';
+  }
+
+  @override
+  String shoppingListLimitRemainingText(Object amount) {
+    return '剩余预算：$amount';
+  }
+
+  @override
+  String get shoppingListTransferToExpense => '转为支出';
+
+  @override
+  String shoppingListTransferWithAmount(Object amount) {
+    return '转为支出 · $amount';
+  }
+
+  @override
+  String get shoppingListTransferredPrompt => '支出已保存并关联';
+
+  @override
+  String get shoppingListLinkedExpenseTitle => '已关联支出';
+
+  @override
+  String get shoppingListSyncAmountAction => '更新支出金额';
+
+  @override
+  String get shoppingListLinkedAmountUpdated => '支出金额已更新';
+
+  @override
+  String get shoppingListUnlinkAction => '取消关联';
+
+  @override
+  String get shoppingListLinkExistingAction => '关联已有支出';
+
+  @override
+  String get shoppingListNoExpensesToLink => '此钱包暂无最近支出';
+
+  @override
+  String get shoppingListEmptyItemsTitle => '清单为空';
+
+  @override
+  String get shoppingListEmptyItemsSubtitle => '在下方添加商品，价格可稍后填写。';
+
+  @override
+  String shoppingListCheckedSection(Object count) {
+    return '已购 ($count)';
+  }
+
+  @override
+  String get shoppingItemAddHint => '添加商品...';
+
+  @override
+  String get shoppingItemPriceHint => '价格';
+
+  @override
+  String get shoppingItemEditTitle => '编辑商品';
+
+  @override
+  String get shoppingItemNameLabel => '商品名称';
+
+  @override
+  String get shoppingItemNameRequired => '请输入商品名称';
+
+  @override
+  String get shoppingItemPriceLabel => '单价';
+
+  @override
+  String get shoppingListDuplicateAction => '复制清单';
+
+  @override
+  String get shoppingListDuplicatedToast => '清单已复制';
+
+  @override
+  String get shoppingListUncheckAllAction => '取消全选';
+
+  @override
+  String get shoppingListClearCheckedAction => '清除已购';
+
+  @override
+  String get shoppingListArchivedBanner => '已归档清单 — 仅查看';
+
+  @override
+  String get shoppingItemDeletedToast => '商品已删除';
+
+  @override
+  String get shoppingItemInvalidNumber => '请输入有效数字';
+
+  @override
+  String get shoppingItemQuantityLabel => '数量';
+
+  @override
+  String shoppingItemLineTotal(Object amount) {
+    return '小计：$amount';
+  }
+
+  @override
+  String get shoppingListLimitReachedText => '已达上限';
 }

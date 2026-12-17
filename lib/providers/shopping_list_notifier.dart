@@ -1,0 +1,429 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pecunia/models/shopping_list.dart';
+import 'package:pecunia/models/shopping_list_item.dart';
+import 'package:pecunia/providers/sql_provider_ref.dart';
+
+class ShoppingListState {
+  const ShoppingListState({
+    this.lists = const [],
+    this.itemsByListId = const {},
+    this.loadedItemListIds = const {},
+    this.hasLoadedLists = false,
+    this.isLoading = false,
+    this.error,
+  });
+
+  final List<ShoppingList> lists;
+  final Map<int, List<ShoppingListItem>> itemsByListId;
+  final Set<int> loadedItemListIds;
+  final bool hasLoadedLists;
+  final bool isLoading;
+  final String? error;
+
+  List<ShoppingList> get activeLists =>
+      lists.where((l) => !l.isArchived).toList();
+
+  List<ShoppingList> get archivedLists =>
+      lists.where((l) => l.isArchived).toList();
+
+  ShoppingList? listById(int id) {
+    for (final l in lists) {
+      if (l.id == id) return l;
+    }
+    return null;
+  }
+
+  ShoppingListState copyWith({
+    List<ShoppingList>? lists,
+    Map<int, List<ShoppingListItem>>? itemsByListId,
+    Set<int>? loadedItemListIds,
+    bool? hasLoadedLists,
+    bool? isLoading,
+    String? error,
+    bool clearError = false,
+  }) =>
+      ShoppingListState(
+        lists: lists ?? this.lists,
+        itemsByListId: itemsByListId ?? this.itemsByListId,
+        loadedItemListIds: loadedItemListIds ?? this.loadedItemListIds,
+        hasLoadedLists: hasLoadedLists ?? this.hasLoadedLists,
+        isLoading: isLoading ?? this.isLoading,
+        error: clearError ? null : (error ?? this.error),
+      );
+}
+
+class ShoppingListNotifier extends Notifier<ShoppingListState> {
+  int _listsRequestId = 0;
+  final Map<int, int> _itemsRequestIdByListId = {};
+  final Map<int, int> _pendingOpsByListId = {};
+
+  @override
+  ShoppingListState build() => const ShoppingListState();
+
+  Future<void> refreshLists() async {
+    if (!ref.mounted) return;
+    final reqId = ++_listsRequestId;
+    state = state.copyWith(isLoading: !state.hasLoadedLists, clearError: true);
+    try {
+      final lists = await ref.read(sqlProviderProvider).shoppingLists.selectAll();
+      if (!ref.mounted || reqId != _listsRequestId) return;
+      state = state.copyWith(
+        lists: lists,
+        hasLoadedLists: true,
+        isLoading: false,
+      );
+    } catch (e) {
+      if (!ref.mounted || reqId != _listsRequestId) return;
+      state = state.copyWith(
+        hasLoadedLists: true,
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  Future<void> loadItems(int listId) async {
+    final reqId = (_itemsRequestIdByListId[listId] ?? 0) + 1;
+    _itemsRequestIdByListId[listId] = reqId;
+    try {
+      final items =
+          await ref.read(sqlProviderProvider).shoppingLists.selectItems(listId);
+      if (!ref.mounted || _itemsRequestIdByListId[listId] != reqId) return;
+      final nextMap = Map<int, List<ShoppingListItem>>.from(state.itemsByListId);
+      nextMap[listId] = items;
+      final nextLoaded = Set<int>.from(state.loadedItemListIds)..add(listId);
+      state = state.copyWith(
+        itemsByListId: nextMap,
+        loadedItemListIds: nextLoaded,
+        clearError: true,
+      );
+    } catch (e) {
+      if (!ref.mounted || _itemsRequestIdByListId[listId] != reqId) return;
+      state = state.copyWith(error: e.toString());
+    }
+  }
+
+  List<ShoppingListItem> _sortItems(List<ShoppingListItem> items) {
+    final copy = List<ShoppingListItem>.from(items);
+    copy.sort((a, b) {
+      if (a.isChecked != b.isChecked) return a.isChecked ? 1 : -1;
+      final sortCmp = a.sort.compareTo(b.sort);
+      return sortCmp != 0 ? sortCmp : a.id.compareTo(b.id);
+    });
+    return copy;
+  }
+
+  void _applyOptimisticItems(int listId, List<ShoppingListItem> updatedItems) {
+    final sorted = _sortItems(updatedItems);
+    final nextMap = Map<int, List<ShoppingListItem>>.from(state.itemsByListId);
+    nextMap[listId] = sorted;
+
+    final checkedCount = sorted.where((i) => i.isChecked).length;
+    final checkedAmount = sorted
+        .where((i) => i.isChecked)
+        .fold<double>(0, (sum, i) => sum + i.lineTotal);
+    final totalAmount = sorted.fold<double>(
+      0,
+      (sum, i) => sum + i.lineTotal,
+    );
+
+    final updatedLists = [
+      for (final l in state.lists)
+        if (l.id == listId)
+          l.copyWith(
+            totalCount: sorted.length,
+            checkedCount: checkedCount,
+            totalAmount: totalAmount,
+            checkedAmount: checkedAmount,
+          )
+        else
+          l,
+    ];
+
+    state = state.copyWith(
+      itemsByListId: nextMap,
+      lists: updatedLists,
+      clearError: true,
+    );
+  }
+
+  Future<int?> createList({
+    required String title,
+    int? walletId,
+    double? budgetLimit,
+  }) async {
+    final now = DateTime.now();
+    final draft = ShoppingList(
+      title: title.trim(),
+      walletId: walletId,
+      budgetLimit: (budgetLimit != null && budgetLimit > 0) ? budgetLimit : null,
+      createdAt: now,
+      updatedAt: now,
+    );
+    try {
+      final id =
+          await ref.read(sqlProviderProvider).shoppingLists.insertList(draft);
+      await refreshLists();
+      return id;
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(error: e.toString());
+      return null;
+    }
+  }
+
+  Future<int?> duplicateList(
+    int sourceListId, {
+    required String newTitle,
+  }) async {
+    try {
+      final id = await ref
+          .read(sqlProviderProvider)
+          .shoppingLists
+          .duplicateList(sourceListId, newTitle: newTitle);
+      await refreshLists();
+      return id;
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(error: e.toString());
+      return null;
+    }
+  }
+
+  Future<void> updateList(ShoppingList list) async {
+    try {
+      await ref.read(sqlProviderProvider).shoppingLists.updateList(list);
+      await refreshLists();
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(error: e.toString());
+    }
+  }
+
+  Future<void> setArchived(int id, bool archived) async {
+    try {
+      await ref
+          .read(sqlProviderProvider)
+          .shoppingLists
+          .setArchived(id, archived);
+      await refreshLists();
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(error: e.toString());
+    }
+  }
+
+  Future<void> deleteList(int id) async {
+    try {
+      await ref.read(sqlProviderProvider).shoppingLists.deleteList(id);
+      if (!ref.mounted) return;
+      final nextMap = Map<int, List<ShoppingListItem>>.from(state.itemsByListId);
+      nextMap.remove(id);
+      final nextLoaded = Set<int>.from(state.loadedItemListIds)..remove(id);
+      state = state.copyWith(
+        itemsByListId: nextMap,
+        loadedItemListIds: nextLoaded,
+      );
+      await refreshLists();
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(error: e.toString());
+    }
+  }
+
+  Future<bool> addItem({
+    required int listId,
+    required String name,
+    double? price,
+    double quantity = 1.0,
+  }) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return false;
+
+    final item = ShoppingListItem(
+      listId: listId,
+      name: trimmed,
+      price: (price != null && price > 0) ? price : null,
+      quantity: quantity > 0 ? quantity : 1.0,
+      sort: 0,
+    );
+    try {
+      await ref.read(sqlProviderProvider).shoppingLists.insertItem(item);
+      await Future.wait([loadItems(listId), refreshLists()]);
+      return true;
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(error: e.toString());
+      return false;
+    }
+  }
+
+  Future<bool> updateItem(ShoppingListItem item) async {
+    final normalized = item.copyWith(
+      name: item.name.trim(),
+      price: (item.price != null && item.price! > 0) ? item.price : null,
+      clearPrice: item.price == null || item.price! <= 0,
+      quantity: item.quantity > 0 ? item.quantity : 1.0,
+    );
+    try {
+      await ref.read(sqlProviderProvider).shoppingLists.updateItem(normalized);
+      await Future.wait([loadItems(normalized.listId), refreshLists()]);
+      return true;
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(error: e.toString());
+      return false;
+    }
+  }
+
+  Future<void> toggleItem(ShoppingListItem item) async {
+    final listId = item.listId;
+    final nextChecked = !item.isChecked;
+    _pendingOpsByListId[listId] = (_pendingOpsByListId[listId] ?? 0) + 1;
+
+    final currentItems = state.itemsByListId[listId];
+    if (currentItems != null) {
+      final updatedItems = [
+        for (final i in currentItems)
+          if (i.id == item.id) i.copyWith(isChecked: nextChecked) else i,
+      ];
+      _applyOptimisticItems(listId, updatedItems);
+    }
+
+    var failed = false;
+    try {
+      await ref
+          .read(sqlProviderProvider)
+          .shoppingLists
+          .toggleItemChecked(item.id, listId, nextChecked);
+    } catch (e) {
+      failed = true;
+      if (ref.mounted) {
+        state = state.copyWith(error: e.toString());
+      }
+    } finally {
+      final remaining = (_pendingOpsByListId[listId] ?? 1) - 1;
+      if (remaining <= 0) {
+        _pendingOpsByListId.remove(listId);
+        if (ref.mounted) {
+          if (failed) {
+            await Future.wait([loadItems(listId), refreshLists()]);
+          } else {
+            await refreshLists();
+          }
+        }
+      } else {
+        _pendingOpsByListId[listId] = remaining;
+      }
+    }
+  }
+
+  Future<bool> deleteItem(ShoppingListItem item) async {
+    final listId = item.listId;
+    _pendingOpsByListId[listId] = (_pendingOpsByListId[listId] ?? 0) + 1;
+
+    final currentItems = state.itemsByListId[listId];
+    if (currentItems != null) {
+      final remaining = currentItems.where((i) => i.id != item.id).toList();
+      _applyOptimisticItems(listId, remaining);
+    }
+
+    var failed = false;
+    try {
+      await ref
+          .read(sqlProviderProvider)
+          .shoppingLists
+          .deleteItem(item.id, listId);
+    } catch (e) {
+      failed = true;
+      if (ref.mounted) {
+        state = state.copyWith(error: e.toString());
+      }
+    } finally {
+      final remaining = (_pendingOpsByListId[listId] ?? 1) - 1;
+      if (remaining <= 0) {
+        _pendingOpsByListId.remove(listId);
+        if (ref.mounted) {
+          if (failed) {
+            await Future.wait([loadItems(listId), refreshLists()]);
+          } else {
+            await refreshLists();
+          }
+        }
+      } else {
+        _pendingOpsByListId[listId] = remaining;
+      }
+    }
+    return !failed;
+  }
+
+  Future<bool> restoreItem(ShoppingListItem item) async {
+    try {
+      await ref
+          .read(sqlProviderProvider)
+          .shoppingLists
+          .insertItem(item.copyWith(id: 0));
+      await Future.wait([loadItems(item.listId), refreshLists()]);
+      return true;
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(error: e.toString());
+      return false;
+    }
+  }
+
+  Future<void> setAllItemsChecked(int listId, bool isChecked) async {
+    final currentItems = state.itemsByListId[listId];
+    if (currentItems != null) {
+      _applyOptimisticItems(
+        listId,
+        [for (final i in currentItems) i.copyWith(isChecked: isChecked)],
+      );
+    }
+    try {
+      await ref
+          .read(sqlProviderProvider)
+          .shoppingLists
+          .setAllItemsChecked(listId, isChecked);
+      await Future.wait([loadItems(listId), refreshLists()]);
+    } catch (e) {
+      if (ref.mounted) {
+        state = state.copyWith(error: e.toString());
+        await Future.wait([loadItems(listId), refreshLists()]);
+      }
+    }
+  }
+
+  Future<void> deleteCheckedItems(int listId) async {
+    final currentItems = state.itemsByListId[listId];
+    if (currentItems != null) {
+      _applyOptimisticItems(
+        listId,
+        currentItems.where((i) => !i.isChecked).toList(),
+      );
+    }
+    try {
+      await ref
+          .read(sqlProviderProvider)
+          .shoppingLists
+          .deleteCheckedItems(listId);
+      await Future.wait([loadItems(listId), refreshLists()]);
+    } catch (e) {
+      if (ref.mounted) {
+        state = state.copyWith(error: e.toString());
+        await Future.wait([loadItems(listId), refreshLists()]);
+      }
+    }
+  }
+
+  Future<void> linkTransaction(int listId, int? transactionId) async {
+    try {
+      await ref
+          .read(sqlProviderProvider)
+          .shoppingLists
+          .setLinkedTransaction(listId, transactionId);
+      await refreshLists();
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(error: e.toString());
+    }
+  }
+
+  void clearError() => state = state.copyWith(clearError: true);
+}
+
+final shoppingListNotifierProvider =
+    NotifierProvider<ShoppingListNotifier, ShoppingListState>(
+  ShoppingListNotifier.new,
+);

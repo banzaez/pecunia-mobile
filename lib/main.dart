@@ -10,6 +10,7 @@ import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/providers/app_lock_notifier.dart';
 import 'package:pecunia/providers/currency_rate_sync_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
+import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/lock/app_lock_screen.dart';
@@ -95,7 +96,11 @@ class _MyAppState extends ConsumerState<MyApp> {
         _triggerRateSyncIfUnlocked();
       },
     );
-    Future.microtask(_triggerRateSyncIfUnlocked);
+    Future.microtask(() {
+      if (!mounted) return;
+      _triggerRateSyncIfUnlocked();
+      ref.read(shoppingListNotifierProvider.notifier).refreshLists();
+    });
   }
 
   void _triggerRateSyncIfUnlocked() {

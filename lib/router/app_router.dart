@@ -7,6 +7,7 @@ import 'package:pecunia/screen/categories/categories_screen.dart';
 import 'package:pecunia/screen/currency_rates/currency_rates_screen.dart';
 import 'package:pecunia/screen/home/home_screen.dart';
 import 'package:pecunia/screen/lists/lists_screen.dart';
+import 'package:pecunia/screen/lists/shopping_list_detail_screen.dart';
 import 'package:pecunia/screen/profile/profile_screen.dart';
 import 'package:pecunia/screen/recurring/recurring_form_screen.dart';
 import 'package:pecunia/screen/recurring/recurring_screen.dart';
@@ -24,6 +25,7 @@ import 'package:pecunia/widgets/route_error_screen.dart';
 enum AppRoute {
   home,
   lists,
+  shoppingListDetail,
   analytics,
   backup,
   categories,
@@ -41,6 +43,7 @@ enum AppRoute {
   String get path => switch (this) {
         home => '/',
         lists => '/lists',
+        shoppingListDetail => '/lists/:id',
         analytics => '/analytics',
         backup => '/backup',
         categories => '/categories',
@@ -59,6 +62,7 @@ enum AppRoute {
   String get name => switch (this) {
         home => 'home',
         lists => 'lists',
+        shoppingListDetail => 'shoppingListDetail',
         analytics => 'analytics',
         backup => 'backup',
         categories => 'categories',
@@ -88,6 +92,17 @@ final appRouter = GoRouter(
       path: AppRoute.lists.path,
       name: AppRoute.lists.name,
       builder: (context, state) => const ListsScreen(),
+    ),
+    GoRoute(
+      path: AppRoute.shoppingListDetail.path,
+      name: AppRoute.shoppingListDetail.name,
+      builder: (context, state) {
+        final id = int.tryParse(state.pathParameters['id'] ?? '');
+        if (id == null || id <= 0) {
+          return const RouteErrorScreen();
+        }
+        return ShoppingListDetailScreen(listId: id);
+      },
     ),
     GoRoute(
       path: AppRoute.analytics.path,

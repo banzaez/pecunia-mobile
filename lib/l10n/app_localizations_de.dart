@@ -1046,12 +1046,217 @@ class AppLocalizationsDe extends AppLocalizations {
   String get datePickerApply => 'Anwenden';
 
   @override
-  String get listsTitle => 'Lists';
+  String get listsTitle => 'Listen';
 
   @override
-  String get shoppingListsTitle => 'Shopping lists';
+  String get shoppingListsTitle => 'Einkaufslisten';
 
   @override
-  String get listsPlaceholderSubtitle =>
-      'Shopping lists will appear here soon.';
+  String get listsPlaceholderSubtitle => 'Einkaufslisten erscheinen hier bald.';
+
+  @override
+  String get shoppingListsActiveTab => 'Aktiv';
+
+  @override
+  String get shoppingListsArchiveTab => 'Archiv';
+
+  @override
+  String get shoppingListsEmptyTitle => 'Noch keine Einkaufslisten';
+
+  @override
+  String get shoppingListsEmptySubtitle =>
+      'Erstelle eine Liste, um Artikel abzuhaken, ein Budget zu verfolgen und eine Ausgabe zu erstellen.';
+
+  @override
+  String get shoppingListsArchiveEmptyTitle => 'Archiv ist leer';
+
+  @override
+  String get shoppingListsArchiveEmptySubtitle =>
+      'Archivierte Einkaufslisten erscheinen hier.';
+
+  @override
+  String get shoppingListCreateTitle => 'Neue Liste';
+
+  @override
+  String get shoppingListEditTitle => 'Liste bearbeiten';
+
+  @override
+  String get shoppingListNameLabel => 'Listenname';
+
+  @override
+  String get shoppingListNameHint => 'z. B. Lebensmittel';
+
+  @override
+  String get shoppingListTitleRequired => 'Listennamen eingeben';
+
+  @override
+  String get shoppingListLimitLabel => 'Budgetlimit';
+
+  @override
+  String get shoppingListLimitHint => 'Optional';
+
+  @override
+  String get shoppingListWalletLabel => 'Wallet';
+
+  @override
+  String shoppingListBoughtProgress(Object checked, Object total) {
+    return '$checked von $total gekauft';
+  }
+
+  @override
+  String get shoppingListEditAction => 'Bearbeiten';
+
+  @override
+  String get shoppingListArchiveAction => 'Archivieren';
+
+  @override
+  String get shoppingListRestoreAction => 'Wiederherstellen';
+
+  @override
+  String get shoppingListLinkedBadge => 'In Ausgaben';
+
+  @override
+  String shoppingListLimitExceededShort(Object amount) {
+    return 'Über $amount';
+  }
+
+  @override
+  String shoppingListLimitWarningShort(Object percent) {
+    return '$percent% vom Limit';
+  }
+
+  @override
+  String get shoppingListArchivedToast => 'Liste archiviert';
+
+  @override
+  String get shoppingListRestoredToast => 'Liste wiederhergestellt';
+
+  @override
+  String get shoppingListUndoAction => 'Rückgängig';
+
+  @override
+  String get shoppingListNotFound => 'Einkaufsliste nicht gefunden';
+
+  @override
+  String get shoppingListCheckedTotalLabel => 'Gekauft';
+
+  @override
+  String get shoppingListPlannedTotalLabel => 'Gesamt';
+
+  @override
+  String get shoppingListAddLimitButton => 'Limit festlegen';
+
+  @override
+  String shoppingListTotalPlannedValue(Object amount) {
+    return 'Gesamt in Liste: $amount';
+  }
+
+  @override
+  String shoppingListLimitExceededBanner(Object amount) {
+    return 'Limit überschritten um $amount';
+  }
+
+  @override
+  String shoppingListLimitWarningBanner(Object percent, Object remaining) {
+    return '$percent% des Limits genutzt · $remaining übrig';
+  }
+
+  @override
+  String shoppingListLimitRemainingText(Object amount) {
+    return 'Verbleibend: $amount';
+  }
+
+  @override
+  String get shoppingListTransferToExpense => 'Als Ausgabe erfassen';
+
+  @override
+  String shoppingListTransferWithAmount(Object amount) {
+    return 'Als Ausgabe · $amount';
+  }
+
+  @override
+  String get shoppingListTransferredPrompt =>
+      'Ausgabe gespeichert und verknüpft';
+
+  @override
+  String get shoppingListLinkedExpenseTitle => 'Mit Ausgabe verknüpft';
+
+  @override
+  String get shoppingListSyncAmountAction => 'Ausgabenbetrag aktualisieren';
+
+  @override
+  String get shoppingListLinkedAmountUpdated => 'Ausgabenbetrag aktualisiert';
+
+  @override
+  String get shoppingListUnlinkAction => 'Verknüpfung lösen';
+
+  @override
+  String get shoppingListLinkExistingAction => 'Vorhandene Ausgabe verknüpfen';
+
+  @override
+  String get shoppingListNoExpensesToLink =>
+      'Keine aktuellen Ausgaben in diesem Wallet';
+
+  @override
+  String get shoppingListEmptyItemsTitle => 'Liste ist leer';
+
+  @override
+  String get shoppingListEmptyItemsSubtitle =>
+      'Artikel unten hinzufügen — Preise sind optional.';
+
+  @override
+  String shoppingListCheckedSection(Object count) {
+    return 'Gekauft ($count)';
+  }
+
+  @override
+  String get shoppingItemAddHint => 'Artikel hinzufügen...';
+
+  @override
+  String get shoppingItemPriceHint => 'Preis';
+
+  @override
+  String get shoppingItemEditTitle => 'Artikel bearbeiten';
+
+  @override
+  String get shoppingItemNameLabel => 'Artikelname';
+
+  @override
+  String get shoppingItemNameRequired => 'Artikelnamen eingeben';
+
+  @override
+  String get shoppingItemPriceLabel => 'Stückpreis';
+
+  @override
+  String get shoppingListDuplicateAction => 'Duplizieren';
+
+  @override
+  String get shoppingListDuplicatedToast => 'Liste dupliziert';
+
+  @override
+  String get shoppingListUncheckAllAction => 'Alle abwählen';
+
+  @override
+  String get shoppingListClearCheckedAction => 'Gekaufte löschen';
+
+  @override
+  String get shoppingListArchivedBanner =>
+      'Archivierte Liste — schreibgeschützt';
+
+  @override
+  String get shoppingItemDeletedToast => 'Artikel entfernt';
+
+  @override
+  String get shoppingItemInvalidNumber => 'Gültige Zahl eingeben';
+
+  @override
+  String get shoppingItemQuantityLabel => 'Menge';
+
+  @override
+  String shoppingItemLineTotal(Object amount) {
+    return 'Gesamt: $amount';
+  }
+
+  @override
+  String get shoppingListLimitReachedText => 'Limit erreicht';
 }

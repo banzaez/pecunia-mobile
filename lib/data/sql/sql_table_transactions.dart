@@ -53,6 +53,17 @@ class SQLTableTransactions {
 
   // ----------QUERY-----------------------------------------------------------------------------
 
+  Future<Transaction?> selectById(int id) async {
+    final result = await _database.query(
+      tableName,
+      where: '$columnId = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (result.isEmpty) return null;
+    return Transaction.fromJson(result.first);
+  }
+
   Future<List<Transaction>> selectByWalletId(
     int walletId, {
     int? limit,
@@ -68,6 +79,23 @@ class SQLTableTransactions {
       offset: offset,
     );
 
+    return result.map((e) => Transaction.fromJson(e)).toList();
+  }
+
+  Future<List<Transaction>> selectExpensesByWalletId(
+    int walletId, {
+    int? limit,
+    int? offset,
+  }) async {
+    final result = await _database.query(
+      tableName,
+      columns: null,
+      where: '$columnWalletId = ? AND $columnAmount < 0',
+      whereArgs: [walletId],
+      orderBy: '$columnCreatedAt DESC, $columnId DESC',
+      limit: limit,
+      offset: offset,
+    );
     return result.map((e) => Transaction.fromJson(e)).toList();
   }
 

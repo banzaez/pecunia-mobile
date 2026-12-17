@@ -1041,12 +1041,215 @@ class AppLocalizationsTr extends AppLocalizations {
   String get datePickerApply => 'Uygula';
 
   @override
-  String get listsTitle => 'Lists';
+  String get listsTitle => 'Listeler';
 
   @override
-  String get shoppingListsTitle => 'Shopping lists';
+  String get shoppingListsTitle => 'Alışveriş listeleri';
 
   @override
   String get listsPlaceholderSubtitle =>
-      'Shopping lists will appear here soon.';
+      'Alışveriş listeleri yakında burada görünecek.';
+
+  @override
+  String get shoppingListsActiveTab => 'Aktif';
+
+  @override
+  String get shoppingListsArchiveTab => 'Arşiv';
+
+  @override
+  String get shoppingListsEmptyTitle => 'Henüz liste yok';
+
+  @override
+  String get shoppingListsEmptySubtitle =>
+      'Alışverişleri işaretlemek, bütçe sınırını izlemek ve harcamaya dönüştürmek için liste oluşturun.';
+
+  @override
+  String get shoppingListsArchiveEmptyTitle => 'Arşiv boş';
+
+  @override
+  String get shoppingListsArchiveEmptySubtitle =>
+      'Arşivlenen listeler burada görünür.';
+
+  @override
+  String get shoppingListCreateTitle => 'Yeni liste';
+
+  @override
+  String get shoppingListEditTitle => 'Listeyi düzenle';
+
+  @override
+  String get shoppingListNameLabel => 'Liste adı';
+
+  @override
+  String get shoppingListNameHint => 'örn. Market';
+
+  @override
+  String get shoppingListTitleRequired => 'Liste adı girin';
+
+  @override
+  String get shoppingListLimitLabel => 'Bütçe limiti';
+
+  @override
+  String get shoppingListLimitHint => 'İsteğe bağlı';
+
+  @override
+  String get shoppingListWalletLabel => 'Cüzdan';
+
+  @override
+  String shoppingListBoughtProgress(Object checked, Object total) {
+    return '$total üründen $checked alındı';
+  }
+
+  @override
+  String get shoppingListEditAction => 'Düzenle';
+
+  @override
+  String get shoppingListArchiveAction => 'Arşivle';
+
+  @override
+  String get shoppingListRestoreAction => 'Geri yükle';
+
+  @override
+  String get shoppingListLinkedBadge => 'Harcamalarda';
+
+  @override
+  String shoppingListLimitExceededShort(Object amount) {
+    return '$amount aşıldı';
+  }
+
+  @override
+  String shoppingListLimitWarningShort(Object percent) {
+    return 'Limitin %$percent';
+  }
+
+  @override
+  String get shoppingListArchivedToast => 'Liste arşivlendi';
+
+  @override
+  String get shoppingListRestoredToast => 'Liste geri yüklendi';
+
+  @override
+  String get shoppingListUndoAction => 'Geri al';
+
+  @override
+  String get shoppingListNotFound => 'Alışveriş listesi bulunamadı';
+
+  @override
+  String get shoppingListCheckedTotalLabel => 'Alınan';
+
+  @override
+  String get shoppingListPlannedTotalLabel => 'Toplam';
+
+  @override
+  String get shoppingListAddLimitButton => 'Limit belirle';
+
+  @override
+  String shoppingListTotalPlannedValue(Object amount) {
+    return 'Liste toplamı: $amount';
+  }
+
+  @override
+  String shoppingListLimitExceededBanner(Object amount) {
+    return 'Limit $amount aşıldı';
+  }
+
+  @override
+  String shoppingListLimitWarningBanner(Object percent, Object remaining) {
+    return 'Limitin %$percent kullanıldı · $remaining kaldı';
+  }
+
+  @override
+  String shoppingListLimitRemainingText(Object amount) {
+    return 'Kalan: $amount';
+  }
+
+  @override
+  String get shoppingListTransferToExpense => 'Harcamaya aktar';
+
+  @override
+  String shoppingListTransferWithAmount(Object amount) {
+    return 'Harcamaya aktar · $amount';
+  }
+
+  @override
+  String get shoppingListTransferredPrompt => 'Harcama kaydedildi ve bağlandı';
+
+  @override
+  String get shoppingListLinkedExpenseTitle => 'Harcamaya bağlı';
+
+  @override
+  String get shoppingListSyncAmountAction => 'Harcama tutarını güncelle';
+
+  @override
+  String get shoppingListLinkedAmountUpdated => 'Harcama tutarı güncellendi';
+
+  @override
+  String get shoppingListUnlinkAction => 'Bağlantıyı kaldır';
+
+  @override
+  String get shoppingListLinkExistingAction => 'Mevcut harcamayı bağla';
+
+  @override
+  String get shoppingListNoExpensesToLink => 'Bu cüzdanda son harcama yok';
+
+  @override
+  String get shoppingListEmptyItemsTitle => 'Liste boş';
+
+  @override
+  String get shoppingListEmptyItemsSubtitle =>
+      'Aşağıdan ürün ekleyin — fiyat isteğe bağlıdır.';
+
+  @override
+  String shoppingListCheckedSection(Object count) {
+    return 'Alınanlar ($count)';
+  }
+
+  @override
+  String get shoppingItemAddHint => 'Ürün ekle...';
+
+  @override
+  String get shoppingItemPriceHint => 'Fiyat';
+
+  @override
+  String get shoppingItemEditTitle => 'Ürünü düzenle';
+
+  @override
+  String get shoppingItemNameLabel => 'Ürün adı';
+
+  @override
+  String get shoppingItemNameRequired => 'Ürün adı girin';
+
+  @override
+  String get shoppingItemPriceLabel => 'Birim fiyat';
+
+  @override
+  String get shoppingListDuplicateAction => 'Çoğalt';
+
+  @override
+  String get shoppingListDuplicatedToast => 'Liste çoğaltıldı';
+
+  @override
+  String get shoppingListUncheckAllAction => 'Tüm işaretleri kaldır';
+
+  @override
+  String get shoppingListClearCheckedAction => 'Alınanları sil';
+
+  @override
+  String get shoppingListArchivedBanner => 'Arşivlenmiş liste — salt okunur';
+
+  @override
+  String get shoppingItemDeletedToast => 'Ürün silindi';
+
+  @override
+  String get shoppingItemInvalidNumber => 'Geçerli bir sayı girin';
+
+  @override
+  String get shoppingItemQuantityLabel => 'Adet';
+
+  @override
+  String shoppingItemLineTotal(Object amount) {
+    return 'Toplam: $amount';
+  }
+
+  @override
+  String get shoppingListLimitReachedText => 'Limite ulaşıldı';
 }

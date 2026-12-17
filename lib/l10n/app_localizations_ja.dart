@@ -1025,12 +1025,212 @@ class AppLocalizationsJa extends AppLocalizations {
   String get datePickerApply => '適用';
 
   @override
-  String get listsTitle => 'Lists';
+  String get listsTitle => 'リスト';
 
   @override
-  String get shoppingListsTitle => 'Shopping lists';
+  String get shoppingListsTitle => '買い物リスト';
 
   @override
-  String get listsPlaceholderSubtitle =>
-      'Shopping lists will appear here soon.';
+  String get listsPlaceholderSubtitle => '買い物リストはまもなく利用可能になります。';
+
+  @override
+  String get shoppingListsActiveTab => '進行中';
+
+  @override
+  String get shoppingListsArchiveTab => 'アーカイブ';
+
+  @override
+  String get shoppingListsEmptyTitle => '買い物リストがありません';
+
+  @override
+  String get shoppingListsEmptySubtitle =>
+      'リストを作成して購入品をチェックし、予算管理や支出への変換ができます。';
+
+  @override
+  String get shoppingListsArchiveEmptyTitle => 'アーカイブは空です';
+
+  @override
+  String get shoppingListsArchiveEmptySubtitle => 'アーカイブされたリストがここに表示されます。';
+
+  @override
+  String get shoppingListCreateTitle => '新しいリスト';
+
+  @override
+  String get shoppingListEditTitle => 'リストを編集';
+
+  @override
+  String get shoppingListNameLabel => 'リスト名';
+
+  @override
+  String get shoppingListNameHint => '例：食料品';
+
+  @override
+  String get shoppingListTitleRequired => 'リスト名を入力してください';
+
+  @override
+  String get shoppingListLimitLabel => '予算上限';
+
+  @override
+  String get shoppingListLimitHint => '任意';
+
+  @override
+  String get shoppingListWalletLabel => 'ウォレット';
+
+  @override
+  String shoppingListBoughtProgress(Object checked, Object total) {
+    return '$total件中 $checked件購入';
+  }
+
+  @override
+  String get shoppingListEditAction => '編集';
+
+  @override
+  String get shoppingListArchiveAction => 'アーカイブ';
+
+  @override
+  String get shoppingListRestoreAction => '復元';
+
+  @override
+  String get shoppingListLinkedBadge => '支出に記録済み';
+
+  @override
+  String shoppingListLimitExceededShort(Object amount) {
+    return '$amount 超過';
+  }
+
+  @override
+  String shoppingListLimitWarningShort(Object percent) {
+    return '上限の $percent%';
+  }
+
+  @override
+  String get shoppingListArchivedToast => 'リストをアーカイブしました';
+
+  @override
+  String get shoppingListRestoredToast => 'リストを復元しました';
+
+  @override
+  String get shoppingListUndoAction => '元に戻す';
+
+  @override
+  String get shoppingListNotFound => '買い物リストが見つかりません';
+
+  @override
+  String get shoppingListCheckedTotalLabel => '購入済み';
+
+  @override
+  String get shoppingListPlannedTotalLabel => '合計';
+
+  @override
+  String get shoppingListAddLimitButton => '上限を設定';
+
+  @override
+  String shoppingListTotalPlannedValue(Object amount) {
+    return 'リスト合計: $amount';
+  }
+
+  @override
+  String shoppingListLimitExceededBanner(Object amount) {
+    return '上限を $amount 超過しています';
+  }
+
+  @override
+  String shoppingListLimitWarningBanner(Object percent, Object remaining) {
+    return '上限の $percent% 使用 · 残り $remaining';
+  }
+
+  @override
+  String shoppingListLimitRemainingText(Object amount) {
+    return '残り: $amount';
+  }
+
+  @override
+  String get shoppingListTransferToExpense => '支出に記録';
+
+  @override
+  String shoppingListTransferWithAmount(Object amount) {
+    return '支出に記録 · $amount';
+  }
+
+  @override
+  String get shoppingListTransferredPrompt => '支出を保存してリンクしました';
+
+  @override
+  String get shoppingListLinkedExpenseTitle => '支出にリンク済み';
+
+  @override
+  String get shoppingListSyncAmountAction => '支出金額を更新';
+
+  @override
+  String get shoppingListLinkedAmountUpdated => '支出金額を更新しました';
+
+  @override
+  String get shoppingListUnlinkAction => 'リンク解除';
+
+  @override
+  String get shoppingListLinkExistingAction => '既存の支出にリンク';
+
+  @override
+  String get shoppingListNoExpensesToLink => 'このウォレットに最近の支出がありません';
+
+  @override
+  String get shoppingListEmptyItemsTitle => 'リストは空です';
+
+  @override
+  String get shoppingListEmptyItemsSubtitle => '下からアイテムを追加してください（価格は任意）。';
+
+  @override
+  String shoppingListCheckedSection(Object count) {
+    return '購入済み ($count)';
+  }
+
+  @override
+  String get shoppingItemAddHint => 'アイテムを追加...';
+
+  @override
+  String get shoppingItemPriceHint => '価格';
+
+  @override
+  String get shoppingItemEditTitle => 'アイテムを編集';
+
+  @override
+  String get shoppingItemNameLabel => 'アイテム名';
+
+  @override
+  String get shoppingItemNameRequired => 'アイテム名を入力してください';
+
+  @override
+  String get shoppingItemPriceLabel => '単価';
+
+  @override
+  String get shoppingListDuplicateAction => '複製';
+
+  @override
+  String get shoppingListDuplicatedToast => 'リストを複製しました';
+
+  @override
+  String get shoppingListUncheckAllAction => 'すべて解除';
+
+  @override
+  String get shoppingListClearCheckedAction => '購入済みを削除';
+
+  @override
+  String get shoppingListArchivedBanner => 'アーカイブ済みリスト（閲覧のみ）';
+
+  @override
+  String get shoppingItemDeletedToast => 'アイテムを削除しました';
+
+  @override
+  String get shoppingItemInvalidNumber => '有効な数値を入力してください';
+
+  @override
+  String get shoppingItemQuantityLabel => '数量';
+
+  @override
+  String shoppingItemLineTotal(Object amount) {
+    return '合計: $amount';
+  }
+
+  @override
+  String get shoppingListLimitReachedText => '上限に達しました';
 }

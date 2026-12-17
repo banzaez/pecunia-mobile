@@ -11,7 +11,7 @@ class SettingTransactionController extends ChangeNotifier {
     required TransactionType type,
     Transaction? transaction,
     int defaultWalletId = 0,
-  }) : _walletId = (transaction != null && transaction.id != 0)
+  }) : _walletId = (transaction != null && transaction.walletId != 0)
            ? transaction.walletId
            : defaultWalletId {
     _type = type;
@@ -77,7 +77,7 @@ class SettingTransactionController extends ChangeNotifier {
 
   void _init() {
     _type = transaction.id == 0 ? _type : transaction.type;
-    amount.number = transaction.id == 0 ? 0 : transaction.amount.abs();
+    amount.number = transaction.amount != 0 ? transaction.amount.abs() : 0;
     _category = transaction.category;
     _subcategory = transaction.subcategory;
     description.text = transaction.description;

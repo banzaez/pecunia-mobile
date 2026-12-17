@@ -1048,5 +1048,211 @@ class AppLocalizationsUk extends AppLocalizations {
   String get shoppingListsTitle => 'Списки покупок';
 
   @override
-  String get listsPlaceholderSubtitle => 'Тут скоро з’являться списки покупок.';
+  String get listsPlaceholderSubtitle =>
+      'Тут скоро з\'являться списки покупок.';
+
+  @override
+  String get shoppingListsActiveTab => 'Активні';
+
+  @override
+  String get shoppingListsArchiveTab => 'Архів';
+
+  @override
+  String get shoppingListsEmptyTitle => 'Списків поки немає';
+
+  @override
+  String get shoppingListsEmptySubtitle =>
+      'Створіть список, щоб позначати покупки, стежити за лімітом і переносити підсумок у витрату.';
+
+  @override
+  String get shoppingListsArchiveEmptyTitle => 'Архів порожній';
+
+  @override
+  String get shoppingListsArchiveEmptySubtitle =>
+      'Тут з\'являться завершені та архівовані списки.';
+
+  @override
+  String get shoppingListCreateTitle => 'Новий список';
+
+  @override
+  String get shoppingListEditTitle => 'Редагувати список';
+
+  @override
+  String get shoppingListNameLabel => 'Назва списку';
+
+  @override
+  String get shoppingListNameHint => 'Наприклад, Продукти';
+
+  @override
+  String get shoppingListTitleRequired => 'Введіть назву списку';
+
+  @override
+  String get shoppingListLimitLabel => 'Ліміт';
+
+  @override
+  String get shoppingListLimitHint => 'Необов\'язково';
+
+  @override
+  String get shoppingListWalletLabel => 'Гаманець';
+
+  @override
+  String shoppingListBoughtProgress(Object checked, Object total) {
+    return 'Куплено $checked з $total';
+  }
+
+  @override
+  String get shoppingListEditAction => 'Змінити';
+
+  @override
+  String get shoppingListArchiveAction => 'В архів';
+
+  @override
+  String get shoppingListRestoreAction => 'Відновити';
+
+  @override
+  String get shoppingListLinkedBadge => 'У витратах';
+
+  @override
+  String shoppingListLimitExceededShort(Object amount) {
+    return 'Перевищення $amount';
+  }
+
+  @override
+  String shoppingListLimitWarningShort(Object percent) {
+    return '$percent% ліміту';
+  }
+
+  @override
+  String get shoppingListArchivedToast => 'Список переміщено в архів';
+
+  @override
+  String get shoppingListRestoredToast => 'Список відновлено';
+
+  @override
+  String get shoppingListUndoAction => 'Скасувати';
+
+  @override
+  String get shoppingListNotFound => 'Список покупок не знайдено';
+
+  @override
+  String get shoppingListCheckedTotalLabel => 'Куплено';
+
+  @override
+  String get shoppingListPlannedTotalLabel => 'Усього за списком';
+
+  @override
+  String get shoppingListAddLimitButton => 'Задати ліміт';
+
+  @override
+  String shoppingListTotalPlannedValue(Object amount) {
+    return 'Усього за списком: $amount';
+  }
+
+  @override
+  String shoppingListLimitExceededBanner(Object amount) {
+    return 'Ліміт перевищено на $amount';
+  }
+
+  @override
+  String shoppingListLimitWarningBanner(Object percent, Object remaining) {
+    return 'Використано $percent% ліміту · залишилось $remaining';
+  }
+
+  @override
+  String shoppingListLimitRemainingText(Object amount) {
+    return 'Залишилось до ліміту: $amount';
+  }
+
+  @override
+  String get shoppingListTransferToExpense => 'Перенести у витрату';
+
+  @override
+  String shoppingListTransferWithAmount(Object amount) {
+    return 'Перенести у витрату · $amount';
+  }
+
+  @override
+  String get shoppingListTransferredPrompt =>
+      'Витрату збережено та прив\'язано до списку';
+
+  @override
+  String get shoppingListLinkedExpenseTitle => 'Прив\'язано до витрати';
+
+  @override
+  String get shoppingListSyncAmountAction => 'Оновити суму у витраті';
+
+  @override
+  String get shoppingListLinkedAmountUpdated => 'Суму витрати оновлено';
+
+  @override
+  String get shoppingListUnlinkAction => 'Відв\'язати';
+
+  @override
+  String get shoppingListLinkExistingAction => 'Прив\'язати наявну витрату';
+
+  @override
+  String get shoppingListNoExpensesToLink =>
+      'У цьому гаманці поки немає витрат';
+
+  @override
+  String get shoppingListEmptyItemsTitle => 'Список порожній';
+
+  @override
+  String get shoppingListEmptyItemsSubtitle =>
+      'Додайте товари нижче — ціну можна вказати пізніше.';
+
+  @override
+  String shoppingListCheckedSection(Object count) {
+    return 'Куплено ($count)';
+  }
+
+  @override
+  String get shoppingItemAddHint => 'Додати товар...';
+
+  @override
+  String get shoppingItemPriceHint => 'Ціна';
+
+  @override
+  String get shoppingItemEditTitle => 'Товар';
+
+  @override
+  String get shoppingItemNameLabel => 'Назва';
+
+  @override
+  String get shoppingItemNameRequired => 'Введіть назву товару';
+
+  @override
+  String get shoppingItemPriceLabel => 'Ціна за одиницю';
+
+  @override
+  String get shoppingListDuplicateAction => 'Дублювати';
+
+  @override
+  String get shoppingListDuplicatedToast => 'Список дубльовано';
+
+  @override
+  String get shoppingListUncheckAllAction => 'Зняти всі позначки';
+
+  @override
+  String get shoppingListClearCheckedAction => 'Видалити куплені';
+
+  @override
+  String get shoppingListArchivedBanner => 'Список в архіві — лише перегляд';
+
+  @override
+  String get shoppingItemDeletedToast => 'Товар видалено';
+
+  @override
+  String get shoppingItemInvalidNumber => 'Введіть коректне число';
+
+  @override
+  String get shoppingItemQuantityLabel => 'К-сть';
+
+  @override
+  String shoppingItemLineTotal(Object amount) {
+    return 'Разом: $amount';
+  }
+
+  @override
+  String get shoppingListLimitReachedText => 'Ліміт досягнуто';
 }
