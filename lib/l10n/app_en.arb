@@ -927,5 +927,43 @@
   "shoppingItemLineTotal": "Total: {amount}",
   "@shoppingItemLineTotal": {},
   "shoppingListLimitReachedText": "Limit reached",
-  "@shoppingListLimitReachedText": {}
+  "@shoppingListLimitReachedText": {},
+  "searchListsHint": "Search lists...",
+  "@searchListsHint": {},
+  "searchItemsHint": "Search items...",
+  "@searchItemsHint": {},
+  "searchNothingFound": "Nothing found",
+  "@searchNothingFound": {},
+  "shoppingListCopyTitle": "{title} (copy)",
+  "@shoppingListCopyTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingListDeletedToast": "List deleted",
+  "@shoppingListDeletedToast": {},
+  "shoppingListCheckedClearedToast": "Checked items deleted",
+  "@shoppingListCheckedClearedToast": {},
+  "shoppingUnitPcs": "pcs",
+  "@shoppingUnitPcs": {},
+  "shoppingUnitKg": "kg",
+  "@shoppingUnitKg": {},
+  "shoppingUnitG": "g",
+  "@shoppingUnitG": {},
+  "shoppingUnitL": "L",
+  "@shoppingUnitL": {},
+  "shoppingUnitMl": "mL",
+  "@shoppingUnitMl": {},
+  "shoppingUnitPack": "pack",
+  "@shoppingUnitPack": {},
+  "shoppingItemEditPriceHint": "Edit price",
+  "@shoppingItemEditPriceHint": {},
+  "shoppingItemUnitLabel": "Unit",
+  "@shoppingItemUnitLabel": {},
+  "shoppingListLinkSearchHint": "Search expenses...",
+  "@shoppingListLinkSearchHint": {},
+  "shoppingItemReorderHint": "Reorder item",
+  "@shoppingItemReorderHint": {}
 }

@@ -41,7 +41,7 @@ final class CategoryNotifierProvider
   }
 }
 
-String _$categoryNotifierHash() => r'4fea344e27d633c5da7a744790219d19db2aa9b3';
+String _$categoryNotifierHash() => r'9c96b247bc12d48f40acebca3a963a0cbb12bcac';
 
 abstract class _$CategoryNotifier extends $Notifier<CategoryState> {
   CategoryState build();

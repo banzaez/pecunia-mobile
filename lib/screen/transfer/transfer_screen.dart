@@ -8,6 +8,7 @@ import 'package:pecunia/providers/currency_rate_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/screen/transfer/transfer_arguments.dart';
 import 'package:pecunia/screen/transfer/widgets/transfer_exchange_rate_row.dart';
 import 'package:pecunia/screen/transfer/widgets/transfer_wallet_card.dart';
 import 'package:pecunia/styles/app_colors.dart';
@@ -16,14 +17,20 @@ import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/ext_double.dart';
+import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/widgets/app_date_picker.dart';
+import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
 import 'package:pecunia/widgets/text_error.dart';
 import 'package:pecunia/widgets/transfer/transfer_controller.dart';
 import 'package:pecunia/widgets/transfer/transfer_sheet.dart';
 
 class TransferScreen extends ConsumerStatefulWidget {
-  const TransferScreen({super.key});
+  const TransferScreen({super.key, this.args});
+
+  /// When set, the screen edits an existing transfer pair instead of
+  /// creating a new one.
+  final TransferArguments? args;
 
   @override
   ConsumerState<TransferScreen> createState() => _TransferScreenState();
@@ -35,18 +42,30 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
   DateTime _transferDate = DateTime.now();
   Map<int, double> _balances = {};
   var _isSaving = false;
+  var _descriptionPrefilled = false;
 
   @override
   void initState() {
     super.initState();
-    final activeWalletId = ref.read(transactionNotifierProvider).walletId;
+    final args = widget.args;
     final wallets = ref.read(walletNotifierProvider).wallets;
-    final initialFrom = wallets
-        .where((w) => w.id == activeWalletId)
-        .firstOrNull;
-    final initialTo = wallets.length == 2
-        ? wallets.where((w) => w.id != activeWalletId).firstOrNull
-        : null;
+    final Wallet? initialFrom;
+    final Wallet? initialTo;
+    if (args != null) {
+      initialFrom = wallets
+          .where((w) => w.id == args.from.walletId)
+          .firstOrNull;
+      initialTo = wallets.where((w) => w.id == args.to.walletId).firstOrNull;
+      _transferDate = args.from.createdAt;
+    } else {
+      final activeWalletId = ref.read(transactionNotifierProvider).walletId;
+      initialFrom = wallets
+          .where((w) => w.id == activeWalletId)
+          .firstOrNull;
+      initialTo = wallets.length == 2
+          ? wallets.where((w) => w.id != activeWalletId).firstOrNull
+          : null;
+    }
 
     _ctrl = TransferController(
       initialFrom: initialFrom,
@@ -55,7 +74,46 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
           .read(currencyRateNotifierProvider.notifier)
           .rateToBase(fromCode, toCode),
     );
+    if (args != null) {
+      _ctrl.prefillTransfer(
+        amountValue: args.from.amount.abs(),
+        totalValue: args.to.amount.abs(),
+      );
+    }
     _loadBalances(wallets);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final args = widget.args;
+    if (args == null || _descriptionPrefilled) return;
+    _descriptionPrefilled = true;
+    final l10n = AppLocalizations.of(context);
+    final wallets = ref.read(walletNotifierProvider).wallets;
+    final fromWallet = wallets
+        .where((w) => w.id == args.from.walletId)
+        .firstOrNull;
+    final toWallet = wallets.where((w) => w.id == args.to.walletId).firstOrNull;
+    if (fromWallet == null || toWallet == null) {
+      _descriptionCtrl.text = args.from.description;
+      return;
+    }
+    // Keep the field empty when the stored description is the auto-generated
+    // one, so changing wallets/rate regenerates it on save.
+    final autoDescription = buildTransferDescription(
+      l10n: l10n,
+      from: fromWallet,
+      to: toWallet,
+      differentCurrencies:
+          fromWallet.currency?.code != toWallet.currency?.code,
+      effectiveRate: args.from.amount.abs() > 0
+          ? args.to.amount.abs() / args.from.amount.abs()
+          : 1.0,
+    );
+    if (args.from.description != autoDescription) {
+      _descriptionCtrl.text = args.from.description;
+    }
   }
 
   Future<void> _loadBalances(List<Wallet> wallets) async {
@@ -151,7 +209,30 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                           style: AppTextStyle.titleLg(color: titleColor),
                         ),
                       ),
-                      const SizedBox(width: 40, height: 40),
+                      if (widget.args != null)
+                        Material(
+                          color: AppColors.surfaceContainerLowest(context),
+                          shape: CircleBorder(
+                            side: BorderSide(
+                              color: AppColors.outlineVariant(context),
+                            ),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: _deleteTransfer,
+                            child: SizedBox(
+                              width: 40,
+                              height: 40,
+                              child: Icon(
+                                Icons.delete_outline_rounded,
+                                size: 20,
+                                color: AppColors.expenseAccent(context),
+                              ),
+                            ),
+                          ),
+                        )
+                      else
+                        const SizedBox(width: 40, height: 40),
                     ],
                   ),
                 ),
@@ -316,18 +397,73 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     if (_isSaving) return;
     setState(() => _isSaving = true);
     try {
-      await persistTransfer(
-        context: context,
-        ref: ref,
-        ctrl: _ctrl,
+      final args = widget.args;
+      if (args == null) {
+        await persistTransfer(
+          context: context,
+          ref: ref,
+          ctrl: _ctrl,
+          l10n: l10n,
+          createdAt: _transferDate,
+          customDescription: _descriptionCtrl.text,
+        );
+        return;
+      }
+      if (!_ctrl.isOk()) return;
+      final from = _ctrl.from;
+      final to = _ctrl.to;
+      if (from == null || to == null) return;
+      final description = buildTransferDescription(
         l10n: l10n,
-        createdAt: _transferDate,
+        from: from,
+        to: to,
+        differentCurrencies: _ctrl.differentCurrencies,
+        effectiveRate: _ctrl.effectiveRate,
         customDescription: _descriptionCtrl.text,
       );
+      final updatedFrom = args.from.copyWith(
+        walletId: from.id,
+        amount: -_ctrl.amount.number.toDouble(),
+        createdAt: _transferDate,
+        description: description,
+      );
+      final updatedTo = args.to.copyWith(
+        walletId: to.id,
+        amount: _ctrl.total.number.toDouble(),
+        createdAt: _transferDate,
+        description: description,
+      );
+      await ref
+          .read(transactionNotifierProvider.notifier)
+          .updateTransferSQL(updatedFrom, updatedTo);
+      if (!context.mounted) return;
+      if (ref.read(transactionNotifierProvider).error == null) {
+        context.pop(true);
+      }
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
       }
+    }
+  }
+
+  Future<void> _deleteTransfer() async {
+    final args = widget.args;
+    if (args == null) return;
+    final confirmed = await showConfirmDeleteDialog(context);
+    if (!confirmed || !mounted) return;
+    AppHaptics.medium();
+    final deleted = await ref
+        .read(transactionNotifierProvider.notifier)
+        .deleteSQL(args.from.id);
+    if (!mounted) return;
+    if (ref.read(transactionNotifierProvider).error == null) {
+      showTransactionUndoSnackBar(
+        context,
+        ref,
+        deleted.isNotEmpty ? deleted : [args.from, args.to],
+      );
+      context.pop(true);
     }
   }
 }

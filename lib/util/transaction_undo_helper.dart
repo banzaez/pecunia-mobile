@@ -5,14 +5,16 @@ import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/util/app_haptics.dart';
 
-/// Shows a floating SnackBar with an Undo action after deleting [transaction].
+/// Shows a floating SnackBar with an Undo action after deleting [deleted]
+/// (one row, or both legs of a transfer). Undo restores all of them.
 void showTransactionUndoSnackBar(
   BuildContext context,
   WidgetRef ref,
-  Transaction transaction, {
+  List<Transaction> deleted, {
   double bottomMargin = 16,
   Future<void> Function(int restoredId)? onRestored,
 }) {
+  if (deleted.isEmpty) return;
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final txNotifier = ref.read(transactionNotifierProvider.notifier);
@@ -27,9 +29,9 @@ void showTransactionUndoSnackBar(
         label: l10n.undoAction,
         onPressed: () async {
           AppHaptics.selection();
-          final restoredId = await txNotifier.addSQL(transaction.copyWith(id: 0));
-          if (restoredId != null && onRestored != null) {
-            await onRestored(restoredId);
+          final restoredIds = await txNotifier.restoreTransactions(deleted);
+          if (restoredIds.isNotEmpty && onRestored != null) {
+            await onRestored(restoredIds.first);
           }
         },
       ),

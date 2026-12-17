@@ -74,6 +74,7 @@ class WalletNotifier extends _$WalletNotifier {
       await ref.read(sqlProviderProvider).wallets.add(value: wallet);
       await refreshWallets();
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -84,6 +85,7 @@ class WalletNotifier extends _$WalletNotifier {
       await ref.read(sqlProviderProvider).wallets.update(value: wallet);
       await refreshWallets();
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -111,7 +113,7 @@ class WalletNotifier extends _$WalletNotifier {
       }
 
       await sql.wallets.delete(id: id);
-      sql.cachedRecurringRules = await sql.userData.selectAllRecurringRules();
+      await sql.reloadUserData();
       if (!ref.mounted) return;
       ref.invalidate(recurringNotifierProvider);
       ref.read(transactionNotifierProvider.notifier).notifyExternalMutation();

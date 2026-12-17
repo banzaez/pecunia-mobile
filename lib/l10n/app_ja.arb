@@ -409,5 +409,21 @@
   "shoppingItemInvalidNumber": "有効な数値を入力してください",
   "shoppingItemQuantityLabel": "数量",
   "shoppingItemLineTotal": "合計: {amount}",
-  "shoppingListLimitReachedText": "上限に達しました"
+  "shoppingListLimitReachedText": "上限に達しました",
+  "searchListsHint": "リストを検索...",
+  "searchItemsHint": "商品を検索...",
+  "searchNothingFound": "見つかりませんでした",
+  "shoppingListCopyTitle": "{title} (コピー)",
+  "shoppingListDeletedToast": "リストを削除しました",
+  "shoppingListCheckedClearedToast": "チェック済みを削除しました",
+  "shoppingUnitPcs": "個",
+  "shoppingUnitKg": "kg",
+  "shoppingUnitG": "g",
+  "shoppingUnitL": "L",
+  "shoppingUnitMl": "mL",
+  "shoppingUnitPack": "パック",
+  "shoppingItemEditPriceHint": "価格を編集",
+  "shoppingItemUnitLabel": "単位",
+  "shoppingListLinkSearchHint": "支出を検索...",
+  "shoppingItemReorderHint": "並べ替え"
 }

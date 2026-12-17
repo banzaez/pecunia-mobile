@@ -409,5 +409,21 @@
   "shoppingItemInvalidNumber": "请输入有效数字",
   "shoppingItemQuantityLabel": "数量",
   "shoppingItemLineTotal": "小计：{amount}",
-  "shoppingListLimitReachedText": "已达上限"
+  "shoppingListLimitReachedText": "已达上限",
+  "searchListsHint": "搜索清单...",
+  "searchItemsHint": "搜索商品...",
+  "searchNothingFound": "未找到结果",
+  "shoppingListCopyTitle": "{title}（副本）",
+  "shoppingListDeletedToast": "清单已删除",
+  "shoppingListCheckedClearedToast": "已删除勾选商品",
+  "shoppingUnitPcs": "件",
+  "shoppingUnitKg": "公斤",
+  "shoppingUnitG": "克",
+  "shoppingUnitL": "升",
+  "shoppingUnitMl": "毫升",
+  "shoppingUnitPack": "包",
+  "shoppingItemEditPriceHint": "编辑价格",
+  "shoppingItemUnitLabel": "单位",
+  "shoppingListLinkSearchHint": "搜索支出...",
+  "shoppingItemReorderHint": "重新排序"
 }

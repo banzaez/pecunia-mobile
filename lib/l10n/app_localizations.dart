@@ -2416,6 +2416,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Limit reached'**
   String get shoppingListLimitReachedText;
+
+  /// No description provided for @searchListsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search lists...'**
+  String get searchListsHint;
+
+  /// No description provided for @searchItemsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items...'**
+  String get searchItemsHint;
+
+  /// No description provided for @searchNothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get searchNothingFound;
+
+  /// No description provided for @shoppingListCopyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} (copy)'**
+  String shoppingListCopyTitle(String title);
+
+  /// No description provided for @shoppingListDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'List deleted'**
+  String get shoppingListDeletedToast;
+
+  /// No description provided for @shoppingListCheckedClearedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked items deleted'**
+  String get shoppingListCheckedClearedToast;
+
+  /// No description provided for @shoppingUnitPcs.
+  ///
+  /// In en, this message translates to:
+  /// **'pcs'**
+  String get shoppingUnitPcs;
+
+  /// No description provided for @shoppingUnitKg.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get shoppingUnitKg;
+
+  /// No description provided for @shoppingUnitG.
+  ///
+  /// In en, this message translates to:
+  /// **'g'**
+  String get shoppingUnitG;
+
+  /// No description provided for @shoppingUnitL.
+  ///
+  /// In en, this message translates to:
+  /// **'L'**
+  String get shoppingUnitL;
+
+  /// No description provided for @shoppingUnitMl.
+  ///
+  /// In en, this message translates to:
+  /// **'mL'**
+  String get shoppingUnitMl;
+
+  /// No description provided for @shoppingUnitPack.
+  ///
+  /// In en, this message translates to:
+  /// **'pack'**
+  String get shoppingUnitPack;
+
+  /// No description provided for @shoppingItemEditPriceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit price'**
+  String get shoppingItemEditPriceHint;
+
+  /// No description provided for @shoppingItemUnitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get shoppingItemUnitLabel;
+
+  /// No description provided for @shoppingListLinkSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search expenses...'**
+  String get shoppingListLinkSearchHint;
+
+  /// No description provided for @shoppingItemReorderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder item'**
+  String get shoppingItemReorderHint;
 }
 
 class _AppLocalizationsDelegate

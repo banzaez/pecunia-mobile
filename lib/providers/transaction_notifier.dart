@@ -255,18 +255,80 @@ class TransactionNotifier extends _$TransactionNotifier {
     }
   }
 
-  Future<void> deleteSQL(int id) async {
+  /// Deletes the transaction and, when it belongs to a transfer group, the
+  /// whole pair. Returns the deleted rows (empty on failure) for Undo.
+  Future<List<Transaction>> deleteSQL(int id) async {
     state = state.copyWith(clearError: true);
     try {
-      await ref.read(sqlProviderProvider).transactions.delete(id: id);
-      if (!ref.mounted) return;
+      final sql = ref.read(sqlProviderProvider).transactions;
+      final target = await sql.selectById(id);
+      final groupId = target?.transferGroupId;
+      final pair = groupId != null
+          ? await sql.selectByTransferGroupId(groupId)
+          : const <Transaction>[];
+      if (pair.length > 1) {
+        await sql.deleteBatch(ids: pair.map((t) => t.id).toList());
+      } else {
+        await sql.delete(id: id);
+      }
+      final deleted = pair.isNotEmpty ? pair : <Transaction>[?target];
+      if (!ref.mounted) return deleted;
+      final deletedIds = deleted.map((t) => t.id).toSet();
       final shoppingState = ref.read(shoppingListNotifierProvider);
       if (!shoppingState.hasLoadedLists ||
-          shoppingState.lists.any((l) => l.linkedTransactionId == id)) {
+          shoppingState.lists
+              .any((l) => deletedIds.contains(l.linkedTransactionId))) {
         await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
-        if (!ref.mounted) return;
+        if (!ref.mounted) return deleted;
       }
       if (state.walletId > 0) {
+        await _syncCurrentWallet();
+      } else {
+        state = state.copyWith(revision: state.revision + 1);
+      }
+      return deleted;
+    } catch (e) {
+      if (!ref.mounted) return const [];
+      state = state.copyWith(error: e.toString());
+      return const [];
+    }
+  }
+
+  /// Re-inserts previously deleted rows (e.g. Undo), preserving transfer
+  /// group links. Returns the new ids in the same order.
+  Future<List<int>> restoreTransactions(List<Transaction> transactions) async {
+    if (transactions.isEmpty) return const [];
+    state = state.copyWith(clearError: true);
+    try {
+      final ids = await ref.read(sqlProviderProvider).transactions.addBatch(
+            values: [for (final t in transactions) t.copyWith(id: 0)],
+          );
+      if (!ref.mounted) return ids;
+      if (transactions.any((t) => _affectsCurrentWallet(t.walletId))) {
+        await _syncCurrentWallet();
+      } else {
+        state = state.copyWith(revision: state.revision + 1);
+      }
+      return ids;
+    } catch (e) {
+      if (!ref.mounted) return const [];
+      state = state.copyWith(error: e.toString());
+      return const [];
+    }
+  }
+
+  Future<void> addTransferSQL(Transaction from, Transaction to) async {
+    state = state.copyWith(clearError: true);
+    try {
+      final groupId = from.transferGroupId ??
+          to.transferGroupId ??
+          DateTime.now().microsecondsSinceEpoch;
+      await ref.read(sqlProviderProvider).transactions.addBatch(values: [
+        from.copyWith(transferGroupId: groupId),
+        to.copyWith(transferGroupId: groupId),
+      ]);
+      if (!ref.mounted) return;
+      if (_transferAffectsCurrentWallet(from, to)) {
         await _syncCurrentWallet();
       } else {
         state = state.copyWith(revision: state.revision + 1);
@@ -277,13 +339,13 @@ class TransactionNotifier extends _$TransactionNotifier {
     }
   }
 
-  Future<void> addTransferSQL(Transaction from, Transaction to) async {
+  Future<void> updateTransferSQL(Transaction from, Transaction to) async {
     state = state.copyWith(clearError: true);
     try {
       await ref
           .read(sqlProviderProvider)
           .transactions
-          .addBatch(values: [from, to]);
+          .updateBatch(values: [from, to]);
       if (!ref.mounted) return;
       if (_transferAffectsCurrentWallet(from, to)) {
         await _syncCurrentWallet();

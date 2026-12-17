@@ -154,7 +154,8 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
     if (from == base) return false;
     return _validRate(state['${from}_$base']) != null ||
         _validRate(state['${base}_$from']) != null ||
-        _validRate(state[from]) != null;
+        _validRate(state[from]) != null ||
+        _validRate(state[base]) != null;
   }
 
   /// Whether a conversion rate from [fromCode] to [baseCode] is known
@@ -216,12 +217,9 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
     if (state.containsKey(inverseKey)) {
       await sql.userData.deleteCurrencyRate(inverseKey);
     }
+    await sql.reloadUserData();
     if (!ref.mounted) return;
-    final next = Map<String, double>.from(state)
-      ..[directKey] = rate
-      ..remove(inverseKey);
-    sql.cachedCurrencyRates = next;
-    state = next;
+    state = Map<String, double>.from(sql.cachedCurrencyRates);
   }
 
   Future<void> removeDirectRate(String fromCode, String baseCode) async {
@@ -237,21 +235,17 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
     if (state.containsKey(from)) {
       await sql.userData.deleteCurrencyRate(from);
     }
+    await sql.reloadUserData();
     if (!ref.mounted) return;
-    final next = Map<String, double>.from(state)
-      ..remove(directKey)
-      ..remove(inverseKey)
-      ..remove(from);
-    sql.cachedCurrencyRates = next;
-    state = next;
+    state = Map<String, double>.from(sql.cachedCurrencyRates);
   }
 
   Future<void> resetAllRates() async {
     final sql = ref.read(sqlProviderProvider);
     await sql.userData.clearAllCurrencyRates();
+    await sql.reloadUserData();
     if (!ref.mounted) return;
-    sql.cachedCurrencyRates = const {};
-    state = const {};
+    state = Map<String, double>.from(sql.cachedCurrencyRates);
   }
 
   double convertTotal(

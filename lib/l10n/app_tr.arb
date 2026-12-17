@@ -409,5 +409,21 @@
   "shoppingItemInvalidNumber": "Geçerli bir sayı girin",
   "shoppingItemQuantityLabel": "Adet",
   "shoppingItemLineTotal": "Toplam: {amount}",
-  "shoppingListLimitReachedText": "Limite ulaşıldı"
+  "shoppingListLimitReachedText": "Limite ulaşıldı",
+  "searchListsHint": "Listelerde ara...",
+  "searchItemsHint": "Ürünlerde ara...",
+  "searchNothingFound": "Sonuç bulunamadı",
+  "shoppingListCopyTitle": "{title} (kopya)",
+  "shoppingListDeletedToast": "Liste silindi",
+  "shoppingListCheckedClearedToast": "İşaretli ürünler silindi",
+  "shoppingUnitPcs": "ad",
+  "shoppingUnitKg": "kg",
+  "shoppingUnitG": "g",
+  "shoppingUnitL": "L",
+  "shoppingUnitMl": "ml",
+  "shoppingUnitPack": "paket",
+  "shoppingItemEditPriceHint": "Fiyatı düzenle",
+  "shoppingItemUnitLabel": "Birim",
+  "shoppingListLinkSearchHint": "Giderlerde ara...",
+  "shoppingItemReorderHint": "Ürünü taşı"
 }

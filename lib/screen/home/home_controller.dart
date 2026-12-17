@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
@@ -127,9 +129,11 @@ class HomeNotifier extends Notifier<HomeState> {
   int _searchRequestId = 0;
   bool _recurringProcessed = false;
   AppLocalizations? _lastSearchL10n;
+  Timer? _searchDebounce;
 
   @override
   HomeState build() {
+    ref.onDispose(() => _searchDebounce?.cancel());
     // Listen wallet changes
     ref.listen(walletNotifierProvider, (prev, next) {
       if (next.wallets.isNotEmpty) {
@@ -247,6 +251,8 @@ class HomeNotifier extends Notifier<HomeState> {
     AppHaptics.selection();
     final next = !state.isSearching;
     _searchRequestId++;
+    _searchDebounce?.cancel();
+    _searchDebounce = null;
     state = state.copyWith(
       isSearching: next,
       searchQuery: next ? state.searchQuery : '',
@@ -267,6 +273,8 @@ class HomeNotifier extends Notifier<HomeState> {
   void resetFilters() {
     AppHaptics.selection();
     _searchRequestId++;
+    _searchDebounce?.cancel();
+    _searchDebounce = null;
     state = state.copyWith(
       isSearching: false,
       searchQuery: '',
@@ -297,6 +305,8 @@ class HomeNotifier extends Notifier<HomeState> {
       _lastSearchL10n = l10n;
     }
     if (state.searchQuery == query) return;
+    _searchDebounce?.cancel();
+    _searchDebounce = null;
     final trimmed = query.trim();
     if (trimmed.isEmpty) {
       _searchRequestId++;
@@ -314,12 +324,17 @@ class HomeNotifier extends Notifier<HomeState> {
       return;
     }
 
-    await _runSearch(
-      walletId: walletId,
-      rawQuery: query,
-      trimmed: trimmed,
-      l10n: l10n ?? _lastSearchL10n,
-    );
+    state = state.copyWith(searchQuery: query, isSearchLoading: true);
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      _searchDebounce = null;
+      if (!ref.mounted) return;
+      _runSearch(
+        walletId: walletId,
+        rawQuery: query,
+        trimmed: trimmed,
+        l10n: l10n ?? _lastSearchL10n,
+      );
+    });
   }
 
   Future<void> _refreshSearchResults({int? walletIdOverride}) async {

@@ -19,6 +19,7 @@ class SQLTableTransactions {
   static const String columnSubCategoryId = 'subcategory_id';
   static const String columnCreatedAt = 'created_at';
   static const String columnDescription = 'description';
+  static const String columnTransferGroupId = 'transfer_group_id';
 
   // ----------CRUD-----------------------------------------------------------------------------
 
@@ -27,14 +28,15 @@ class SQLTableTransactions {
         value.toJson()..remove(columnId),
       );
 
-  Future<void> addBatch({required List<Transaction> values}) async {
-    if (values.isEmpty) return;
-    await _database.transaction((txn) async {
+  Future<List<int>> addBatch({required List<Transaction> values}) async {
+    if (values.isEmpty) return const [];
+    return _database.transaction((txn) async {
       final batch = txn.batch();
       for (final value in values) {
         batch.insert(tableName, value.toJson()..remove(columnId));
       }
-      await batch.commit(noResult: true);
+      final results = await batch.commit();
+      return results.whereType<int>().toList();
     });
   }
 
@@ -45,11 +47,35 @@ class SQLTableTransactions {
         whereArgs: [value.id],
       );
 
+  Future<void> updateBatch({required List<Transaction> values}) async {
+    if (values.isEmpty) return;
+    await _database.transaction((txn) async {
+      for (final value in values) {
+        await txn.update(
+          tableName,
+          value.toJson()..remove(columnId),
+          where: '$columnId = ?',
+          whereArgs: [value.id],
+        );
+      }
+    });
+  }
+
   Future<void> delete({required int id}) async => await _database.delete(
         tableName,
         where: '$columnId = ?',
         whereArgs: [id],
       );
+
+  Future<void> deleteBatch({required List<int> ids}) async {
+    if (ids.isEmpty) return;
+    final placeholders = List.filled(ids.length, '?').join(', ');
+    await _database.delete(
+      tableName,
+      where: '$columnId IN ($placeholders)',
+      whereArgs: ids,
+    );
+  }
 
   // ----------QUERY-----------------------------------------------------------------------------
 
@@ -62,6 +88,16 @@ class SQLTableTransactions {
     );
     if (result.isEmpty) return null;
     return Transaction.fromJson(result.first);
+  }
+
+  Future<List<Transaction>> selectByTransferGroupId(int groupId) async {
+    final result = await _database.query(
+      tableName,
+      where: '$columnTransferGroupId = ?',
+      whereArgs: [groupId],
+      orderBy: '$columnId ASC',
+    );
+    return result.map((e) => Transaction.fromJson(e)).toList();
   }
 
   Future<List<Transaction>> selectByWalletId(
@@ -179,6 +215,8 @@ class SQLTableTransactions {
     );
   }
 
+  /// `total` is the all-time wallet balance; only `income`/`expense` are
+  /// restricted to [startDate]..[endDate] (balance header + period flows).
   Future<AnalyticsTotal> selectTotalByWalletForPeriod(
     int walletId, {
     required DateTime startDate,
@@ -282,26 +320,38 @@ class SQLTableTransactions {
     final trimmed = query.trim().toLowerCase();
     if (trimmed.isEmpty) return const [];
     final catSet = matchingCategoryIds.toSet();
-    final rows = await _database.query(
-      tableName,
-      where: '$columnWalletId = ?',
-      whereArgs: [walletId],
-      orderBy: '$columnCreatedAt DESC, $columnId DESC',
-    );
 
+    // Unicode case-insensitive matching must stay in Dart (SQLite LIKE only
+    // folds ASCII), so scan in chunks to bound memory and stop early.
+    const chunkSize = 500;
     final matches = <Transaction>[];
-    for (final row in rows) {
-      final tx = Transaction.fromJson(row);
-      final descMatch = tx.description.toLowerCase().contains(trimmed);
-      final amountMatch = tx.amount.abs().toString().contains(trimmed) ||
-          tx.amount.toString().contains(trimmed);
-      final catMatch = catSet.isNotEmpty &&
-          ((tx.category != null && catSet.contains(tx.category!.id)) ||
-              (tx.subcategory != null && catSet.contains(tx.subcategory!.id)));
-      if (descMatch || amountMatch || catMatch) {
-        matches.add(tx);
-        if (matches.length >= limit) break;
+    var offset = 0;
+    while (matches.length < limit) {
+      final rows = await _database.query(
+        tableName,
+        where: '$columnWalletId = ?',
+        whereArgs: [walletId],
+        orderBy: '$columnCreatedAt DESC, $columnId DESC',
+        limit: chunkSize,
+        offset: offset,
+      );
+      if (rows.isEmpty) break;
+
+      for (final row in rows) {
+        final tx = Transaction.fromJson(row);
+        final descMatch = tx.description.toLowerCase().contains(trimmed);
+        final amountMatch = tx.amount.abs().toString().contains(trimmed) ||
+            tx.amount.toString().contains(trimmed);
+        final catMatch = catSet.isNotEmpty &&
+            ((tx.category != null && catSet.contains(tx.category!.id)) ||
+                (tx.subcategory != null && catSet.contains(tx.subcategory!.id)));
+        if (descMatch || amountMatch || catMatch) {
+          matches.add(tx);
+          if (matches.length >= limit) break;
+        }
       }
+      if (rows.length < chunkSize) break;
+      offset += chunkSize;
     }
     return matches;
   }

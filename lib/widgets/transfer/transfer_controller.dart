@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/util/amount_expression_parser.dart';
 import 'package:pecunia/util/exchange_rate_format.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
 
@@ -64,6 +65,31 @@ class TransferController extends ChangeNotifier {
     _from = _to;
     _to = prevFrom;
     changeWallet();
+  }
+
+  /// Pre-fills an existing transfer pair: [amountValue] is the outgoing leg,
+  /// [totalValue] the incoming leg; the exchange rate is implied from them.
+  void prefillTransfer({
+    required double amountValue,
+    required double totalValue,
+  }) {
+    _isUpdating = true;
+    try {
+      amount.text = AmountExpressionParser.formatResult(amountValue);
+      total.text = AmountExpressionParser.formatResult(totalValue);
+      if (differentCurrencies && amountValue > 0 && totalValue > 0) {
+        final implied = divisionSign
+            ? amountValue / totalValue
+            : totalValue / amountValue;
+        if (implied.isFinite && implied > 0) {
+          _setExchangeRate(implied);
+        }
+      }
+      checkEnableDone();
+    } finally {
+      _isUpdating = false;
+    }
+    notifyListeners();
   }
 
   void toggleDivisionSign() {
@@ -189,6 +215,12 @@ class TransferController extends ChangeNotifier {
 
   void checkEnableDone() {
     enableDone = isOk();
+  }
+
+  /// Multiplier converting the outgoing amount into the incoming amount.
+  double get effectiveRate {
+    final rawRate = exchangeRate.number.toDouble();
+    return divisionSign && rawRate > 0 ? (1.0 / rawRate) : rawRate;
   }
 
   // ----------IS OK-----------------------------------------------------------------------------

@@ -15,6 +15,7 @@ import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart'
 import 'package:pecunia/screen/transaction_form/transaction_form_screen.dart';
 import 'package:pecunia/screen/transactions/transactions_arguments.dart';
 import 'package:pecunia/screen/transactions/transactions_screen.dart';
+import 'package:pecunia/screen/transfer/transfer_arguments.dart';
 import 'package:pecunia/screen/transfer/transfer_screen.dart';
 import 'package:pecunia/screen/wallet_form/wallet_form_arguments.dart';
 import 'package:pecunia/screen/wallet_form/wallet_form_screen.dart';
@@ -255,11 +256,14 @@ final appRouter = GoRouter(
       path: AppRoute.transfer.path,
       name: AppRoute.transfer.name,
       pageBuilder: (context, state) {
+        final extra = state.extra;
         return CustomTransitionPage<bool>(
           key: state.pageKey,
           transitionDuration: const Duration(milliseconds: 220),
           reverseTransitionDuration: const Duration(milliseconds: 200),
-          child: const TransferScreen(),
+          child: TransferScreen(
+            args: extra is TransferArguments ? extra : null,
+          ),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             final curved = CurvedAnimation(
               parent: animation,

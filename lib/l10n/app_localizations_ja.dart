@@ -1233,4 +1233,54 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shoppingListLimitReachedText => '上限に達しました';
+
+  @override
+  String get searchListsHint => 'リストを検索...';
+
+  @override
+  String get searchItemsHint => '商品を検索...';
+
+  @override
+  String get searchNothingFound => '見つかりませんでした';
+
+  @override
+  String shoppingListCopyTitle(String title) {
+    return '$title (コピー)';
+  }
+
+  @override
+  String get shoppingListDeletedToast => 'リストを削除しました';
+
+  @override
+  String get shoppingListCheckedClearedToast => 'チェック済みを削除しました';
+
+  @override
+  String get shoppingUnitPcs => '個';
+
+  @override
+  String get shoppingUnitKg => 'kg';
+
+  @override
+  String get shoppingUnitG => 'g';
+
+  @override
+  String get shoppingUnitL => 'L';
+
+  @override
+  String get shoppingUnitMl => 'mL';
+
+  @override
+  String get shoppingUnitPack => 'パック';
+
+  @override
+  String get shoppingItemEditPriceHint => '価格を編集';
+
+  @override
+  String get shoppingItemUnitLabel => '単位';
+
+  @override
+  String get shoppingListLinkSearchHint => '支出を検索...';
+
+  @override
+  String get shoppingItemReorderHint => '並べ替え';
 }

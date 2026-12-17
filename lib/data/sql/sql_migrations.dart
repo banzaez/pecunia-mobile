@@ -9,7 +9,7 @@ import 'package:pecunia/models/finance_categories.dart';
 
 /// Текущая версия схемы БД. При изменении схемы увеличить и добавить шаг в [_migrateTo].
 abstract final class SqlMigrations {
-  static const int currentVersion = 6;
+  static const int currentVersion = 8;
 
   static Future<void> onCreate(sql.Database db) async {
     final existingWallets = await db.rawQuery(
@@ -43,7 +43,8 @@ abstract final class SqlMigrations {
       "${SQLTableTransactions.columnCategoryId} INTEGER NOT NULL,"
       "${SQLTableTransactions.columnSubCategoryId} INTEGER,"
       "${SQLTableTransactions.columnCreatedAt} TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),"
-      "${SQLTableTransactions.columnDescription} TEXT(250) NOT NULL)",
+      "${SQLTableTransactions.columnDescription} TEXT(250) NOT NULL,"
+      "${SQLTableTransactions.columnTransferGroupId} INTEGER)",
     );
 
     await db.execute(
@@ -57,14 +58,17 @@ abstract final class SqlMigrations {
       "ON ${SQLTableTransactions.tableName} (${SQLTableTransactions.columnCreatedAt})",
     );
 
+    await db.execute(
+      "CREATE INDEX idx_transactions_transfer_group "
+      "ON ${SQLTableTransactions.tableName} (${SQLTableTransactions.columnTransferGroupId})",
+    );
+
     await _createCategoriesTables(db);
     await _createUserDataTables(db);
     await _createExchangeRateCacheTables(db);
     await _createShoppingListsTables(db);
 
-    await db.execute(
-      "INSERT INTO ${SQLTableWallets.tableName} DEFAULT VALUES",
-    );
+    await db.execute("INSERT INTO ${SQLTableWallets.tableName} DEFAULT VALUES");
   }
 
   static Future<void> _createCategoriesTables(sql.Database db) async {
@@ -163,7 +167,8 @@ abstract final class SqlMigrations {
       "${SQLTableShoppingLists.columnPrice} DOUBLE,"
       "${SQLTableShoppingLists.columnQuantity} DOUBLE NOT NULL DEFAULT 1,"
       "${SQLTableShoppingLists.columnIsChecked} INTEGER NOT NULL DEFAULT 0,"
-      "${SQLTableShoppingLists.columnSort} INTEGER NOT NULL DEFAULT 0)",
+      "${SQLTableShoppingLists.columnSort} INTEGER NOT NULL DEFAULT 0,"
+      "${SQLTableShoppingLists.columnUnit} TEXT)",
     );
 
     await db.execute(
@@ -212,6 +217,87 @@ abstract final class SqlMigrations {
         await _createExchangeRateCacheTables(db);
       case 6:
         await _createShoppingListsTables(db);
+      case 7:
+        await _addTransferGroupId(db);
+      case 8:
+        await _addShoppingItemUnit(db);
+    }
+  }
+
+  static Future<void> _addShoppingItemUnit(sql.Database db) async {
+    final info = await db.rawQuery(
+      'PRAGMA table_info(${SQLTableShoppingLists.itemsTableName})',
+    );
+    final hasColumn = info.any(
+      (r) => r['name'] == SQLTableShoppingLists.columnUnit,
+    );
+    if (!hasColumn) {
+      await db.execute(
+        "ALTER TABLE ${SQLTableShoppingLists.itemsTableName} "
+        "ADD COLUMN ${SQLTableShoppingLists.columnUnit} TEXT",
+      );
+    }
+  }
+
+  static Future<void> _addTransferGroupId(sql.Database db) async {
+    final info = await db.rawQuery(
+      'PRAGMA table_info(${SQLTableTransactions.tableName})',
+    );
+    final hasColumn = info.any(
+      (r) => r['name'] == SQLTableTransactions.columnTransferGroupId,
+    );
+    if (!hasColumn) {
+      await db.execute(
+        "ALTER TABLE ${SQLTableTransactions.tableName} "
+        "ADD COLUMN ${SQLTableTransactions.columnTransferGroupId} INTEGER",
+      );
+    }
+    await db.execute(
+      "CREATE INDEX IF NOT EXISTS idx_transactions_transfer_group "
+      "ON ${SQLTableTransactions.tableName} (${SQLTableTransactions.columnTransferGroupId})",
+    );
+    await backfillTransferGroups(db);
+  }
+
+  /// Conservatively pairs legacy transfers created before transfer_group_id
+  /// existed: exactly two unpaired legs with the same description and
+  /// created_at (to the second), opposite amount signs and different wallets.
+  /// Ambiguous or orphaned rows stay unpaired.
+  static Future<void> backfillTransferGroups(sql.Database db) async {
+    final transferId = FinanceCategories.transfer.id;
+    final groups = await db.rawQuery(
+      '''
+      SELECT ${SQLTableTransactions.columnDescription} AS description,
+             ${SQLTableTransactions.columnCreatedAt} AS created_at,
+             MIN(${SQLTableTransactions.columnId}) AS group_id
+      FROM ${SQLTableTransactions.tableName}
+      WHERE ${SQLTableTransactions.columnCategoryId} = ?
+        AND ${SQLTableTransactions.columnTransferGroupId} IS NULL
+      GROUP BY ${SQLTableTransactions.columnDescription}, ${SQLTableTransactions.columnCreatedAt}
+      HAVING COUNT(*) = 2
+         AND SUM(CASE WHEN ${SQLTableTransactions.columnAmount} < 0 THEN 1 ELSE 0 END) = 1
+         AND SUM(CASE WHEN ${SQLTableTransactions.columnAmount} > 0 THEN 1 ELSE 0 END) = 1
+         AND COUNT(DISTINCT ${SQLTableTransactions.columnWalletId}) = 2
+      ''',
+      [transferId],
+    );
+    for (final group in groups) {
+      await db.execute(
+        '''
+        UPDATE ${SQLTableTransactions.tableName}
+        SET ${SQLTableTransactions.columnTransferGroupId} = ?
+        WHERE ${SQLTableTransactions.columnCategoryId} = ?
+          AND ${SQLTableTransactions.columnDescription} = ?
+          AND ${SQLTableTransactions.columnCreatedAt} = ?
+          AND ${SQLTableTransactions.columnTransferGroupId} IS NULL
+        ''',
+        [
+          group['group_id'],
+          transferId,
+          group['description'],
+          group['created_at'],
+        ],
+      );
     }
   }
 }

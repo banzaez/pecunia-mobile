@@ -409,5 +409,21 @@
   "shoppingItemInvalidNumber": "올바른 숫자를 입력하세요",
   "shoppingItemQuantityLabel": "수량",
   "shoppingItemLineTotal": "합계: {amount}",
-  "shoppingListLimitReachedText": "한도 도달"
+  "shoppingListLimitReachedText": "한도 도달",
+  "searchListsHint": "목록 검색...",
+  "searchItemsHint": "항목 검색...",
+  "searchNothingFound": "결과가 없습니다",
+  "shoppingListCopyTitle": "{title} (사본)",
+  "shoppingListDeletedToast": "목록이 삭제되었습니다",
+  "shoppingListCheckedClearedToast": "선택한 항목이 삭제되었습니다",
+  "shoppingUnitPcs": "개",
+  "shoppingUnitKg": "kg",
+  "shoppingUnitG": "g",
+  "shoppingUnitL": "L",
+  "shoppingUnitMl": "mL",
+  "shoppingUnitPack": "팩",
+  "shoppingItemEditPriceHint": "가격 편집",
+  "shoppingItemUnitLabel": "단위",
+  "shoppingListLinkSearchHint": "지출 검색...",
+  "shoppingItemReorderHint": "항목 순서 변경"
 }

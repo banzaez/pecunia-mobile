@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/shopping_item_unit.dart';
 import 'package:pecunia/models/shopping_list_item.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
@@ -50,6 +51,7 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
   late final TextEditingController _nameCtrl;
   late final NumberEditingController _priceCtrl;
   late final TextEditingController _qtyCtrl;
+  ShoppingItemUnit? _unit;
   String? _nameError;
   String? _priceError;
   String? _qtyError;
@@ -57,6 +59,7 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
   @override
   void initState() {
     super.initState();
+    _unit = widget.item.unit;
     _nameCtrl = TextEditingController(text: widget.item.name);
     _priceCtrl = NumberEditingController();
     if (widget.item.price != null && widget.item.price! > 0) {
@@ -98,8 +101,9 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
     final l10n = AppLocalizations.of(context);
     final name = _nameCtrl.text.trim();
     final priceRaw = _priceCtrl.text.trim();
-    final parsedPrice =
-        priceRaw.isEmpty ? null : AmountExpressionParser.evaluate(priceRaw);
+    final parsedPrice = priceRaw.isEmpty
+        ? null
+        : AmountExpressionParser.evaluate(priceRaw);
     final parsedQty = _parseQty();
 
     String? nextNameError;
@@ -134,6 +138,8 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
         price: parsedPrice,
         clearPrice: parsedPrice == null,
         quantity: parsedQty!,
+        unit: _unit,
+        clearUnit: _unit == null,
       ),
     );
   }
@@ -144,7 +150,8 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
     final sym = widget.currencySymbol ?? '';
     final livePrice = AmountExpressionParser.evaluate(_priceCtrl.text);
     final liveQty = _parseQty();
-    final showLiveTotal = livePrice != null &&
+    final showLiveTotal =
+        livePrice != null &&
         livePrice > 0 &&
         liveQty != null &&
         (liveQty - 1.0).abs() > 1e-6;
@@ -198,8 +205,9 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
                 child: TextField(
                   controller: _priceCtrl,
                   autofocus: widget.focusPrice,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(
                       RegExp(r'[0-9.,+\-*/×÷− ]'),
@@ -249,8 +257,9 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
                       child: Row(
                         children: [
                           IconButton(
-                            onPressed:
-                                currentQty > 1 ? () => _changeQty(-1) : null,
+                            onPressed: currentQty > 1
+                                ? () => _changeQty(-1)
+                                : null,
                             icon: const Icon(Icons.remove_rounded, size: 18),
                             visualDensity: VisualDensity.compact,
                             padding: EdgeInsets.zero,
@@ -265,8 +274,8 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
                               textAlign: TextAlign.center,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
+                                    decimal: true,
+                                  ),
                               inputFormatters: [
                                 FilteringTextInputFormatter.allow(
                                   RegExp(r'[0-9.,]'),
@@ -331,6 +340,33 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
               ),
             ),
           ],
+          AppSpaces.v12,
+          DropdownButtonFormField<ShoppingItemUnit>(
+            initialValue: _unit ?? ShoppingItemUnit.pcs,
+            decoration: InputDecoration(
+              labelText: l10n.shoppingItemUnitLabel,
+              filled: true,
+              fillColor: AppColors.surfaceContainerLow(context),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(
+                  color: AppColors.outlineVariant(context),
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(
+                  color: AppColors.outlineVariant(context),
+                ),
+              ),
+            ),
+            items: [
+              for (final u in ShoppingItemUnit.values)
+                DropdownMenuItem(value: u, child: Text(u.localizedName(l10n))),
+            ],
+            onChanged: (u) =>
+                setState(() => _unit = u == ShoppingItemUnit.pcs ? null : u),
+          ),
           AppSpaces.v20,
           FilledButton(
             style: FilledButton.styleFrom(

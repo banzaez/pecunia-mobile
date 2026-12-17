@@ -573,6 +573,7 @@ class BackupNotifier extends Notifier<BackupState> {
       final dbPath = sqlProvider.databasePath;
       final rollbackFile = File('$dbPath.rollback');
       final incomingFile = File('$dbPath.incoming');
+      var restoreCommitted = false;
 
       try {
         await sqlProvider.close();
@@ -592,6 +593,7 @@ class BackupNotifier extends Notifier<BackupState> {
         await sqlProvider.init();
         await _refreshAll();
         await _refreshSize();
+        restoreCommitted = true;
         if (!ref.mounted) return true;
         unawaited(ref.read(currencyRateSyncProvider.notifier).syncIfNeeded());
         state = state.copyWith(
@@ -638,7 +640,10 @@ class BackupNotifier extends Notifier<BackupState> {
         );
         return false;
       } finally {
-        if (await rollbackFile.exists()) {
+        // Keep .rollback when the restore failed and the rollback rename also
+        // failed: it may be the only copy of the old database, and startup
+        // recovery (_recoverRollbackIfNeeded) still needs it.
+        if (restoreCommitted && await rollbackFile.exists()) {
           try {
             await rollbackFile.delete();
           } catch (cleanupError, cleanupSt) {

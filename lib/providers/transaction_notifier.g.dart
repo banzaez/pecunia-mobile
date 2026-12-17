@@ -42,7 +42,7 @@ final class TransactionNotifierProvider
 }
 
 String _$transactionNotifierHash() =>
-    r'f82303cdb632c5be6cca8eea74789b3b63fed0b3';
+    r'f50deb14d264e6afaa21db025565b7d630b05449';
 
 abstract class _$TransactionNotifier extends $Notifier<TransactionState> {
   TransactionState build();

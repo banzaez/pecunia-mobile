@@ -1261,4 +1261,54 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingListLimitReachedText => 'Plafond atteint';
+
+  @override
+  String get searchListsHint => 'Rechercher des listes...';
+
+  @override
+  String get searchItemsHint => 'Rechercher des articles...';
+
+  @override
+  String get searchNothingFound => 'Aucun résultat';
+
+  @override
+  String shoppingListCopyTitle(String title) {
+    return '$title (copie)';
+  }
+
+  @override
+  String get shoppingListDeletedToast => 'Liste supprimée';
+
+  @override
+  String get shoppingListCheckedClearedToast => 'Articles cochés supprimés';
+
+  @override
+  String get shoppingUnitPcs => 'pcs';
+
+  @override
+  String get shoppingUnitKg => 'kg';
+
+  @override
+  String get shoppingUnitG => 'g';
+
+  @override
+  String get shoppingUnitL => 'L';
+
+  @override
+  String get shoppingUnitMl => 'mL';
+
+  @override
+  String get shoppingUnitPack => 'paq';
+
+  @override
+  String get shoppingItemEditPriceHint => 'Modifier le prix';
+
+  @override
+  String get shoppingItemUnitLabel => 'Unité';
+
+  @override
+  String get shoppingListLinkSearchHint => 'Rechercher des dépenses...';
+
+  @override
+  String get shoppingItemReorderHint => 'Réordonner l\'article';
 }

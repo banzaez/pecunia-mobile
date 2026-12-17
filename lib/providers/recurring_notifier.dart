@@ -18,27 +18,18 @@ class RecurringNotifier extends Notifier<List<RecurringRule>> {
     if (!rule.amount.isFinite || rule.amount == 0) return;
     final sql = ref.read(sqlProviderProvider);
     await sql.userData.upsertRecurringRule(rule);
+    await sql.reloadUserData();
     if (!ref.mounted) return;
-    final next = [
-      for (final item in state)
-        if (item.id != rule.id) item,
-      rule,
-    ];
-    sql.cachedRecurringRules = next;
-    state = next;
+    state = List<RecurringRule>.from(sql.cachedRecurringRules);
   }
 
   Future<void> updateRule(RecurringRule rule) async {
     if (!rule.amount.isFinite || rule.amount == 0) return;
     final sql = ref.read(sqlProviderProvider);
     await sql.userData.upsertRecurringRule(rule);
+    await sql.reloadUserData();
     if (!ref.mounted) return;
-    final next = [
-      for (final item in state)
-        if (item.id == rule.id) rule else item,
-    ];
-    sql.cachedRecurringRules = next;
-    state = next;
+    state = List<RecurringRule>.from(sql.cachedRecurringRules);
   }
 
   Future<void> togglePause(String id) async {
@@ -51,10 +42,9 @@ class RecurringNotifier extends Notifier<List<RecurringRule>> {
   Future<void> removeRule(String id) async {
     final sql = ref.read(sqlProviderProvider);
     await sql.userData.deleteRecurringRule(id);
+    await sql.reloadUserData();
     if (!ref.mounted) return;
-    final next = state.where((r) => r.id != id).toList();
-    sql.cachedRecurringRules = next;
-    state = next;
+    state = List<RecurringRule>.from(sql.cachedRecurringRules);
   }
 
   /// Generates any due transactions up to [now] and advances rule schedules.
@@ -101,10 +91,9 @@ class RecurringNotifier extends Notifier<List<RecurringRule>> {
       await sql.userData.commitRecurringRun(toInsert, dirtyRules);
       if (!ref.mounted) return 0;
 
-      final freshRules = await sql.userData.selectAllRecurringRules();
+      await sql.reloadUserData();
       if (!ref.mounted) return toInsert.length;
-      sql.cachedRecurringRules = freshRules;
-      state = freshRules;
+      state = List<RecurringRule>.from(sql.cachedRecurringRules);
       await ref.read(transactionNotifierProvider.notifier).refreshAll();
       return toInsert.length;
     } finally {

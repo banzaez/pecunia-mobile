@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pecunia/models/shopping_item_unit.dart';
 import 'package:pecunia/models/shopping_list.dart';
 import 'package:pecunia/models/shopping_list_item.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
@@ -41,15 +42,14 @@ class ShoppingListState {
     bool? isLoading,
     String? error,
     bool clearError = false,
-  }) =>
-      ShoppingListState(
-        lists: lists ?? this.lists,
-        itemsByListId: itemsByListId ?? this.itemsByListId,
-        loadedItemListIds: loadedItemListIds ?? this.loadedItemListIds,
-        hasLoadedLists: hasLoadedLists ?? this.hasLoadedLists,
-        isLoading: isLoading ?? this.isLoading,
-        error: clearError ? null : (error ?? this.error),
-      );
+  }) => ShoppingListState(
+    lists: lists ?? this.lists,
+    itemsByListId: itemsByListId ?? this.itemsByListId,
+    loadedItemListIds: loadedItemListIds ?? this.loadedItemListIds,
+    hasLoadedLists: hasLoadedLists ?? this.hasLoadedLists,
+    isLoading: isLoading ?? this.isLoading,
+    error: clearError ? null : (error ?? this.error),
+  );
 }
 
 class ShoppingListNotifier extends Notifier<ShoppingListState> {
@@ -65,7 +65,10 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
     final reqId = ++_listsRequestId;
     state = state.copyWith(isLoading: !state.hasLoadedLists, clearError: true);
     try {
-      final lists = await ref.read(sqlProviderProvider).shoppingLists.selectAll();
+      final lists = await ref
+          .read(sqlProviderProvider)
+          .shoppingLists
+          .selectAll();
       if (!ref.mounted || reqId != _listsRequestId) return;
       state = state.copyWith(
         lists: lists,
@@ -86,10 +89,14 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
     final reqId = (_itemsRequestIdByListId[listId] ?? 0) + 1;
     _itemsRequestIdByListId[listId] = reqId;
     try {
-      final items =
-          await ref.read(sqlProviderProvider).shoppingLists.selectItems(listId);
+      final items = await ref
+          .read(sqlProviderProvider)
+          .shoppingLists
+          .selectItems(listId);
       if (!ref.mounted || _itemsRequestIdByListId[listId] != reqId) return;
-      final nextMap = Map<int, List<ShoppingListItem>>.from(state.itemsByListId);
+      final nextMap = Map<int, List<ShoppingListItem>>.from(
+        state.itemsByListId,
+      );
       nextMap[listId] = items;
       final nextLoaded = Set<int>.from(state.loadedItemListIds)..add(listId);
       state = state.copyWith(
@@ -122,10 +129,7 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
     final checkedAmount = sorted
         .where((i) => i.isChecked)
         .fold<double>(0, (sum, i) => sum + i.lineTotal);
-    final totalAmount = sorted.fold<double>(
-      0,
-      (sum, i) => sum + i.lineTotal,
-    );
+    final totalAmount = sorted.fold<double>(0, (sum, i) => sum + i.lineTotal);
 
     final updatedLists = [
       for (final l in state.lists)
@@ -156,13 +160,17 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
     final draft = ShoppingList(
       title: title.trim(),
       walletId: walletId,
-      budgetLimit: (budgetLimit != null && budgetLimit > 0) ? budgetLimit : null,
+      budgetLimit: (budgetLimit != null && budgetLimit > 0)
+          ? budgetLimit
+          : null,
       createdAt: now,
       updatedAt: now,
     );
     try {
-      final id =
-          await ref.read(sqlProviderProvider).shoppingLists.insertList(draft);
+      final id = await ref
+          .read(sqlProviderProvider)
+          .shoppingLists
+          .insertList(draft);
       await refreshLists();
       return id;
     } catch (e) {
@@ -209,11 +217,19 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
     }
   }
 
-  Future<void> deleteList(int id) async {
+  /// Deletes the list and returns it with its items (for Undo), or null on
+  /// failure.
+  Future<(ShoppingList, List<ShoppingListItem>)?> deleteList(int id) async {
     try {
-      await ref.read(sqlProviderProvider).shoppingLists.deleteList(id);
-      if (!ref.mounted) return;
-      final nextMap = Map<int, List<ShoppingListItem>>.from(state.itemsByListId);
+      final sql = ref.read(sqlProviderProvider).shoppingLists;
+      final list = await sql.selectById(id);
+      if (list == null) return null;
+      final items = await sql.selectItems(id);
+      await sql.deleteList(id);
+      if (!ref.mounted) return (list, items);
+      final nextMap = Map<int, List<ShoppingListItem>>.from(
+        state.itemsByListId,
+      );
       nextMap.remove(id);
       final nextLoaded = Set<int>.from(state.loadedItemListIds)..remove(id);
       state = state.copyWith(
@@ -221,8 +237,32 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
         loadedItemListIds: nextLoaded,
       );
       await refreshLists();
+      return (list, items);
     } catch (e) {
       if (ref.mounted) state = state.copyWith(error: e.toString());
+      return null;
+    }
+  }
+
+  /// Restores a deleted list with its items under a new id (Undo).
+  Future<int?> restoreList(
+    ShoppingList list,
+    List<ShoppingListItem> items,
+  ) async {
+    try {
+      final sql = ref.read(sqlProviderProvider);
+      var restored = list;
+      final linkedId = list.linkedTransactionId;
+      if (linkedId != null &&
+          await sql.transactions.selectById(linkedId) == null) {
+        restored = list.copyWith(clearLinkedTransactionId: true);
+      }
+      final newId = await sql.shoppingLists.restoreList(restored, items);
+      await refreshLists();
+      return newId;
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(error: e.toString());
+      return null;
     }
   }
 
@@ -231,6 +271,7 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
     required String name,
     double? price,
     double quantity = 1.0,
+    ShoppingItemUnit? unit,
   }) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return false;
@@ -241,6 +282,7 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
       price: (price != null && price > 0) ? price : null,
       quantity: quantity > 0 ? quantity : 1.0,
       sort: 0,
+      unit: unit,
     );
     try {
       await ref.read(sqlProviderProvider).shoppingLists.insertItem(item);
@@ -367,10 +409,9 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
   Future<void> setAllItemsChecked(int listId, bool isChecked) async {
     final currentItems = state.itemsByListId[listId];
     if (currentItems != null) {
-      _applyOptimisticItems(
-        listId,
-        [for (final i in currentItems) i.copyWith(isChecked: isChecked)],
-      );
+      _applyOptimisticItems(listId, [
+        for (final i in currentItems) i.copyWith(isChecked: isChecked),
+      ]);
     }
     try {
       await ref
@@ -386,7 +427,8 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
     }
   }
 
-  Future<void> deleteCheckedItems(int listId) async {
+  /// Deletes checked items and returns them (for Undo).
+  Future<List<ShoppingListItem>> deleteCheckedItems(int listId) async {
     final currentItems = state.itemsByListId[listId];
     if (currentItems != null) {
       _applyOptimisticItems(
@@ -395,15 +437,58 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
       );
     }
     try {
-      await ref
+      final deleted = await ref
           .read(sqlProviderProvider)
           .shoppingLists
           .deleteCheckedItems(listId);
       await Future.wait([loadItems(listId), refreshLists()]);
+      return deleted;
     } catch (e) {
       if (ref.mounted) {
         state = state.copyWith(error: e.toString());
         await Future.wait([loadItems(listId), refreshLists()]);
+      }
+      return const [];
+    }
+  }
+
+  /// Re-inserts previously deleted items preserving their state (Undo).
+  Future<bool> restoreItems(List<ShoppingListItem> items) async {
+    if (items.isEmpty) return true;
+    final listId = items.first.listId;
+    try {
+      await ref.read(sqlProviderProvider).shoppingLists.insertItemsBatch(items);
+      await Future.wait([loadItems(listId), refreshLists()]);
+      return true;
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(error: e.toString());
+      return false;
+    }
+  }
+
+  /// Persists a new order of the unchecked items (drag-to-reorder).
+  Future<void> reorderItems(int listId, List<int> orderedItemIds) async {
+    final currentItems = state.itemsByListId[listId];
+    if (currentItems != null) {
+      final byId = {for (final i in currentItems) i.id: i};
+      final reordered = <ShoppingListItem>[
+        for (var i = 0; i < orderedItemIds.length; i++)
+          if (byId[orderedItemIds[i]] != null)
+            byId[orderedItemIds[i]]!.copyWith(sort: i + 1),
+        ...currentItems.where((i) => i.isChecked),
+      ];
+      _applyOptimisticItems(listId, reordered);
+    }
+    try {
+      await ref
+          .read(sqlProviderProvider)
+          .shoppingLists
+          .reorderItems(listId, orderedItemIds);
+      await refreshLists();
+    } catch (e) {
+      if (ref.mounted) {
+        state = state.copyWith(error: e.toString());
+        await loadItems(listId);
       }
     }
   }
@@ -425,5 +510,5 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
 
 final shoppingListNotifierProvider =
     NotifierProvider<ShoppingListNotifier, ShoppingListState>(
-  ShoppingListNotifier.new,
-);
+      ShoppingListNotifier.new,
+    );

@@ -11,7 +11,6 @@ class ShoppingListCard extends StatelessWidget {
     super.key,
     required this.list,
     required this.wallet,
-    this.displayWallet,
     required this.onTap,
     required this.onEdit,
     required this.onDuplicate,
@@ -21,7 +20,6 @@ class ShoppingListCard extends StatelessWidget {
 
   final ShoppingList list;
   final Wallet? wallet;
-  final Wallet? displayWallet;
   final VoidCallback onTap;
   final VoidCallback onEdit;
   final VoidCallback onDuplicate;
@@ -31,27 +29,25 @@ class ShoppingListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final effectiveWallet = wallet ?? displayWallet;
-    final symbol = effectiveWallet?.currency?.symbol;
-    final roundUp = effectiveWallet?.isRoundUp ?? false;
+    // No wallet bound -> no currency symbol: prices are plain numbers.
+    final symbol = wallet?.currency?.symbol;
+    final roundUp = wallet?.isRoundUp ?? false;
 
     final progress = list.limitProgress;
     final checkedProgress = list.checkedLimitProgress;
-    final isExceeded = list.isLimitExceeded;
-    final isReached = list.isLimitReached;
-    final isWarning = list.isLimitWarning;
+    final isExceeded = list.isHeroExceeded;
+    final isReached = list.isHeroReached;
+    final isWarning = list.isHeroWarning;
 
     final statusColor = isExceeded
         ? AppColors.errorOnSurface(context)
         : (isWarning || isReached)
-            ? AppColors.warningColor(context)
-            : AppColors.primary(context);
+        ? AppColors.warningColor(context)
+        : AppColors.primary(context);
 
-    final hasChecked = list.checkedAmount > 0;
-    final displayAmount = hasChecked ? list.checkedAmount : list.totalAmount;
-    final isHeroOver =
-        hasChecked ? list.isCheckedLimitExceeded : isExceeded;
-    final formattedAmount = displayAmount.formatCurrency(
+    final hasChecked = list.hasCheckedAmount;
+    final isHeroOver = isExceeded;
+    final formattedAmount = list.heroAmount.formatCurrency(
       symbol,
       roundUp: roundUp,
     );
@@ -83,250 +79,262 @@ class ShoppingListCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: list.isArchived
-                            ? AppColors.surfaceContainer(context)
-                            : AppColors.expenseContainerColor(context),
-                        borderRadius: BorderRadius.circular(12),
+          child: Semantics(
+            button: true,
+            label: list.title,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: list.isArchived
+                              ? AppColors.surfaceContainer(context)
+                              : AppColors.expenseContainerColor(context),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          list.isArchived
+                              ? Icons.inventory_2_outlined
+                              : Icons.shopping_bag_outlined,
+                          size: 20,
+                          color: list.isArchived
+                              ? AppColors.onSurfaceVariant(context)
+                              : AppColors.onExpenseContainerColor(context),
+                        ),
                       ),
-                      child: Icon(
-                        list.isArchived
-                            ? Icons.inventory_2_outlined
-                            : Icons.shopping_bag_outlined,
-                        size: 20,
-                        color: list.isArchived
-                            ? AppColors.onSurfaceVariant(context)
-                            : AppColors.onExpenseContainerColor(context),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            list.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyle.titleMd(
-                              color: AppColors.onSurface(context),
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(
-                                l10n.shoppingListBoughtProgress(
-                                  list.checkedCount,
-                                  list.totalCount,
-                                ),
-                                style: AppTextStyle.bodySm(
-                                  color: AppColors.onSurfaceVariant(context),
-                                ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              list.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyle.titleMd(
+                                color: AppColors.onSurface(context),
                               ),
-                              if (wallet != null)
+                            ),
+                            const SizedBox(height: 3),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
                                 Text(
-                                  '· ${wallet!.name}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  l10n.shoppingListBoughtProgress(
+                                    list.checkedCount,
+                                    list.totalCount,
+                                  ),
                                   style: AppTextStyle.bodySm(
                                     color: AppColors.onSurfaceVariant(context),
                                   ),
                                 ),
-                            ],
+                                if (wallet != null)
+                                  Text(
+                                    '· ${wallet!.name}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTextStyle.bodySm(
+                                      color: AppColors.onSurfaceVariant(
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            formattedAmount,
+                            style: AppTextStyle.monoMd(
+                              color: isHeroOver
+                                  ? AppColors.errorOnSurface(context)
+                                  : AppColors.onSurface(context),
+                            ),
+                          ),
+                          if (showPlannedSubline && formattedLimit != null)
+                            Text(
+                              '$formattedTotal / $formattedLimit',
+                              style: AppTextStyle.labelSm(color: statusColor),
+                            )
+                          else if (showPlannedSubline)
+                            Text(
+                              l10n.shoppingListTotalPlannedValue(
+                                formattedTotal,
+                              ),
+                              style: AppTextStyle.labelSm(
+                                color: AppColors.onSurfaceVariant(context),
+                              ),
+                            )
+                          else if (formattedLimit != null)
+                            Text(
+                              '/ $formattedLimit',
+                              style: AppTextStyle.labelSm(color: statusColor),
+                            ),
+                        ],
+                      ),
+                      PopupMenuButton<String>(
+                        icon: Icon(
+                          Icons.more_vert_rounded,
+                          size: 20,
+                          color: AppColors.onSurfaceVariant(context),
+                        ),
+                        onSelected: (action) {
+                          switch (action) {
+                            case 'edit':
+                              onEdit();
+                            case 'duplicate':
+                              onDuplicate();
+                            case 'archive':
+                              onToggleArchive();
+                            case 'delete':
+                              onDelete();
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          PopupMenuItem(
+                            value: 'edit',
+                            child: Row(
+                              children: [
+                                const Icon(Icons.edit_outlined, size: 18),
+                                const SizedBox(width: 10),
+                                Flexible(
+                                  child: Text(l10n.shoppingListEditAction),
+                                ),
+                              ],
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: 'duplicate',
+                            child: Row(
+                              children: [
+                                const Icon(Icons.copy_outlined, size: 18),
+                                const SizedBox(width: 10),
+                                Flexible(
+                                  child: Text(l10n.shoppingListDuplicateAction),
+                                ),
+                              ],
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: 'archive',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  list.isArchived
+                                      ? Icons.unarchive_outlined
+                                      : Icons.archive_outlined,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 10),
+                                Flexible(
+                                  child: Text(
+                                    list.isArchived
+                                        ? l10n.shoppingListRestoreAction
+                                        : l10n.shoppingListArchiveAction,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: 'delete',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.delete_outline_rounded,
+                                  size: 18,
+                                  color: AppColors.errorOnSurface(context),
+                                ),
+                                const SizedBox(width: 10),
+                                Flexible(
+                                  child: Text(
+                                    l10n.dialogDeleteDelete,
+                                    style: TextStyle(
+                                      color: AppColors.errorOnSurface(context),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
+                    ],
+                  ),
+                  if (progress != null) ...[
+                    const SizedBox(height: 12),
+                    _DualLimitProgressBar(
+                      totalProgress: progress,
+                      checkedProgress: checkedProgress ?? 0,
+                      color: statusColor,
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                  ],
+                  if (list.linkedTransactionId != null ||
+                      isExceeded ||
+                      isReached ||
+                      isWarning) ...[
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
                       children: [
-                        Text(
-                          formattedAmount,
-                          style: AppTextStyle.monoMd(
-                            color: isHeroOver
-                                ? AppColors.errorOnSurface(context)
-                                : AppColors.onSurface(context),
-                          ),
-                        ),
-                        if (showPlannedSubline && formattedLimit != null)
-                          Text(
-                            '$formattedTotal / $formattedLimit',
-                            style: AppTextStyle.labelSm(
-                              color: statusColor,
+                        if (list.linkedTransactionId != null)
+                          _StatusChip(
+                            icon: Icons.link_rounded,
+                            label: l10n.shoppingListLinkedBadge,
+                            color: AppColors.incomeOnSurface(context),
+                            backgroundColor: AppColors.incomeContainerColor(
+                              context,
                             ),
+                          ),
+                        if (isExceeded)
+                          _StatusChip(
+                            icon: Icons.warning_amber_rounded,
+                            label: l10n.shoppingListLimitExceededShort(
+                              list.heroLimitOverage.formatCurrency(
+                                symbol,
+                                roundUp: roundUp,
+                              ),
+                            ),
+                            color: AppColors.errorOnSurface(context),
+                            backgroundColor: AppColors.errorContainer(context),
                           )
-                        else if (showPlannedSubline)
-                          Text(
-                            l10n.shoppingListTotalPlannedValue(formattedTotal),
-                            style: AppTextStyle.labelSm(
-                              color: AppColors.onSurfaceVariant(context),
-                            ),
+                        else if (isReached)
+                          _StatusChip(
+                            icon: Icons.info_outline_rounded,
+                            label: l10n.shoppingListLimitReachedText,
+                            color: AppColors.warningColor(context),
+                            backgroundColor: AppColors.warningColor(context)
+                                .withValues(alpha: 0.14),
                           )
-                        else if (formattedLimit != null)
-                          Text(
-                            '/ $formattedLimit',
-                            style: AppTextStyle.labelSm(
-                              color: statusColor,
+                        else if (isWarning)
+                          _StatusChip(
+                            icon: Icons.info_outline_rounded,
+                            label: l10n.shoppingListLimitWarningShort(
+                              (list.heroProgress! * 100).round(),
                             ),
+                            color: AppColors.warningColor(context),
+                            backgroundColor: AppColors.warningColor(context)
+                                .withValues(alpha: 0.14),
                           ),
-                      ],
-                    ),
-                    PopupMenuButton<String>(
-                      icon: Icon(
-                        Icons.more_vert_rounded,
-                        size: 20,
-                        color: AppColors.onSurfaceVariant(context),
-                      ),
-                      padding: EdgeInsets.zero,
-                      onSelected: (action) {
-                        switch (action) {
-                          case 'edit':
-                            onEdit();
-                          case 'duplicate':
-                            onDuplicate();
-                          case 'archive':
-                            onToggleArchive();
-                          case 'delete':
-                            onDelete();
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: 'edit',
-                          child: Row(
-                            children: [
-                              const Icon(Icons.edit_outlined, size: 18),
-                              const SizedBox(width: 10),
-                              Text(l10n.shoppingListEditAction),
-                            ],
-                          ),
-                        ),
-                        PopupMenuItem(
-                          value: 'duplicate',
-                          child: Row(
-                            children: [
-                              const Icon(Icons.copy_outlined, size: 18),
-                              const SizedBox(width: 10),
-                              Text(l10n.shoppingListDuplicateAction),
-                            ],
-                          ),
-                        ),
-                        PopupMenuItem(
-                          value: 'archive',
-                          child: Row(
-                            children: [
-                              Icon(
-                                list.isArchived
-                                    ? Icons.unarchive_outlined
-                                    : Icons.archive_outlined,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                list.isArchived
-                                    ? l10n.shoppingListRestoreAction
-                                    : l10n.shoppingListArchiveAction,
-                              ),
-                            ],
-                          ),
-                        ),
-                        PopupMenuItem(
-                          value: 'delete',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.delete_outline_rounded,
-                                size: 18,
-                                color: AppColors.errorOnSurface(context),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                l10n.dialogDeleteDelete,
-                                style: TextStyle(
-                                  color: AppColors.errorOnSurface(context),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
                       ],
                     ),
                   ],
-                ),
-                if (progress != null) ...[
-                  const SizedBox(height: 12),
-                  _DualLimitProgressBar(
-                    totalProgress: progress,
-                    checkedProgress: checkedProgress ?? 0,
-                    color: statusColor,
-                  ),
                 ],
-                if (list.linkedTransactionId != null ||
-                    isExceeded ||
-                    isReached ||
-                    isWarning) ...[
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      if (list.linkedTransactionId != null)
-                        _StatusChip(
-                          icon: Icons.link_rounded,
-                          label: l10n.shoppingListLinkedBadge,
-                          color: AppColors.incomeOnSurface(context),
-                          backgroundColor:
-                              AppColors.incomeContainerColor(context),
-                        ),
-                      if (isExceeded)
-                        _StatusChip(
-                          icon: Icons.warning_amber_rounded,
-                          label: l10n.shoppingListLimitExceededShort(
-                            list.limitOverage.formatCurrency(
-                              symbol,
-                              roundUp: roundUp,
-                            ),
-                          ),
-                          color: AppColors.errorOnSurface(context),
-                          backgroundColor: AppColors.errorContainer(context),
-                        )
-                      else if (isReached)
-                        _StatusChip(
-                          icon: Icons.info_outline_rounded,
-                          label: l10n.shoppingListLimitReachedText,
-                          color: AppColors.warningColor(context),
-                          backgroundColor: AppColors.warningColor(context)
-                              .withValues(alpha: 0.14),
-                        )
-                      else if (isWarning)
-                        _StatusChip(
-                          icon: Icons.info_outline_rounded,
-                          label: l10n.shoppingListLimitWarningShort(
-                            (progress! * 100).round(),
-                          ),
-                          color: AppColors.warningColor(context),
-                          backgroundColor: AppColors.warningColor(context)
-                              .withValues(alpha: 0.14),
-                        ),
-                    ],
-                  ),
-                ],
-              ],
+              ),
             ),
           ),
         ),
@@ -402,10 +410,7 @@ class _StatusChip extends StatelessWidget {
         children: [
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 4),
-          Text(
-            label,
-            style: AppTextStyle.labelSm(color: color),
-          ),
+          Text(label, style: AppTextStyle.labelSm(color: color)),
         ],
       ),
     );

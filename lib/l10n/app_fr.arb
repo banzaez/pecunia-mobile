@@ -409,5 +409,21 @@
   "shoppingItemInvalidNumber": "Saisissez un nombre valide",
   "shoppingItemQuantityLabel": "Qté",
   "shoppingItemLineTotal": "Total : {amount}",
-  "shoppingListLimitReachedText": "Plafond atteint"
+  "shoppingListLimitReachedText": "Plafond atteint",
+  "searchListsHint": "Rechercher des listes...",
+  "searchItemsHint": "Rechercher des articles...",
+  "searchNothingFound": "Aucun résultat",
+  "shoppingListCopyTitle": "{title} (copie)",
+  "shoppingListDeletedToast": "Liste supprimée",
+  "shoppingListCheckedClearedToast": "Articles cochés supprimés",
+  "shoppingUnitPcs": "pcs",
+  "shoppingUnitKg": "kg",
+  "shoppingUnitG": "g",
+  "shoppingUnitL": "L",
+  "shoppingUnitMl": "mL",
+  "shoppingUnitPack": "paq",
+  "shoppingItemEditPriceHint": "Modifier le prix",
+  "shoppingItemUnitLabel": "Unité",
+  "shoppingListLinkSearchHint": "Rechercher des dépenses...",
+  "shoppingItemReorderHint": "Réordonner l'article"
 }

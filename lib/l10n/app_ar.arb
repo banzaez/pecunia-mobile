@@ -409,5 +409,21 @@
   "shoppingItemInvalidNumber": "أدخل رقماً صحيحاً",
   "shoppingItemQuantityLabel": "الكمية",
   "shoppingItemLineTotal": "الإجمالي: {amount}",
-  "shoppingListLimitReachedText": "تم الوصول للحد"
+  "shoppingListLimitReachedText": "تم الوصول للحد",
+  "searchListsHint": "البحث في القوائم...",
+  "searchItemsHint": "البحث في العناصر...",
+  "searchNothingFound": "لم يتم العثور على نتائج",
+  "shoppingListCopyTitle": "{title} (نسخة)",
+  "shoppingListDeletedToast": "تم حذف القائمة",
+  "shoppingListCheckedClearedToast": "تم حذف العناصر المحددة",
+  "shoppingUnitPcs": "قطعة",
+  "shoppingUnitKg": "كجم",
+  "shoppingUnitG": "جم",
+  "shoppingUnitL": "ل",
+  "shoppingUnitMl": "مل",
+  "shoppingUnitPack": "عبوة",
+  "shoppingItemEditPriceHint": "تعديل السعر",
+  "shoppingItemUnitLabel": "الوحدة",
+  "shoppingListLinkSearchHint": "البحث في النفقات...",
+  "shoppingItemReorderHint": "إعادة ترتيب العنصر"
 }

@@ -21,6 +21,10 @@ class Transaction {
   @JsonKey(defaultValue: '')
   final String description;
 
+  /// Links the two legs of a transfer so they are edited/deleted as a pair.
+  @JsonKey(name: 'transfer_group_id')
+  final int? transferGroupId;
+
   const Transaction({
     this.id = 0,
     required this.walletId,
@@ -29,6 +33,7 @@ class Transaction {
     this.subcategory,
     required this.createdAt,
     required this.description,
+    this.transferGroupId,
   });
 
   TransactionType get type =>
@@ -50,6 +55,7 @@ class Transaction {
     bool clearSubcategory = false,
     DateTime? createdAt,
     String? description,
+    int? transferGroupId,
   }) => Transaction(
     id: id ?? this.id,
     walletId: walletId ?? this.walletId,
@@ -58,6 +64,7 @@ class Transaction {
     subcategory: clearSubcategory ? null : (subcategory ?? this.subcategory),
     createdAt: createdAt ?? this.createdAt,
     description: description ?? this.description,
+    transferGroupId: transferGroupId ?? this.transferGroupId,
   );
 
   factory Transaction.fromJson(Map<String, dynamic> json) =>

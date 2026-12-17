@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/transaction.dart';
+import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/currency_rate_notifier.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
@@ -128,22 +129,14 @@ Future<void> persistTransfer({
   final to = ctrl.to;
   if (from == null || to == null) return;
 
-  final trimmed = customDescription?.trim() ?? '';
-  final String description;
-  if (trimmed.isNotEmpty) {
-    description = trimmed;
-  } else if (!ctrl.differentCurrencies) {
-    description = l10n.transferDescriptionSameCurrency(from.name, to.name);
-  } else {
-    final rawRate = ctrl.exchangeRate.number.toDouble();
-    final effectiveRate =
-        ctrl.divisionSign && rawRate > 0 ? (1.0 / rawRate) : rawRate;
-    description = l10n.transferDescription(
-      from.name,
-      to.name,
-      formatExchangeRate(effectiveRate),
-    );
-  }
+  final description = buildTransferDescription(
+    l10n: l10n,
+    from: from,
+    to: to,
+    differentCurrencies: ctrl.differentCurrencies,
+    effectiveRate: ctrl.effectiveRate,
+    customDescription: customDescription,
+  );
 
   final fromTransaction = Transaction.empty().copyWith(
     walletId: from.id,
@@ -170,6 +163,28 @@ Future<void> persistTransfer({
         .addTransferSQL(fromTransaction, toTransaction),
     hasError: () => ref.read(transactionNotifierProvider).error != null,
     popResult: true,
+  );
+}
+
+/// Description stored on both transfer legs: the custom text when provided,
+/// otherwise an auto-generated label for the wallets and effective rate.
+String buildTransferDescription({
+  required AppLocalizations l10n,
+  required Wallet from,
+  required Wallet to,
+  required bool differentCurrencies,
+  required double effectiveRate,
+  String? customDescription,
+}) {
+  final trimmed = customDescription?.trim() ?? '';
+  if (trimmed.isNotEmpty) return trimmed;
+  if (!differentCurrencies) {
+    return l10n.transferDescriptionSameCurrency(from.name, to.name);
+  }
+  return l10n.transferDescription(
+    from.name,
+    to.name,
+    formatExchangeRate(effectiveRate),
   );
 }
 

@@ -90,13 +90,17 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   }
 
   Future<bool> _deleteTransaction(Transaction transaction) async {
-    await ref.read(transactionNotifierProvider.notifier).deleteSQL(transaction.id);
+    final deleted = await ref
+        .read(transactionNotifierProvider.notifier)
+        .deleteSQL(transaction.id);
     final success = ref.read(transactionNotifierProvider).error == null;
     if (success && mounted) {
+      final rows = deleted.isNotEmpty ? deleted : [transaction];
+      final deletedIds = rows.map((t) => t.id).toSet();
       setState(
-        () => _transactions.removeWhere((t) => t.id == transaction.id),
+        () => _transactions.removeWhere((t) => deletedIds.contains(t.id)),
       );
-      showTransactionUndoSnackBar(context, ref, transaction);
+      showTransactionUndoSnackBar(context, ref, rows);
     }
     return success;
   }

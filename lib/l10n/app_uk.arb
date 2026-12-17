@@ -409,5 +409,21 @@
   "shoppingItemInvalidNumber": "Введіть коректне число",
   "shoppingItemQuantityLabel": "К-сть",
   "shoppingItemLineTotal": "Разом: {amount}",
-  "shoppingListLimitReachedText": "Ліміт досягнуто"
+  "shoppingListLimitReachedText": "Ліміт досягнуто",
+  "searchListsHint": "Пошук списків...",
+  "searchItemsHint": "Пошук товарів...",
+  "searchNothingFound": "Нічого не знайдено",
+  "shoppingListCopyTitle": "{title} (копія)",
+  "shoppingListDeletedToast": "Список видалено",
+  "shoppingListCheckedClearedToast": "Куплені товари видалено",
+  "shoppingUnitPcs": "шт",
+  "shoppingUnitKg": "кг",
+  "shoppingUnitG": "г",
+  "shoppingUnitL": "л",
+  "shoppingUnitMl": "мл",
+  "shoppingUnitPack": "упак",
+  "shoppingItemEditPriceHint": "Змінити ціну",
+  "shoppingItemUnitLabel": "Одиниця",
+  "shoppingListLinkSearchHint": "Пошук витрат...",
+  "shoppingItemReorderHint": "Перемістити товар"
 }

@@ -1234,4 +1234,54 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shoppingListLimitReachedText => '한도 도달';
+
+  @override
+  String get searchListsHint => '목록 검색...';
+
+  @override
+  String get searchItemsHint => '항목 검색...';
+
+  @override
+  String get searchNothingFound => '결과가 없습니다';
+
+  @override
+  String shoppingListCopyTitle(String title) {
+    return '$title (사본)';
+  }
+
+  @override
+  String get shoppingListDeletedToast => '목록이 삭제되었습니다';
+
+  @override
+  String get shoppingListCheckedClearedToast => '선택한 항목이 삭제되었습니다';
+
+  @override
+  String get shoppingUnitPcs => '개';
+
+  @override
+  String get shoppingUnitKg => 'kg';
+
+  @override
+  String get shoppingUnitG => 'g';
+
+  @override
+  String get shoppingUnitL => 'L';
+
+  @override
+  String get shoppingUnitMl => 'mL';
+
+  @override
+  String get shoppingUnitPack => '팩';
+
+  @override
+  String get shoppingItemEditPriceHint => '가격 편집';
+
+  @override
+  String get shoppingItemUnitLabel => '단위';
+
+  @override
+  String get shoppingListLinkSearchHint => '지출 검색...';
+
+  @override
+  String get shoppingItemReorderHint => '항목 순서 변경';
 }

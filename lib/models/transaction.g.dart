@@ -14,6 +14,7 @@ Transaction _$TransactionFromJson(Map<String, dynamic> json) => Transaction(
   subcategory: toCategory((json['subcategory_id'] as num?)?.toInt()),
   createdAt: toDateTime(json['created_at'] as String),
   description: json['description'] as String? ?? '',
+  transferGroupId: (json['transfer_group_id'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$TransactionToJson(Transaction instance) =>
@@ -25,4 +26,5 @@ Map<String, dynamic> _$TransactionToJson(Transaction instance) =>
       'subcategory_id': fromCategory(instance.subcategory),
       'created_at': fromDateTime(instance.createdAt),
       'description': instance.description,
+      'transfer_group_id': instance.transferGroupId,
     };

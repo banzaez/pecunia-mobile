@@ -1253,4 +1253,54 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shoppingListLimitReachedText => 'تم الوصول للحد';
+
+  @override
+  String get searchListsHint => 'البحث في القوائم...';
+
+  @override
+  String get searchItemsHint => 'البحث في العناصر...';
+
+  @override
+  String get searchNothingFound => 'لم يتم العثور على نتائج';
+
+  @override
+  String shoppingListCopyTitle(String title) {
+    return '$title (نسخة)';
+  }
+
+  @override
+  String get shoppingListDeletedToast => 'تم حذف القائمة';
+
+  @override
+  String get shoppingListCheckedClearedToast => 'تم حذف العناصر المحددة';
+
+  @override
+  String get shoppingUnitPcs => 'قطعة';
+
+  @override
+  String get shoppingUnitKg => 'كجم';
+
+  @override
+  String get shoppingUnitG => 'جم';
+
+  @override
+  String get shoppingUnitL => 'ل';
+
+  @override
+  String get shoppingUnitMl => 'مل';
+
+  @override
+  String get shoppingUnitPack => 'عبوة';
+
+  @override
+  String get shoppingItemEditPriceHint => 'تعديل السعر';
+
+  @override
+  String get shoppingItemUnitLabel => 'الوحدة';
+
+  @override
+  String get shoppingListLinkSearchHint => 'البحث في النفقات...';
+
+  @override
+  String get shoppingItemReorderHint => 'إعادة ترتيب العنصر';
 }

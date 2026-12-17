@@ -96,11 +96,19 @@ class _MyAppState extends ConsumerState<MyApp> {
         _triggerRateSyncIfUnlocked();
       },
     );
+    _applyIntlLocale(ref.read(settingsNotifierProvider).locale);
     Future.microtask(() {
       if (!mounted) return;
       _triggerRateSyncIfUnlocked();
       ref.read(shoppingListNotifierProvider.notifier).refreshLists();
     });
+  }
+
+  void _applyIntlLocale(Locale? locale) {
+    final resolved = _resolveSupportedLocale(
+      locale ?? PlatformDispatcher.instance.locale,
+    );
+    Intl.defaultLocale = resolved.toString();
   }
 
   void _triggerRateSyncIfUnlocked() {
@@ -128,14 +136,15 @@ class _MyAppState extends ConsumerState<MyApp> {
       },
     );
 
+    ref.listen<Locale?>(
+      settingsNotifierProvider.select((s) => s.locale),
+      (prev, next) => _applyIntlLocale(next),
+    );
+
     final locale = ref.watch(settingsNotifierProvider.select((s) => s.locale));
     final themeMode = ref.watch(
       settingsNotifierProvider.select((s) => s.themeMode),
     );
-    final resolvedLocale = _resolveSupportedLocale(
-      locale ?? PlatformDispatcher.instance.locale,
-    );
-    Intl.defaultLocale = resolvedLocale.toString();
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,

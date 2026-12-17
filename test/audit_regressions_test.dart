@@ -424,7 +424,7 @@ void main() {
               body: Consumer(
                 builder: (context, ref, _) => ElevatedButton(
                   onPressed: () {
-                    showTransactionUndoSnackBar(context, ref, tx);
+                    showTransactionUndoSnackBar(context, ref, [tx]);
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
                         builder: (_) => const Scaffold(body: Text('Next')),

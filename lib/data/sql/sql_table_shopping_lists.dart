@@ -29,8 +29,10 @@ class SQLTableShoppingLists {
   static const String columnQuantity = 'quantity';
   static const String columnIsChecked = 'is_checked';
   static const String columnSort = 'sort';
+  static const String columnUnit = 'unit';
 
-  static const String _selectListsWithAggregates = '''
+  static const String _selectListsWithAggregates =
+      '''
     SELECT
       l.$columnId,
       l.$columnTitle,
@@ -51,18 +53,16 @@ class SQLTableShoppingLists {
   // ----------LISTS-----------------------------------------------------------------------------
 
   Future<List<ShoppingList>> selectAll({bool? isArchived}) async {
-    final whereClause =
-        isArchived == null ? '' : 'WHERE l.$columnIsArchived = ?';
+    final whereClause = isArchived == null
+        ? ''
+        : 'WHERE l.$columnIsArchived = ?';
     final args = isArchived == null ? null : [isArchived ? 1 : 0];
-    final rows = await _database.rawQuery(
-      '''
+    final rows = await _database.rawQuery('''
       $_selectListsWithAggregates
       $whereClause
       GROUP BY l.$columnId
       ORDER BY l.$columnUpdatedAt DESC, l.$columnId DESC
-      ''',
-      args,
-    );
+      ''', args);
     return rows.map(ShoppingList.fromMap).toList();
   }
 
@@ -151,7 +151,10 @@ class SQLTableShoppingLists {
         .toSet();
   }
 
-  Future<int> duplicateList(int sourceListId, {required String newTitle}) async {
+  Future<int> duplicateList(
+    int sourceListId, {
+    required String newTitle,
+  }) async {
     return _database.transaction((txn) async {
       final listRows = await txn.query(
         listsTableName,
@@ -189,6 +192,7 @@ class SQLTableShoppingLists {
           columnQuantity: item[columnQuantity],
           columnIsChecked: 0,
           columnSort: item[columnSort],
+          columnUnit: item[columnUnit],
         });
       }
       await batch.commit(noResult: true);
@@ -247,11 +251,7 @@ class SQLTableShoppingLists {
     });
   }
 
-  Future<void> toggleItemChecked(
-    int itemId,
-    int listId,
-    bool isChecked,
-  ) async {
+  Future<void> toggleItemChecked(int itemId, int listId, bool isChecked) async {
     await _database.transaction((txn) async {
       await txn.update(
         itemsTableName,
@@ -286,14 +286,79 @@ class SQLTableShoppingLists {
     });
   }
 
-  Future<void> deleteCheckedItems(int listId) async {
-    await _database.transaction((txn) async {
+  /// Deletes checked items and returns them (for Undo).
+  Future<List<ShoppingListItem>> deleteCheckedItems(int listId) async {
+    return _database.transaction((txn) async {
+      final rows = await txn.query(
+        itemsTableName,
+        where: '$columnListId = ? AND $columnIsChecked = 1',
+        whereArgs: [listId],
+        orderBy: '$columnSort ASC, $columnItemId ASC',
+      );
       await txn.delete(
         itemsTableName,
         where: '$columnListId = ? AND $columnIsChecked = 1',
         whereArgs: [listId],
       );
       await _touchList(txn, listId);
+      return rows.map(ShoppingListItem.fromMap).toList();
+    });
+  }
+
+  /// Persists a new order for the given items (sort = position + 1).
+  Future<void> reorderItems(int listId, List<int> orderedItemIds) async {
+    if (orderedItemIds.isEmpty) return;
+    await _database.transaction((txn) async {
+      for (var i = 0; i < orderedItemIds.length; i++) {
+        await txn.update(
+          itemsTableName,
+          {columnSort: i + 1},
+          where: '$columnItemId = ? AND $columnListId = ?',
+          whereArgs: [orderedItemIds[i], listId],
+        );
+      }
+      await _touchList(txn, listId);
+    });
+  }
+
+  /// Re-inserts items preserving checked state, sort and unit (Undo of
+  /// clear-checked).
+  Future<void> insertItemsBatch(List<ShoppingListItem> items) async {
+    if (items.isEmpty) return;
+    await _database.transaction((txn) async {
+      final batch = txn.batch();
+      for (final item in items) {
+        batch.insert(
+          itemsTableName,
+          item.copyWith(id: 0).toMap()..remove(columnItemId),
+        );
+      }
+      await batch.commit(noResult: true);
+      await _touchList(txn, items.first.listId);
+    });
+  }
+
+  /// Restores a deleted list with its items under a new id (Undo of delete).
+  Future<int> restoreList(
+    ShoppingList list,
+    List<ShoppingListItem> items,
+  ) async {
+    return _database.transaction((txn) async {
+      final now = DateTime.now();
+      final newListId = await txn.insert(
+        listsTableName,
+        list.copyWith(id: 0, createdAt: now, updatedAt: now).toMap()
+          ..remove(columnId),
+      );
+      final batch = txn.batch();
+      for (final item in items) {
+        batch.insert(
+          itemsTableName,
+          item.copyWith(id: 0, listId: newListId).toMap()..remove(columnItemId),
+        );
+      }
+      await batch.commit(noResult: true);
+      return newListId;
     });
   }
 

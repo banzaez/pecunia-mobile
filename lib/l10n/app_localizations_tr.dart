@@ -1252,4 +1252,54 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get shoppingListLimitReachedText => 'Limite ulaşıldı';
+
+  @override
+  String get searchListsHint => 'Listelerde ara...';
+
+  @override
+  String get searchItemsHint => 'Ürünlerde ara...';
+
+  @override
+  String get searchNothingFound => 'Sonuç bulunamadı';
+
+  @override
+  String shoppingListCopyTitle(String title) {
+    return '$title (kopya)';
+  }
+
+  @override
+  String get shoppingListDeletedToast => 'Liste silindi';
+
+  @override
+  String get shoppingListCheckedClearedToast => 'İşaretli ürünler silindi';
+
+  @override
+  String get shoppingUnitPcs => 'ad';
+
+  @override
+  String get shoppingUnitKg => 'kg';
+
+  @override
+  String get shoppingUnitG => 'g';
+
+  @override
+  String get shoppingUnitL => 'L';
+
+  @override
+  String get shoppingUnitMl => 'ml';
+
+  @override
+  String get shoppingUnitPack => 'paket';
+
+  @override
+  String get shoppingItemEditPriceHint => 'Fiyatı düzenle';
+
+  @override
+  String get shoppingItemUnitLabel => 'Birim';
+
+  @override
+  String get shoppingListLinkSearchHint => 'Giderlerde ara...';
+
+  @override
+  String get shoppingItemReorderHint => 'Ürünü taşı';
 }

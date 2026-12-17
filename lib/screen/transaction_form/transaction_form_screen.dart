@@ -695,23 +695,23 @@ class _TransactionFormContentState
   Future<void> _delete() async {
     final confirmed = await showConfirmDeleteDialog(context);
     if (!confirmed || !mounted) return;
-    final deleted = _ctrl.transaction;
+    final target = _ctrl.transaction;
     final linkedListId = ref
         .read(shoppingListNotifierProvider)
         .lists
-        .where((l) => l.linkedTransactionId == deleted.id)
+        .where((l) => l.linkedTransactionId == target.id)
         .firstOrNull
         ?.id;
     final shoppingNotifier = ref.read(shoppingListNotifierProvider.notifier);
-    await ref
+    final deleted = await ref
         .read(transactionNotifierProvider.notifier)
-        .deleteSQL(deleted.id);
+        .deleteSQL(target.id);
     if (!mounted) return;
     if (ref.read(transactionNotifierProvider).error == null) {
       showTransactionUndoSnackBar(
         context,
         ref,
-        deleted,
+        deleted.isNotEmpty ? deleted : [target],
         bottomMargin: widget.isSheet ? 108 : 16,
         onRestored: linkedListId == null
             ? null

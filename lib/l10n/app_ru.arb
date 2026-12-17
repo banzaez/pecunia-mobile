@@ -409,5 +409,21 @@
   "shoppingItemInvalidNumber": "Введите корректное число",
   "shoppingItemQuantityLabel": "Кол-во",
   "shoppingItemLineTotal": "Итого: {amount}",
-  "shoppingListLimitReachedText": "Лимит достигнут"
+  "shoppingListLimitReachedText": "Лимит достигнут",
+  "searchListsHint": "Поиск списков...",
+  "searchItemsHint": "Поиск товаров...",
+  "searchNothingFound": "Ничего не найдено",
+  "shoppingListCopyTitle": "{title} (копия)",
+  "shoppingListDeletedToast": "Список удалён",
+  "shoppingListCheckedClearedToast": "Купленные товары удалены",
+  "shoppingUnitPcs": "шт",
+  "shoppingUnitKg": "кг",
+  "shoppingUnitG": "г",
+  "shoppingUnitL": "л",
+  "shoppingUnitMl": "мл",
+  "shoppingUnitPack": "упак",
+  "shoppingItemEditPriceHint": "Изменить цену",
+  "shoppingItemUnitLabel": "Единица",
+  "shoppingListLinkSearchHint": "Поиск расходов...",
+  "shoppingItemReorderHint": "Переместить товар"
 }

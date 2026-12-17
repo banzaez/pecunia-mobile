@@ -13,17 +13,12 @@ class BudgetNotifier extends Notifier<Map<int, double>> {
     final sql = ref.read(sqlProviderProvider);
     if (limit == null || limit <= 0) {
       await sql.userData.deleteBudget(categoryId);
-      if (!ref.mounted) return;
-      final next = Map<int, double>.from(state)..remove(categoryId);
-      sql.cachedBudgets = next;
-      state = next;
     } else {
       await sql.userData.upsertBudget(categoryId, limit);
-      if (!ref.mounted) return;
-      final next = Map<int, double>.from(state)..[categoryId] = limit;
-      sql.cachedBudgets = next;
-      state = next;
     }
+    await sql.reloadUserData();
+    if (!ref.mounted) return;
+    state = Map<int, double>.from(sql.cachedBudgets);
   }
 }
 

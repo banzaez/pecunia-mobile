@@ -1259,4 +1259,54 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shoppingListLimitReachedText => 'Límite alcanzado';
+
+  @override
+  String get searchListsHint => 'Buscar listas...';
+
+  @override
+  String get searchItemsHint => 'Buscar artículos...';
+
+  @override
+  String get searchNothingFound => 'No se encontró nada';
+
+  @override
+  String shoppingListCopyTitle(String title) {
+    return '$title (copia)';
+  }
+
+  @override
+  String get shoppingListDeletedToast => 'Lista eliminada';
+
+  @override
+  String get shoppingListCheckedClearedToast => 'Artículos marcados eliminados';
+
+  @override
+  String get shoppingUnitPcs => 'uds';
+
+  @override
+  String get shoppingUnitKg => 'kg';
+
+  @override
+  String get shoppingUnitG => 'g';
+
+  @override
+  String get shoppingUnitL => 'L';
+
+  @override
+  String get shoppingUnitMl => 'ml';
+
+  @override
+  String get shoppingUnitPack => 'paq';
+
+  @override
+  String get shoppingItemEditPriceHint => 'Editar precio';
+
+  @override
+  String get shoppingItemUnitLabel => 'Unidad';
+
+  @override
+  String get shoppingListLinkSearchHint => 'Buscar gastos...';
+
+  @override
+  String get shoppingItemReorderHint => 'Reordenar artículo';
 }

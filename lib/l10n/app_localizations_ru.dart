@@ -1255,4 +1255,54 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shoppingListLimitReachedText => 'Лимит достигнут';
+
+  @override
+  String get searchListsHint => 'Поиск списков...';
+
+  @override
+  String get searchItemsHint => 'Поиск товаров...';
+
+  @override
+  String get searchNothingFound => 'Ничего не найдено';
+
+  @override
+  String shoppingListCopyTitle(String title) {
+    return '$title (копия)';
+  }
+
+  @override
+  String get shoppingListDeletedToast => 'Список удалён';
+
+  @override
+  String get shoppingListCheckedClearedToast => 'Купленные товары удалены';
+
+  @override
+  String get shoppingUnitPcs => 'шт';
+
+  @override
+  String get shoppingUnitKg => 'кг';
+
+  @override
+  String get shoppingUnitG => 'г';
+
+  @override
+  String get shoppingUnitL => 'л';
+
+  @override
+  String get shoppingUnitMl => 'мл';
+
+  @override
+  String get shoppingUnitPack => 'упак';
+
+  @override
+  String get shoppingItemEditPriceHint => 'Изменить цену';
+
+  @override
+  String get shoppingItemUnitLabel => 'Единица';
+
+  @override
+  String get shoppingListLinkSearchHint => 'Поиск расходов...';
+
+  @override
+  String get shoppingItemReorderHint => 'Переместить товар';
 }

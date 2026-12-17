@@ -1228,4 +1228,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shoppingListLimitReachedText => '已达上限';
+
+  @override
+  String get searchListsHint => '搜索清单...';
+
+  @override
+  String get searchItemsHint => '搜索商品...';
+
+  @override
+  String get searchNothingFound => '未找到结果';
+
+  @override
+  String shoppingListCopyTitle(String title) {
+    return '$title（副本）';
+  }
+
+  @override
+  String get shoppingListDeletedToast => '清单已删除';
+
+  @override
+  String get shoppingListCheckedClearedToast => '已删除勾选商品';
+
+  @override
+  String get shoppingUnitPcs => '件';
+
+  @override
+  String get shoppingUnitKg => '公斤';
+
+  @override
+  String get shoppingUnitG => '克';
+
+  @override
+  String get shoppingUnitL => '升';
+
+  @override
+  String get shoppingUnitMl => '毫升';
+
+  @override
+  String get shoppingUnitPack => '包';
+
+  @override
+  String get shoppingItemEditPriceHint => '编辑价格';
+
+  @override
+  String get shoppingItemUnitLabel => '单位';
+
+  @override
+  String get shoppingListLinkSearchHint => '搜索支出...';
+
+  @override
+  String get shoppingItemReorderHint => '重新排序';
 }
