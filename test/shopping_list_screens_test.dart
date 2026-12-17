@@ -19,6 +19,7 @@ import 'package:pecunia/screen/lists/lists_screen.dart';
 import 'package:pecunia/screen/lists/shopping_list_detail_screen.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_item_edit_sheet.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_quick_add_bar.dart';
+import 'package:pecunia/widgets/nav_icons.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_list_form_sheet.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart' hide Transaction;
 
@@ -308,16 +309,17 @@ void main() {
       await flushDb(tester);
 
       expect(find.byType(HomeHeaderButton), findsNothing);
-      expect(find.byIcon(Icons.playlist_add_rounded), findsOneWidget);
+      final addBtn = find.byType(NavAddIcon);
+      expect(addBtn, findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.playlist_add_rounded));
+      await tester.tap(addBtn);
       await tester.pumpAndSettle();
       expect(find.text('New list'), findsWidgets);
 
       Navigator.of(tester.element(find.text('List name'))).pop();
       await tester.pumpAndSettle();
 
-      await tester.longPress(find.byIcon(Icons.playlist_add_rounded));
+      await tester.longPress(addBtn);
       await tester.pumpAndSettle();
       expect(find.text('Expense'), findsOneWidget);
       expect(find.text('Income'), findsOneWidget);

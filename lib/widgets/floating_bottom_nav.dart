@@ -14,6 +14,7 @@ import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
+import 'package:pecunia/widgets/nav_icons.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
 
 enum FloatingNavTab { home, lists, loans, profile }
@@ -154,9 +155,7 @@ class FloatingBottomNav extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: _NavTabItem(
-                            icon: activeTab == FloatingNavTab.home
-                                ? Icons.receipt_long_rounded
-                                : Icons.receipt_long_outlined,
+                            kind: NavIconKind.transactions,
                             label: l10n.navHome,
                             isActive: activeTab == FloatingNavTab.home,
                             activeColor: primary,
@@ -166,9 +165,7 @@ class FloatingBottomNav extends ConsumerWidget {
                         ),
                         Expanded(
                           child: _NavTabItem(
-                            icon: activeTab == FloatingNavTab.lists
-                                ? Icons.shopping_bag_rounded
-                                : Icons.shopping_bag_outlined,
+                            kind: NavIconKind.lists,
                             label: l10n.listsTitle,
                             isActive: activeTab == FloatingNavTab.lists,
                             activeColor: primary,
@@ -229,20 +226,10 @@ class FloatingBottomNav extends ConsumerWidget {
                                         child: SizedBox(
                                           width: 48,
                                           height: 48,
-                                          child: AnimatedSwitcher(
-                                            duration: const Duration(
-                                              milliseconds: 180,
-                                            ),
-                                            child: Icon(
-                                              isListsTab
-                                                  ? Icons.playlist_add_rounded
-                                                  : isLoansTab
-                                                  ? Icons.add_card_rounded
-                                                  : Icons.add_rounded,
-                                              key: ValueKey(activeTab),
-                                              size: 26,
-                                              color: onPrimary,
-                                            ),
+                                          child: NavAddIcon(
+                                            kind: NavAddIconKind.add,
+                                            size: 24,
+                                            color: onPrimary,
                                           ),
                                         ),
                                       ),
@@ -255,9 +242,7 @@ class FloatingBottomNav extends ConsumerWidget {
                         ),
                         Expanded(
                           child: _NavTabItem(
-                            icon: activeTab == FloatingNavTab.loans
-                                ? Icons.credit_card_rounded
-                                : Icons.credit_card_outlined,
+                            kind: NavIconKind.loans,
                             label: l10n.loansTitle,
                             isActive: activeTab == FloatingNavTab.loans,
                             activeColor: primary,
@@ -267,9 +252,7 @@ class FloatingBottomNav extends ConsumerWidget {
                         ),
                         Expanded(
                           child: _NavTabItem(
-                            icon: activeTab == FloatingNavTab.profile
-                                ? Icons.person_rounded
-                                : Icons.person_outlined,
+                            kind: NavIconKind.profile,
                             label: l10n.profileTitle,
                             isActive: activeTab == FloatingNavTab.profile,
                             activeColor: primary,
@@ -292,14 +275,14 @@ class FloatingBottomNav extends ConsumerWidget {
 
 class _NavTabItem extends StatelessWidget {
   const _NavTabItem({
-    required this.icon,
+    required this.kind,
     required this.label,
     required this.isActive,
     required this.activeColor,
     required this.onTap,
   });
 
-  final IconData icon;
+  final NavIconKind kind;
   final String label;
   final bool isActive;
   final Color activeColor;
@@ -320,7 +303,7 @@ class _NavTabItem extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 22, color: color),
+              NavIcon(kind: kind, color: color, isActive: isActive, size: 22),
               const SizedBox(height: 3),
               Text(
                 label,
