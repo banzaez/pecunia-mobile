@@ -196,7 +196,7 @@ void main() {
         txId,
       );
 
-      await txNotifier.deleteSQL(txId);
+      final removed = await txNotifier.deleteSQL(txId);
       expect(
         container
             .read(shoppingListNotifierProvider)
@@ -205,11 +205,30 @@ void main() {
         isNull,
       );
 
-      await walletNotifier.deleteSQL(secondaryWallet.id);
+      expect(await txNotifier.restoreTransactions(removed), [txId]);
+      expect(
+        container
+            .read(shoppingListNotifierProvider)
+            .listById(listId)
+            ?.linkedTransactionId,
+        txId,
+      );
+      late Future<void> Function() undo;
+      await walletNotifier.deleteSQL(
+        secondaryWallet.id,
+        registerUndo: (restore) => undo = restore,
+      );
       expect(
         container.read(shoppingListNotifierProvider).listById(listId)?.walletId,
         isNull,
       );
+      await undo();
+      final list = container
+          .read(shoppingListNotifierProvider)
+          .listById(listId)!;
+      expect(list.walletId, secondaryWallet.id);
+      expect(list.linkedTransactionId, txId);
+      expect((await sqlProvider.transactions.selectById(txId))?.amount, -40);
     },
   );
 }

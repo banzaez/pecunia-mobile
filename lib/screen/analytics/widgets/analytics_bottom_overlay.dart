@@ -155,53 +155,56 @@ class AnalyticsBottomOverlay extends ConsumerWidget {
             color: AppColors.surfaceContainerLowest(context)
                 .withValues(alpha: 0.95),
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   // Row 1: AnalyticsFilter (Expenses / Income / Total)
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceContainerLow(context),
-                      borderRadius: AppRadius.fullAll,
-                    ),
-                    child: Row(
-                      children: AnalyticsFilter.values.map((item) {
-                        final isSelected = item == filter;
-                        return Expanded(
-                          child: Material(
-                            color: isSelected ? primary : Colors.transparent,
-                            borderRadius: AppRadius.fullAll,
-                            clipBehavior: Clip.antiAlias,
-                            child: InkWell(
-                              onTap: () {
-                                AppHaptics.selection();
-                                ref
-                                    .read(analyticsNotifierProvider.notifier)
-                                    .setFilter(item);
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 6,
-                                  horizontal: 6,
-                                ),
-                                child: Text(
-                                  item.label(l10n),
-                                  textAlign: TextAlign.center,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyle.labelMd(
-                                    color: isSelected
-                                        ? onPrimary
-                                        : onSurfaceVariant,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceContainerLow(context),
+                        borderRadius: AppRadius.fullAll,
+                      ),
+                      child: Row(
+                        children: AnalyticsFilter.values.map((item) {
+                          final isSelected = item == filter;
+                          return Expanded(
+                            child: Material(
+                              color: isSelected ? primary : Colors.transparent,
+                              borderRadius: AppRadius.fullAll,
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onTap: () {
+                                  AppHaptics.selection();
+                                  ref
+                                      .read(analyticsNotifierProvider.notifier)
+                                      .setFilter(item);
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 6,
+                                    horizontal: 6,
+                                  ),
+                                  child: Text(
+                                    item.label(l10n),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTextStyle.labelMd(
+                                      color: isSelected
+                                          ? onPrimary
+                                          : onSurfaceVariant,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        );
-                      }).toList(),
+                          );
+                        }).toList(),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -211,6 +214,7 @@ class AnalyticsBottomOverlay extends ConsumerWidget {
                       Expanded(
                         child: SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.only(left: 12),
                           child: Row(
                             children: [
                               _GranularityPill(
@@ -259,74 +263,84 @@ class AnalyticsBottomOverlay extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _StepperButton(
-                            icon: Icons.chevron_left_rounded,
-                            tooltip: l10n.analyticsPrevPeriod,
-                            onTap: () {
-                              AppHaptics.selection();
-                              ref
-                                  .read(analyticsNotifierProvider.notifier)
-                                  .shiftPeriod(-1);
-                            },
-                          ),
-                          Material(
-                            color: Colors.transparent,
-                            borderRadius: AppRadius.baseAll,
-                            clipBehavior: Clip.antiAlias,
-                            child: InkWell(
-                              onTap: () {
-                                AppHaptics.selection();
-                                _openPeriodPicker(
-                                  context,
-                                  ref,
-                                  activeTab: activeTab,
-                                  date: date,
-                                );
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 6,
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      customRange != null
-                                          ? '${customRange.start.formatDDMMM} – ${customRange.end.formatDDMMM}'
-                                          : periodStr,
-                                      style:
-                                          AppTextStyle.labelMd(color: onSurface)
-                                              .copyWith(
-                                                fontFeatures:
-                                                    AppTextStyle.tabularFigures,
-                                              ),
+                      Flexible(
+                        flex: 2,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 12),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _StepperButton(
+                                icon: Icons.chevron_left_rounded,
+                                tooltip: l10n.analyticsPrevPeriod,
+                                onTap: () {
+                                  AppHaptics.selection();
+                                  ref
+                                      .read(analyticsNotifierProvider.notifier)
+                                      .shiftPeriod(-1);
+                                },
+                              ),
+                              Flexible(
+                                child: Material(
+                                  color: Colors.transparent,
+                                  borderRadius: AppRadius.baseAll,
+                                  clipBehavior: Clip.antiAlias,
+                                  child: InkWell(
+                                    onTap: () {
+                                      AppHaptics.selection();
+                                      _openPeriodPicker(
+                                        context,
+                                        ref,
+                                        activeTab: activeTab,
+                                        date: date,
+                                      );
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 6,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              periodStr,
+                                              textAlign: TextAlign.center,
+                                              style:
+                                                  AppTextStyle.labelMd(
+                                                    color: onSurface,
+                                                  ).copyWith(
+                                                    fontFeatures: AppTextStyle
+                                                        .tabularFigures,
+                                                  ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 2),
+                                          Icon(
+                                            Icons.keyboard_arrow_down_rounded,
+                                            size: 16,
+                                            color: onSurfaceVariant,
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    const SizedBox(width: 2),
-                                    Icon(
-                                      Icons.keyboard_arrow_down_rounded,
-                                      size: 16,
-                                      color: onSurfaceVariant,
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               ),
-                            ),
+                              _StepperButton(
+                                icon: Icons.chevron_right_rounded,
+                                tooltip: l10n.analyticsNextPeriod,
+                                onTap: () {
+                                  AppHaptics.selection();
+                                  ref
+                                      .read(analyticsNotifierProvider.notifier)
+                                      .shiftPeriod(1);
+                                },
+                              ),
+                            ],
                           ),
-                          _StepperButton(
-                            icon: Icons.chevron_right_rounded,
-                            tooltip: l10n.analyticsNextPeriod,
-                            onTap: () {
-                              AppHaptics.selection();
-                              ref
-                                  .read(analyticsNotifierProvider.notifier)
-                                  .shiftPeriod(1);
-                            },
-                          ),
-                        ],
+                        ),
                       ),
                     ],
                   ),

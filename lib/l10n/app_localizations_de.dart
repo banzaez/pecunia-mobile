@@ -541,6 +541,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dateToday => 'Heute';
 
   @override
+  String get dateTomorrow => 'Morgen';
+
+  @override
+  String get timeLabel => 'Uhrzeit';
+
+  @override
   String get dateYesterday => 'Gestern';
 
   @override
@@ -1594,4 +1600,133 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get clearAmount => 'Betrag löschen';
+
+  @override
+  String get shopProduce => 'Obst und Gemüse';
+
+  @override
+  String get shopDairy => 'Milchprodukte';
+
+  @override
+  String get shopMeat => 'Fleisch und Fisch';
+
+  @override
+  String get shopDrinks => 'Getränke';
+
+  @override
+  String get shopPantry => 'Vorrat';
+
+  @override
+  String get shopHousehold => 'Haushalt';
+
+  @override
+  String get shopOther => 'Sonstiges';
+
+  @override
+  String get shopAdd => 'Hinzufügen';
+
+  @override
+  String get shopMilk => 'Milch';
+
+  @override
+  String get shopBread => 'Brot';
+
+  @override
+  String get shopEggs => 'Eier';
+
+  @override
+  String get shopRice => 'Reis';
+
+  @override
+  String get shopPasta => 'Nudeln';
+
+  @override
+  String get shopOil => 'Öl';
+
+  @override
+  String get shopSoap => 'Seife';
+
+  @override
+  String get shopDetergent => 'Waschmittel';
+
+  @override
+  String get shopBags => 'Müllbeutel';
+
+  @override
+  String get shopWater => 'Wasser';
+
+  @override
+  String get shopSnacks => 'Snacks';
+
+  @override
+  String get shopWipes => 'Feuchttücher';
+
+  @override
+  String get undoDeleted => 'Gelöscht';
+
+  @override
+  String get undoArchived => 'Archiviert';
+
+  @override
+  String get undoRestored => 'Wiederhergestellt';
+
+  @override
+  String get shopBulk => 'Mehrere Artikel hinzufügen';
+
+  @override
+  String get shopLiteral => 'Namen beibehalten';
+
+  @override
+  String get shopMerge => 'Menge erhöhen';
+
+  @override
+  String get shopMissing => 'Ohne Preis';
+
+  @override
+  String get shopPlan => 'Plan';
+
+  @override
+  String get shopForecast => 'Prognose';
+
+  @override
+  String get shopActual => 'Tatsächlicher Stückpreis';
+
+  @override
+  String get shopFinish => 'Einkauf abschließen';
+
+  @override
+  String get shopMove => 'Übrige Artikel in neue Liste verschieben';
+
+  @override
+  String get shopTemplate => 'Vorlage';
+
+  @override
+  String get shopRefresh => 'Preise aktualisieren';
+
+  @override
+  String get shopHistory => 'Preisverlauf';
+
+  @override
+  String get shopPin => 'Favorit';
+
+  @override
+  String get shopClear => 'Vorschläge und Favoriten löschen';
+
+  @override
+  String get shopBarcode => 'Barcode';
+
+  @override
+  String get shopReceipt => 'Kassenbon';
+
+  @override
+  String get shopScanError => 'Foto nicht lesbar';
+
+  @override
+  String get shopManual => 'Manuell';
+
+  @override
+  String get shopRecent => 'Zuletzt';
+
+  @override
+  String get shopFrequent => 'Häufig';
 }

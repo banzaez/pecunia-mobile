@@ -1,3 +1,4 @@
+import 'package:pecunia/util/app_snackbars.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
@@ -180,6 +181,16 @@ class WalletItem extends ConsumerWidget {
   Future<void> _onDelete(BuildContext context, WidgetRef ref) async {
     final confirmed = await showConfirmDeleteDialog(context);
     if (!confirmed || !context.mounted) return;
-    await ref.read(walletNotifierProvider.notifier).deleteSQL(wallet.id);
+    final l = AppLocalizations.of(context);
+    await ref
+        .read(walletNotifierProvider.notifier)
+        .deleteSQL(
+          wallet.id,
+          registerUndo: prepareUndoNotice(
+            context,
+            '${l.undoDeleted} · ${wallet.name}',
+            bottomMargin: 100,
+          ),
+        );
   }
 }

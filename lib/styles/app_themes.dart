@@ -86,6 +86,7 @@ class AppThemes {
       ),
     ),
     inputDecorationTheme: AppBorderStyle.decorationTheme(Brightness.light),
+    chipTheme: _chipTheme(Brightness.light),
   );
 
   static ThemeData get darkTheme => ThemeData(
@@ -166,7 +167,38 @@ class AppThemes {
       ),
     ),
     inputDecorationTheme: AppBorderStyle.decorationTheme(Brightness.dark),
+    chipTheme: _chipTheme(Brightness.dark),
   );
+
+  static ChipThemeData _chipTheme(Brightness brightness) {
+    final isLight = brightness == Brightness.light;
+    final selectedBg = isLight
+        ? AppColors.lightInverseSurface
+        : AppColors.darkInverseSurface;
+    final selectedFg = isLight
+        ? AppColors.lightInverseOnSurface
+        : AppColors.darkInverseOnSurface;
+    final unselectedBg = isLight
+        ? AppColors.lightSurfaceContainerLow
+        : AppColors.darkSurfaceContainerLow;
+    final unselectedFg = isLight
+        ? AppColors.lightOnSurfaceVariant
+        : AppColors.darkOnSurfaceVariant;
+    final border = isLight
+        ? AppColors.lightOutlineVariant
+        : AppColors.darkOutlineVariant;
+
+    return ChipThemeData(
+      backgroundColor: unselectedBg,
+      selectedColor: selectedBg,
+      checkmarkColor: selectedFg,
+      deleteIconColor: unselectedFg,
+      side: BorderSide(color: border),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
+      labelStyle: AppTextStyle.labelMd(color: unselectedFg),
+      secondaryLabelStyle: AppTextStyle.labelMd(color: selectedFg),
+    );
+  }
 
   // --------------------------------------------------------------------------------------------
 

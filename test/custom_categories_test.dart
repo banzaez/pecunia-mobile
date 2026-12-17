@@ -134,6 +134,55 @@ void main() {
     },
   );
 
+  test(
+    'undo archive restores only subcategories active before the action',
+    () async {
+      final container = ProviderContainer(
+        overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
+      );
+      addTearDown(container.dispose);
+      final notifier = container.read(categoryNotifierProvider.notifier);
+      final root = (await notifier.createCategory(
+        name: 'Root',
+        type: TransactionType.expense,
+        iconKey: 'coffee',
+      ))!;
+      final active = (await notifier.createCategory(
+        name: 'A',
+        type: TransactionType.expense,
+        iconKey: 'coffee',
+        parentId: root.id,
+      ))!;
+      final inactive = (await notifier.createCategory(
+        name: 'B',
+        type: TransactionType.expense,
+        iconKey: 'coffee',
+        parentId: root.id,
+      ))!;
+      await notifier.setArchived(inactive.id, archived: true);
+      final before = container
+          .read(categoryNotifierProvider)
+          .customSubcategoriesOf(root.id);
+      await notifier.setArchived(root.id, archived: true);
+      expect(
+        container.read(categoryNotifierProvider).customSubcategoriesOf(root.id),
+        isEmpty,
+      );
+      await notifier.restoreArchiveStatus(root, before);
+      expect(
+        container
+            .read(categoryNotifierProvider)
+            .customSubcategoriesOf(root.id)
+            .map((c) => c.id),
+        [active.id],
+      );
+      expect(
+        container.read(categoryNotifierProvider).findById(root.id)?.isArchived,
+        isFalse,
+      );
+    },
+  );
+
   test('archiving hides category from picker but preserves past transactions and analytics', () async {
     final container = ProviderContainer(
       overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],

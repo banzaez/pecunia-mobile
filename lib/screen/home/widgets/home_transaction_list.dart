@@ -87,18 +87,18 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
 
   Future<bool> _deleteTransaction(Transaction transaction) async {
     final homeNotifier = ref.read(homeNotifierProvider.notifier);
-    final deleted = await ref
-        .read(transactionNotifierProvider.notifier)
-        .deleteSQL(transaction.id);
-    final success = ref.read(transactionNotifierProvider).error == null;
-    if (success && mounted) {
-      final rows = deleted.isNotEmpty ? deleted : [transaction];
+    final rows = await deleteTransactionWithUndo(
+      context,
+      ref,
+      transaction.id,
+      bottomMargin: 108,
+    );
+    if (mounted) {
       for (final row in rows) {
         homeNotifier.removeTransactionOptimistically(row.id);
       }
-      showTransactionUndoSnackBar(context, ref, rows, bottomMargin: 108);
     }
-    return success;
+    return rows.isNotEmpty;
   }
 
   List<Transaction> _applyFilters(

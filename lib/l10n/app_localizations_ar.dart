@@ -536,6 +536,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dateToday => 'اليوم';
 
   @override
+  String get dateTomorrow => 'غدًا';
+
+  @override
+  String get timeLabel => 'الوقت';
+
+  @override
   String get dateYesterday => 'أمس';
 
   @override
@@ -1587,4 +1593,133 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get clearAmount => 'مسح المبلغ';
+
+  @override
+  String get shopProduce => 'فواكه وخضروات';
+
+  @override
+  String get shopDairy => 'ألبان';
+
+  @override
+  String get shopMeat => 'لحوم وأسماك';
+
+  @override
+  String get shopDrinks => 'مشروبات';
+
+  @override
+  String get shopPantry => 'مؤن';
+
+  @override
+  String get shopHousehold => 'منزل';
+
+  @override
+  String get shopOther => 'أخرى';
+
+  @override
+  String get shopAdd => 'إضافة';
+
+  @override
+  String get shopMilk => 'حليب';
+
+  @override
+  String get shopBread => 'خبز';
+
+  @override
+  String get shopEggs => 'بيض';
+
+  @override
+  String get shopRice => 'أرز';
+
+  @override
+  String get shopPasta => 'معكرونة';
+
+  @override
+  String get shopOil => 'زيت';
+
+  @override
+  String get shopSoap => 'صابون';
+
+  @override
+  String get shopDetergent => 'مسحوق غسيل';
+
+  @override
+  String get shopBags => 'أكياس نفايات';
+
+  @override
+  String get shopWater => 'ماء';
+
+  @override
+  String get shopSnacks => 'وجبات خفيفة';
+
+  @override
+  String get shopWipes => 'مناديل مبللة';
+
+  @override
+  String get undoDeleted => 'تم الحذف';
+
+  @override
+  String get undoArchived => 'تمت الأرشفة';
+
+  @override
+  String get undoRestored => 'تمت الاستعادة';
+
+  @override
+  String get shopBulk => 'إضافة عدة منتجات';
+
+  @override
+  String get shopLiteral => 'الاحتفاظ بالأسماء';
+
+  @override
+  String get shopMerge => 'زيادة الكمية';
+
+  @override
+  String get shopMissing => 'بلا سعر';
+
+  @override
+  String get shopPlan => 'الخطة';
+
+  @override
+  String get shopForecast => 'التوقع';
+
+  @override
+  String get shopActual => 'سعر الوحدة الفعلي';
+
+  @override
+  String get shopFinish => 'إنهاء التسوق';
+
+  @override
+  String get shopMove => 'نقل الباقي إلى قائمة جديدة';
+
+  @override
+  String get shopTemplate => 'قالب';
+
+  @override
+  String get shopRefresh => 'تحديث الأسعار';
+
+  @override
+  String get shopHistory => 'سجل الأسعار';
+
+  @override
+  String get shopPin => 'المفضلة';
+
+  @override
+  String get shopClear => 'مسح الاقتراحات والمفضلة';
+
+  @override
+  String get shopBarcode => 'الباركود';
+
+  @override
+  String get shopReceipt => 'الإيصال';
+
+  @override
+  String get shopScanError => 'تعذرت قراءة الصورة';
+
+  @override
+  String get shopManual => 'يدوي';
+
+  @override
+  String get shopRecent => 'الأخيرة';
+
+  @override
+  String get shopFrequent => 'متكرر';
 }

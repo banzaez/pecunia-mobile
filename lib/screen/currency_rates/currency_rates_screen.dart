@@ -254,7 +254,13 @@ class _CurrencyRatesScreenState extends ConsumerState<CurrencyRatesScreen> {
                   cancelLabel: l10n.dialogDeleteCancel,
                 );
                 if (confirmed == true) {
+                  if (!context.mounted) return;
+                  final notice = prepareUndoNotice(
+                    context,
+                    '${l10n.undoDeleted} · ${l10n.currencyRatesTitle}',
+                  );
                   await rateNotifier.resetAllRates();
+                  notice(() => rateNotifier.restoreRates(rates));
                 }
               },
               icon: const Icon(Icons.restart_alt_rounded),
@@ -472,7 +478,16 @@ class _CurrencyRatesScreenState extends ConsumerState<CurrencyRatesScreen> {
       case null:
         return;
       case EditRateReset():
+        if (!context.mounted) return;
+        final keys = {code, '${code}_$baseCode', '${baseCode}_$code'};
+        final previous = Map.of(ref.read(currencyRateNotifierProvider))
+          ..removeWhere((k, _) => !keys.contains(k));
+        final notice = prepareUndoNotice(
+          context,
+          '${l10n.undoDeleted} · $code / $baseCode',
+        );
         await notifier.removeDirectRate(code, baseCode);
+        if (previous.isNotEmpty) notice(() => notifier.restoreRates(previous));
       case EditRateValue(:final rate):
         await notifier.setDirectRate(code, baseCode, rate);
     }

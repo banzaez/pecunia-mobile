@@ -1,3 +1,4 @@
+import 'package:pecunia/util/app_snackbars.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,9 +74,15 @@ class RecurringScreen extends ConsumerWidget {
                   onDelete: () async {
                     final confirmed = await showConfirmDeleteDialog(context);
                     if (confirmed && context.mounted) {
-                      await ref
-                          .read(recurringNotifierProvider.notifier)
-                          .removeRule(rule.id);
+                      final notifier = ref.read(
+                        recurringNotifierProvider.notifier,
+                      );
+                      final notice = prepareUndoNotice(
+                        context,
+                        '${l10n.undoDeleted} · ${rule.description.isEmpty ? l10n.recurringTitle : rule.description}',
+                      );
+                      await notifier.removeRule(rule.id);
+                      notice(() => notifier.addRule(rule));
                     }
                   },
                 );

@@ -1,3 +1,4 @@
+import 'package:pecunia/util/app_snackbars.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -220,7 +221,17 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
     if (wallet == null) return;
     final confirmed = await showConfirmDeleteDialog(context);
     if (!confirmed || !mounted) return;
-    await ref.read(walletNotifierProvider.notifier).deleteSQL(wallet.id);
+    final l = AppLocalizations.of(context);
+    await ref
+        .read(walletNotifierProvider.notifier)
+        .deleteSQL(
+          wallet.id,
+          registerUndo: prepareUndoNotice(
+            context,
+            '${l.undoDeleted} · ${wallet.name}',
+            bottomMargin: 100,
+          ),
+        );
     if (!mounted) return;
     if (ref.read(walletNotifierProvider).error == null) {
       context.pop(true);

@@ -175,6 +175,59 @@ void main() {
   });
 
   group('app snackbars', () {
+    testWidgets(
+      'six second countdowns expire independently, even with accessible navigation',
+      (tester) async {
+        var shown = 0;
+        final restored = <int>[];
+        await tester.pumpWidget(
+          wrap(
+            Builder(
+              builder: (c) => TextButton(
+                onPressed: () {
+                  final id = ++shown;
+                  showAppUndoSnackBar(
+                    c,
+                    message: 'Delete $id',
+                    onUndo: () => restored.add(id),
+                  );
+                },
+                child: const Text('show'),
+              ),
+            ),
+          ),
+        );
+        tester.binding.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(accessibleNavigation: true);
+        addTearDown(
+          tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        await tester.tap(find.text('show'));
+        await tester.pump();
+        expect(find.text('6'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 2));
+        expect(find.text('4'), findsOneWidget);
+        await tester.tap(find.text('show'));
+        await tester.pump();
+        expect(find.text('Undo'), findsNWidgets(2));
+        await tester.pump(const Duration(seconds: 3));
+        expect(find.text('1'), findsOneWidget);
+        expect(find.text('3'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Delete 1'), findsNothing);
+        expect(find.text('Delete 2'), findsOneWidget);
+        await tester.tap(find.text('Undo'));
+        await tester.pump();
+        expect(restored, [2]);
+        expect(find.text('Undo'), findsNothing);
+        await tester.tap(find.text('show'));
+        await tester.pump();
+        await tester.pump(undoDuration);
+        expect(find.text('Undo'), findsNothing);
+        expect(restored, [2]);
+      },
+    );
+
     testWidgets('undo snackbar shows message and invokes callback', (
       tester,
     ) async {

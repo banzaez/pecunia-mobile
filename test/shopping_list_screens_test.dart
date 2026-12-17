@@ -279,6 +279,7 @@ void main() {
 
       await tester.tap(find.text('Open List Form'));
       await tester.pumpAndSettle();
+      await flushDb(tester);
       expect(tester.takeException(), isNull);
 
       await tester.enterText(find.byType(TextField).first, 'Groceries');
@@ -320,4 +321,112 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('smart input, literal names and bulk preview save parsed rows', (
+    tester,
+  ) async {
+    final id = await tester.runAsync(
+      () => container
+          .read(shoppingListNotifierProvider.notifier)
+          .createList(title: 'Weekly'),
+    );
+    await tester.pumpWidget(
+      wrapWithRouter(ShoppingListDetailScreen(listId: id!)),
+    );
+    await flushDb(tester);
+    final input = find.byType(TextField).first;
+    await tester.enterText(input, 'Apples 2,5 kg 32');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
+    await flushDb(tester);
+    await tester.enterText(input, 'iPhone 16');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keep names as typed'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
+    await flushDb(tester);
+    await tester.tap(find.byIcon(Icons.add_circle_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add multiple items'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextFormField),
+      '1. Bread 20\n• Eggs 10 pcs',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add · 2'));
+    await flushDb(tester);
+    final items = container
+        .read(shoppingListNotifierProvider)
+        .itemsByListId[id]!;
+    expect(items.map((i) => i.name), ['Apples', 'iPhone 16', 'Bread', 'Eggs']);
+    expect(items.first.lineTotal, 80);
+    expect(items.last.quantity, 10);
+    expect(items[1].price, isNull);
+  });
+  testWidgets('template picker creates editable weekly groceries', (
+    tester,
+  ) async {
+    ShoppingListFormResult? result;
+    await tester.pumpWidget(
+      wrapWithRouter(
+        Scaffold(
+          body: Builder(
+            builder: (c) => TextButton(
+              onPressed: () async {
+                result = await showShoppingListFormSheet(c);
+              },
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await flushDb(tester);
+    await tester.tap(find.text('Template'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Milk · Bread · Eggs'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await flushDb(tester);
+    expect(result!.items.map((i) => i.name), ['Milk', 'Bread', 'Eggs']);
+    expect(result!.items.any((i) => i.isChecked), isFalse);
+  });
+
+  testWidgets('checkout can archive without expense and move remaining rows', (
+    tester,
+  ) async {
+    final id = await tester.runAsync(() async {
+      final notifier = container.read(shoppingListNotifierProvider.notifier);
+      final id = (await notifier.createList(title: 'Weekend'))!;
+      await notifier.addItem(listId: id, name: 'Milk', price: 10);
+      await notifier.addItem(listId: id, name: 'Apples');
+      await notifier.toggleItem(
+        (await sqlProvider.shoppingLists.selectItems(id)).first,
+      );
+      return id;
+    });
+    await tester.pumpWidget(
+      wrapWithRouter(ShoppingListDetailScreen(listId: id!)),
+    );
+    await flushDb(tester);
+    await tester.tap(find.text('Finish shopping'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CheckboxListTile).first);
+    await tester.tap(find.text('Move remaining items to a new list'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Finish shopping').last);
+    await flushDb(tester);
+    final state = container.read(shoppingListNotifierProvider);
+    expect(state.archivedLists.single.id, id);
+    expect(state.activeLists.single.totalCount, 1);
+    expect(state.archivedLists.single.linkedTransactionId, isNull);
+    await tester.tap(find.text('Undo'));
+    await flushDb(tester);
+    final restored = container.read(shoppingListNotifierProvider);
+    expect(restored.activeLists.single.id, id);
+    expect(restored.activeLists.single.totalCount, 2);
+    expect(restored.archivedLists, isEmpty);
+  });
 }

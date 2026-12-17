@@ -153,12 +153,17 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
 
   Future<int?> createList({
     required String title,
+    int style = 0,
+    int tint = 0,
+    List<ShoppingListItem> items = const [],
     int? walletId,
     double? budgetLimit,
   }) async {
     final now = DateTime.now();
     final draft = ShoppingList(
       title: title.trim(),
+      style: style,
+      tint: tint,
       walletId: walletId,
       budgetLimit: (budgetLimit != null && budgetLimit > 0)
           ? budgetLimit
@@ -167,10 +172,10 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
       updatedAt: now,
     );
     try {
-      final id = await ref
-          .read(sqlProviderProvider)
-          .shoppingLists
-          .insertList(draft);
+      final table = ref.read(sqlProviderProvider).shoppingLists;
+      final id = items.isEmpty
+          ? await table.insertList(draft)
+          : await table.restoreList(draft, items);
       await refreshLists();
       return id;
     } catch (e) {
@@ -205,15 +210,17 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
     }
   }
 
-  Future<void> setArchived(int id, bool archived) async {
+  Future<bool> setArchived(int id, bool archived) async {
     try {
       await ref
           .read(sqlProviderProvider)
           .shoppingLists
           .setArchived(id, archived);
       await refreshLists();
+      return true;
     } catch (e) {
       if (ref.mounted) state = state.copyWith(error: e.toString());
+      return false;
     }
   }
 
@@ -242,6 +249,41 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
       if (ref.mounted) state = state.copyWith(error: e.toString());
       return null;
     }
+  }
+
+  /// UI undo keeps IDs so a second pending undo still targets the same list.
+  Future<void> undoDeletion(
+    int listId,
+    List<ShoppingListItem> items, {
+    ShoppingList? list,
+  }) async {
+    final db = ref.read(sqlProviderProvider).database;
+    await db.transaction((tx) async {
+      if (list != null) {
+        final data = list.toMap();
+        for (final (field, table) in [
+          ('wallet_id', 'wallets'),
+          ('linked_transaction_id', 'transactions'),
+        ]) {
+          if (data[field] != null &&
+              (await tx.query(
+                table,
+                columns: ['_id'],
+                where: '_id=?',
+                whereArgs: [data[field]],
+              )).isEmpty) {
+            data[field] = null;
+          }
+        }
+        await tx.insert('shopping_lists', data);
+      }
+      final batch = tx.batch();
+      for (final item in items) {
+        batch.insert('shopping_list_items', item.toMap());
+      }
+      await batch.commit(noResult: true);
+    });
+    if (ref.mounted) await Future.wait([refreshLists(), loadItems(listId)]);
   }
 
   /// Restores a deleted list with its items under a new id (Undo).
@@ -453,11 +495,17 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
   }
 
   /// Re-inserts previously deleted items preserving their state (Undo).
-  Future<bool> restoreItems(List<ShoppingListItem> items) async {
+  Future<bool> restoreItems(List<ShoppingListItem> items) =>
+      applyBatch([for (final item in items) item.copyWith(id: 0)]);
+
+  Future<bool> applyBatch(List<ShoppingListItem> items) async {
     if (items.isEmpty) return true;
     final listId = items.first.listId;
     try {
-      await ref.read(sqlProviderProvider).shoppingLists.insertItemsBatch(items);
+      await ref
+          .read(sqlProviderProvider)
+          .shoppingLists
+          .insertItemsBatch(items, updateExisting: true);
       await Future.wait([loadItems(listId), refreshLists()]);
       return true;
     } catch (e) {
@@ -502,6 +550,34 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
       await refreshLists();
     } catch (e) {
       if (ref.mounted) state = state.copyWith(error: e.toString());
+    }
+  }
+
+  Future<bool> finish(
+    ShoppingList list, {
+    required bool archive,
+    required bool move,
+    void Function(Future<void> Function())? registerUndo,
+  }) async {
+    try {
+      final table = ref.read(sqlProviderProvider).shoppingLists;
+      final transfer = await table.finish(list, archive: archive, move: move);
+      await Future.wait([loadItems(list.id), refreshLists()]);
+      if (archive || move) {
+        registerUndo?.call(() async {
+          await table.undoFinish(list, transfer);
+          if (!ref.mounted) return;
+          await Future.wait([
+            loadItems(list.id),
+            refreshLists(),
+            if (transfer != null) loadItems(transfer.id),
+          ]);
+        });
+      }
+      return true;
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(error: e.toString());
+      return false;
     }
   }
 

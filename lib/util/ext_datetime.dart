@@ -65,17 +65,28 @@ extension DateTimeExtension on DateTime {
 
   int get daysInMonth => DateTime(year, month + 1, 0).day;
 
+  DateTime withCalendarDate(DateTime day) =>
+      copyWith(year: day.year, month: day.month, day: day.day);
+
   String toRelativeDateLabel(AppLocalizations l10n, String locale) {
-    final monthDay = toFormat('MMMM d', locale: locale);
-    final capMonthDay = monthDay.isEmpty
-        ? ''
-        : monthDay[0].toUpperCase() + monthDay.substring(1);
-    if (isToday) {
-      return '${l10n.dateToday}, $capMonthDay';
-    }
-    if (isYesterday) {
-      return '${l10n.dateYesterday}, $capMonthDay';
-    }
-    return toFormat('d MMMM yyyy', locale: locale);
+    final now = DateTime.now();
+    final relative = switch (startOfDay) {
+      final day when day == now.startOfDay => l10n.dateToday,
+      final day when day == DateTime(now.year, now.month, now.day - 1) =>
+        l10n.dateYesterday,
+      final day when day == DateTime(now.year, now.month, now.day + 1) =>
+        l10n.dateTomorrow,
+      _ => null,
+    };
+    if (relative == null) return DateFormat.yMMMd(locale).format(this);
+    return '$relative, ${DateFormat.MMMd(locale).format(this)}';
   }
+}
+
+/// Inclusive calendar dates, including the year on both sides of New Year.
+String formatDateRange(DateTime start, DateTime end, String locale) {
+  final full = DateFormat.yMMMd(locale);
+  if (start.startOfDay == end.startOfDay) return full.format(start);
+  final first = start.year == end.year ? DateFormat.MMMd(locale) : full;
+  return '${first.format(start)} – ${full.format(end)}';
 }

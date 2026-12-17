@@ -1,3 +1,4 @@
+import 'package:pecunia/data/sql/sql_undo.dart';
 import 'package:pecunia/data/sql/sql_table_transactions.dart';
 import 'package:pecunia/models/loan.dart';
 import 'package:pecunia/models/loan_payment.dart';
@@ -149,14 +150,20 @@ class SQLTableLoans {
     required Loan updatedLoan,
     required int paymentId,
     int? linkedTransactionId,
+    DeletedRows? deleted,
   }) {
     return _database.transaction((txn) async {
-      await txn.delete(
+      if (linkedTransactionId != null && linkedTransactionId > 0) {
+        await deleted?.captureTransactions(txn, '_id=?', [linkedTransactionId]);
+      }
+      await deleted?.capture(txn, paymentsTableName, '_id=?', [paymentId]);
+      final count = await txn.delete(
         paymentsTableName,
         where: '$columnPaymentId = ?',
         whereArgs: [paymentId],
       );
 
+      if (count != 1) throw StateError('Payment unavailable');
       if (linkedTransactionId != null && linkedTransactionId > 0) {
         await txn.delete(
           SQLTableTransactions.tableName,

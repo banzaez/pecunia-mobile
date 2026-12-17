@@ -115,7 +115,10 @@ final appRouter = GoRouter(
         if (id == null || id <= 0) {
           return const RouteErrorScreen();
         }
-        return ShoppingListDetailScreen(listId: id);
+        return ShoppingListDetailScreen(
+          listId: id,
+          focusInput: state.uri.queryParameters['new'] == '1',
+        );
       },
     ),
     GoRoute(
@@ -143,9 +146,7 @@ final appRouter = GoRouter(
           key: state.pageKey,
           transitionDuration: const Duration(milliseconds: 220),
           reverseTransitionDuration: const Duration(milliseconds: 200),
-          child: LoanFormScreen(
-            existing: extra is Loan ? extra : null,
-          ),
+          child: LoanFormScreen(existing: extra is Loan ? extra : null),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             final curved = CurvedAnimation(
               parent: animation,

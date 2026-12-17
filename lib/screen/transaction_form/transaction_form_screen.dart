@@ -28,13 +28,12 @@ import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/budget_alert_helper.dart';
-import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/reveal_field.dart';
 import 'package:pecunia/util/sheet_save.dart';
 import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/app_card.dart';
-import 'package:pecunia/widgets/app_date_picker.dart';
+import 'package:pecunia/widgets/fields/app_date_time_field.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/setting_transaction/category_grid_picker.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction_controller.dart';
@@ -162,41 +161,6 @@ class _TransactionFormContentState
       ? AppColors.incomeOnSurface(context)
       : AppColors.expenseAccent(context);
 
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final firstDate = DateTime(2000);
-    final lastDate = DateTime(now.year + 5, 12, 31);
-    var initial = DateTime(
-      _ctrl.datetime.year,
-      _ctrl.datetime.month,
-      _ctrl.datetime.day,
-    );
-    if (initial.isBefore(firstDate)) initial = firstDate;
-    if (initial.isAfter(lastDate)) initial = lastDate;
-    final picked = await showAppDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: firstDate,
-      lastDate: lastDate,
-    );
-    if (picked != null && mounted) {
-      _ctrl.setDatePreservingTime(picked);
-    }
-  }
-
-  Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(_ctrl.datetime),
-    );
-    if (picked != null && mounted) {
-      final dt = _ctrl.datetime;
-      _ctrl.setDatetime(
-        DateTime(dt.year, dt.month, dt.day, picked.hour, picked.minute),
-      );
-    }
-  }
-
   void _close([bool? result]) {
     if (widget.isSheet) {
       Navigator.of(context).pop(result);
@@ -208,7 +172,6 @@ class _TransactionFormContentState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
     final isEditing = _ctrl.transaction.id != 0;
     final title = isEditing ? l10n.settingTranTitle : l10n.settingTranTitleNew;
 
@@ -257,89 +220,98 @@ class _TransactionFormContentState
                 child: SingleChildScrollView(
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(0, 6, 0, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // Expenses / Income / Transfer pill toggle
-                      TransactionTypeControl(
-                        value: _ctrl.type,
-                        expenseLabel: l10n.settingTranExpenses,
-                        incomeLabel: l10n.settingTranIncome,
-                        transferLabel: !isEditing && wallets.length > 1
-                            ? l10n.rfcTransfer
-                            : null,
-                        onTransferTap: !isEditing && wallets.length > 1
-                            ? () {
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TransactionTypeControl(
+                              value: _ctrl.type,
+                              expenseLabel: l10n.settingTranExpenses,
+                              incomeLabel: l10n.settingTranIncome,
+                              transferLabel: !isEditing && wallets.length > 1
+                                  ? l10n.rfcTransfer
+                                  : null,
+                              onTransferTap: !isEditing && wallets.length > 1
+                                  ? () {
+                                      AppHaptics.selection();
+                                      if (widget.isSheet) {
+                                        Navigator.of(context).pop();
+                                        context.push(AppRoute.transfer.path);
+                                      } else {
+                                        context.pushReplacement(
+                                          AppRoute.transfer.path,
+                                        );
+                                      }
+                                    }
+                                  : null,
+                              onChanged: (value) {
                                 AppHaptics.selection();
-                                if (widget.isSheet) {
-                                  Navigator.of(context).pop();
-                                  context.push(AppRoute.transfer.path);
+                                _ctrl.type = value;
+                              },
+                            ),
+                            if (linkedShoppingList != null) ...[
+                              AppSpaces.v12,
+                              LinkedShoppingListBanner(
+                                list: linkedShoppingList,
+                                onTap: () {
+                                  final listId = linkedShoppingList.id;
+                                  if (widget.args.sourceShoppingListId ==
+                                      listId) {
+                                    _close();
+                                    return;
+                                  }
+                                  if (widget.isSheet) {
+                                    Navigator.of(context).pop();
+                                  }
+                                  context.push('/lists/$listId');
+                                },
+                              ),
+                            ],
+                            AppSpaces.v14,
+                            if (wallets.length > 1) ...[
+                              AppCard(
+                                clipBehavior: Clip.antiAlias,
+                                child: GroupedParamTile(
+                                  icon: Icons.account_balance_wallet_outlined,
+                                  iconColor: accent,
+                                  label: activeWallet == null
+                                      ? l10n.walletsTitle
+                                      : [
+                                          activeWallet.name,
+                                          ?activeWallet.currency?.code,
+                                        ].join(' · '),
+                                  trailingIcon: Icons.unfold_more_rounded,
+                                  onTap: () => _pickWallet(wallets),
+                                ),
+                              ),
+                              AppSpaces.v10,
+                            ],
+                            // Hero Amount Field
+                            HeroAmountField(
+                              key: _amountKey,
+                              controller: _ctrl.amount,
+                              focusNode: _amountFocus,
+                              autofocus: !isEditing && !widget.isSheet,
+                              isExpense: isExpense,
+                              accentColor: accent,
+                              currencySymbol: currencySymbol,
+                              errorText: _ctrl.errorAmount,
+                              onSubmitted: () {
+                                if (_ctrl.category == null) {
+                                  revealField(context, _categoryKey);
                                 } else {
-                                  context.pushReplacement(
-                                    AppRoute.transfer.path,
-                                  );
+                                  _descriptionFocus.requestFocus();
                                 }
-                              }
-                            : null,
-                        onChanged: (value) {
-                          AppHaptics.selection();
-                          _ctrl.type = value;
-                        },
-                      ),
-                      if (linkedShoppingList != null) ...[
-                        AppSpaces.v12,
-                        LinkedShoppingListBanner(
-                          list: linkedShoppingList,
-                          onTap: () {
-                            final listId = linkedShoppingList.id;
-                            if (widget.args.sourceShoppingListId == listId) {
-                              _close();
-                              return;
-                            }
-                            if (widget.isSheet) {
-                              Navigator.of(context).pop();
-                            }
-                            context.push('/lists/$listId');
-                          },
+                              },
+                            ),
+                          ],
                         ),
-                      ],
-                      AppSpaces.v14,
-                      if (wallets.length > 1) ...[
-                        AppCard(
-                          clipBehavior: Clip.antiAlias,
-                          child: GroupedParamTile(
-                            icon: Icons.account_balance_wallet_outlined,
-                            iconColor: accent,
-                            label: activeWallet == null
-                                ? l10n.walletsTitle
-                                : [
-                                    activeWallet.name,
-                                    ?activeWallet.currency?.code,
-                                  ].join(' · '),
-                            trailingIcon: Icons.unfold_more_rounded,
-                            onTap: () => _pickWallet(wallets),
-                          ),
-                        ),
-                        AppSpaces.v10,
-                      ],
-                      // Hero Amount Field
-                      HeroAmountField(
-                        key: _amountKey,
-                        controller: _ctrl.amount,
-                        focusNode: _amountFocus,
-                        autofocus: !isEditing && !widget.isSheet,
-                        isExpense: isExpense,
-                        accentColor: accent,
-                        currencySymbol: currencySymbol,
-                        errorText: _ctrl.errorAmount,
-                        onSubmitted: () {
-                          if (_ctrl.category == null) {
-                            revealField(context, _categoryKey);
-                          } else {
-                            _descriptionFocus.requestFocus();
-                          }
-                        },
                       ),
                       if (!isEditing)
                         TransactionRecentPresets(
@@ -357,123 +329,110 @@ class _TransactionFormContentState
                           },
                         ),
                       AppSpaces.v16,
-                      // Category section header + 4-column Category Grid
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            l10n.categoriesTitle,
-                            style: AppTextStyle.labelMd(
-                              color: AppColors.onSurfaceVariant(context),
-                            ),
-                          ),
-                          if (_ctrl.category != null)
-                            Flexible(
-                              child: Text(
-                                _ctrl.category!.localizedName(l10n),
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTextStyle.labelMd(color: accent),
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      CategoryGridPicker(
-                        key: _categoryKey,
-                        type: _ctrl.type,
-                        selectedCategory: _ctrl.category,
-                        selectedSubcategory: _ctrl.subcategory,
-                        onCategoryChanged: (value) {
-                          FocusScope.of(context).unfocus();
-                          if (value?.id != _ctrl.category?.id) {
-                            _ctrl.category = value;
-                          }
-                        },
-                        onSubcategoryChanged: (value) =>
-                            _ctrl.subcategory = value,
-                        errorText: _ctrl.errorCategory,
-                      ),
-                      AppSpaces.v14,
-                      // Grouped Parameters Card (Date & Time, Wallet, Repeat)
-                      AppCard(
-                        clipBehavior: Clip.antiAlias,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            IntrinsicHeight(
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: GroupedParamTile(
-                                      icon: Icons.calendar_today_rounded,
-                                      iconColor: accent,
-                                      label: _ctrl.datetime.toRelativeDateLabel(
-                                        l10n,
-                                        locale,
+                            // Category section header + 4-column Category Grid
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  l10n.categoriesTitle,
+                                  style: AppTextStyle.labelMd(
+                                    color: AppColors.onSurfaceVariant(context),
+                                  ),
+                                ),
+                                if (_ctrl.category != null)
+                                  Flexible(
+                                    child: Text(
+                                      _ctrl.category!.localizedName(l10n),
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTextStyle.labelMd(
+                                        color: accent,
                                       ),
-                                      onTap: _pickDate,
                                     ),
                                   ),
-                                  VerticalDivider(
-                                    width: 1,
-                                    thickness: 1,
-                                    color: AppColors.outlineVariant(context),
-                                  ),
-                                  GroupedParamTile(
-                                    icon: Icons.access_time_rounded,
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            CategoryGridPicker(
+                              key: _categoryKey,
+                              type: _ctrl.type,
+                              selectedCategory: _ctrl.category,
+                              selectedSubcategory: _ctrl.subcategory,
+                              onCategoryChanged: (value) {
+                                FocusScope.of(context).unfocus();
+                                if (value?.id != _ctrl.category?.id) {
+                                  _ctrl.category = value;
+                                }
+                              },
+                              onSubcategoryChanged: (value) =>
+                                  _ctrl.subcategory = value,
+                              errorText: _ctrl.errorCategory,
+                            ),
+                            AppSpaces.v14,
+                            // Grouped Parameters Card (Date & Time, Wallet, Repeat)
+                            AppCard(
+                              clipBehavior: Clip.antiAlias,
+                              child: Column(
+                                children: [
+                                  AppDateTimeField(
+                                    value: _ctrl.datetime,
                                     iconColor: accent,
-                                    label: _ctrl.datetime.formatHourMin,
-                                    expandLabel: false,
-                                    onTap: _pickTime,
+                                    onChanged: _ctrl.setDatetime,
                                   ),
+                                  if (!isEditing) ...[
+                                    Divider(
+                                      height: 1,
+                                      thickness: 1,
+                                      color: AppColors.outlineVariant(context),
+                                    ),
+                                    GroupedParamTile(
+                                      icon: Icons.repeat_rounded,
+                                      iconColor: accent,
+                                      label:
+                                          '${l10n.tranRepeatLabel}: ${_repeatLabel(l10n, _ctrl.repeatFrequency)}',
+                                      trailingIcon: Icons.unfold_more_rounded,
+                                      onTap: () => _pickRepeat(l10n),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
-                            if (!isEditing) ...[
-                              Divider(
-                                height: 1,
-                                thickness: 1,
-                                color: AppColors.outlineVariant(context),
+                            AppSpaces.v10,
+                            // Description outlined card
+                            AppCard(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
                               ),
-                              GroupedParamTile(
-                                icon: Icons.repeat_rounded,
-                                iconColor: accent,
-                                label:
-                                    '${l10n.tranRepeatLabel}: ${_repeatLabel(l10n, _ctrl.repeatFrequency)}',
-                                trailingIcon: Icons.unfold_more_rounded,
-                                onTap: () => _pickRepeat(l10n),
+                              child: TextField(
+                                focusNode: _descriptionFocus,
+                                controller: _ctrl.description,
+                                textCapitalization:
+                                    TextCapitalization.sentences,
+                                minLines: 1,
+                                maxLines: 3,
+                                textInputAction: TextInputAction.done,
+                                onSubmitted: (_) => _save(),
+                                style: AppTextStyle.bodyMd(color: titleColor),
+                                decoration: InputDecoration(
+                                  labelText: l10n.settingTranDescription,
+                                  labelStyle: AppTextStyle.bodySm(
+                                    color: AppColors.onSurfaceVariant(context),
+                                  ),
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  filled: false,
+                                  contentPadding: EdgeInsets.zero,
+                                  isDense: true,
+                                ),
                               ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      AppSpaces.v10,
-                      // Description outlined card
-                      AppCard(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        child: TextField(
-                          focusNode: _descriptionFocus,
-                          controller: _ctrl.description,
-                          textCapitalization: TextCapitalization.sentences,
-                          minLines: 1,
-                          maxLines: 3,
-                          textInputAction: TextInputAction.done,
-                          onSubmitted: (_) => _save(),
-                          style: AppTextStyle.bodyMd(color: titleColor),
-                          decoration: InputDecoration(
-                            labelText: l10n.settingTranDescription,
-                            labelStyle: AppTextStyle.bodySm(
-                              color: AppColors.onSurfaceVariant(context),
                             ),
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            filled: false,
-                            contentPadding: EdgeInsets.zero,
-                            isDense: true,
-                          ),
+                          ],
                         ),
                       ),
                     ],
@@ -531,29 +490,13 @@ class _TransactionFormContentState
     final confirmed = await showConfirmDeleteDialog(context);
     if (!confirmed || !mounted) return;
     final target = _ctrl.transaction;
-    final linkedListId = ref
-        .read(shoppingListNotifierProvider)
-        .lists
-        .where((l) => l.linkedTransactionId == target.id)
-        .firstOrNull
-        ?.id;
-    final shoppingNotifier = ref.read(shoppingListNotifierProvider.notifier);
-    final deleted = await ref
-        .read(transactionNotifierProvider.notifier)
-        .deleteSQL(target.id);
-    if (!mounted) return;
-    if (ref.read(transactionNotifierProvider).error == null) {
-      showTransactionUndoSnackBar(
-        context,
-        ref,
-        deleted.isNotEmpty ? deleted : [target],
-        bottomMargin: widget.isSheet ? 108 : 16,
-        onRestored: linkedListId == null
-            ? null
-            : (newId) => shoppingNotifier.linkTransaction(linkedListId, newId),
-      );
-      _close(true);
-    }
+    final rows = await deleteTransactionWithUndo(
+      context,
+      ref,
+      target.id,
+      bottomMargin: widget.isSheet ? 108 : 16,
+    );
+    if (mounted && rows.isNotEmpty) _close(true);
   }
 
   Future<void> _save() async {

@@ -12,24 +12,9 @@ class HomePeriodFilter extends ConsumerWidget {
 
   Future<void> _pickCustomRange(BuildContext context, WidgetRef ref) async {
     final current = ref.read(homeNotifierProvider).activeRange;
-    final now = DateTime.now();
-    final firstDate = DateTime(2000);
-    final lastDate = DateTime(now.year + 5, 12, 31);
-    var start = DateTime(
-      current.start.year,
-      current.start.month,
-      current.start.day,
-    );
-    var end = DateTime(current.end.year, current.end.month, current.end.day);
-    if (start.isBefore(firstDate)) start = firstDate;
-    if (start.isAfter(lastDate)) start = lastDate;
-    if (end.isAfter(lastDate)) end = lastDate;
-    if (end.isBefore(start)) end = start;
     final picked = await showAppDateRangePicker(
       context: context,
-      firstDate: firstDate,
-      lastDate: lastDate,
-      initialDateRange: DateTimeRange(start: start, end: end),
+      initialDateRange: current,
     );
     if (picked != null && context.mounted) {
       ref
@@ -43,35 +28,33 @@ class HomePeriodFilter extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final period = ref.watch(homeNotifierProvider.select((s) => s.period));
 
-    return Padding(
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            _PeriodChip(
-              label: l10n.periodThisMonth,
-              isSelected: period == HomePeriodType.thisMonth,
-              onTap: () => ref
-                  .read(homeNotifierProvider.notifier)
-                  .setPeriod(HomePeriodType.thisMonth),
-            ),
-            const SizedBox(width: 8),
-            _PeriodChip(
-              label: l10n.periodLastMonth,
-              isSelected: period == HomePeriodType.lastMonth,
-              onTap: () => ref
-                  .read(homeNotifierProvider.notifier)
-                  .setPeriod(HomePeriodType.lastMonth),
-            ),
-            const SizedBox(width: 8),
-            _PeriodChip(
-              label: l10n.periodCustom,
-              isSelected: period == HomePeriodType.custom,
-              onTap: () => _pickCustomRange(context, ref),
-            ),
-          ],
-        ),
+      child: Row(
+        children: [
+          _PeriodChip(
+            label: l10n.periodThisMonth,
+            isSelected: period == HomePeriodType.thisMonth,
+            onTap: () => ref
+                .read(homeNotifierProvider.notifier)
+                .setPeriod(HomePeriodType.thisMonth),
+          ),
+          const SizedBox(width: 8),
+          _PeriodChip(
+            label: l10n.periodLastMonth,
+            isSelected: period == HomePeriodType.lastMonth,
+            onTap: () => ref
+                .read(homeNotifierProvider.notifier)
+                .setPeriod(HomePeriodType.lastMonth),
+          ),
+          const SizedBox(width: 8),
+          _PeriodChip(
+            label: l10n.periodCustom,
+            isSelected: period == HomePeriodType.custom,
+            onTap: () => _pickCustomRange(context, ref),
+          ),
+        ],
       ),
     );
   }
@@ -98,14 +81,14 @@ class _PeriodChip extends StatelessWidget {
         : AppColors.onSurfaceVariant(context);
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 120),
+      duration: const Duration(milliseconds: 140),
       curve: Curves.easeOut,
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: AppRadius.fullAll,
-        border: isSelected
-            ? null
-            : Border.all(color: AppColors.outlineVariant(context)),
+        border: Border.all(
+          color: isSelected ? bgColor : AppColors.outlineVariant(context),
+        ),
       ),
       child: Material(
         color: Colors.transparent,
@@ -113,12 +96,19 @@ class _PeriodChip extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          splashFactory: NoSplash.splashFactory,
+          highlightColor: Colors.transparent,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Text(
-              label,
-              maxLines: 1,
-              style: AppTextStyle.labelMd(color: fgColor),
+            child: TweenAnimationBuilder<Color?>(
+              tween: ColorTween(end: fgColor),
+              duration: const Duration(milliseconds: 140),
+              curve: Curves.easeOut,
+              builder: (context, animatedFg, _) => Text(
+                label,
+                maxLines: 1,
+                style: AppTextStyle.labelMd(color: animatedFg ?? fgColor),
+              ),
             ),
           ),
         ),

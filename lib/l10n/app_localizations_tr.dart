@@ -537,6 +537,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dateToday => 'Bugün';
 
   @override
+  String get dateTomorrow => 'Yarın';
+
+  @override
+  String get timeLabel => 'Saat';
+
+  @override
   String get dateYesterday => 'Dün';
 
   @override
@@ -1586,4 +1592,133 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get clearAmount => 'Tutarı temizle';
+
+  @override
+  String get shopProduce => 'Meyve ve sebze';
+
+  @override
+  String get shopDairy => 'Süt ürünleri';
+
+  @override
+  String get shopMeat => 'Et ve balık';
+
+  @override
+  String get shopDrinks => 'İçecekler';
+
+  @override
+  String get shopPantry => 'Kiler';
+
+  @override
+  String get shopHousehold => 'Ev';
+
+  @override
+  String get shopOther => 'Diğer';
+
+  @override
+  String get shopAdd => 'Ekle';
+
+  @override
+  String get shopMilk => 'Süt';
+
+  @override
+  String get shopBread => 'Ekmek';
+
+  @override
+  String get shopEggs => 'Yumurta';
+
+  @override
+  String get shopRice => 'Pirinç';
+
+  @override
+  String get shopPasta => 'Makarna';
+
+  @override
+  String get shopOil => 'Yağ';
+
+  @override
+  String get shopSoap => 'Sabun';
+
+  @override
+  String get shopDetergent => 'Deterjan';
+
+  @override
+  String get shopBags => 'Çöp torbası';
+
+  @override
+  String get shopWater => 'Su';
+
+  @override
+  String get shopSnacks => 'Atıştırmalık';
+
+  @override
+  String get shopWipes => 'Islak mendil';
+
+  @override
+  String get undoDeleted => 'Silindi';
+
+  @override
+  String get undoArchived => 'Arşivlendi';
+
+  @override
+  String get undoRestored => 'Geri yüklendi';
+
+  @override
+  String get shopBulk => 'Birden çok ürün ekle';
+
+  @override
+  String get shopLiteral => 'Adları koru';
+
+  @override
+  String get shopMerge => 'Miktarı artır';
+
+  @override
+  String get shopMissing => 'Fiyatsız';
+
+  @override
+  String get shopPlan => 'Plan';
+
+  @override
+  String get shopForecast => 'Tahmin';
+
+  @override
+  String get shopActual => 'Gerçek birim fiyat';
+
+  @override
+  String get shopFinish => 'Alışverişi bitir';
+
+  @override
+  String get shopMove => 'Kalanları yeni listeye taşı';
+
+  @override
+  String get shopTemplate => 'Şablon';
+
+  @override
+  String get shopRefresh => 'Fiyatları güncelle';
+
+  @override
+  String get shopHistory => 'Fiyat geçmişi';
+
+  @override
+  String get shopPin => 'Favori';
+
+  @override
+  String get shopClear => 'Önerileri ve favorileri temizle';
+
+  @override
+  String get shopBarcode => 'Barkod';
+
+  @override
+  String get shopReceipt => 'Fiş';
+
+  @override
+  String get shopScanError => 'Fotoğraf okunamadı';
+
+  @override
+  String get shopManual => 'Elle';
+
+  @override
+  String get shopRecent => 'Son';
+
+  @override
+  String get shopFrequent => 'Sık';
 }

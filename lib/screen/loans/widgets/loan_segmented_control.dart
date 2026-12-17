@@ -89,72 +89,81 @@ class _SegmentTile<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasCustomActive = item.activeColor != null;
-    final bgColor = !isSelected
-        ? Colors.transparent
-        : (hasCustomActive
-              ? item.activeColor!
-              : AppColors.surfaceContainerLowest(context));
+    final activeBg = hasCustomActive
+        ? item.activeColor!
+        : AppColors.surfaceContainerLowest(context);
+    final bgColor = isSelected ? activeBg : activeBg.withValues(alpha: 0);
     final fgColor = !isSelected
         ? AppColors.onSurfaceVariant(context)
         : (hasCustomActive ? Colors.white : AppColors.onSurface(context));
-    final border = isSelected && !hasCustomActive
-        ? Border.all(color: AppColors.outlineVariant(context))
-        : null;
+    final borderColor = isSelected && !hasCustomActive
+        ? AppColors.outlineVariant(context)
+        : activeBg.withValues(alpha: 0);
 
     return Semantics(
       button: true,
       selected: isSelected,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: const Duration(milliseconds: 160),
         curve: Curves.easeOut,
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: radius,
-          border: border,
+          border: Border.all(color: borderColor),
         ),
         child: Material(
           color: Colors.transparent,
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: isSelected ? null : onTap,
+            onTap: onTap,
+            splashFactory: NoSplash.splashFactory,
+            highlightColor: Colors.transparent,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
-              child: stackIcon
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (item.icon != null)
-                          Icon(item.icon, size: 20, color: fgColor),
-                        const SizedBox(height: 4),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            item.label,
-                            style: AppTextStyle.labelMd(color: fgColor),
-                          ),
-                        ),
-                      ],
-                    )
-                  : FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (item.icon != null) ...[
-                            Icon(item.icon, size: 16, color: fgColor),
-                            const SizedBox(width: 6),
+              child: TweenAnimationBuilder<Color?>(
+                tween: ColorTween(end: fgColor),
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOut,
+                builder: (context, animatedFg, _) {
+                  final color = animatedFg ?? fgColor;
+                  return stackIcon
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (item.icon != null)
+                              Icon(item.icon, size: 20, color: color),
+                            const SizedBox(height: 4),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                item.label,
+                                style: AppTextStyle.labelMd(color: color),
+                              ),
+                            ),
                           ],
-                          Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyle.labelMd(color: fgColor),
+                        )
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (item.icon != null) ...[
+                                Icon(item.icon, size: 16, color: color),
+                                const SizedBox(width: 6),
+                              ],
+                              Text(
+                                item.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyle.labelMd(color: color),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
+                        );
+                },
+              ),
             ),
           ),
         ),

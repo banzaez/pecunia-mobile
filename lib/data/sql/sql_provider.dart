@@ -405,6 +405,7 @@ class SQLProvider {
           SQLTableShoppingLists.listsTableName,
           SQLTableShoppingLists.itemsTableName,
         ],
+        if (userVersion >= 10) ...['shopping_history', 'shopping_templates'],
       ];
       final placeholders = List.filled(requiredTables.length, '?').join(', ');
       final tables = await db.rawQuery(

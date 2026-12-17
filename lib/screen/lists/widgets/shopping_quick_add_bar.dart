@@ -25,6 +25,8 @@ class ShoppingQuickAddBar extends StatelessWidget {
     required this.unit,
     required this.onUnitChanged,
     required this.onSubmit,
+    this.tools,
+    this.suggestions,
   });
 
   final TextEditingController nameController;
@@ -37,6 +39,7 @@ class ShoppingQuickAddBar extends StatelessWidget {
   final ShoppingItemUnit? unit;
   final ValueChanged<ShoppingItemUnit?> onUnitChanged;
   final VoidCallback onSubmit;
+  final Widget? tools, suggestions;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +47,7 @@ class ShoppingQuickAddBar extends StatelessWidget {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(12, 10, 12, math.max(bottomPadding, 10.0)),
+      padding: EdgeInsets.fromLTRB(0, 10, 0, math.max(bottomPadding, 10.0)),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest(context),
         border: Border(
@@ -54,144 +57,155 @@ class ShoppingQuickAddBar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: nameController,
-                  focusNode: nameFocus,
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.done,
-                  onEditingComplete: () {},
-                  onSubmitted: (_) => onSubmit(),
-                  decoration: InputDecoration(
-                    hintText: l10n.shoppingItemAddHint,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 11,
-                    ),
-                    filled: true,
-                    fillColor: AppColors.surfaceContainerLow(context),
-                    border: OutlineInputBorder(
-                      borderRadius: AppRadius.mdAll,
-                      borderSide: BorderSide.none,
+          ?suggestions,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                ?tools,
+                Expanded(
+                  child: TextField(
+                    controller: nameController,
+                    focusNode: nameFocus,
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.done,
+                    onEditingComplete: () {},
+                    onSubmitted: (_) => onSubmit(),
+                    decoration: InputDecoration(
+                      hintText: l10n.shoppingItemAddHint,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 11,
+                      ),
+                      filled: true,
+                      fillColor: AppColors.surfaceContainerLow(context),
+                      border: OutlineInputBorder(
+                        borderRadius: AppRadius.mdAll,
+                        borderSide: BorderSide.none,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              ValueListenableBuilder<TextEditingValue>(
-                valueListenable: nameController,
-                builder: (context, value, _) {
-                  final hasName = value.text.trim().isNotEmpty;
-                  return Tooltip(
-                    message: l10n.shoppingItemAddHint,
-                    child: Material(
-                      key: const ValueKey('quick_add_submit_btn'),
-                      color: hasName
-                          ? AppColors.primary(context)
-                          : AppColors.surfaceContainer(context),
-                      shape: const CircleBorder(),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: onSubmit,
-                        child: SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Icon(
-                            Icons.add_rounded,
-                            color: hasName
-                                ? AppColors.onPrimary(context)
-                                : AppColors.onSurfaceVariant(context),
-                            size: 24,
+                const SizedBox(width: 8),
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: nameController,
+                  builder: (context, value, _) {
+                    final hasName = value.text.trim().isNotEmpty;
+                    return Tooltip(
+                      message: l10n.shoppingItemAddHint,
+                      child: Material(
+                        key: const ValueKey('quick_add_submit_btn'),
+                        color: hasName
+                            ? AppColors.primary(context)
+                            : AppColors.surfaceContainer(context),
+                        shape: const CircleBorder(),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: onSubmit,
+                          child: SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: Icon(
+                              Icons.add_rounded,
+                              color: hasName
+                                  ? AppColors.onPrimary(context)
+                                  : AppColors.onSurfaceVariant(context),
+                              size: 24,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  );
-                },
-              ),
-            ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              QuantityStepper(
-                controller: qtyController,
-                focusNode: qtyFocus,
-                width: 124,
-                onSubmitted: (_) => onSubmit(),
-              ),
-              const SizedBox(width: 6),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 74),
-                child: Container(
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLow(context),
-                    borderRadius: AppRadius.mdAll,
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<ShoppingItemUnit>(
-                      value: unit ?? ShoppingItemUnit.pcs,
-                      isDense: true,
-                      isExpanded: true,
-                      borderRadius: AppRadius.mdAll,
-                      style: AppTextStyle.labelMd(
-                        color: AppColors.onSurface(context),
-                      ),
-                      icon: const Icon(Icons.arrow_drop_down_rounded, size: 20),
-                      items: [
-                        for (final u in ShoppingItemUnit.values)
-                          DropdownMenuItem(
-                            value: u,
-                            child: Text(
-                              u.localizedName(l10n),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                      ],
-                      onChanged: (u) =>
-                          onUnitChanged(u == ShoppingItemUnit.pcs ? null : u),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: TextField(
-                  controller: priceController,
-                  focusNode: priceFocus,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(
-                      RegExp(r'[0-9.,+\-*/×÷− ]'),
-                    ),
-                  ],
-                  textInputAction: TextInputAction.done,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                QuantityStepper(
+                  controller: qtyController,
+                  focusNode: qtyFocus,
+                  width: 124,
                   onSubmitted: (_) => onSubmit(),
-                  decoration: InputDecoration(
-                    labelText: l10n.shoppingItemPriceHint,
-                    suffixText: currencySymbol,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    filled: true,
-                    fillColor: AppColors.surfaceContainerLow(context),
-                    border: OutlineInputBorder(
+                ),
+                const SizedBox(width: 6),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 74),
+                  child: Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceContainerLow(context),
                       borderRadius: AppRadius.mdAll,
-                      borderSide: BorderSide.none,
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<ShoppingItemUnit>(
+                        value: unit ?? ShoppingItemUnit.pcs,
+                        isDense: true,
+                        isExpanded: true,
+                        borderRadius: AppRadius.mdAll,
+                        style: AppTextStyle.labelMd(
+                          color: AppColors.onSurface(context),
+                        ),
+                        icon: const Icon(
+                          Icons.arrow_drop_down_rounded,
+                          size: 20,
+                        ),
+                        items: [
+                          for (final u in ShoppingItemUnit.values)
+                            DropdownMenuItem(
+                              value: u,
+                              child: Text(
+                                u.localizedName(l10n),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                        onChanged: (u) =>
+                            onUnitChanged(u == ShoppingItemUnit.pcs ? null : u),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 6),
+                Expanded(
+                  child: TextField(
+                    controller: priceController,
+                    focusNode: priceFocus,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'[0-9.,+\-*/×÷− ]'),
+                      ),
+                    ],
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => onSubmit(),
+                    decoration: InputDecoration(
+                      labelText: l10n.shoppingItemPriceHint,
+                      suffixText: currencySymbol,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      filled: true,
+                      fillColor: AppColors.surfaceContainerLow(context),
+                      border: OutlineInputBorder(
+                        borderRadius: AppRadius.mdAll,
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           ListenableBuilder(
             listenable: Listenable.merge([qtyController, priceController]),

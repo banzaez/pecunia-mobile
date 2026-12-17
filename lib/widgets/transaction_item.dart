@@ -264,9 +264,16 @@ class TransactionItem extends StatelessWidget {
       color: AppColors.onSurfaceVariant(context),
     ).copyWith(fontFeatures: AppTextStyle.tabularFigures);
     if (transaction.createdAt.isToday || transaction.createdAt.isYesterday) {
-      return Text(transaction.createdAt.formatHourMin, style: style);
+      return Text(
+        TimeOfDay.fromDateTime(transaction.createdAt).format(context),
+        style: style,
+      );
     }
-    return Text(transaction.createdAt.formatDDMMYYYY, style: style);
+    return Text(
+      MaterialLocalizations.of(context)
+          .formatCompactDate(transaction.createdAt),
+      style: style,
+    );
   }
 
   Future<bool> _confirmDismiss(BuildContext context) async {

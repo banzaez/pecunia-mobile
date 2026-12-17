@@ -54,6 +54,9 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final wallets = ref.watch(walletNotifierProvider.select((s) => s.wallets));
+    ref.listen(walletNotifierProvider.select((s) => s.wallets), (prev, next) {
+      if (prev?.length != next.length) _loadBalances();
+    });
     final currentWalletId = ref.watch(
       homeNotifierProvider.select((s) => s.currentWallet?.id),
     );

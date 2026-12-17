@@ -59,12 +59,15 @@ class FloatingBottomNav extends ConsumerWidget {
     final id = await ref
         .read(shoppingListNotifierProvider.notifier)
         .createList(
+          items: result.items,
           title: result.title,
+          style: result.style,
+          tint: result.tint,
           walletId: result.walletId,
           budgetLimit: result.budgetLimit,
         );
     if (id != null && context.mounted) {
-      await context.push('/lists/$id');
+      await context.push('/lists/$id?new=1');
     }
   }
 
@@ -243,10 +246,8 @@ class FloatingBottomNav extends ConsumerWidget {
                             label: l10n.loansTitle,
                             isActive: activeTab == FloatingNavTab.loans,
                             activeColor: primary,
-                            onTap: () => _navigateToTab(
-                              context,
-                              FloatingNavTab.loans,
-                            ),
+                            onTap: () =>
+                                _navigateToTab(context, FloatingNavTab.loans),
                           ),
                         ),
                         Expanded(

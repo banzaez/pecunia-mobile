@@ -23,28 +23,11 @@ import 'package:pecunia/widgets/provider_error_listener.dart';
 
 Future<void> pickAnalyticsDate(BuildContext context, WidgetRef ref) async {
   final state = ref.read(analyticsNotifierProvider);
-  final now = DateTime.now();
-  final firstDate = DateTime(2000);
-  final lastDate = DateTime(now.year + 5, 12, 31);
-  final rawRange =
-      state.customRange ??
-      DateTimeRange(start: state.interval.first, end: state.interval.last);
-  var start = DateTime(
-    rawRange.start.year,
-    rawRange.start.month,
-    rawRange.start.day,
-  );
-  var end = DateTime(rawRange.end.year, rawRange.end.month, rawRange.end.day);
-  if (start.isBefore(firstDate)) start = firstDate;
-  if (start.isAfter(lastDate)) start = lastDate;
-  if (end.isAfter(lastDate)) end = lastDate;
-  if (end.isBefore(start)) end = start;
-  final initialRange = DateTimeRange(start: start, end: end);
   final picked = await showAppDateRangePicker(
     context: context,
-    initialDateRange: initialRange,
-    firstDate: firstDate,
-    lastDate: lastDate,
+    initialDateRange:
+        state.customRange ??
+        DateTimeRange(start: state.interval.first, end: state.interval.last),
   );
   if (picked != null && context.mounted) {
     final notifier = ref.read(analyticsNotifierProvider.notifier);
@@ -331,7 +314,11 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      '${customRange.start.formatDDMMM} – ${customRange.end.formatDDMMM}',
+                      formatDateRange(
+                        customRange.start,
+                        customRange.end,
+                        Localizations.localeOf(context).toString(),
+                      ),
                       style: AppTextStyle.labelMd(
                         color: AppColors.onPrimaryContainer(context),
                       ).copyWith(fontFeatures: AppTextStyle.tabularFigures),

@@ -1151,6 +1151,18 @@ abstract class AppLocalizations {
   /// **'Today'**
   String get dateToday;
 
+  /// No description provided for @dateTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get dateTomorrow;
+
+  /// No description provided for @timeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get timeLabel;
+
   /// No description provided for @dateYesterday.
   ///
   /// In en, this message translates to:
@@ -3052,6 +3064,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear amount'**
   String get clearAmount;
+
+  /// No description provided for @shopProduce.
+  ///
+  /// In en, this message translates to:
+  /// **'Fruit and vegetables'**
+  String get shopProduce;
+
+  /// No description provided for @shopDairy.
+  ///
+  /// In en, this message translates to:
+  /// **'Dairy'**
+  String get shopDairy;
+
+  /// No description provided for @shopMeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Meat and fish'**
+  String get shopMeat;
+
+  /// No description provided for @shopDrinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Drinks'**
+  String get shopDrinks;
+
+  /// No description provided for @shopPantry.
+  ///
+  /// In en, this message translates to:
+  /// **'Pantry'**
+  String get shopPantry;
+
+  /// No description provided for @shopHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'Household'**
+  String get shopHousehold;
+
+  /// No description provided for @shopOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get shopOther;
+
+  /// No description provided for @shopAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get shopAdd;
+
+  /// No description provided for @shopMilk.
+  ///
+  /// In en, this message translates to:
+  /// **'Milk'**
+  String get shopMilk;
+
+  /// No description provided for @shopBread.
+  ///
+  /// In en, this message translates to:
+  /// **'Bread'**
+  String get shopBread;
+
+  /// No description provided for @shopEggs.
+  ///
+  /// In en, this message translates to:
+  /// **'Eggs'**
+  String get shopEggs;
+
+  /// No description provided for @shopRice.
+  ///
+  /// In en, this message translates to:
+  /// **'Rice'**
+  String get shopRice;
+
+  /// No description provided for @shopPasta.
+  ///
+  /// In en, this message translates to:
+  /// **'Pasta'**
+  String get shopPasta;
+
+  /// No description provided for @shopOil.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil'**
+  String get shopOil;
+
+  /// No description provided for @shopSoap.
+  ///
+  /// In en, this message translates to:
+  /// **'Soap'**
+  String get shopSoap;
+
+  /// No description provided for @shopDetergent.
+  ///
+  /// In en, this message translates to:
+  /// **'Detergent'**
+  String get shopDetergent;
+
+  /// No description provided for @shopBags.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash bags'**
+  String get shopBags;
+
+  /// No description provided for @shopWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get shopWater;
+
+  /// No description provided for @shopSnacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Snacks'**
+  String get shopSnacks;
+
+  /// No description provided for @shopWipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Wet wipes'**
+  String get shopWipes;
+
+  /// No description provided for @undoDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get undoDeleted;
+
+  /// No description provided for @undoArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get undoArchived;
+
+  /// No description provided for @undoRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored'**
+  String get undoRestored;
+
+  /// No description provided for @shopBulk.
+  ///
+  /// In en, this message translates to:
+  /// **'Add multiple items'**
+  String get shopBulk;
+
+  /// No description provided for @shopLiteral.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep names as typed'**
+  String get shopLiteral;
+
+  /// No description provided for @shopMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase quantity'**
+  String get shopMerge;
+
+  /// No description provided for @shopMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No price'**
+  String get shopMissing;
+
+  /// No description provided for @shopPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get shopPlan;
+
+  /// No description provided for @shopForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast'**
+  String get shopForecast;
+
+  /// No description provided for @shopActual.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual unit price'**
+  String get shopActual;
+
+  /// No description provided for @shopFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish shopping'**
+  String get shopFinish;
+
+  /// No description provided for @shopMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move remaining items to a new list'**
+  String get shopMove;
+
+  /// No description provided for @shopTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Template'**
+  String get shopTemplate;
+
+  /// No description provided for @shopRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Update prices'**
+  String get shopRefresh;
+
+  /// No description provided for @shopHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Price history'**
+  String get shopHistory;
+
+  /// No description provided for @shopPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get shopPin;
+
+  /// No description provided for @shopClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear suggestions and favorites'**
+  String get shopClear;
+
+  /// No description provided for @shopBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode'**
+  String get shopBarcode;
+
+  /// No description provided for @shopReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get shopReceipt;
+
+  /// No description provided for @shopScanError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the photo'**
+  String get shopScanError;
+
+  /// No description provided for @shopManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual order'**
+  String get shopManual;
+
+  /// No description provided for @shopRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get shopRecent;
+
+  /// No description provided for @shopFrequent.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequent'**
+  String get shopFrequent;
 }
 
 class _AppLocalizationsDelegate

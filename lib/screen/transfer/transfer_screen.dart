@@ -15,9 +15,8 @@ import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
-import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/transaction_undo_helper.dart';
-import 'package:pecunia/widgets/app_date_picker.dart';
+import 'package:pecunia/widgets/fields/app_date_time_field.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/text_error.dart';
 import 'package:pecunia/widgets/transfer/transfer_controller.dart';
@@ -128,31 +127,9 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     super.dispose();
   }
 
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final picked = await showAppDatePicker(
-      context: context,
-      initialDate: _transferDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(now.year + 5, 12, 31),
-    );
-    if (picked != null && mounted) {
-      setState(() {
-        _transferDate = DateTime(
-          picked.year,
-          picked.month,
-          picked.day,
-          _transferDate.hour,
-          _transferDate.minute,
-        );
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
     final titleColor = AppColors.onSurface(context);
     final accent = AppColors.incomeOnSurface(context);
 
@@ -237,18 +214,26 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                     child: SingleChildScrollView(
                       keyboardDismissBehavior:
                           ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                      padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          TransferWalletDirectionSection(
-                            controller: _ctrl,
-                            fromBalance: fromBalance,
-                            toBalance: toBalance,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: TransferWalletDirectionSection(
+                              controller: _ctrl,
+                              fromBalance: fromBalance,
+                              toBalance: toBalance,
+                            ),
                           ),
                           if (_ctrl.hasWalletError) ...[
                             const SizedBox(height: 8),
-                            TextError(text: l10n.transferErrorWallet),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              child: TextError(text: l10n.transferErrorWallet),
+                            ),
                           ],
                           AppSpaces.v16,
                           TransferHeroAmountSection(
@@ -258,86 +243,63 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                           ),
                           AppSpaces.v16,
                           // Date & Description grouped card
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceContainerLowest(context),
-                              borderRadius: AppRadius.lgAll,
-                              border: Border.all(
-                                color: AppColors.outlineVariant(context),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceContainerLowest(
+                                  context,
+                                ),
+                                borderRadius: AppRadius.lgAll,
+                                border: Border.all(
+                                  color: AppColors.outlineVariant(context),
+                                ),
                               ),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: Column(
-                              children: [
-                                InkWell(
-                                  onTap: _pickDate,
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(16),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          Icons.calendar_today_rounded,
-                                          size: 20,
-                                          color: accent,
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Text(
-                                            _transferDate.toRelativeDateLabel(
-                                              l10n,
-                                              locale,
-                                            ),
-                                            style: AppTextStyle.titleMd(
-                                              color: titleColor,
-                                            ),
-                                          ),
-                                        ),
-                                        Icon(
-                                          Icons.chevron_right_rounded,
-                                          size: 20,
+                              clipBehavior: Clip.antiAlias,
+                              child: Column(
+                                children: [
+                                  AppDateTimeField(
+                                    value: _transferDate,
+                                    iconColor: accent,
+                                    onChanged: (value) =>
+                                        setState(() => _transferDate = value),
+                                  ),
+                                  Divider(
+                                    height: 1,
+                                    thickness: 1,
+                                    color: AppColors.outlineVariant(context),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 12,
+                                    ),
+                                    child: TextField(
+                                      controller: _descriptionCtrl,
+                                      minLines: 1,
+                                      maxLines: 2,
+                                      textInputAction: TextInputAction.done,
+                                      style: AppTextStyle.bodyMd(
+                                        color: titleColor,
+                                      ),
+                                      decoration: InputDecoration(
+                                        labelText: l10n.settingTranDescription,
+                                        labelStyle: AppTextStyle.bodySm(
                                           color: AppColors.onSurfaceVariant(
                                             context,
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Divider(
-                                  height: 1,
-                                  thickness: 1,
-                                  color: AppColors.outlineVariant(context),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 12,
-                                  ),
-                                  child: TextField(
-                                    controller: _descriptionCtrl,
-                                    minLines: 1,
-                                    maxLines: 2,
-                                    textInputAction: TextInputAction.done,
-                                    style: AppTextStyle.bodyMd(
-                                      color: titleColor,
-                                    ),
-                                    decoration: InputDecoration(
-                                      labelText: l10n.settingTranDescription,
-                                      labelStyle: AppTextStyle.bodySm(
-                                        color: AppColors.onSurfaceVariant(
-                                          context,
-                                        ),
+                                        border: InputBorder.none,
+                                        enabledBorder: InputBorder.none,
+                                        focusedBorder: InputBorder.none,
+                                        filled: false,
+                                        contentPadding: EdgeInsets.zero,
+                                        isDense: true,
                                       ),
-                                      border: InputBorder.none,
-                                      enabledBorder: InputBorder.none,
-                                      focusedBorder: InputBorder.none,
-                                      filled: false,
-                                      contentPadding: EdgeInsets.zero,
-                                      isDense: true,
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -447,17 +409,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     final confirmed = await showConfirmDeleteDialog(context);
     if (!confirmed || !mounted) return;
     AppHaptics.medium();
-    final deleted = await ref
-        .read(transactionNotifierProvider.notifier)
-        .deleteSQL(args.from.id);
-    if (!mounted) return;
-    if (ref.read(transactionNotifierProvider).error == null) {
-      showTransactionUndoSnackBar(
-        context,
-        ref,
-        deleted.isNotEmpty ? deleted : [args.from, args.to],
-      );
-      context.pop(true);
-    }
+    final rows = await deleteTransactionWithUndo(context, ref, args.from.id);
+    if (mounted && rows.isNotEmpty) context.pop(true);
   }
 }

@@ -534,6 +534,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dateToday => '今日';
 
   @override
+  String get dateTomorrow => '明日';
+
+  @override
+  String get timeLabel => '時刻';
+
+  @override
   String get dateYesterday => '昨日';
 
   @override
@@ -1567,4 +1573,133 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get clearAmount => '金額をクリア';
+
+  @override
+  String get shopProduce => '青果';
+
+  @override
+  String get shopDairy => '乳製品';
+
+  @override
+  String get shopMeat => '肉・魚';
+
+  @override
+  String get shopDrinks => '飲料';
+
+  @override
+  String get shopPantry => '食料品';
+
+  @override
+  String get shopHousehold => '日用品';
+
+  @override
+  String get shopOther => 'その他';
+
+  @override
+  String get shopAdd => '追加';
+
+  @override
+  String get shopMilk => '牛乳';
+
+  @override
+  String get shopBread => 'パン';
+
+  @override
+  String get shopEggs => '卵';
+
+  @override
+  String get shopRice => '米';
+
+  @override
+  String get shopPasta => 'パスタ';
+
+  @override
+  String get shopOil => '油';
+
+  @override
+  String get shopSoap => '石けん';
+
+  @override
+  String get shopDetergent => '洗剤';
+
+  @override
+  String get shopBags => 'ゴミ袋';
+
+  @override
+  String get shopWater => '水';
+
+  @override
+  String get shopSnacks => 'おやつ';
+
+  @override
+  String get shopWipes => 'ウェットティッシュ';
+
+  @override
+  String get undoDeleted => '削除しました';
+
+  @override
+  String get undoArchived => 'アーカイブしました';
+
+  @override
+  String get undoRestored => '復元しました';
+
+  @override
+  String get shopBulk => '複数の商品を追加';
+
+  @override
+  String get shopLiteral => '入力した名前を保持';
+
+  @override
+  String get shopMerge => '数量を増やす';
+
+  @override
+  String get shopMissing => '価格なし';
+
+  @override
+  String get shopPlan => '計画';
+
+  @override
+  String get shopForecast => '予測';
+
+  @override
+  String get shopActual => '実際の単価';
+
+  @override
+  String get shopFinish => '買い物を完了';
+
+  @override
+  String get shopMove => '残りを新しいリストに移動';
+
+  @override
+  String get shopTemplate => 'テンプレート';
+
+  @override
+  String get shopRefresh => '価格を更新';
+
+  @override
+  String get shopHistory => '価格履歴';
+
+  @override
+  String get shopPin => 'お気に入り';
+
+  @override
+  String get shopClear => '候補とお気に入りを消去';
+
+  @override
+  String get shopBarcode => 'バーコード';
+
+  @override
+  String get shopReceipt => 'レシート';
+
+  @override
+  String get shopScanError => '写真を読み取れません';
+
+  @override
+  String get shopManual => '手動';
+
+  @override
+  String get shopRecent => '最近';
+
+  @override
+  String get shopFrequent => 'よく買う';
 }

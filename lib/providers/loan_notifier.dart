@@ -1,3 +1,4 @@
+import 'package:pecunia/data/sql/sql_undo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/loan.dart';
@@ -5,6 +6,7 @@ import 'package:pecunia/models/loan_payment.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/currency_rate_notifier.dart';
+import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
@@ -129,9 +131,16 @@ class LoanNotifier extends Notifier<LoanState> {
     }
   }
 
-  Future<bool> deleteLoan(int loanId) async {
+  Future<bool> deleteLoan(int loanId, {RegisterUndo? registerUndo}) async {
     try {
-      await ref.read(sqlProviderProvider).loans.deleteLoan(loanId);
+      final snapshot = DeletedRows(ref.read(sqlProviderProvider).database);
+      await snapshot.deleteLoan(loanId);
+      registerUndo?.call(() async {
+        await snapshot.restore();
+        if (!ref.mounted) return;
+        await refreshLoans();
+        await loadPayments(loanId);
+      });
       if (!ref.mounted) return true;
       final nextPayments = Map<int, List<LoanPayment>>.from(
         state.paymentsByLoanId,
@@ -149,6 +158,13 @@ class LoanNotifier extends Notifier<LoanState> {
         state = state.copyWith(error: e.toString());
       }
       return false;
+    }
+  }
+
+  Future<void> setArchiveStatus(int id, bool archived) async {
+    final current = state.loanById(id);
+    if (current != null && current.isArchived != archived) {
+      await toggleArchive(current);
     }
   }
 
@@ -303,6 +319,7 @@ class LoanNotifier extends Notifier<LoanState> {
     Loan loan,
     LoanPayment payment, {
     bool deleteLinkedTransaction = true,
+    RegisterUndo? registerUndo,
   }) async {
     try {
       final sql = ref.read(sqlProviderProvider);
@@ -317,17 +334,49 @@ class LoanNotifier extends Notifier<LoanState> {
       );
 
       final linkedTxId = deleteLinkedTransaction ? payment.transactionId : null;
+      final snapshot = DeletedRows(sql.database);
       await sql.loans.deletePaymentAtomic(
+        deleted: snapshot,
         updatedLoan: updatedLoan,
         paymentId: payment.id,
         linkedTransactionId: linkedTxId,
       );
+      final delta = newRemaining - loan.remainingPrincipal;
+      registerUndo?.call(() async {
+        await snapshot.restore(
+          after: (tx) async {
+            final count = await tx.rawUpdate(
+              """UPDATE loans SET remaining_principal=MAX(0,remaining_principal-?),
+            is_archived=CASE WHEN remaining_principal=? THEN ? ELSE is_archived END WHERE _id=?""",
+              [delta, newRemaining, loan.isArchived ? 1 : 0, loan.id],
+            );
+            if (count != 1) throw StateError('Loan unavailable');
+          },
+        );
+        if (!ref.mounted) return;
+        await refreshLoans();
+        await loadPayments(loan.id);
+        if (linkedTxId != null) {
+          await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
+          await ref.read(walletNotifierProvider.notifier).refreshWallets();
+          final transactions = ref.read(transactionNotifierProvider.notifier);
+          if (ref.read(transactionNotifierProvider).walletId > 0) {
+            await transactions.refreshAll();
+          } else {
+            transactions.notifyExternalMutation();
+          }
+        }
+      });
+      if (linkedTxId != null && ref.mounted) {
+        await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
+      }
 
       if (!ref.mounted) return true;
       if (linkedTxId != null && linkedTxId > 0) {
         final txNotifier = ref.read(transactionNotifierProvider.notifier);
         if (payment.walletId != null &&
-            ref.read(transactionNotifierProvider).walletId == payment.walletId) {
+            ref.read(transactionNotifierProvider).walletId ==
+                payment.walletId) {
           await txNotifier.refreshAll();
         } else {
           txNotifier.notifyExternalMutation();

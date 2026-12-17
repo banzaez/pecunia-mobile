@@ -1,3 +1,4 @@
+import 'package:pecunia/util/ext_datetime.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/models/finance_category.dart';
 import 'package:pecunia/models/recurring_rule.dart';
@@ -125,13 +126,6 @@ class SettingTransactionController extends ChangeNotifier {
   }
 
   void setDatePreservingTime(DateTime targetDay) {
-    datetime = DateTime(
-      targetDay.year,
-      targetDay.month,
-      targetDay.day,
-      datetime.hour,
-      datetime.minute,
-    );
-    notifyListeners();
+    setDatetime(datetime.withCalendarDate(targetDay));
   }
 }

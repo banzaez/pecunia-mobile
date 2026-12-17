@@ -71,13 +71,16 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
     final id = await ref
         .read(shoppingListNotifierProvider.notifier)
         .createList(
+          items: result.items,
           title: result.title,
+          style: result.style,
+          tint: result.tint,
           walletId: result.walletId,
           budgetLimit: result.budgetLimit,
         );
     if (id != null && mounted) {
       setState(() => _showArchived = false);
-      await context.push('/lists/$id');
+      await context.push('/lists/$id?new=1');
     }
   }
 
@@ -89,6 +92,8 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
         .updateList(
           list.copyWith(
             title: result.title,
+            style: result.style,
+            tint: result.tint,
             walletId: result.walletId,
             clearWalletId: result.walletId == null,
             budgetLimit: result.budgetLimit,
@@ -122,19 +127,16 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
     final nextArchived = !list.isArchived;
 
     AppHaptics.light();
-    await notifier.setArchived(list.id, nextArchived);
-    if (!mounted) return;
-
-    showAppUndoSnackBar(
+    final notice = prepareUndoNotice(
       context,
-      message: nextArchived
-          ? l10n.shoppingListArchivedToast
-          : l10n.shoppingListRestoredToast,
+      '${nextArchived ? l10n.shoppingListArchivedToast : l10n.shoppingListRestoredToast} · ${list.title}',
       bottomMargin: MediaQuery.paddingOf(context).bottom + 96,
-      onUndo: () {
-        notifier.setArchived(list.id, !nextArchived);
-      },
     );
+    if (await notifier.setArchived(list.id, nextArchived)) {
+      notice(() async {
+        await notifier.setArchived(list.id, !nextArchived);
+      });
+    }
   }
 
   Future<void> _deleteList(ShoppingList list) async {
@@ -143,16 +145,14 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
     final l10n = AppLocalizations.of(context);
     final notifier = ref.read(shoppingListNotifierProvider.notifier);
     AppHaptics.medium();
-    final deleted = await notifier.deleteList(list.id);
-    if (deleted == null || !mounted) return;
-    showAppUndoSnackBar(
+    final notice = prepareUndoNotice(
       context,
-      message: l10n.shoppingListDeletedToast,
-      bottomMargin: MediaQuery.paddingOf(context).bottom + 96,
-      onUndo: () {
-        notifier.restoreList(deleted.$1, deleted.$2);
-      },
+      '${l10n.shoppingListDeletedToast} · ${list.title}',
+      bottomMargin: 100,
     );
+    final deleted = await notifier.deleteList(list.id);
+    if (deleted == null) return;
+    notice(() => notifier.undoDeletion(list.id, deleted.$2, list: deleted.$1));
   }
 
   @override

@@ -534,6 +534,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dateToday => '오늘';
 
   @override
+  String get dateTomorrow => '내일';
+
+  @override
+  String get timeLabel => '시간';
+
+  @override
   String get dateYesterday => '어제';
 
   @override
@@ -1568,4 +1574,133 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get clearAmount => '금액 지우기';
+
+  @override
+  String get shopProduce => '과일과 채소';
+
+  @override
+  String get shopDairy => '유제품';
+
+  @override
+  String get shopMeat => '고기와 생선';
+
+  @override
+  String get shopDrinks => '음료';
+
+  @override
+  String get shopPantry => '식료품';
+
+  @override
+  String get shopHousehold => '생활용품';
+
+  @override
+  String get shopOther => '기타';
+
+  @override
+  String get shopAdd => '추가';
+
+  @override
+  String get shopMilk => '우유';
+
+  @override
+  String get shopBread => '빵';
+
+  @override
+  String get shopEggs => '달걀';
+
+  @override
+  String get shopRice => '쌀';
+
+  @override
+  String get shopPasta => '파스타';
+
+  @override
+  String get shopOil => '기름';
+
+  @override
+  String get shopSoap => '비누';
+
+  @override
+  String get shopDetergent => '세제';
+
+  @override
+  String get shopBags => '쓰레기봉투';
+
+  @override
+  String get shopWater => '물';
+
+  @override
+  String get shopSnacks => '간식';
+
+  @override
+  String get shopWipes => '물티슈';
+
+  @override
+  String get undoDeleted => '삭제됨';
+
+  @override
+  String get undoArchived => '보관됨';
+
+  @override
+  String get undoRestored => '복원됨';
+
+  @override
+  String get shopBulk => '여러 상품 추가';
+
+  @override
+  String get shopLiteral => '입력한 이름 유지';
+
+  @override
+  String get shopMerge => '수량 늘리기';
+
+  @override
+  String get shopMissing => '가격 없음';
+
+  @override
+  String get shopPlan => '계획';
+
+  @override
+  String get shopForecast => '예상';
+
+  @override
+  String get shopActual => '실제 단가';
+
+  @override
+  String get shopFinish => '쇼핑 완료';
+
+  @override
+  String get shopMove => '남은 상품을 새 목록으로 이동';
+
+  @override
+  String get shopTemplate => '템플릿';
+
+  @override
+  String get shopRefresh => '가격 업데이트';
+
+  @override
+  String get shopHistory => '가격 내역';
+
+  @override
+  String get shopPin => '즐겨찾기';
+
+  @override
+  String get shopClear => '추천 및 즐겨찾기 지우기';
+
+  @override
+  String get shopBarcode => '바코드';
+
+  @override
+  String get shopReceipt => '영수증';
+
+  @override
+  String get shopScanError => '사진을 읽을 수 없습니다';
+
+  @override
+  String get shopManual => '수동';
+
+  @override
+  String get shopRecent => '최근';
+
+  @override
+  String get shopFrequent => '자주 구매';
 }

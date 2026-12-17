@@ -3,7 +3,11 @@ import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/widgets/app_bottom_sheet/app_bottom_sheet_layout.dart';
 import 'package:pecunia/widgets/app_bottom_sheet/bottom_sheet_handle.dart';
 
-Future<T?> appBottomSheet<T>(BuildContext context, Widget child) async =>
+Future<T?> appBottomSheet<T>(
+  BuildContext context,
+  Widget child, {
+  bool edgeToEdge = false,
+}) async =>
     showModalBottomSheet<T>(
       context: context,
       backgroundColor: AppColors.sheetBackground(context),
@@ -31,7 +35,12 @@ Future<T?> appBottomSheet<T>(BuildContext context, Widget child) async =>
               maxHeight: maxHeight.clamp(160, double.infinity),
             ),
             child: Padding(
-              padding: AppBottomSheetLayout.safePadding(sheetContext),
+              padding: AppBottomSheetLayout.safePadding(
+                sheetContext,
+                horizontal: edgeToEdge
+                    ? 0
+                    : AppBottomSheetLayout.horizontalInset,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

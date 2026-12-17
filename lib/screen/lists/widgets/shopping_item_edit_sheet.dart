@@ -1,3 +1,7 @@
+import 'package:pecunia/util/shopping_input.dart';
+
+import 'shopping_options.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
@@ -56,6 +60,8 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
   late final NumberEditingController _priceCtrl;
   late final TextEditingController _qtyCtrl;
   ShoppingItemUnit? _unit;
+  late Department _department;
+  final _plan = NumberEditingController();
   final _nameKey = GlobalKey();
   final _priceKey = GlobalKey();
   final _qtyKey = GlobalKey();
@@ -67,10 +73,16 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
   void initState() {
     super.initState();
     _unit = widget.item.unit;
+    _department = departmentOf(widget.item);
+    if (widget.item.price != null) {
+      _plan.text = AmountExpressionParser.formatResult(widget.item.price!);
+    }
     _nameCtrl = TextEditingController(text: widget.item.name);
     _priceCtrl = NumberEditingController();
-    if (widget.item.price != null && widget.item.price! > 0) {
-      _priceCtrl.text = AmountExpressionParser.formatResult(widget.item.price!);
+    if (widget.item.effectivePrice != null && widget.item.effectivePrice! > 0) {
+      _priceCtrl.text = AmountExpressionParser.formatResult(
+        widget.item.effectivePrice!,
+      );
     }
     if (widget.focusPrice) {
       _priceCtrl.selection = TextSelection(
@@ -85,6 +97,7 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _plan.dispose();
     _priceCtrl.dispose();
     _qtyCtrl.dispose();
     super.dispose();
@@ -105,6 +118,11 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
       nextNameError = l10n.shoppingItemNameRequired;
     }
     if (priceRaw.isNotEmpty && (parsedPrice == null || parsedPrice <= 0)) {
+      nextPriceError = l10n.shoppingItemInvalidNumber;
+    }
+    if (widget.item.isChecked &&
+        _plan.text.trim().isNotEmpty &&
+        (_plan.completeAmount ?? 0) <= 0) {
       nextPriceError = l10n.shoppingItemInvalidNumber;
     }
     if (parsedQty == null) {
@@ -134,8 +152,18 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
     Navigator.of(context).pop(
       widget.item.copyWith(
         name: name,
-        price: parsedPrice,
-        clearPrice: parsedPrice == null,
+        price: widget.item.isChecked ? _plan.completeAmount : parsedPrice,
+        clearPrice: widget.item.isChecked
+            ? _plan.text.trim().isEmpty
+            : parsedPrice == null,
+        actualPrice: widget.item.isChecked ? parsedPrice : null,
+        clearActual: !widget.item.isChecked || parsedPrice == null,
+        estimated:
+            widget.item.estimated &&
+            !widget.item.isChecked &&
+            parsedPrice == widget.item.price &&
+            !widget.focusPrice,
+        department: _department.name,
         quantity: parsedQty!,
         unit: _unit,
         clearUnit: _unit == null,
@@ -207,7 +235,9 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
             textInputAction: TextInputAction.next,
             onChanged: (_) => setState(() => _priceError = null),
             decoration: InputDecoration(
-              labelText: l10n.shoppingItemPriceLabel,
+              labelText: widget.item.isChecked
+                  ? l10n.shopActual
+                  : l10n.shoppingItemPriceLabel,
               errorText: _priceError,
               suffixText: sym.isNotEmpty ? sym : null,
               filled: true,
@@ -261,6 +291,31 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
               Expanded(child: _unitField(l10n)),
             ],
           ),
+          AppSpaces.v12,
+          if (widget.item.isChecked)
+            TextField(
+              controller: _plan,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                labelText: '${l10n.shopPlan} · ${l10n.shoppingItemPriceLabel}',
+              ),
+            ),
+          DropdownButtonFormField<Department>(
+            initialValue: _department,
+            isExpanded: true,
+            items: [
+              for (final d in Department.values)
+                DropdownMenuItem(
+                  value: d,
+                  child: Text(departmentName(d, l10n)),
+                ),
+            ],
+            onChanged: (d) => setState(() => _department = d!),
+          ),
+          if (widget.item.barcode != null)
+            Text('${l10n.shopBarcode} · ${widget.item.barcode}'),
           if (showLiveTotal) ...[
             const SizedBox(height: 8),
             Text(

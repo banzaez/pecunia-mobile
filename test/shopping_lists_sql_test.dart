@@ -296,4 +296,89 @@ void main() {
       expect(expenses.first.id, txExpenseId);
     },
   );
+  test('checkout keeps plan, actual, templates, favorites and moves only remaining items', () async {
+    final sql = await createTestSql();
+    final table = sql.shoppingLists;
+    final now = DateTime.now();
+    final id = await table.insertList(
+      ShoppingList(
+        title: 'A',
+        style: 3,
+        tint: 2,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    final first = await table.insertItem(
+      ShoppingListItem(
+        listId: id,
+        name: 'Milk',
+        quantity: 2,
+        price: 10,
+        actualPrice: 12,
+        barcode: '123',
+        department: 'dairy',
+      ),
+    );
+    await table.insertItem(
+      ShoppingListItem(listId: id, name: 'Tea', price: 15),
+    );
+    expect((await table.selectById(id))!.totalAmount, 35);
+    await table.pin(first, true);
+    await table.toggleItemChecked(first, id, true);
+    final list = (await table.selectById(id))!;
+    expect(list.totalAmount, 39);
+    expect(list.checkedAmount, 24);
+    expect(list.style, 3);
+    expect(
+      (await table.history()).where((r) => r['pinned'] == 1).single['barcode'],
+      '123',
+    );
+    await table.saveTemplate(list, await table.selectItems(id));
+    await table.finish(list, archive: true, move: true);
+    expect((await table.selectById(id))!.isArchived, isTrue);
+    final next = (await table.selectAll(isArchived: false)).single;
+    expect((await table.selectItems(next.id)).single.name, 'Tea');
+    expect((await table.selectItems(id)).single.price, 10);
+    await expectLater(
+      table.finish(list, archive: true, move: true),
+      throwsStateError,
+    );
+    expect((await table.selectAll()).length, 2);
+    await table.clearHistory();
+    expect(await table.history(), isEmpty);
+    expect((await table.templates()).single['title'], 'A');
+    expect((await table.selectItems(id)).single.actualPrice, 12);
+  });
+  test('upgrade from v9 preserves checked quantities and seeds currency history once', () async {
+    final db = await openPecuniaDatabase(inMemoryDatabasePath);
+    addTearDown(db.close);
+    await db.execute(
+      'CREATE TABLE wallets (_id INTEGER PRIMARY KEY, currency TEXT)',
+    );
+    await db.execute(
+      'CREATE TABLE shopping_lists (_id INTEGER PRIMARY KEY, wallet_id INTEGER, updated_at TEXT)',
+    );
+    await db.execute(
+      'CREATE TABLE shopping_list_items (_id INTEGER PRIMARY KEY, list_id INTEGER, name TEXT, price REAL, quantity REAL, unit TEXT, is_checked INTEGER)',
+    );
+    await db.execute("INSERT INTO wallets VALUES(2,'UAH')");
+    await db.execute("INSERT INTO shopping_lists VALUES(1,2,'2026-11-05')");
+    await db.execute(
+      "INSERT INTO shopping_list_items VALUES(8,1,'Rice',35,2.5,'kg',1)",
+    );
+    await SqlMigrations.onUpgrade(db, 9, 10);
+    final row = (await db.query('shopping_history')).single;
+    expect(row['currency'], 'UAH');
+    expect(ShoppingListItem.fromMap(row).lineTotal, 87.5);
+    await db.delete('shopping_history');
+    await SqlMigrations.onUpgrade(db, 9, 10);
+    expect(await db.query('shopping_history'), isEmpty);
+    await db.update('shopping_list_items', {'actual_price': 36});
+    expect(
+      ShoppingListItem.fromMap((await db.query('shopping_history')).single)
+          .lineTotal,
+      90,
+    );
+  });
 }

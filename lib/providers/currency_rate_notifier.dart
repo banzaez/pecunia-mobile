@@ -247,6 +247,21 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
     state = Map<String, double>.from(sql.cachedCurrencyRates);
   }
 
+  Future<void> restoreRates(Map<String, double> rates) async {
+    final sql = ref.read(sqlProviderProvider);
+    for (final entry in rates.entries) {
+      final parts = entry.key.split('_');
+      if (state.containsKey(entry.key) ||
+          parts.length == 2 &&
+              state.containsKey('${parts.last}_${parts.first}')) {
+        continue;
+      }
+      await sql.userData.upsertCurrencyRate(entry.key, entry.value);
+    }
+    await sql.reloadUserData();
+    if (ref.mounted) state = Map.of(sql.cachedCurrencyRates);
+  }
+
   Future<void> resetAllRates() async {
     final sql = ref.read(sqlProviderProvider);
     await sql.userData.clearAllCurrencyRates();

@@ -1,3 +1,4 @@
+import 'package:pecunia/util/app_snackbars.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,27 +92,11 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
   }
 
   Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final firstDate = DateTime(2000);
-    final lastDate = DateTime(now.year + 5, 12, 31);
-    var initial = DateTime(
-      _nextRunDate.year,
-      _nextRunDate.month,
-      _nextRunDate.day,
-    );
-    if (initial.isBefore(firstDate)) initial = firstDate;
-    if (initial.isAfter(lastDate)) initial = lastDate;
     final picked = await showAppDatePicker(
       context: context,
-      initialDate: initial,
-      firstDate: firstDate,
-      lastDate: lastDate,
+      initialDate: _nextRunDate,
     );
-    if (picked != null && mounted) {
-      setState(() {
-        _nextRunDate = DateTime(picked.year, picked.month, picked.day);
-      });
-    }
+    if (picked != null && mounted) setState(() => _nextRunDate = picked);
   }
 
   Future<void> _save(List<Wallet> wallets) async {
@@ -180,7 +165,14 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
     if (existing == null) return;
     final confirmed = await showConfirmDeleteDialog(context);
     if (!confirmed || !mounted) return;
-    await ref.read(recurringNotifierProvider.notifier).removeRule(existing.id);
+    final notifier = ref.read(recurringNotifierProvider.notifier);
+    final l = AppLocalizations.of(context);
+    final notice = prepareUndoNotice(
+      context,
+      '${l.undoDeleted} · ${existing.description.isEmpty ? l.recurringTitle : existing.description}',
+    );
+    await notifier.removeRule(existing.id);
+    notice(() => notifier.addRule(existing));
     if (mounted) {
       context.pop(true);
     }
@@ -337,9 +329,9 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
                     icon: const Icon(Icons.event_outlined, size: 18),
                     label: Text(
                       l10n.recurringNextRun(
-                        _nextRunDate.toFormat(
-                          'dd MMM yyyy',
-                          locale: Localizations.localeOf(context).toString(),
+                        _nextRunDate.toRelativeDateLabel(
+                          l10n,
+                          Localizations.localeOf(context).toString(),
                         ),
                       ),
                     ),

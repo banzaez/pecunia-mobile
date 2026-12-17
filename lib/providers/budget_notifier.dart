@@ -8,6 +8,10 @@ class BudgetNotifier extends Notifier<Map<int, double>> {
     return Map<int, double>.from(ref.read(sqlProviderProvider).cachedBudgets);
   }
 
+  Future<void> restoreBudget(int categoryId, double limit) async {
+    if (!state.containsKey(categoryId)) await setBudget(categoryId, limit);
+  }
+
   Future<void> setBudget(int categoryId, double? limit) async {
     if (limit != null && !limit.isFinite) return;
     final sql = ref.read(sqlProviderProvider);

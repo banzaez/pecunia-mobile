@@ -15,12 +15,11 @@ import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/amount_expression_parser.dart';
 import 'package:pecunia/util/app_haptics.dart';
-import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/util/loan_calculator.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/app_card.dart';
-import 'package:pecunia/widgets/app_date_picker.dart';
+import 'package:pecunia/widgets/fields/app_date_time_field.dart';
 import 'package:pecunia/widgets/fields/base_field.dart';
 
 Future<bool?> showLoanPaymentSheet(
@@ -103,18 +102,6 @@ class _LoanPaymentSheetState extends ConsumerState<_LoanPaymentSheet> {
     return null;
   }
 
-  Future<void> _pickDate() async {
-    final picked = await showAppDatePicker(
-      context: context,
-      initialDate: _paymentDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(DateTime.now().year + 5),
-    );
-    if (picked != null && mounted) {
-      setState(() => _paymentDate = picked);
-    }
-  }
-
   Future<void> _pickWallet(List<Wallet> wallets) async {
     final selected = await appBottomSheet<Wallet>(
       context,
@@ -167,7 +154,6 @@ class _LoanPaymentSheetState extends ConsumerState<_LoanPaymentSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toString();
     final wallets = ref.watch(walletNotifierProvider).wallets;
     final settings = ref.watch(settingsNotifierProvider);
     final incoming = widget.loan.isOwedToMe;
@@ -431,15 +417,11 @@ class _LoanPaymentSheetState extends ConsumerState<_LoanPaymentSheet> {
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
-                  LoanParamRow(
-                    icon: Icons.calendar_today_rounded,
+                  AppDateTimeField(
+                    dateLabel: l10n.loanPaymentDate,
                     iconColor: primary,
-                    iconBackgroundColor: AppColors.expenseContainerColor(
-                      context,
-                    ),
-                    label: l10n.loanPaymentDate,
-                    value: _paymentDate.toFormat('d MMMM yyyy', locale: locale),
-                    onTap: _pickDate,
+                    value: _paymentDate,
+                    onChanged: (value) => setState(() => _paymentDate = value),
                   ),
                   if (wallets.isNotEmpty && _createTx) ...[
                     Divider(height: 1, thickness: 1, color: outlineVariant),

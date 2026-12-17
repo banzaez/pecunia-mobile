@@ -170,7 +170,11 @@ class _MyAppState extends ConsumerState<MyApp> {
                     maintainSize: true,
                     child: IgnorePointer(
                       ignoring: locked,
-                      child: ExcludeFocus(excluding: locked, child: child),
+                      // Keep undo notices above route changes, inside the lock.
+                      child: ExcludeFocus(
+                        excluding: locked,
+                        child: Overlay.wrap(child: child),
+                      ),
                     ),
                   ),
                 ),

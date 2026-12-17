@@ -91,19 +91,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   }
 
   Future<bool> _deleteTransaction(Transaction transaction) async {
-    final deleted = await ref
-        .read(transactionNotifierProvider.notifier)
-        .deleteSQL(transaction.id);
-    final success = ref.read(transactionNotifierProvider).error == null;
-    if (success && mounted) {
-      final rows = deleted.isNotEmpty ? deleted : [transaction];
-      final deletedIds = rows.map((t) => t.id).toSet();
-      setState(
-        () => _transactions.removeWhere((t) => deletedIds.contains(t.id)),
-      );
-      showTransactionUndoSnackBar(context, ref, rows);
+    final rows = await deleteTransactionWithUndo(context, ref, transaction.id);
+    if (rows.isNotEmpty && mounted) {
+      final ids = rows.map((t) => t.id).toSet();
+      setState(() => _transactions.removeWhere((t) => ids.contains(t.id)));
     }
-    return success;
+    return rows.isNotEmpty;
   }
 
   List<Transaction> _getFilteredTransactions(AppLocalizations l10n) {
@@ -146,8 +139,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         .watch(categoryNotifierProvider)
         .findById(widget.args.categoryId);
     final catTitle = category?.localizedName(l10n) ?? l10n.transactionsTitle;
-    final periodSubtitle =
-        '${widget.args.startDate.formatDDMMM} – ${widget.args.endDate.formatDDMMM}';
+    final periodSubtitle = formatDateRange(
+      widget.args.startDate,
+      widget.args.endDate,
+      Localizations.localeOf(context).toString(),
+    );
     return Scaffold(
       appBar: CustomAppBar(title: catTitle, subtitle: periodSubtitle),
       body: _list(isRoundUp, l10n),

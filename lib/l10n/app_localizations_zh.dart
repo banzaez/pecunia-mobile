@@ -532,6 +532,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dateToday => '今天';
 
   @override
+  String get dateTomorrow => '明天';
+
+  @override
+  String get timeLabel => '时间';
+
+  @override
   String get dateYesterday => '昨天';
 
   @override
@@ -1562,4 +1568,133 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get clearAmount => '清空金额';
+
+  @override
+  String get shopProduce => '水果蔬菜';
+
+  @override
+  String get shopDairy => '乳制品';
+
+  @override
+  String get shopMeat => '肉类和鱼类';
+
+  @override
+  String get shopDrinks => '饮料';
+
+  @override
+  String get shopPantry => '食品';
+
+  @override
+  String get shopHousehold => '家居';
+
+  @override
+  String get shopOther => '其他';
+
+  @override
+  String get shopAdd => '添加';
+
+  @override
+  String get shopMilk => '牛奶';
+
+  @override
+  String get shopBread => '面包';
+
+  @override
+  String get shopEggs => '鸡蛋';
+
+  @override
+  String get shopRice => '大米';
+
+  @override
+  String get shopPasta => '意面';
+
+  @override
+  String get shopOil => '食用油';
+
+  @override
+  String get shopSoap => '肥皂';
+
+  @override
+  String get shopDetergent => '洗衣液';
+
+  @override
+  String get shopBags => '垃圾袋';
+
+  @override
+  String get shopWater => '水';
+
+  @override
+  String get shopSnacks => '零食';
+
+  @override
+  String get shopWipes => '湿巾';
+
+  @override
+  String get undoDeleted => '已删除';
+
+  @override
+  String get undoArchived => '已归档';
+
+  @override
+  String get undoRestored => '已恢复';
+
+  @override
+  String get shopBulk => '批量添加商品';
+
+  @override
+  String get shopLiteral => '保留输入的名称';
+
+  @override
+  String get shopMerge => '增加数量';
+
+  @override
+  String get shopMissing => '无价格';
+
+  @override
+  String get shopPlan => '计划';
+
+  @override
+  String get shopForecast => '预计';
+
+  @override
+  String get shopActual => '实际单价';
+
+  @override
+  String get shopFinish => '完成购物';
+
+  @override
+  String get shopMove => '将剩余商品移至新清单';
+
+  @override
+  String get shopTemplate => '模板';
+
+  @override
+  String get shopRefresh => '更新价格';
+
+  @override
+  String get shopHistory => '价格历史';
+
+  @override
+  String get shopPin => '收藏';
+
+  @override
+  String get shopClear => '清除建议和收藏';
+
+  @override
+  String get shopBarcode => '条形码';
+
+  @override
+  String get shopReceipt => '收据';
+
+  @override
+  String get shopScanError => '无法识别照片';
+
+  @override
+  String get shopManual => '手动排序';
+
+  @override
+  String get shopRecent => '最近';
+
+  @override
+  String get shopFrequent => '常买';
 }

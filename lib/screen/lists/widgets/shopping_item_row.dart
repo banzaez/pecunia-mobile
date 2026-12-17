@@ -21,6 +21,8 @@ class ShoppingItemRow extends StatelessWidget {
     required this.onEditPrice,
     required this.onDelete,
     this.reorderIndex,
+    this.onOptions,
+    this.onQuantity,
   });
 
   final ShoppingListItem item;
@@ -29,6 +31,7 @@ class ShoppingItemRow extends StatelessWidget {
   final bool isReadOnly;
   final VoidCallback onToggle;
   final VoidCallback onEdit;
+  final VoidCallback? onOptions, onQuantity;
   final VoidCallback onEditPrice;
   final VoidCallback onDelete;
 
@@ -38,7 +41,7 @@ class ShoppingItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final hasPrice = item.price != null && item.price! > 0;
+    final hasPrice = item.effectivePrice != null && item.effectivePrice! > 0;
     final textColor = item.isChecked
         ? AppColors.onSurfaceVariant(context)
         : AppColors.onSurface(context);
@@ -57,10 +60,10 @@ class ShoppingItemRow extends StatelessWidget {
           borderRadius: AppRadius.mdAll,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: isReadOnly ? null : onToggle,
-            onLongPress: isReadOnly ? null : onEdit,
+            onTap: isReadOnly ? null : onEdit,
+            onLongPress: isReadOnly ? null : onOptions ?? onEdit,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               child: LayoutBuilder(
                 builder: (context, constraints) => Row(
                   children: [
@@ -93,13 +96,15 @@ class ShoppingItemRow extends StatelessWidget {
                                       : null,
                                 ),
                           ),
-                          if (item.quantity != 1 || item.unit != null) ...[
+                          if (!isReadOnly ||
+                              item.quantity != 1 ||
+                              item.unit != null) ...[
                             const SizedBox(height: 4),
                             Semantics(
                               button: !isReadOnly,
                               label: l10n.shoppingItemQuantityLabel,
                               child: InkWell(
-                                onTap: isReadOnly ? null : onEdit,
+                                onTap: isReadOnly ? null : onQuantity ?? onEdit,
                                 borderRadius: AppRadius.baseAll,
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
@@ -155,6 +160,11 @@ class ShoppingItemRow extends StatelessWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
+                                  if (item.estimated &&
+                                      hasPrice &&
+                                      (!item.isChecked ||
+                                          item.actualPrice == null))
+                                    const Text("≈ "),
                                   Flexible(
                                     child: FittedBox(
                                       fit: BoxFit.scaleDown,

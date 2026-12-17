@@ -1,3 +1,4 @@
+import 'package:pecunia/util/app_snackbars.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,7 +57,14 @@ class _LoanDetailScreenState extends ConsumerState<LoanDetailScreen> {
     if (!confirmed || !mounted) return;
     final ok = await ref
         .read(loanNotifierProvider.notifier)
-        .deleteLoan(loan.id);
+        .deleteLoan(
+          loan.id,
+          registerUndo: prepareUndoNotice(
+            context,
+            '${AppLocalizations.of(context).undoDeleted} · ${loan.name}',
+            bottomMargin: 100,
+          ),
+        );
     if (ok && mounted) {
       context.pop();
     }
@@ -65,7 +73,17 @@ class _LoanDetailScreenState extends ConsumerState<LoanDetailScreen> {
   Future<void> _deletePayment(Loan loan, LoanPayment payment) async {
     final confirmed = await showConfirmDeleteDialog(context);
     if (!confirmed || !mounted) return;
-    await ref.read(loanNotifierProvider.notifier).deletePayment(loan, payment);
+    final l = AppLocalizations.of(context);
+    await ref
+        .read(loanNotifierProvider.notifier)
+        .deletePayment(
+          loan,
+          payment,
+          registerUndo: prepareUndoNotice(
+            context,
+            '${l.undoDeleted} · ${l.rfcLoanPayments} · ${loan.name}',
+          ),
+        );
   }
 
   @override
@@ -119,9 +137,16 @@ class _LoanDetailScreenState extends ConsumerState<LoanDetailScreen> {
           PopupMenuButton<String>(
             onSelected: (value) async {
               if (value == 'archive') {
-                await ref
-                    .read(loanNotifierProvider.notifier)
-                    .toggleArchive(loan);
+                final notifier = ref.read(loanNotifierProvider.notifier);
+                final notice = prepareUndoNotice(
+                  context,
+                  '${loan.isArchived ? l10n.undoRestored : l10n.loanClosedBadge} · ${loan.name}',
+                );
+                if (await notifier.toggleArchive(loan)) {
+                  notice(
+                    () => notifier.setArchiveStatus(loan.id, loan.isArchived),
+                  );
+                }
               } else if (value == 'delete') {
                 await _deleteLoan(loan);
               }

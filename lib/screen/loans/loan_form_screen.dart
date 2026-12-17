@@ -228,8 +228,7 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
     final picked = await showAppDatePicker(
       context: context,
       initialDate: initial,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(DateTime.now().year + 40),
+      lastDate: DateTime(DateTime.now().year + 40, 12, 31),
     );
     if (picked != null && mounted) {
       setState(() {
@@ -763,15 +762,12 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
                                 : l10n.loanFieldStartDate,
                             value: _type == LoanType.creditCard
                                 ? (_graceEndDate != null
-                                      ? _graceEndDate!.toFormat(
-                                          'd MMMM yyyy',
-                                          locale: locale,
+                                      ? _graceEndDate!.toRelativeDateLabel(
+                                          l10n,
+                                          locale,
                                         )
                                       : l10n.loanNotSet)
-                                : _startDate.toFormat(
-                                    'd MMMM yyyy',
-                                    locale: locale,
-                                  ),
+                                : _startDate.toRelativeDateLabel(l10n, locale),
                             isPlaceholder:
                                 _type == LoanType.creditCard &&
                                 _graceEndDate == null,

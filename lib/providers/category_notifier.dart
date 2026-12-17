@@ -243,6 +243,32 @@ class CategoryNotifier extends _$CategoryNotifier {
     }
   }
 
+  Future<void> restoreArchiveStatus(
+    FinanceCategory original,
+    List<FinanceCategory> activeChildren,
+  ) async {
+    final db = ref.read(sqlProviderProvider).database;
+    await db.transaction((tx) async {
+      await tx.update(
+        'categories',
+        {'is_archived': original.isArchived ? 1 : 0},
+        where: '_id=?',
+        whereArgs: [original.id],
+      );
+      if (!original.isArchived) {
+        for (final child in activeChildren) {
+          await tx.update(
+            'categories',
+            {'is_archived': 0},
+            where: '_id=? AND parent_id=?',
+            whereArgs: [child.id, original.id],
+          );
+        }
+      }
+    });
+    if (ref.mounted) await refresh();
+  }
+
   Future<bool> toggleBuiltInVisibility(int builtInId) async {
     if (builtInId == FinanceCategories.transfer.id) return false;
 

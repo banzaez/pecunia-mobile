@@ -542,6 +542,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dateToday => 'Aujourd\'hui';
 
   @override
+  String get dateTomorrow => 'Demain';
+
+  @override
+  String get timeLabel => 'Heure';
+
+  @override
   String get dateYesterday => 'Hier';
 
   @override
@@ -1596,4 +1602,133 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get clearAmount => 'Effacer le montant';
+
+  @override
+  String get shopProduce => 'Fruits et légumes';
+
+  @override
+  String get shopDairy => 'Produits laitiers';
+
+  @override
+  String get shopMeat => 'Viande et poisson';
+
+  @override
+  String get shopDrinks => 'Boissons';
+
+  @override
+  String get shopPantry => 'Épicerie';
+
+  @override
+  String get shopHousehold => 'Maison';
+
+  @override
+  String get shopOther => 'Autres';
+
+  @override
+  String get shopAdd => 'Ajouter';
+
+  @override
+  String get shopMilk => 'Lait';
+
+  @override
+  String get shopBread => 'Pain';
+
+  @override
+  String get shopEggs => 'Œufs';
+
+  @override
+  String get shopRice => 'Riz';
+
+  @override
+  String get shopPasta => 'Pâtes';
+
+  @override
+  String get shopOil => 'Huile';
+
+  @override
+  String get shopSoap => 'Savon';
+
+  @override
+  String get shopDetergent => 'Lessive';
+
+  @override
+  String get shopBags => 'Sacs poubelle';
+
+  @override
+  String get shopWater => 'Eau';
+
+  @override
+  String get shopSnacks => 'En-cas';
+
+  @override
+  String get shopWipes => 'Lingettes';
+
+  @override
+  String get undoDeleted => 'Suppression effectuée';
+
+  @override
+  String get undoArchived => 'Archivage effectué';
+
+  @override
+  String get undoRestored => 'Restauration effectuée';
+
+  @override
+  String get shopBulk => 'Ajouter plusieurs articles';
+
+  @override
+  String get shopLiteral => 'Conserver les noms';
+
+  @override
+  String get shopMerge => 'Augmenter la quantité';
+
+  @override
+  String get shopMissing => 'Sans prix';
+
+  @override
+  String get shopPlan => 'Prévu';
+
+  @override
+  String get shopForecast => 'Prévision';
+
+  @override
+  String get shopActual => 'Prix unitaire réel';
+
+  @override
+  String get shopFinish => 'Terminer les achats';
+
+  @override
+  String get shopMove => 'Déplacer le reste vers une nouvelle liste';
+
+  @override
+  String get shopTemplate => 'Modèle';
+
+  @override
+  String get shopRefresh => 'Actualiser les prix';
+
+  @override
+  String get shopHistory => 'Historique des prix';
+
+  @override
+  String get shopPin => 'Favori';
+
+  @override
+  String get shopClear => 'Effacer suggestions et favoris';
+
+  @override
+  String get shopBarcode => 'Code-barres';
+
+  @override
+  String get shopReceipt => 'Ticket de caisse';
+
+  @override
+  String get shopScanError => 'Photo illisible';
+
+  @override
+  String get shopManual => 'Manuel';
+
+  @override
+  String get shopRecent => 'Récents';
+
+  @override
+  String get shopFrequent => 'Fréquents';
 }

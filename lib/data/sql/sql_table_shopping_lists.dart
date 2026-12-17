@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:pecunia/models/shopping_list.dart';
 import 'package:pecunia/models/shopping_list_item.dart';
 import 'package:pecunia/util/sql_fun.dart';
@@ -35,7 +37,7 @@ class SQLTableShoppingLists {
       '''
     SELECT
       l.$columnId,
-      l.$columnTitle,
+      l.$columnTitle,l.style,l.tint,
       l.$columnWalletId,
       l.$columnBudgetLimit,
       l.$columnIsArchived,
@@ -44,8 +46,8 @@ class SQLTableShoppingLists {
       l.$columnUpdatedAt,
       COUNT(i.$columnItemId) AS total_count,
       COALESCE(SUM(CASE WHEN i.$columnIsChecked = 1 THEN 1 ELSE 0 END), 0) AS checked_count,
-      COALESCE(SUM(COALESCE(i.$columnPrice, 0) * i.$columnQuantity), 0) AS total_amount,
-      COALESCE(SUM(CASE WHEN i.$columnIsChecked = 1 THEN COALESCE(i.$columnPrice, 0) * i.$columnQuantity ELSE 0 END), 0) AS checked_amount
+      COALESCE(SUM(COALESCE(CASE WHEN i.is_checked=1 THEN i.actual_price END,i.$columnPrice, 0) * i.$columnQuantity), 0) AS total_amount,
+      COALESCE(SUM(CASE WHEN i.$columnIsChecked = 1 THEN COALESCE(CASE WHEN i.is_checked=1 THEN i.actual_price END,i.$columnPrice, 0) * i.$columnQuantity ELSE 0 END), 0) AS checked_amount
     FROM $listsTableName l
     LEFT JOIN $itemsTableName i ON i.$columnListId = l.$columnId
   ''';
@@ -169,6 +171,8 @@ class SQLTableShoppingLists {
       final now = fromDateTime(DateTime.now());
       final newListId = await txn.insert(listsTableName, {
         columnTitle: newTitle.trim(),
+        'style': source['style'],
+        'tint': source['tint'],
         columnWalletId: source[columnWalletId],
         columnBudgetLimit: source[columnBudgetLimit],
         columnIsArchived: 0,
@@ -188,7 +192,12 @@ class SQLTableShoppingLists {
         batch.insert(itemsTableName, {
           columnListId: newListId,
           columnItemName: item[columnItemName],
-          columnPrice: item[columnPrice],
+          columnPrice: item[columnIsChecked] == 1
+              ? item['actual_price'] ?? item[columnPrice]
+              : item[columnPrice],
+          'department': item['department'],
+          'barcode': item['barcode'],
+          'estimated': 1,
           columnQuantity: item[columnQuantity],
           columnIsChecked: 0,
           columnSort: item[columnSort],
@@ -323,11 +332,31 @@ class SQLTableShoppingLists {
 
   /// Re-inserts items preserving checked state, sort and unit (Undo of
   /// clear-checked).
-  Future<void> insertItemsBatch(List<ShoppingListItem> items) async {
+  Future<void> insertItemsBatch(
+    List<ShoppingListItem> items, {
+    bool updateExisting = false,
+  }) async {
     if (items.isEmpty) return;
     await _database.transaction((txn) async {
       final batch = txn.batch();
       for (final item in items) {
+        if (item.listId != items.first.listId ||
+            !item.quantity.isFinite ||
+            !item.lineTotal.isFinite) {
+          throw ArgumentError('Invalid shopping batch');
+        }
+        if (updateExisting && item.id > 0) {
+          final count = await txn.update(
+            itemsTableName,
+            item.toMap()..remove(columnItemId),
+            where: '_id=? AND list_id=? AND is_checked=0',
+            whereArgs: [item.id, item.listId],
+          );
+          if (count != 1) {
+            throw StateError('Shopping item changed during import');
+          }
+          continue;
+        }
         batch.insert(
           itemsTableName,
           item.copyWith(id: 0).toMap()..remove(columnItemId),
@@ -359,6 +388,155 @@ class SQLTableShoppingLists {
       }
       await batch.commit(noResult: true);
       return newListId;
+    });
+  }
+
+  Future<List<Map<String, Object?>>> history() =>
+      _database.query('shopping_history', orderBy: 'seen DESC,_id DESC');
+  Future<void> pin(int id, bool value) async {
+    // Recreate the entry when pinning a product after clearing suggestions.
+    if (value) {
+      await _database.rawUpdate(
+        'UPDATE shopping_list_items SET name=name WHERE _id=? AND NOT EXISTS (SELECT 1 FROM shopping_history WHERE _id=?)',
+        [id, id],
+      );
+    }
+    await _database.update(
+      'shopping_history',
+      {'pinned': value ? 1 : 0},
+      where: '_id=?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<List<Map<String, Object?>>> clearHistory() =>
+      _database.transaction((tx) async {
+        final rows = await tx.query('shopping_history');
+        await tx.delete('shopping_history');
+        return rows;
+      });
+
+  Future<void> restoreHistory(List<Map<String, Object?>> rows) async {
+    final batch = _database.batch();
+    for (final row in rows) {
+      batch.insert(
+        'shopping_history',
+        row,
+        conflictAlgorithm: sql.ConflictAlgorithm.ignore,
+      );
+      if (row['pinned'] == 1) {
+        batch.update(
+          'shopping_history',
+          {'pinned': 1},
+          where: '_id=?',
+          whereArgs: [row['_id']],
+        );
+      }
+    }
+    await batch.commit(noResult: true);
+  }
+
+  Future<void> restoreTemplate(Map<String, Object?> template) async {
+    await _database.insert(
+      'shopping_templates',
+      Map.of(template)..remove('_id'),
+    );
+  }
+
+  Future<void> saveTemplate(
+    ShoppingList list,
+    List<ShoppingListItem> items,
+  ) async {
+    await _database.insert('shopping_templates', {
+      'title': list.title,
+      'payload': jsonEncode({
+        'list': list.toMap(),
+        'items': items.map((i) => i.draft(0).toMap()).toList(),
+      }),
+    });
+  }
+
+  Future<List<Map<String, Object?>>> templates() =>
+      _database.query('shopping_templates', orderBy: '_id DESC');
+  Future<void> removeTemplate(int id) async {
+    await _database.delete(
+      'shopping_templates',
+      where: '_id=?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<({int id, List<int> moved})?> finish(
+    ShoppingList list, {
+    required bool archive,
+    required bool move,
+  }) async {
+    return _database.transaction((txn) async {
+      final now = fromDateTime(DateTime.now());
+      ({int id, List<int> moved})? result;
+      if (move) {
+        final id = await txn.insert(listsTableName, {
+          columnTitle: list.title,
+          columnWalletId: list.walletId,
+          columnCreatedAt: now,
+          columnUpdatedAt: now,
+          'style': list.style,
+          'tint': list.tint,
+        });
+        final count = await txn.update(
+          itemsTableName,
+          {columnListId: id},
+          where: 'list_id=? AND is_checked=0',
+          whereArgs: [list.id],
+        );
+        if (count == 0) throw StateError('No remaining items');
+        final moved = await txn.query(
+          itemsTableName,
+          columns: ['_id'],
+          where: 'list_id=?',
+          whereArgs: [id],
+        );
+        result = (id: id, moved: moved.map((r) => r['_id'] as int).toList());
+      }
+      await txn.update(
+        listsTableName,
+        {columnIsArchived: archive ? 1 : 0, columnUpdatedAt: now},
+        where: '_id=?',
+        whereArgs: [list.id],
+      );
+      return result;
+    });
+  }
+
+  Future<void> undoFinish(
+    ShoppingList original,
+    ({int id, List<int> moved})? transfer,
+  ) async {
+    await _database.transaction((tx) async {
+      final count = await tx.update(
+        listsTableName,
+        {'is_archived': original.isArchived ? 1 : 0},
+        where: '_id=?',
+        whereArgs: [original.id],
+      );
+      if (count == 0) throw StateError('List unavailable');
+      if (transfer == null) return;
+      final batch = tx.batch();
+      for (final id in transfer.moved) {
+        batch.update(
+          itemsTableName,
+          {'list_id': original.id},
+          where: '_id=? AND list_id=? AND is_checked=0',
+          whereArgs: [id, transfer.id],
+        );
+      }
+      await batch.commit(noResult: true);
+      // A user may already have edited the newly created list.
+      await tx.delete(
+        listsTableName,
+        where: "_id=? AND created_at=updated_at AND linked_transaction_id IS NULL AND NOT EXISTS (SELECT 1 FROM shopping_list_items WHERE list_id=?)",
+        whereArgs: [transfer.id, transfer.id],
+      );
     });
   }
 

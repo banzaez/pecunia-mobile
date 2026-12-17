@@ -141,39 +141,46 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
               onRefresh: () =>
                   ref.read(loanNotifierProvider.notifier).refreshLoans(),
               child: ListView(
-                padding: EdgeInsets.fromLTRB(16, 12, 16, systemBottom + 110),
+                padding: EdgeInsets.fromLTRB(0, 12, 0, systemBottom + 110),
                 children: [
-                  _LoansSummaryCard(
-                    totalDebt: summary.totalDebt,
-                    totalMonthly: summary.totalMonthly,
-                    totalOwedToMe: summary.totalOwedToMe,
-                    currencySymbol: mainCurrency.symbol,
-                    roundUp: settings.isRoundUp,
-                    activeCount: activeLoans.length,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: _LoansSummaryCard(
+                      totalDebt: summary.totalDebt,
+                      totalMonthly: summary.totalMonthly,
+                      totalOwedToMe: summary.totalOwedToMe,
+                      currencySymbol: mainCurrency.symbol,
+                      roundUp: settings.isRoundUp,
+                      activeCount: activeLoans.length,
+                    ),
                   ),
                   if (summary.upcomingLoans.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    _UpcomingPaymentBanner(
-                      loan: summary.upcomingLoans.first,
-                      upcomingCount: summary.upcomingLoans.length,
-                      nextAmount:
-                          summary.nextPaymentByLoanId[summary
-                              .upcomingLoans
-                              .first
-                              .id] ??
-                          0.0,
-                      roundUp: settings.isRoundUp,
-                      onTap: () => context.push(
-                        '/loans/${summary.upcomingLoans.first.id}',
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: _UpcomingPaymentBanner(
+                        loan: summary.upcomingLoans.first,
+                        upcomingCount: summary.upcomingLoans.length,
+                        nextAmount:
+                            summary.nextPaymentByLoanId[summary
+                                .upcomingLoans
+                                .first
+                                .id] ??
+                            0.0,
+                        roundUp: settings.isRoundUp,
+                        onTap: () => context.push(
+                          '/loans/${summary.upcomingLoans.first.id}',
+                        ),
                       ),
                     ),
                   ],
                   const SizedBox(height: 14),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Row(
                       children: [
-                        for (final f in _LoanFilter.values) ...[
+                        for (final (idx, f) in _LoanFilter.values.indexed) ...[
                           _FilterPill(
                             label: _filterPillLabel(
                               l10n,
@@ -186,7 +193,8 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                               setState(() => _filter = f);
                             },
                           ),
-                          const SizedBox(width: 8),
+                          if (idx < _LoanFilter.values.length - 1)
+                            const SizedBox(width: 8),
                         ],
                       ],
                     ),
@@ -194,7 +202,10 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                   const SizedBox(height: 12),
                   if (filtered.isEmpty)
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 32),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 32,
+                      ),
                       child: Center(
                         child: Text(
                           l10n.loansEmptyFiltered,
@@ -206,15 +217,19 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                     )
                   else
                     for (final loan in filtered) ...[
-                      _LoanCard(
-                        loan: loan,
-                        nextAmount: summary.nextPaymentByLoanId[loan.id] ?? 0.0,
-                        roundUp: settings.isRoundUp,
-                        onTap: () => context.push('/loans/${loan.id}'),
-                        onQuickPay:
-                            loan.isClosed || loan.remainingPrincipal <= 0
-                            ? null
-                            : () => showLoanPaymentSheet(context, loan: loan),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: _LoanCard(
+                          loan: loan,
+                          nextAmount:
+                              summary.nextPaymentByLoanId[loan.id] ?? 0.0,
+                          roundUp: settings.isRoundUp,
+                          onTap: () => context.push('/loans/${loan.id}'),
+                          onQuickPay:
+                              loan.isClosed || loan.remainingPrincipal <= 0
+                              ? null
+                              : () => showLoanPaymentSheet(context, loan: loan),
+                        ),
                       ),
                       const SizedBox(height: 10),
                     ],
@@ -279,14 +294,14 @@ class _FilterPill extends StatelessWidget {
         : AppColors.onSurfaceVariant(context);
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 120),
+      duration: const Duration(milliseconds: 140),
       curve: Curves.easeOut,
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: AppRadius.fullAll,
-        border: isSelected
-            ? null
-            : Border.all(color: AppColors.outlineVariant(context)),
+        border: Border.all(
+          color: isSelected ? bgColor : AppColors.outlineVariant(context),
+        ),
       ),
       child: Material(
         color: Colors.transparent,
@@ -294,12 +309,19 @@ class _FilterPill extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          splashFactory: NoSplash.splashFactory,
+          highlightColor: Colors.transparent,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Text(
-              label,
-              maxLines: 1,
-              style: AppTextStyle.labelMd(color: fgColor),
+            child: TweenAnimationBuilder<Color?>(
+              tween: ColorTween(end: fgColor),
+              duration: const Duration(milliseconds: 140),
+              curve: Curves.easeOut,
+              builder: (context, animatedFg, _) => Text(
+                label,
+                maxLines: 1,
+                style: AppTextStyle.labelMd(color: animatedFg ?? fgColor),
+              ),
             ),
           ),
         ),

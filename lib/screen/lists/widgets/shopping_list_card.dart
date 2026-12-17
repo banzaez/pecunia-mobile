@@ -1,3 +1,5 @@
+import 'shopping_options.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/shopping_list.dart';
@@ -97,17 +99,21 @@ class ShoppingListCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: list.isArchived
                               ? AppColors.surfaceContainer(context)
-                              : AppColors.expenseContainerColor(context),
+                              : shoppingColors[list.tint %
+                                        shoppingColors.length]
+                                    .withValues(alpha: 0.15),
                           borderRadius: AppRadius.mdAll,
                         ),
                         child: Icon(
                           list.isArchived
                               ? Icons.inventory_2_outlined
-                              : Icons.shopping_bag_outlined,
+                              : shoppingIcons[list.style %
+                                    shoppingIcons.length],
                           size: 20,
                           color: list.isArchived
                               ? AppColors.onSurfaceVariant(context)
-                              : AppColors.onExpenseContainerColor(context),
+                              : shoppingColors[list.tint %
+                                    shoppingColors.length],
                         ),
                       ),
                       const SizedBox(width: 12),

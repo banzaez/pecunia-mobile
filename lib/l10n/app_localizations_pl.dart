@@ -538,6 +538,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get dateToday => 'Dzisiaj';
 
   @override
+  String get dateTomorrow => 'Jutro';
+
+  @override
+  String get timeLabel => 'Godzina';
+
+  @override
   String get dateYesterday => 'Wczoraj';
 
   @override
@@ -1591,4 +1597,133 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get clearAmount => 'Wyczyść kwotę';
+
+  @override
+  String get shopProduce => 'Owoce i warzywa';
+
+  @override
+  String get shopDairy => 'Nabiał';
+
+  @override
+  String get shopMeat => 'Mięso i ryby';
+
+  @override
+  String get shopDrinks => 'Napoje';
+
+  @override
+  String get shopPantry => 'Spiżarnia';
+
+  @override
+  String get shopHousehold => 'Dom';
+
+  @override
+  String get shopOther => 'Inne';
+
+  @override
+  String get shopAdd => 'Dodaj';
+
+  @override
+  String get shopMilk => 'Mleko';
+
+  @override
+  String get shopBread => 'Chleb';
+
+  @override
+  String get shopEggs => 'Jajka';
+
+  @override
+  String get shopRice => 'Ryż';
+
+  @override
+  String get shopPasta => 'Makaron';
+
+  @override
+  String get shopOil => 'Olej';
+
+  @override
+  String get shopSoap => 'Mydło';
+
+  @override
+  String get shopDetergent => 'Proszek do prania';
+
+  @override
+  String get shopBags => 'Worki na śmieci';
+
+  @override
+  String get shopWater => 'Woda';
+
+  @override
+  String get shopSnacks => 'Przekąski';
+
+  @override
+  String get shopWipes => 'Chusteczki nawilżane';
+
+  @override
+  String get undoDeleted => 'Usunięto';
+
+  @override
+  String get undoArchived => 'Zarchiwizowano';
+
+  @override
+  String get undoRestored => 'Przywrócono';
+
+  @override
+  String get shopBulk => 'Dodaj wiele produktów';
+
+  @override
+  String get shopLiteral => 'Zachowaj nazwy';
+
+  @override
+  String get shopMerge => 'Zwiększ ilość';
+
+  @override
+  String get shopMissing => 'Bez ceny';
+
+  @override
+  String get shopPlan => 'Plan';
+
+  @override
+  String get shopForecast => 'Prognoza';
+
+  @override
+  String get shopActual => 'Faktyczna cena jednostkowa';
+
+  @override
+  String get shopFinish => 'Zakończ zakupy';
+
+  @override
+  String get shopMove => 'Przenieś pozostałe produkty na nową listę';
+
+  @override
+  String get shopTemplate => 'Szablon';
+
+  @override
+  String get shopRefresh => 'Odśwież ceny';
+
+  @override
+  String get shopHistory => 'Historia cen';
+
+  @override
+  String get shopPin => 'Ulubione';
+
+  @override
+  String get shopClear => 'Wyczyść sugestie i ulubione';
+
+  @override
+  String get shopBarcode => 'Kod kreskowy';
+
+  @override
+  String get shopReceipt => 'Paragon';
+
+  @override
+  String get shopScanError => 'Nie można odczytać zdjęcia';
+
+  @override
+  String get shopManual => 'Ręcznie';
+
+  @override
+  String get shopRecent => 'Ostatnie';
+
+  @override
+  String get shopFrequent => 'Częste';
 }

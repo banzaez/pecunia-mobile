@@ -10,7 +10,7 @@ import 'package:pecunia/models/finance_categories.dart';
 
 /// Текущая версия схемы БД. При изменении схемы увеличить и добавить шаг в [_migrateTo].
 abstract final class SqlMigrations {
-  static const int currentVersion = 9;
+  static const int currentVersion = 10;
 
   static Future<void> onCreate(sql.Database db) async {
     final existingWallets = await db.rawQuery(
@@ -69,6 +69,7 @@ abstract final class SqlMigrations {
     await _createExchangeRateCacheTables(db);
     await _createShoppingListsTables(db);
     await _createLoansTables(db);
+    await _shoppingTools(db);
 
     await db.execute("INSERT INTO ${SQLTableWallets.tableName} DEFAULT VALUES");
   }
@@ -225,6 +226,56 @@ abstract final class SqlMigrations {
         await _addShoppingItemUnit(db);
       case 9:
         await _createLoansTables(db);
+      case 10:
+        await _shoppingTools(db);
+    }
+  }
+
+  static Future<void> _shoppingTools(sql.Database db) async {
+    for (final entry in {
+      'shopping_lists': ['style INTEGER DEFAULT 0', 'tint INTEGER DEFAULT 0'],
+      'shopping_list_items': [
+        'actual_price REAL',
+        'department TEXT',
+        'barcode TEXT',
+        'estimated INTEGER DEFAULT 0',
+      ],
+    }.entries) {
+      final columns = await db.rawQuery('PRAGMA table_info(${entry.key})');
+      for (final definition in entry.value) {
+        if (!columns.any((c) => c['name'] == definition.split(' ').first)) {
+          await db.execute('ALTER TABLE ${entry.key} ADD COLUMN $definition');
+        }
+      }
+    }
+    await db.execute(
+      'CREATE TABLE IF NOT EXISTS shopping_templates (_id INTEGER PRIMARY KEY, title TEXT, payload TEXT)',
+    );
+    final existing = await db.rawQuery(
+      "SELECT 1 FROM sqlite_master WHERE type='table' AND name='shopping_history'",
+    );
+    if (existing.isNotEmpty) return;
+    await db.execute(
+      '''CREATE TABLE shopping_history (_id INTEGER PRIMARY KEY, list_id INTEGER, name TEXT, quantity REAL, unit TEXT, price REAL, actual_price REAL, is_checked INTEGER, department TEXT, barcode TEXT, estimated INTEGER, currency TEXT, seen INTEGER, pinned INTEGER DEFAULT 0)''',
+    );
+    const fields =
+        'list_id,name,quantity,unit,price,actual_price,is_checked,department,barcode,estimated';
+    await db.execute(
+      '''INSERT INTO shopping_history (_id,$fields,currency,seen)
+      SELECT i._id,${fields.split(',').map((f) => 'i.$f').join(',')},w.currency,COALESCE(CAST(strftime('%s',l.updated_at) AS INTEGER),0)
+      FROM shopping_list_items i JOIN shopping_lists l ON i.list_id=l._id LEFT JOIN wallets w ON w._id=l.wallet_id''',
+    );
+    for (final event in ['INSERT', 'UPDATE OF $fields']) {
+      await db.execute(
+        '''CREATE TRIGGER remember_${event.split(' ').first} AFTER $event ON shopping_list_items
+        BEGIN
+          INSERT OR REPLACE INTO shopping_history (_id,$fields,currency,seen,pinned)
+          VALUES(NEW._id,${fields.split(',').map((f) => 'NEW.$f').join(',')},
+            (SELECT w.currency FROM shopping_lists l LEFT JOIN wallets w ON w._id=l.wallet_id WHERE l._id=NEW.list_id),
+            CAST(strftime('%s','now') AS INTEGER),
+            COALESCE((SELECT pinned FROM shopping_history WHERE _id=NEW._id),0));
+        END''',
+      );
     }
   }
 

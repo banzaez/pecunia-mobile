@@ -1,3 +1,4 @@
+import 'package:pecunia/util/app_snackbars.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
@@ -481,7 +482,16 @@ class AnalyticsCategoryItem extends ConsumerWidget {
     );
     controller.dispose();
     if (result == null) return;
+    if (!context.mounted) return;
+    final notice = prepareUndoNotice(
+      context,
+      '${l10n.undoDeleted} · ${l10n.budgetMonthlyLimit} · $categoryName',
+      bottomMargin: 100,
+    );
     await budgetNotifier.setBudget(categoryId, result <= 0 ? null : result);
+    if (result <= 0 && currentLimit != null && currentLimit > 0) {
+      notice(() => budgetNotifier.restoreBudget(categoryId, currentLimit));
+    }
   }
 }
 

@@ -61,30 +61,34 @@ class AppSwitch<T> extends StatelessWidget {
         : AppColors.inverseOnSurface(context);
     final pillRadius = AppRadius.fullAll;
 
-    final Color bgColor;
+    final Color targetBg;
     final BoxBorder? border;
     final Color fgColor;
 
-    if (!isActive) {
-      bgColor = Colors.transparent;
-      border = null;
-      fgColor = AppColors.onSurfaceVariant(context);
-    } else if (outlinedActive) {
-      bgColor = AppColors.surfaceContainerLowest(context);
-      border = Border.all(color: AppColors.primary(context), width: 1.2);
-      fgColor = AppColors.onSurface(context);
+    if (outlinedActive) {
+      targetBg = AppColors.surfaceContainerLowest(context);
+      border = Border.all(
+        color: isActive
+            ? AppColors.primary(context)
+            : targetBg.withValues(alpha: 0),
+        width: 1.2,
+      );
+      fgColor = isActive
+          ? AppColors.onSurface(context)
+          : AppColors.onSurfaceVariant(context);
     } else {
-      bgColor = activeBg;
+      targetBg = activeBg;
       border = null;
-      fgColor = activeFg;
+      fgColor = isActive ? activeFg : AppColors.onSurfaceVariant(context);
     }
+    final bgColor = isActive ? targetBg : targetBg.withValues(alpha: 0);
 
     return Semantics(
       button: true,
       selected: isActive,
       label: item.label,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
+        duration: const Duration(milliseconds: 140),
         curve: Curves.easeOut,
         decoration: BoxDecoration(
           color: bgColor,
@@ -96,31 +100,44 @@ class AppSwitch<T> extends StatelessWidget {
           borderRadius: pillRadius,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: isActive ? null : () => onChange.call(item.value),
+            onTap: () {
+              if (!isActive) onChange.call(item.value);
+            },
+            splashFactory: NoSplash.splashFactory,
+            highlightColor: Colors.transparent,
             borderRadius: pillRadius,
             child: Container(
               constraints: const BoxConstraints(minHeight: 38),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
               alignment: Alignment.center,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (item.icon != null) ...[
-                    Icon(item.icon, size: 15, color: fgColor),
-                    const SizedBox(width: 5),
-                  ],
-                  Flexible(
-                    child: Text(
-                      item.label,
-                      style: AppTextStyle.labelMd(color: fgColor)
-                          .copyWith(fontSize: 13),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
+              child: TweenAnimationBuilder<Color?>(
+                tween: ColorTween(end: fgColor),
+                duration: const Duration(milliseconds: 140),
+                curve: Curves.easeOut,
+                builder: (context, animatedFg, _) {
+                  final color = animatedFg ?? fgColor;
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (item.icon != null) ...[
+                        Icon(item.icon, size: 15, color: color),
+                        const SizedBox(width: 5),
+                      ],
+                      Flexible(
+                        child: Text(
+                          item.label,
+                          style: AppTextStyle.labelMd(
+                            color: color,
+                          ).copyWith(fontSize: 13),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ),

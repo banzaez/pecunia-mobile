@@ -1,3 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pecunia/providers/loan_notifier.dart';
+import 'package:pecunia/providers/sql_provider_ref.dart';
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -147,6 +151,54 @@ void main() {
     final tx = await sqlProvider.transactions.selectById(result.transactionId!);
     expect(tx, isNotNull);
     expect(tx!.amount, -520);
+
+    final container = ProviderContainer(
+      overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
+    );
+    addTearDown(container.dispose);
+    final notifier = container.read(loanNotifierProvider.notifier);
+    await notifier.refreshLoans();
+    late Future<void> Function() undo;
+    final payment = (await sqlProvider.loans.selectPayments(loanId)).single;
+    expect(
+      await notifier.deletePayment(
+        updated,
+        payment,
+        registerUndo: (restore) => undo = restore,
+      ),
+      isTrue,
+    );
+    expect(
+      await sqlProvider.transactions.selectById(result.transactionId!),
+      isNull,
+    );
+    await undo();
+    expect(
+      (await sqlProvider.loans.selectById(loanId))!.remainingPrincipal,
+      1500,
+    );
+    expect(
+      (await sqlProvider.loans.selectPayments(loanId)).single.transactionId,
+      result.transactionId,
+    );
+    expect(
+      (await sqlProvider.transactions.selectById(result.transactionId!))!
+          .amount,
+      -520,
+    );
+    expect(
+      await notifier.deleteLoan(
+        loanId,
+        registerUndo: (restore) => undo = restore,
+      ),
+      isTrue,
+    );
+    expect(await sqlProvider.loans.selectPayments(loanId), isEmpty);
+    await undo();
+    expect(
+      (await sqlProvider.loans.selectPayments(loanId)).single.id,
+      result.paymentId,
+    );
 
     await sqlProvider.loans.deletePaymentAtomic(
       updatedLoan: updated.copyWith(remainingPrincipal: 2000),

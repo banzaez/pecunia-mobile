@@ -18,7 +18,7 @@ class CurrentWallet extends ConsumerWidget {
     final range = homeState.activeRange;
     if (homeState.period == HomePeriodType.custom &&
         homeState.customRange != null) {
-      return '${range.start.formatDDMMM} – ${range.end.formatDDMMM}';
+      return formatDateRange(range.start, range.end, locale);
     }
     final raw = range.start.toFormat('LLLL yyyy', locale: locale);
     if (raw.isEmpty) return '';

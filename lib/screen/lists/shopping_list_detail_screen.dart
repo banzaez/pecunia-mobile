@@ -1,3 +1,13 @@
+import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:pecunia/util/shopping_input.dart';
+import 'package:pecunia/util/ext_double.dart';
+
+import 'widgets/shopping_options.dart';
+import 'widgets/shopping_import.dart';
+
+import 'package:pecunia/widgets/fields/quantity_stepper.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,8 +47,15 @@ import 'package:pecunia/widgets/fields/app_search_field.dart';
 import 'package:pecunia/widgets/fields/number_field.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
 
+part 'shopping_actions.dart';
+
 class ShoppingListDetailScreen extends ConsumerStatefulWidget {
-  const ShoppingListDetailScreen({super.key, required this.listId});
+  const ShoppingListDetailScreen({
+    super.key,
+    required this.listId,
+    this.focusInput = false,
+  });
+  final bool focusInput;
 
   final int listId;
 
@@ -66,10 +83,45 @@ class _ShoppingListDetailScreenState
   bool _isSearchingItems = false;
   ShoppingItemUnit? _quickUnit;
   bool _addingItem = false;
+  ShoppingListItem? _selected;
+  bool _literal = false,
+      _scanning = false,
+      _collapsed = false,
+      _finishing = false;
+  int _order = 0, _historyRequest = 0;
+  ShoppingHistory _history = ShoppingHistory([], null);
+  String? _currency;
+  List<ShoppingListItem>? _lastItems;
+  void _change(VoidCallback action) {
+    if (mounted) setState(action);
+  }
+
+  Future<void> _reloadHistory() async {
+    final request = ++_historyRequest;
+    try {
+      final rows = await ref.read(sqlProviderProvider).shoppingLists.history();
+      if (mounted && request == _historyRequest) {
+        setState(() => _history = ShoppingHistory(rows, _currency));
+      }
+    } catch (_) {
+      if (mounted) showAppSnackBar(context, AppLocalizations.of(context).error);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    if (widget.focusInput) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _nameFocus.requestFocus();
+      });
+    }
+    _nameCtrl.addListener(() {
+      if (_nameCtrl.text.isEmpty) {
+        _selected = null;
+        _literal = false;
+      }
+    });
     _scrollCtrl.addListener(_onScroll);
     Future.microtask(() {
       if (!mounted) return;
@@ -195,27 +247,20 @@ class _ShoppingListDetailScreenState
       return;
     }
 
-    final price = evaluated;
+    final draft = _draft(list.id);
+    final price = draft.price;
     final willExceed =
         list.budgetLimit != null &&
         list.budgetLimit! > 0 &&
         list.totalAmount <= list.budgetLimit! &&
-        (list.totalAmount + ((price ?? 0) * qty)) > list.budgetLimit!;
+        (list.totalAmount + ((price ?? 0) * draft.quantity)) >
+            list.budgetLimit!;
 
     AppHaptics.light();
     final unit = _quickUnit;
     _addingItem = true;
     try {
-      final ok = await ref
-          .read(shoppingListNotifierProvider.notifier)
-          .addItem(
-            listId: list.id,
-            name: name,
-            price: price,
-            quantity: qty,
-            unit: unit,
-          );
-
+      final ok = await _insert(list, [draft]);
       if (!ok || !mounted) return;
       // A new draft may already be in progress while the database was busy.
       if (_nameCtrl.text.trim() != name ||
@@ -224,6 +269,8 @@ class _ShoppingListDetailScreenState
           unit != _quickUnit) {
         return;
       }
+      _selected = null;
+      _literal = false;
       _nameCtrl.clear();
       _priceCtrl.clear();
       _qtyCtrl.text = '1';
@@ -255,6 +302,8 @@ class _ShoppingListDetailScreenState
         .updateList(
           list.copyWith(
             title: result.title,
+            style: result.style,
+            tint: result.tint,
             walletId: result.walletId,
             clearWalletId: result.walletId == null,
             budgetLimit: result.budgetLimit,
@@ -283,18 +332,16 @@ class _ShoppingListDetailScreenState
     final nextArchived = !list.isArchived;
 
     AppHaptics.light();
-    await notifier.setArchived(list.id, nextArchived);
-    if (!mounted) return;
-
-    showAppUndoSnackBar(
+    final notice = prepareUndoNotice(
       context,
-      message: nextArchived
-          ? l10n.shoppingListArchivedToast
-          : l10n.shoppingListRestoredToast,
-      onUndo: () {
-        notifier.setArchived(list.id, !nextArchived);
-      },
+      '${nextArchived ? l10n.shoppingListArchivedToast : l10n.shoppingListRestoredToast} · ${list.title}',
+      bottomMargin: 16,
     );
+    if (await notifier.setArchived(list.id, nextArchived)) {
+      notice(() async {
+        await notifier.setArchived(list.id, !nextArchived);
+      });
+    }
   }
 
   Future<void> _editItem(
@@ -334,17 +381,14 @@ class _ShoppingListDetailScreenState
     final notifier = ref.read(shoppingListNotifierProvider.notifier);
 
     AppHaptics.medium();
-    final ok = await notifier.deleteItem(item);
-    if (!ok || !mounted) return;
-
-    showAppUndoSnackBar(
+    final notice = prepareUndoNotice(
       context,
-      message: l10n.shoppingItemDeletedToast,
-      onUndo: () {
-        AppHaptics.selection();
-        notifier.restoreItem(item);
-      },
+      '${l10n.shoppingItemDeletedToast} · ${item.name}',
+      bottomMargin: MediaQuery.viewInsetsOf(context).bottom > 0 ? 16 : 142,
     );
+    if (await notifier.deleteItem(item)) {
+      notice(() => notifier.undoDeletion(item.listId, [item]));
+    }
   }
 
   Future<void> _clearChecked(ShoppingList list) async {
@@ -353,18 +397,22 @@ class _ShoppingListDetailScreenState
     final l10n = AppLocalizations.of(context);
     final notifier = ref.read(shoppingListNotifierProvider.notifier);
     AppHaptics.medium();
-    final deleted = await notifier.deleteCheckedItems(list.id);
-    if (deleted.isEmpty || !mounted) return;
-    showAppUndoSnackBar(
+    final notice = prepareUndoNotice(
       context,
-      message: l10n.shoppingListCheckedClearedToast,
-      onUndo: () {
-        notifier.restoreItems(deleted);
-      },
+      l10n.shoppingListCheckedClearedToast,
+      bottomMargin: 142,
     );
+    final deleted = await notifier.deleteCheckedItems(list.id);
+    if (deleted.isNotEmpty) {
+      notice(() => notifier.undoDeletion(list.id, deleted));
+    }
   }
 
-  Future<void> _transferToTransaction(ShoppingList list, Wallet? wallet) async {
+  Future<bool> _transferToTransaction(
+    ShoppingList list,
+    Wallet? wallet, {
+    bool completing = false,
+  }) async {
     final l10n = AppLocalizations.of(context);
     final amount = list.effectiveTotal;
     final targetWalletId =
@@ -389,24 +437,32 @@ class _ShoppingListDetailScreenState
         onCreated: (txId, savedTx) async {
           if (savedTx.amount < 0) {
             await notifier.linkTransaction(list.id, txId);
-            linkedNewId = true;
+            linkedNewId =
+                mounted &&
+                ref
+                        .read(shoppingListNotifierProvider)
+                        .listById(list.id)
+                        ?.linkedTransactionId ==
+                    txId;
           }
         },
       ),
     );
 
+    if (completing) return saved == true && linkedNewId;
     if (saved == true && linkedNewId && mounted && !list.isArchived) {
       showAppSnackBar(
         context,
         l10n.shoppingListTransferredPrompt,
         action: SnackBarAction(
           label: l10n.shoppingListArchiveAction,
-          onPressed: () {
-            notifier.setArchived(list.id, true);
+          onPressed: () async {
+            if (mounted) await _toggleArchive(list);
           },
         ),
       );
     }
+    return linkedNewId;
   }
 
   Future<void> _openLinkedTransaction(ShoppingList list, Transaction tx) async {
@@ -428,6 +484,10 @@ class _ShoppingListDetailScreenState
     final updatedTx = tx.copyWith(amount: -targetAmount.abs());
     await ref.read(transactionNotifierProvider.notifier).updateSQL(updatedTx);
     if (!mounted) return;
+    if (ref.read(transactionNotifierProvider).error != null) {
+      showAppSnackBar(context, l10n.error);
+      return;
+    }
     setState(() => _linkedTx = updatedTx);
     AppHaptics.light();
     showAppSnackBar(context, l10n.shoppingListLinkedAmountUpdated);
@@ -464,18 +524,15 @@ class _ShoppingListDetailScreenState
     if (!confirmed || !mounted) return;
     final l10n = AppLocalizations.of(context);
     final notifier = ref.read(shoppingListNotifierProvider.notifier);
+    final notice = prepareUndoNotice(
+      context,
+      '${l10n.shoppingListDeletedToast} · ${list.title}',
+      bottomMargin: 100,
+    );
     final deleted = await notifier.deleteList(list.id);
-    if (!mounted) return;
-    if (deleted != null) {
-      showAppUndoSnackBar(
-        context,
-        message: l10n.shoppingListDeletedToast,
-        onUndo: () {
-          notifier.restoreList(deleted.$1, deleted.$2);
-        },
-      );
-    }
-    context.pop();
+    if (deleted == null) return;
+    notice(() => notifier.undoDeletion(list.id, deleted.$2, list: deleted.$1));
+    if (mounted) context.pop();
   }
 
   @override
@@ -535,7 +592,16 @@ class _ShoppingListDetailScreenState
     final symbol = wallet?.currency?.symbol;
     final roundUp = wallet?.isRoundUp ?? false;
     final itemsLoaded = state.loadedItemListIds.contains(list.id);
-    final items = state.itemsByListId[list.id] ?? const [];
+    final items = state.itemsByListId[list.id] ?? const <ShoppingListItem>[];
+    if (itemsLoaded &&
+        (_currency != wallet?.currency?.code ||
+            !identical(items, _lastItems))) {
+      _currency = wallet?.currency?.code;
+      _lastItems = items;
+      Future.microtask(() {
+        if (mounted) _reloadHistory();
+      });
+    }
     final itemQuery = _itemSearchCtrl.text.trim().toLowerCase();
     bool matchesQuery(ShoppingListItem i) =>
         itemQuery.isEmpty || i.name.toLowerCase().contains(itemQuery);
@@ -543,7 +609,18 @@ class _ShoppingListDetailScreenState
         .where((i) => !i.isChecked && matchesQuery(i))
         .toList();
     final checked = items.where((i) => i.isChecked && matchesQuery(i)).toList();
-    final canReorder = !list.isArchived && itemQuery.isEmpty;
+    if (_order != 0) {
+      unchecked.sort((a, b) {
+        final c = switch (_order) {
+          1 => departmentOf(a).index.compareTo(departmentOf(b).index),
+          2 => a.key.compareTo(b.key),
+          3 => b.lineTotal.compareTo(a.lineTotal),
+          _ => (a.price == null ? 0 : 1).compareTo(b.price == null ? 0 : 1),
+        };
+        return c == 0 ? a.sort.compareTo(b.sort) : c;
+      });
+    }
+    final canReorder = _order == 0 && !list.isArchived && itemQuery.isEmpty;
     final txWallet = _linkedTx != null
         ? _findWalletById(_linkedTx!.walletId, wallets)
         : null;
@@ -559,6 +636,21 @@ class _ShoppingListDetailScreenState
         title: list.title,
         subtitle: wallet?.name,
         actions: [
+          PopupMenuButton<int>(
+            icon: const Icon(Icons.sort),
+            initialValue: _order,
+            onSelected: (v) => setState(() => _order = v),
+            itemBuilder: (_) => [
+              for (final (i, label) in [
+                l10n.shopManual,
+                l10n.categoriesTitle,
+                l10n.shoppingItemNameLabel,
+                l10n.shoppingItemPriceHint,
+                l10n.shopMissing,
+              ].indexed)
+                PopupMenuItem(value: i, child: Text(label)),
+            ],
+          ),
           if (!list.isArchived)
             IconButton(
               tooltip: _isSearchingItems
@@ -577,6 +669,10 @@ class _ShoppingListDetailScreenState
             ),
             onSelected: (action) async {
               switch (action) {
+                case 'template':
+                  await _saveTemplate(list, items);
+                case 'clear':
+                  await _clearSuggestions();
                 case 'edit':
                   await _editList(list);
                 case 'duplicate':
@@ -596,6 +692,13 @@ class _ShoppingListDetailScreenState
               }
             },
             itemBuilder: (context) => [
+              if (items.isNotEmpty)
+                PopupMenuItem(
+                  value: 'template',
+                  child: Text('${l10n.shopTemplate} · ${l10n.settingTranSave}'),
+                ),
+              if (!list.isArchived)
+                PopupMenuItem(value: 'clear', child: Text(l10n.shopClear)),
               if (!list.isArchived)
                 PopupMenuItem(
                   value: 'edit',
@@ -700,223 +803,305 @@ class _ShoppingListDetailScreenState
           ),
         ],
       ),
-      body: Column(
-        children: [
-          AnimatedSize(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            child: showCompactSticky
-                ? ShoppingStickySummaryStrip(
-                    list: list,
-                    currencySymbol: symbol,
-                    roundUp: roundUp,
-                  )
-                : const SizedBox.shrink(),
-          ),
-          if (_isSearchingItems)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: AppSearchField(
-                controller: _itemSearchCtrl,
-                hint: l10n.searchItemsHint,
-                autofocus: true,
-                onChanged: (_) => setState(() {}),
-              ),
+      body: LayoutBuilder(
+        builder: (context, limits) => Column(
+          children: [
+            AnimatedSize(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              child: showCompactSticky && limits.maxHeight > 270
+                  ? ShoppingStickySummaryStrip(
+                      list: list,
+                      currencySymbol: symbol,
+                      roundUp: roundUp,
+                    )
+                  : const SizedBox.shrink(),
             ),
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: () => FocusScope.of(context).unfocus(),
-              child: CustomScrollView(
-                controller: _scrollCtrl,
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (list.isArchived) ...[
-                            ShoppingArchivedBanner(
-                              onRestoreTap: () => _toggleArchive(list),
-                            ),
-                            AppSpaces.v12,
-                          ],
-                          if (!keyboardOpen && !_isSearchingItems) ...[
-                            ShoppingSummaryLimitCard(
-                              list: list,
-                              currencySymbol: symbol,
-                              roundUp: roundUp,
-                              canEditLimit: !list.isArchived,
-                              onSetLimitTap: () => _editList(list),
-                            ),
-                            if (!list.isArchived ||
-                                list.linkedTransactionId != null) ...[
+            if (_isSearchingItems)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: AppSearchField(
+                  controller: _itemSearchCtrl,
+                  hint: l10n.searchItemsHint,
+                  autofocus: true,
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () => FocusScope.of(context).unfocus(),
+                child: CustomScrollView(
+                  controller: _scrollCtrl,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (list.isArchived) ...[
+                              ShoppingArchivedBanner(
+                                onRestoreTap: () => _toggleArchive(list),
+                              ),
                               AppSpaces.v12,
-                              ShoppingTransactionLinkSection(
-                                list: list,
-                                linkedTx: _linkedTx,
-                                isLoadingLinkedTx: _isLoadingLinkedTx,
-                                listWallet: wallet,
-                                txWallet: txWallet ?? wallet,
-                                onTransferTap: () =>
-                                    _transferToTransaction(list, wallet),
-                                onOpenLinkedTap: _linkedTx == null
-                                    ? null
-                                    : () => _openLinkedTransaction(
-                                        list,
-                                        _linkedTx!,
-                                      ),
-                                onSyncAmountTap: _linkedTx == null
-                                    ? null
-                                    : () => _syncLinkedAmount(list, _linkedTx!),
-                                onUnlinkTap: () async {
-                                  await ref
-                                      .read(
-                                        shoppingListNotifierProvider.notifier,
-                                      )
-                                      .linkTransaction(list.id, null);
-                                },
-                              ),
                             ],
-                            AppSpaces.v16,
-                          ],
-                          if (!itemsLoaded && list.totalCount > 0)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 48),
-                              child: Center(child: CircularProgressIndicator()),
-                            )
-                          else if (items.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 24),
-                              child: EmptyStateView(
-                                icon: Icons.add_shopping_cart_rounded,
-                                title: l10n.shoppingListEmptyItemsTitle,
-                                subtitle: l10n.shoppingListEmptyItemsSubtitle,
+                            if (!keyboardOpen && !_isSearchingItems) ...[
+                              ShoppingSummaryLimitCard(
+                                list: list,
+                                currencySymbol: symbol,
+                                roundUp: roundUp,
+                                canEditLimit: !list.isArchived,
+                                onSetLimitTap: () => _editList(list),
                               ),
-                            )
-                          else if (unchecked.isEmpty && checked.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 24),
-                              child: Center(
-                                child: Text(
-                                  l10n.searchNothingFound,
-                                  style: AppTextStyle.bodyMd(
-                                    color: AppColors.onSurfaceVariant(context),
+                              if (items.isNotEmpty)
+                                _forecast(list, items, symbol),
+                              if (!list.isArchived && list.checkedCount > 0)
+                                FilledButton.tonalIcon(
+                                  onPressed: _finishing
+                                      ? null
+                                      : () => _finish(list, wallet, items),
+                                  icon: const Icon(Icons.done_all),
+                                  label: Text(l10n.shopFinish),
+                                ),
+                              if ((!list.isArchived &&
+                                      list.checkedCount == 0) ||
+                                  list.linkedTransactionId != null) ...[
+                                AppSpaces.v12,
+                                ShoppingTransactionLinkSection(
+                                  list: list,
+                                  linkedTx: _linkedTx,
+                                  isLoadingLinkedTx: _isLoadingLinkedTx,
+                                  listWallet: wallet,
+                                  txWallet: txWallet ?? wallet,
+                                  onTransferTap: () =>
+                                      _transferToTransaction(list, wallet),
+                                  onOpenLinkedTap: _linkedTx == null
+                                      ? null
+                                      : () => _openLinkedTransaction(
+                                          list,
+                                          _linkedTx!,
+                                        ),
+                                  onSyncAmountTap: _linkedTx == null
+                                      ? null
+                                      : () =>
+                                            _syncLinkedAmount(list, _linkedTx!),
+                                  onUnlinkTap: () async {
+                                    await ref
+                                        .read(
+                                          shoppingListNotifierProvider.notifier,
+                                        )
+                                        .linkTransaction(list.id, null);
+                                  },
+                                ),
+                              ],
+                              AppSpaces.v16,
+                            ],
+                            if (!itemsLoaded && list.totalCount > 0)
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 48),
+                                child: Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              )
+                            else if (items.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 24,
+                                ),
+                                child: EmptyStateView(
+                                  icon: Icons.add_shopping_cart_rounded,
+                                  title: l10n.shoppingListEmptyItemsTitle,
+                                  subtitle: l10n.shoppingListEmptyItemsSubtitle,
+                                ),
+                              )
+                            else if (unchecked.isEmpty && checked.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 24,
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    l10n.searchNothingFound,
+                                    style: AppTextStyle.bodyMd(
+                                      color: AppColors.onSurfaceVariant(
+                                        context,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  if (itemsLoaded && unchecked.isNotEmpty)
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      sliver: canReorder
-                          ? SliverReorderableList(
-                              itemCount: unchecked.length,
-                              onReorderItem: (oldIndex, newIndex) {
-                                final ids = unchecked.map((i) => i.id).toList();
-                                final moved = ids.removeAt(oldIndex);
-                                ids.insert(newIndex, moved);
-                                ref
-                                    .read(shoppingListNotifierProvider.notifier)
-                                    .reorderItems(list.id, ids);
-                              },
-                              itemBuilder: (context, index) => _buildItemRow(
-                                list,
-                                unchecked[index],
-                                symbol,
-                                roundUp,
-                                reorderIndex: index,
-                              ),
-                            )
-                          : SliverList(
-                              delegate: SliverChildBuilderDelegate(
-                                (context, index) => _buildItemRow(
+                    if (itemsLoaded && unchecked.isNotEmpty)
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        sliver: canReorder
+                            ? SliverReorderableList(
+                                itemCount: unchecked.length,
+                                onReorderItem: (oldIndex, newIndex) {
+                                  final ids = unchecked
+                                      .map((i) => i.id)
+                                      .toList();
+                                  final moved = ids.removeAt(oldIndex);
+                                  ids.insert(newIndex, moved);
+                                  ref
+                                      .read(
+                                        shoppingListNotifierProvider.notifier,
+                                      )
+                                      .reorderItems(list.id, ids);
+                                },
+                                itemBuilder: (context, index) => _buildItemRow(
                                   list,
                                   unchecked[index],
                                   symbol,
                                   roundUp,
+                                  reorderIndex: index,
                                 ),
-                                childCount: unchecked.length,
+                              )
+                            : SliverList(
+                                delegate: SliverChildBuilderDelegate((
+                                  context,
+                                  index,
+                                ) {
+                                  final item = unchecked[index];
+                                  final row = _buildItemRow(
+                                    list,
+                                    item,
+                                    symbol,
+                                    roundUp,
+                                  );
+                                  if (_order != 1 ||
+                                      index > 0 &&
+                                          departmentOf(unchecked[index - 1]) ==
+                                              departmentOf(item)) {
+                                    return row;
+                                  }
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                          4,
+                                          14,
+                                          4,
+                                          6,
+                                        ),
+                                        child: Text(
+                                          departmentName(
+                                            departmentOf(item),
+                                            l10n,
+                                          ),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleSmall,
+                                        ),
+                                      ),
+                                      row,
+                                    ],
+                                  );
+                                }, childCount: unchecked.length),
                               ),
-                            ),
-                    ),
-                  if (unchecked.isNotEmpty)
-                    SliverToBoxAdapter(
-                      child: SizedBox(key: _uncheckedEnd, height: 4),
-                    ),
-                  if (itemsLoaded && checked.isNotEmpty) ...[
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                l10n.shoppingListCheckedSection(checked.length),
-                                style: AppTextStyle.labelMd(
-                                  color: AppColors.onSurfaceVariant(context),
+                      ),
+                    if (unchecked.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: SizedBox(key: _uncheckedEnd, height: 4),
+                      ),
+                    if (itemsLoaded && checked.isNotEmpty) ...[
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
+                          child: Row(
+                            children: [
+                              IconButton(
+                                onPressed: () =>
+                                    setState(() => _collapsed = !_collapsed),
+                                icon: Icon(
+                                  _collapsed
+                                      ? Icons.expand_more
+                                      : Icons.expand_less,
                                 ),
                               ),
-                            ),
-                            if (!list.isArchived)
-                              TextButton(
-                                style: TextButton.styleFrom(
-                                  visualDensity: VisualDensity.compact,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
+                              Expanded(
+                                child: Text(
+                                  l10n.shoppingListCheckedSection(
+                                    checked.length,
+                                  ),
+                                  style: AppTextStyle.labelMd(
+                                    color: AppColors.onSurfaceVariant(context),
                                   ),
                                 ),
-                                onPressed: () => ref
-                                    .read(shoppingListNotifierProvider.notifier)
-                                    .setAllItemsChecked(list.id, false),
-                                child: Text(l10n.shoppingListUncheckAllAction),
                               ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) => _buildItemRow(
-                            list,
-                            checked[index],
-                            symbol,
-                            roundUp,
+                              if (!list.isArchived)
+                                TextButton(
+                                  style: TextButton.styleFrom(
+                                    visualDensity: VisualDensity.compact,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                  ),
+                                  onPressed: () => ref
+                                      .read(
+                                        shoppingListNotifierProvider.notifier,
+                                      )
+                                      .setAllItemsChecked(list.id, false),
+                                  child: Text(
+                                    l10n.shoppingListUncheckAllAction,
+                                  ),
+                                ),
+                            ],
                           ),
-                          childCount: checked.length,
                         ),
                       ),
-                    ),
+                      if (!_collapsed)
+                        SliverPadding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          sliver: SliverList(
+                            delegate: SliverChildBuilderDelegate(
+                              (context, index) => _buildItemRow(
+                                list,
+                                checked[index],
+                                symbol,
+                                roundUp,
+                              ),
+                              childCount: checked.length,
+                            ),
+                          ),
+                        ),
+                    ],
+                    const SliverPadding(padding: EdgeInsets.only(bottom: 20)),
                   ],
-                  const SliverPadding(padding: EdgeInsets.only(bottom: 20)),
-                ],
+                ),
               ),
             ),
-          ),
-          if (!list.isArchived && !_isSearchingItems)
-            ShoppingQuickAddBar(
-              nameController: _nameCtrl,
-              priceController: _priceCtrl,
-              qtyController: _qtyCtrl,
-              nameFocus: _nameFocus,
-              priceFocus: _priceFocus,
-              qtyFocus: _qtyFocus,
-              currencySymbol: symbol,
-              unit: _quickUnit,
-              onUnitChanged: (unit) => setState(() => _quickUnit = unit),
-              onSubmit: () => _addQuickItem(list),
-            ),
-        ],
+            if (!list.isArchived && !_isSearchingItems)
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: limits.maxHeight * 0.86),
+                child: SingleChildScrollView(
+                  child: ShoppingQuickAddBar(
+                    tools: _tools(list, symbol),
+                    suggestions: _suggestions(list, symbol),
+                    nameController: _nameCtrl,
+                    priceController: _priceCtrl,
+                    qtyController: _qtyCtrl,
+                    nameFocus: _nameFocus,
+                    priceFocus: _priceFocus,
+                    qtyFocus: _qtyFocus,
+                    currencySymbol: symbol,
+                    unit: _quickUnit,
+                    onUnitChanged: (unit) => setState(() => _quickUnit = unit),
+                    onSubmit: () => _addQuickItem(list),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -935,6 +1120,8 @@ class _ShoppingListDetailScreenState
       roundUp: roundUp,
       isReadOnly: list.isArchived,
       reorderIndex: reorderIndex,
+      onOptions: () => _options(list, item, symbol),
+      onQuantity: () => _quantity(item),
       onToggle: () {
         AppHaptics.selection();
         ref.read(shoppingListNotifierProvider.notifier).toggleItem(item);

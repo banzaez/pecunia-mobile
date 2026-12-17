@@ -1,9 +1,12 @@
+import 'package:pecunia/data/sql/sql_undo.dart';
+
 import 'dart:math' as math;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:pecunia/models/analytics_filter.dart';
 import 'package:pecunia/models/analytics_total.dart';
 import 'package:pecunia/models/transaction.dart';
+import 'package:pecunia/providers/loan_notifier.dart';
 import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 
@@ -269,12 +272,16 @@ class TransactionNotifier extends _$TransactionNotifier {
       final pair = groupId != null
           ? await sql.selectByTransferGroupId(groupId)
           : const <Transaction>[];
-      if (pair.length > 1) {
-        await sql.deleteBatch(ids: pair.map((t) => t.id).toList());
-      } else {
-        await sql.delete(id: id);
-      }
       final deleted = pair.isNotEmpty ? pair : <Transaction>[?target];
+      if (deleted.isEmpty) return const [];
+      final snapshot = DeletedRows(ref.read(sqlProviderProvider).database);
+      await snapshot.deleteTransactions(deleted.map((t) => t.id).toList());
+      _deletedRows[deleted] = snapshot;
+      for (final loanId in snapshot.paymentLoans) {
+        if (ref.mounted) {
+          await ref.read(loanNotifierProvider.notifier).loadPayments(loanId);
+        }
+      }
       if (!ref.mounted) return deleted;
       final deletedIds = deleted.map((t) => t.id).toSet();
       final shoppingState = ref.read(shoppingListNotifierProvider);
@@ -298,16 +305,34 @@ class TransactionNotifier extends _$TransactionNotifier {
     }
   }
 
-  /// Re-inserts previously deleted rows (e.g. Undo), preserving transfer
-  /// group links. Returns the new ids in the same order.
+  // The UI owns the deletion result for the duration of the Undo notice.
+  final _deletedRows = Expando<DeletedRows>();
+
+  /// Restore the original IDs and foreign keys when a snapshot is available.
   Future<List<int>> restoreTransactions(List<Transaction> transactions) async {
     if (transactions.isEmpty) return const [];
     state = state.copyWith(clearError: true);
     try {
-      final ids = await ref
-          .read(sqlProviderProvider)
-          .transactions
-          .addBatch(values: [for (final t in transactions) t.copyWith(id: 0)]);
+      final snapshot = _deletedRows[transactions];
+      final List<int> ids;
+      if (snapshot != null) {
+        await snapshot.restore();
+        ids = transactions.map((t) => t.id).toList();
+        if (!ref.mounted) return ids;
+        await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
+        for (final loanId in snapshot.paymentLoans) {
+          if (ref.mounted) {
+            await ref.read(loanNotifierProvider.notifier).loadPayments(loanId);
+          }
+        }
+      } else {
+        ids = await ref
+            .read(sqlProviderProvider)
+            .transactions
+            .addBatch(
+              values: [for (final t in transactions) t.copyWith(id: 0)],
+            );
+      }
       if (!ref.mounted) return ids;
       if (transactions.any((t) => _affectsCurrentWallet(t.walletId))) {
         await _syncCurrentWallet();

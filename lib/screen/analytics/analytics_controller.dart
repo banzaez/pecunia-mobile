@@ -153,7 +153,7 @@ class AnalyticsState {
   String periodStr(String locale) {
     final range = customRange;
     if (range != null) {
-      return '${range.start.formatDDMMM} – ${range.end.formatDDMMM}';
+      return formatDateRange(range.start, range.end, locale);
     }
     return switch (period) {
       DateType.year => date.toFormat("yyyy", locale: locale),

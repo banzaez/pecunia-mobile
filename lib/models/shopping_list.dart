@@ -4,6 +4,8 @@ class ShoppingList {
   const ShoppingList({
     this.id = 0,
     required this.title,
+    this.style = 0,
+    this.tint = 0,
     this.walletId,
     this.budgetLimit,
     this.isArchived = false,
@@ -18,6 +20,7 @@ class ShoppingList {
 
   final int id;
   final String title;
+  final int style, tint;
   final int? walletId;
   final double? budgetLimit;
   final bool isArchived;
@@ -101,6 +104,8 @@ class ShoppingList {
   ShoppingList copyWith({
     int? id,
     String? title,
+    int? style,
+    int? tint,
     int? walletId,
     bool clearWalletId = false,
     double? budgetLimit,
@@ -117,6 +122,8 @@ class ShoppingList {
   }) => ShoppingList(
     id: id ?? this.id,
     title: title ?? this.title,
+    style: style ?? this.style,
+    tint: tint ?? this.tint,
     walletId: clearWalletId ? null : (walletId ?? this.walletId),
     budgetLimit: clearBudgetLimit ? null : (budgetLimit ?? this.budgetLimit),
     isArchived: isArchived ?? this.isArchived,
@@ -133,6 +140,8 @@ class ShoppingList {
 
   factory ShoppingList.fromMap(Map<String, Object?> map) => ShoppingList(
     id: (map['_id'] as num?)?.toInt() ?? 0,
+    style: map['style'] as int? ?? 0,
+    tint: map['tint'] as int? ?? 0,
     title: (map['title'] as String?) ?? '',
     walletId: (map['wallet_id'] as num?)?.toInt(),
     budgetLimit: (map['budget_limit'] as num?)?.toDouble(),
@@ -158,6 +167,8 @@ class ShoppingList {
   Map<String, Object?> toMap() => {
     '_id': id,
     'title': title,
+    'style': style,
+    'tint': tint,
     'wallet_id': walletId,
     'budget_limit': budgetLimit,
     'is_archived': isArchived ? 1 : 0,

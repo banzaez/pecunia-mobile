@@ -86,11 +86,15 @@ class _SegmentButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fgColor = isSelected
+        ? Colors.white
+        : AppColors.neutralSecondary(context);
+
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
+      duration: const Duration(milliseconds: 160),
       curve: Curves.easeOut,
       decoration: BoxDecoration(
-        color: isSelected ? activeColor : Colors.transparent,
+        color: isSelected ? activeColor : activeColor.withValues(alpha: 0),
         borderRadius: AppRadius.fullAll,
       ),
       child: Material(
@@ -98,18 +102,23 @@ class _SegmentButton extends StatelessWidget {
         borderRadius: AppRadius.fullAll,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: isSelected ? null : onTap,
+          onTap: () {
+            if (!isSelected) onTap();
+          },
+          splashFactory: NoSplash.splashFactory,
+          highlightColor: Colors.transparent,
           child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.labelLg(
-                  color: isSelected
-                      ? Colors.white
-                      : AppColors.neutralSecondary(context),
+              child: TweenAnimationBuilder<Color?>(
+                tween: ColorTween(end: fgColor),
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOut,
+                builder: (context, animatedFg, _) => Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.labelLg(color: animatedFg ?? fgColor),
                 ),
               ),
             ),

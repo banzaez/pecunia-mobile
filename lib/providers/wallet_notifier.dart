@@ -1,3 +1,4 @@
+import 'package:pecunia/data/sql/sql_undo.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/loan_notifier.dart';
@@ -90,7 +91,7 @@ class WalletNotifier extends _$WalletNotifier {
     }
   }
 
-  Future<void> deleteSQL(int id) async {
+  Future<void> deleteSQL(int id, {RegisterUndo? registerUndo}) async {
     if (_isDeleting) return;
     if (state.wallets.length <= 1) {
       state = state.copyWith(error: walletErrorLastWallet);
@@ -112,7 +113,22 @@ class WalletNotifier extends _$WalletNotifier {
         return;
       }
 
-      await sql.wallets.delete(id: id);
+      final deleted = DeletedRows(sql.database);
+      await deleted.deleteWallet(id);
+      registerUndo?.call(() async {
+        await deleted.restore();
+        await sql.reloadUserData();
+        if (!ref.mounted) return;
+        ref.invalidate(recurringNotifierProvider);
+        await refreshWallets();
+        await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
+        final loans = ref.read(loanNotifierProvider.notifier);
+        await loans.refreshLoans();
+        for (final loanId in deleted.paymentLoans) {
+          await loans.loadPayments(loanId);
+        }
+        ref.read(transactionNotifierProvider.notifier).notifyExternalMutation();
+      });
       await sql.reloadUserData();
       if (!ref.mounted) return;
       ref.invalidate(recurringNotifierProvider);

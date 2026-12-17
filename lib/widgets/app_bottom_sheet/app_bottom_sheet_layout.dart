@@ -7,12 +7,15 @@ abstract final class AppBottomSheetLayout {
   static const headerHeight = 26.0;
 
   /// Горизонтальные отступы и зазор над системной навигацией (без клавиатуры).
-  static EdgeInsets safePadding(BuildContext context) {
+  static EdgeInsets safePadding(
+    BuildContext context, {
+    double horizontal = horizontalInset,
+  }) {
     final media = MediaQuery.of(context);
     return EdgeInsets.fromLTRB(
-      horizontalInset,
+      horizontal,
       0,
-      horizontalInset,
+      horizontal,
       horizontalInset + media.viewPadding.bottom + extraBottomInset,
     );
   }

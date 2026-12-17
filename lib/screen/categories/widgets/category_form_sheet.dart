@@ -1,3 +1,4 @@
+import 'package:pecunia/util/app_snackbars.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
@@ -124,12 +125,26 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
     if (existing == null) return;
 
     setState(() => _isSaving = true);
-    final ok = await ref
-        .read(categoryNotifierProvider.notifier)
-        .setArchived(existing.id, archived: !existing.isArchived);
+    final notifier = ref.read(categoryNotifierProvider.notifier);
+    final children = ref
+        .read(categoryNotifierProvider)
+        .customSubcategoriesOf(existing.id);
+    final ok = await notifier.setArchived(
+      existing.id,
+      archived: !existing.isArchived,
+    );
     if (!mounted) return;
     setState(() => _isSaving = false);
     if (ok) {
+      final l = AppLocalizations.of(context);
+      showAppUndoSnackBar(
+        context,
+        message:
+            '${existing.isArchived ? l.undoRestored : l.undoArchived} · ${existing.name}',
+        onUndo: () async {
+          await notifier.restoreArchiveStatus(existing, children);
+        },
+      );
       Navigator.of(context).pop();
     }
   }

@@ -5,44 +5,61 @@ import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
+import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
 
-/// Shows a themed bottom-sheet calendar picker for selecting a single date.
+/// Calendar bounds are inclusive. Date-only values use local midnight.
+/// Use [preserveTime] for timestamps such as transactions and payments.
 Future<DateTime?> showAppDatePicker({
   required BuildContext context,
   required DateTime initialDate,
-  required DateTime firstDate,
-  required DateTime lastDate,
-}) {
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  return showModalBottomSheet<DateTime>(
-    context: context,
-    backgroundColor: AppColors.sheetBackground(context),
-    barrierColor: isDark ? Colors.black.withValues(alpha: 0.7) : Colors.black54,
-    shape: RoundedRectangleBorder(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      side: BorderSide(color: AppColors.cardBorder(context)),
-    ),
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (_) => _AppDatePickerSheet(
+  DateTime? firstDate,
+  DateTime? lastDate,
+  bool preserveTime = false,
+}) async {
+  final day = await _showCalendar<DateTime>(
+    context,
+    (first, last) => _AppDatePickerSheet(
       initialDate: initialDate,
-      firstDate: firstDate,
-      lastDate: lastDate,
+      firstDate: first,
+      lastDate: last,
     ),
+    firstDate: firstDate,
+    lastDate: lastDate,
   );
+  if (day == null || !preserveTime) return day;
+  return initialDate.withCalendarDate(day);
 }
 
-/// Shows a themed bottom-sheet calendar picker for selecting a date range,
-/// complete with quick period presets.
 Future<DateTimeRange?> showAppDateRangePicker({
   required BuildContext context,
-  required DateTime firstDate,
-  required DateTime lastDate,
+  DateTime? firstDate,
+  DateTime? lastDate,
   DateTimeRange? initialDateRange,
+}) => _showCalendar<DateTimeRange>(
+  context,
+  (first, last) => _AppDateRangePickerSheet(
+    firstDate: first,
+    lastDate: last,
+    initialDateRange: initialDateRange,
+  ),
+  firstDate: firstDate,
+  lastDate: lastDate,
+);
+
+Future<T?> _showCalendar<T>(
+  BuildContext context,
+  Widget Function(DateTime, DateTime) build, {
+  DateTime? firstDate,
+  DateTime? lastDate,
 }) {
+  final first = firstDate?.startOfDay ?? DateTime(2000);
+  final last =
+      lastDate?.startOfDay ?? DateTime(DateTime.now().year + 5, 12, 31);
+  if (last.isBefore(first)) throw ArgumentError('lastDate precedes firstDate');
+  FocusScope.of(context).unfocus();
   final isDark = Theme.of(context).brightness == Brightness.dark;
-  return showModalBottomSheet<DateTimeRange>(
+  return showModalBottomSheet<T>(
     context: context,
     backgroundColor: AppColors.sheetBackground(context),
     barrierColor: isDark ? Colors.black.withValues(alpha: 0.7) : Colors.black54,
@@ -52,22 +69,14 @@ Future<DateTimeRange?> showAppDateRangePicker({
     ),
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => _AppDateRangePickerSheet(
-      firstDate: firstDate,
-      lastDate: lastDate,
-      initialDateRange: initialDateRange,
-    ),
+    builder: (_) => build(first, last),
   );
 }
 
-DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
-
 DateTime _clampDate(DateTime d, DateTime min, DateTime max) {
-  final clean = _dateOnly(d);
-  final minClean = _dateOnly(min);
-  final maxClean = _dateOnly(max);
-  if (clean.isBefore(minClean)) return minClean;
-  if (clean.isAfter(maxClean)) return maxClean;
+  final clean = d.startOfDay;
+  if (clean.isBefore(min)) return min;
+  if (clean.isAfter(max)) return max;
   return clean;
 }
 
@@ -111,35 +120,34 @@ class _AppDatePickerSheetState extends State<_AppDatePickerSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
-    final now = _dateOnly(DateTime.now());
-    final yesterday = now.subtract(const Duration(days: 1));
-    final canSelectToday =
-        !now.isBefore(_dateOnly(widget.firstDate)) &&
-        !now.isAfter(_dateOnly(widget.lastDate));
-    final canSelectYesterday =
-        !yesterday.isBefore(_dateOnly(widget.firstDate)) &&
-        !yesterday.isAfter(_dateOnly(widget.lastDate));
-
-    final formattedSelected = DateFormat(
-      'd MMMM yyyy',
-      locale,
-    ).format(_selected);
+    final now = DateTime.now().startOfDay;
+    final yesterday = DateUtils.addDaysToDate(now, -1);
+    final tomorrow = DateUtils.addDaysToDate(now, 1);
+    bool allowed(DateTime date) =>
+        !date.isBefore(widget.firstDate) && !date.isAfter(widget.lastDate);
+    final formattedSelected = DateFormat.yMMMEd(locale).format(_selected);
 
     return _PickerShell(
       title: l10n.datePickerSelectDate,
       subtitle: formattedSelected,
       presets: [
-        if (canSelectToday)
+        if (allowed(now))
           _PresetChip(
             label: l10n.dateToday,
             isSelected: _selected == now,
             onTap: () => _selectAndPop(now),
           ),
-        if (canSelectYesterday)
+        if (allowed(yesterday))
           _PresetChip(
             label: l10n.dateYesterday,
             isSelected: _selected == yesterday,
             onTap: () => _selectAndPop(yesterday),
+          ),
+        if (allowed(tomorrow))
+          _PresetChip(
+            label: l10n.dateTomorrow,
+            isSelected: _selected == tomorrow,
+            onTap: () => _selectAndPop(tomorrow),
           ),
       ],
       calendar: _MonthCalendarGrid(
@@ -180,7 +188,7 @@ class _AppDateRangePickerSheet extends StatefulWidget {
 }
 
 class _AppDateRangePickerSheetState extends State<_AppDateRangePickerSheet> {
-  late DateTime? _start;
+  late DateTime _start;
   late DateTime? _end;
   late DateTime _displayedMonth;
 
@@ -188,41 +196,35 @@ class _AppDateRangePickerSheetState extends State<_AppDateRangePickerSheet> {
   void initState() {
     super.initState();
     final initial = widget.initialDateRange;
-    if (initial != null) {
-      _start = _clampDate(initial.start, widget.firstDate, widget.lastDate);
-      _end = _clampDate(initial.end, widget.firstDate, widget.lastDate);
-      if (_end!.isBefore(_start!)) {
-        final tmp = _start;
-        _start = _end;
-        _end = tmp;
-      }
-      _displayedMonth = DateTime(_end!.year, _end!.month);
-    } else {
-      final now = _clampDate(DateTime.now(), widget.firstDate, widget.lastDate);
-      _start = now;
-      _end = now;
-      _displayedMonth = DateTime(now.year, now.month);
-    }
+    _start = _clampDate(
+      initial?.start ?? DateTime.now(),
+      widget.firstDate,
+      widget.lastDate,
+    );
+    _end = _clampDate(
+      initial?.end ?? _start,
+      widget.firstDate,
+      widget.lastDate,
+    );
+    _displayedMonth = _end!.startOfMonth;
   }
 
   void _applyPreset(DateTime start, DateTime end) {
     AppHaptics.selection();
-    final clampedStart = _clampDate(start, widget.firstDate, widget.lastDate);
-    final clampedEnd = _clampDate(end, widget.firstDate, widget.lastDate);
     setState(() {
-      _start = clampedStart;
-      _end = clampedEnd;
-      _displayedMonth = DateTime(clampedEnd.year, clampedEnd.month);
+      _start = start;
+      _end = end;
+      _displayedMonth = end.startOfMonth;
     });
   }
 
   void _onDayTap(DateTime day) {
     AppHaptics.selection();
     setState(() {
-      if (_start == null || _end != null) {
+      if (_end != null) {
         _start = day;
         _end = null;
-      } else if (day.isBefore(_start!)) {
+      } else if (day.isBefore(_start)) {
         _end = _start;
         _start = day;
       } else {
@@ -231,35 +233,14 @@ class _AppDateRangePickerSheetState extends State<_AppDateRangePickerSheet> {
     });
   }
 
-  bool _matchesPreset(DateTime start, DateTime end) {
-    if (_start == null || _end == null) return false;
-    return _start == _clampDate(start, widget.firstDate, widget.lastDate) &&
-        _end == _clampDate(end, widget.firstDate, widget.lastDate);
-  }
-
-  String _formatRangeSubtitle(String locale) {
-    if (_start == null) return '';
-    final fmtSameYear = DateFormat('d MMM', locale);
-    final fmtFull = DateFormat('d MMM yyyy', locale);
-    final s = _start!;
-    final e = _end;
-    if (e == null || s == e) {
-      return fmtFull.format(s);
-    }
-    if (s.year == e.year) {
-      return '${fmtSameYear.format(s)} – ${fmtFull.format(e)}';
-    }
-    return '${fmtFull.format(s)} – ${fmtFull.format(e)}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
-    final now = _dateOnly(DateTime.now());
+    final now = DateTime.now().startOfDay;
 
-    final last7Start = now.subtract(const Duration(days: 6));
-    final last30Start = now.subtract(const Duration(days: 29));
+    final last7Start = DateUtils.addDaysToDate(now, -6);
+    final last30Start = DateUtils.addDaysToDate(now, -29);
     final thisMonthStart = DateTime(now.year, now.month, 1);
     final thisMonthEnd = DateTime(now.year, now.month + 1, 0);
     final prevMonth = DateTime(now.year, now.month - 1, 1);
@@ -267,34 +248,25 @@ class _AppDateRangePickerSheetState extends State<_AppDateRangePickerSheet> {
     final thisYearStart = DateTime(now.year, 1, 1);
 
     return _PickerShell(
-      title: l10n.datePickerSelectRange,
-      subtitle: _formatRangeSubtitle(locale),
+      title: _end == null
+          ? MaterialLocalizations.of(context).dateRangeEndLabel
+          : l10n.datePickerSelectRange,
+      subtitle: formatDateRange(_start, _end ?? _start, locale),
       presets: [
-        _PresetChip(
-          label: l10n.dateRangeLast7Days,
-          isSelected: _matchesPreset(last7Start, now),
-          onTap: () => _applyPreset(last7Start, now),
-        ),
-        _PresetChip(
-          label: l10n.dateRangeLast30Days,
-          isSelected: _matchesPreset(last30Start, now),
-          onTap: () => _applyPreset(last30Start, now),
-        ),
-        _PresetChip(
-          label: l10n.periodThisMonth,
-          isSelected: _matchesPreset(thisMonthStart, thisMonthEnd),
-          onTap: () => _applyPreset(thisMonthStart, thisMonthEnd),
-        ),
-        _PresetChip(
-          label: l10n.periodLastMonth,
-          isSelected: _matchesPreset(prevMonth, lastMonthEnd),
-          onTap: () => _applyPreset(prevMonth, lastMonthEnd),
-        ),
-        _PresetChip(
-          label: l10n.dateRangeThisYear,
-          isSelected: _matchesPreset(thisYearStart, now),
-          onTap: () => _applyPreset(thisYearStart, now),
-        ),
+        for (final (label, start, end) in [
+          (l10n.dateRangeLast7Days, last7Start, now),
+          (l10n.dateRangeLast30Days, last30Start, now),
+          (l10n.periodThisMonth, thisMonthStart, thisMonthEnd),
+          (l10n.periodLastMonth, prevMonth, lastMonthEnd),
+          (l10n.dateRangeThisYear, thisYearStart, now),
+        ])
+          if (!start.isBefore(widget.firstDate) &&
+              !end.isAfter(widget.lastDate))
+            _PresetChip(
+              label: label,
+              isSelected: _start == start && _end == end,
+              onTap: () => _applyPreset(start, end),
+            ),
       ],
       calendar: _MonthCalendarGrid(
         displayedMonth: _displayedMonth,
@@ -306,14 +278,11 @@ class _AppDateRangePickerSheetState extends State<_AppDateRangePickerSheet> {
         onDayTap: _onDayTap,
       ),
       applyLabel: l10n.datePickerApply,
-      onApply: _start == null
-          ? null
-          : () {
-              AppHaptics.light();
-              final s = _start!;
-              final e = _end ?? s;
-              Navigator.of(context).pop(DateTimeRange(start: s, end: e));
-            },
+      onApply: () {
+        AppHaptics.light();
+        Navigator.of(context)
+            .pop(DateTimeRange(start: _start, end: _end ?? _start));
+      },
     );
   }
 }
@@ -342,66 +311,76 @@ class _PickerShell extends StatelessWidget {
     final onPrimary = AppColors.onPrimary(context);
     final onSurface = AppColors.onSurface(context);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 10, 16, bottomPadding + 16),
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(0, 10, 0, bottomPadding + 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Center(child: BottomSheetHandle()),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: AppTextStyle.titleLg(color: onSurface)),
-                    if (subtitle.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryContainer(context),
-                          borderRadius: AppRadius.fullAll,
-                        ),
-                        child: Text(
-                          subtitle,
-                          style: AppTextStyle.labelMd(
-                            color: AppColors.onPrimaryContainer(context),
-                          ).copyWith(fontFeatures: AppTextStyle.tabularFigures),
-                        ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: AppTextStyle.titleLg(color: onSurface),
                       ),
+                      if (subtitle.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryContainer(context),
+                            borderRadius: AppRadius.fullAll,
+                          ),
+                          child: Text(
+                            subtitle,
+                            style:
+                                AppTextStyle.labelMd(
+                                  color: AppColors.onPrimaryContainer(context),
+                                ).copyWith(
+                                  fontFeatures: AppTextStyle.tabularFigures,
+                                ),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              Material(
-                color: AppColors.surfaceContainerLow(context),
-                shape: const CircleBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: SizedBox(
-                    width: 36,
-                    height: 36,
-                    child: Icon(
-                      Icons.close_rounded,
-                      size: 18,
-                      color: onSurface,
+                Material(
+                  color: AppColors.surfaceContainerLow(context),
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => Navigator.of(context).pop(),
+                    child: SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: onSurface,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           if (presets.isNotEmpty) ...[
             const SizedBox(height: 14),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
                   for (var i = 0; i < presets.length; i++) ...[
@@ -413,28 +392,34 @@ class _PickerShell extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLowest(context),
-              borderRadius: AppRadius.xlAll,
-              border: Border.all(color: AppColors.outlineVariant(context)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceContainerLowest(context),
+                borderRadius: AppRadius.xlAll,
+                border: Border.all(color: AppColors.outlineVariant(context)),
+              ),
+              child: calendar,
             ),
-            child: calendar,
           ),
           const SizedBox(height: 16),
-          SizedBox(
-            height: 48,
-            child: FilledButton(
-              onPressed: onApply,
-              style: FilledButton.styleFrom(
-                backgroundColor: primary,
-                foregroundColor: onPrimary,
-                shape: const StadiumBorder(),
-              ),
-              child: Text(
-                applyLabel,
-                style: AppTextStyle.titleMd(color: onPrimary),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SizedBox(
+              height: 48,
+              child: FilledButton(
+                onPressed: onApply,
+                style: FilledButton.styleFrom(
+                  backgroundColor: primary,
+                  foregroundColor: onPrimary,
+                  shape: const StadiumBorder(),
+                ),
+                child: Text(
+                  applyLabel,
+                  style: AppTextStyle.titleMd(color: onPrimary),
+                ),
               ),
             ),
           ),
@@ -525,16 +510,16 @@ class _MonthCalendarGrid extends StatelessWidget {
     final canGoPrev = !prevMonth.isBefore(minMonth);
     final canGoNext = !nextMonth.isAfter(maxMonth);
 
-    // Weekday headers (Monday = 1 .. Sunday = 7)
-    final mondayRef = DateTime(2024, 1, 1); // 2024-01-01 is Monday
+    final material = MaterialLocalizations.of(context);
+    final firstWeekday = material.firstDayOfWeekIndex;
     final weekdayFmt = DateFormat.E(locale);
-    final weekdays = List.generate(7, (i) {
-      final s = weekdayFmt.format(mondayRef.add(Duration(days: i)));
-      return s.length > 2 ? s.substring(0, 2) : s;
-    });
+    // 7 January 2024 was Sunday (index zero in MaterialLocalizations).
+    final weekdays = List.generate(
+      7,
+      (i) => weekdayFmt.format(DateTime(2024, 1, 7 + firstWeekday + i)),
+    );
 
-    final firstOfMonth = DateTime(displayedMonth.year, displayedMonth.month, 1);
-    final leadingEmpty = (firstOfMonth.weekday - DateTime.monday) % 7;
+    final leadingEmpty = (displayedMonth.weekday - firstWeekday) % 7;
     final daysInMonth = DateTime(
       displayedMonth.year,
       displayedMonth.month + 1,
@@ -542,9 +527,9 @@ class _MonthCalendarGrid extends StatelessWidget {
     ).day;
     final totalCells = ((leadingEmpty + daysInMonth + 6) ~/ 7) * 7;
 
-    final today = _dateOnly(DateTime.now());
-    final cleanFirst = _dateOnly(firstDate);
-    final cleanLast = _dateOnly(lastDate);
+    final today = DateTime.now().startOfDay;
+    final cleanFirst = firstDate;
+    final cleanLast = lastDate;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -560,10 +545,40 @@ class _MonthCalendarGrid extends StatelessWidget {
               },
             ),
             Expanded(
-              child: Text(
-                monthLabel,
-                textAlign: TextAlign.center,
-                style: AppTextStyle.titleMd(color: onSurface),
+              child: TextButton.icon(
+                iconAlignment: IconAlignment.end,
+                icon: const Icon(Icons.expand_more_rounded, size: 18),
+                label: Text(
+                  monthLabel,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyle.titleMd(color: onSurface),
+                ),
+                onPressed: () async {
+                  final year = await showDialog<DateTime>(
+                    context: context,
+                    builder: (dialogContext) => Dialog(
+                      child: SizedBox(
+                        width: 320,
+                        height: 300,
+                        child: YearPicker(
+                          firstDate: firstDate,
+                          lastDate: lastDate,
+                          selectedDate: displayedMonth,
+                          onChanged: (date) =>
+                              Navigator.pop(dialogContext, date),
+                        ),
+                      ),
+                    ),
+                  );
+                  if (year == null || !context.mounted) return;
+                  onMonthChanged(
+                    _clampDate(
+                      DateTime(year.year, displayedMonth.month),
+                      minMonth,
+                      maxMonth,
+                    ),
+                  );
+                },
               ),
             ),
             _NavIconButton(
@@ -582,9 +597,12 @@ class _MonthCalendarGrid extends StatelessWidget {
             for (final w in weekdays)
               Expanded(
                 child: Center(
-                  child: Text(
-                    w.toUpperCase(),
-                    style: AppTextStyle.labelSm(color: muted),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      w.toUpperCase(),
+                      style: AppTextStyle.labelSm(color: muted),
+                    ),
                   ),
                 ),
               ),
@@ -660,9 +678,21 @@ class _MonthCalendarGrid extends StatelessWidget {
           if (isInRange)
             Positioned.fill(child: ColoredBox(color: rangeFill))
           else if (hasRangeSpan && isStart)
-            Positioned.fill(left: 18, child: ColoredBox(color: rangeFill))
+            PositionedDirectional(
+              start: 18,
+              end: 0,
+              top: 0,
+              bottom: 0,
+              child: ColoredBox(color: rangeFill),
+            )
           else if (hasRangeSpan && isEnd)
-            Positioned.fill(right: 18, child: ColoredBox(color: rangeFill)),
+            PositionedDirectional(
+              end: 18,
+              start: 0,
+              top: 0,
+              bottom: 0,
+              child: ColoredBox(color: rangeFill),
+            ),
           Material(
             color: isEndpoint ? primary : Colors.transparent,
             shape: CircleBorder(
@@ -678,7 +708,9 @@ class _MonthCalendarGrid extends StatelessWidget {
                 height: 36,
                 child: Center(
                   child: Text(
-                    '$dayNumber',
+                    MaterialLocalizations.of(context).formatDecimal(dayNumber),
+                    semanticsLabel: MaterialLocalizations.of(context)
+                        .formatFullDate(date),
                     style:
                         AppTextStyle.bodyMd(
                           color: isDisabled

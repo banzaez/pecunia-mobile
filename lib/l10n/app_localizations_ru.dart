@@ -538,6 +538,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dateToday => 'Сегодня';
 
   @override
+  String get dateTomorrow => 'Завтра';
+
+  @override
+  String get timeLabel => 'Время';
+
+  @override
   String get dateYesterday => 'Вчера';
 
   @override
@@ -1590,4 +1596,133 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get clearAmount => 'Очистить сумму';
+
+  @override
+  String get shopProduce => 'Овощи и фрукты';
+
+  @override
+  String get shopDairy => 'Молочные продукты';
+
+  @override
+  String get shopMeat => 'Мясо и рыба';
+
+  @override
+  String get shopDrinks => 'Напитки';
+
+  @override
+  String get shopPantry => 'Бакалея';
+
+  @override
+  String get shopHousehold => 'Для дома';
+
+  @override
+  String get shopOther => 'Другое';
+
+  @override
+  String get shopAdd => 'Добавить';
+
+  @override
+  String get shopMilk => 'Молоко';
+
+  @override
+  String get shopBread => 'Хлеб';
+
+  @override
+  String get shopEggs => 'Яйца';
+
+  @override
+  String get shopRice => 'Рис';
+
+  @override
+  String get shopPasta => 'Макароны';
+
+  @override
+  String get shopOil => 'Масло';
+
+  @override
+  String get shopSoap => 'Мыло';
+
+  @override
+  String get shopDetergent => 'Стиральный порошок';
+
+  @override
+  String get shopBags => 'Мусорные пакеты';
+
+  @override
+  String get shopWater => 'Вода';
+
+  @override
+  String get shopSnacks => 'Перекус';
+
+  @override
+  String get shopWipes => 'Влажные салфетки';
+
+  @override
+  String get undoDeleted => 'Удалено';
+
+  @override
+  String get undoArchived => 'В архиве';
+
+  @override
+  String get undoRestored => 'Восстановлено';
+
+  @override
+  String get shopBulk => 'Добавить несколько товаров';
+
+  @override
+  String get shopLiteral => 'Оставить названия как есть';
+
+  @override
+  String get shopMerge => 'Увеличить количество';
+
+  @override
+  String get shopMissing => 'Без цены';
+
+  @override
+  String get shopPlan => 'План';
+
+  @override
+  String get shopForecast => 'Прогноз';
+
+  @override
+  String get shopActual => 'Фактическая цена за единицу';
+
+  @override
+  String get shopFinish => 'Завершить покупки';
+
+  @override
+  String get shopMove => 'Перенести оставшиеся товары в новый список';
+
+  @override
+  String get shopTemplate => 'Шаблон';
+
+  @override
+  String get shopRefresh => 'Обновить цены';
+
+  @override
+  String get shopHistory => 'История цен';
+
+  @override
+  String get shopPin => 'Избранное';
+
+  @override
+  String get shopClear => 'Очистить подсказки и избранное';
+
+  @override
+  String get shopBarcode => 'Штрихкод';
+
+  @override
+  String get shopReceipt => 'Чек';
+
+  @override
+  String get shopScanError => 'Не удалось прочитать фото';
+
+  @override
+  String get shopManual => 'Вручную';
+
+  @override
+  String get shopRecent => 'Недавние';
+
+  @override
+  String get shopFrequent => 'Частые';
 }

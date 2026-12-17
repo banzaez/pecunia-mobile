@@ -539,6 +539,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dateToday => 'Today';
 
   @override
+  String get dateTomorrow => 'Tomorrow';
+
+  @override
+  String get timeLabel => 'Time';
+
+  @override
   String get dateYesterday => 'Yesterday';
 
   @override
@@ -1590,4 +1596,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearAmount => 'Clear amount';
+
+  @override
+  String get shopProduce => 'Fruit and vegetables';
+
+  @override
+  String get shopDairy => 'Dairy';
+
+  @override
+  String get shopMeat => 'Meat and fish';
+
+  @override
+  String get shopDrinks => 'Drinks';
+
+  @override
+  String get shopPantry => 'Pantry';
+
+  @override
+  String get shopHousehold => 'Household';
+
+  @override
+  String get shopOther => 'Other';
+
+  @override
+  String get shopAdd => 'Add';
+
+  @override
+  String get shopMilk => 'Milk';
+
+  @override
+  String get shopBread => 'Bread';
+
+  @override
+  String get shopEggs => 'Eggs';
+
+  @override
+  String get shopRice => 'Rice';
+
+  @override
+  String get shopPasta => 'Pasta';
+
+  @override
+  String get shopOil => 'Oil';
+
+  @override
+  String get shopSoap => 'Soap';
+
+  @override
+  String get shopDetergent => 'Detergent';
+
+  @override
+  String get shopBags => 'Trash bags';
+
+  @override
+  String get shopWater => 'Water';
+
+  @override
+  String get shopSnacks => 'Snacks';
+
+  @override
+  String get shopWipes => 'Wet wipes';
+
+  @override
+  String get undoDeleted => 'Deleted';
+
+  @override
+  String get undoArchived => 'Archived';
+
+  @override
+  String get undoRestored => 'Restored';
+
+  @override
+  String get shopBulk => 'Add multiple items';
+
+  @override
+  String get shopLiteral => 'Keep names as typed';
+
+  @override
+  String get shopMerge => 'Increase quantity';
+
+  @override
+  String get shopMissing => 'No price';
+
+  @override
+  String get shopPlan => 'Plan';
+
+  @override
+  String get shopForecast => 'Forecast';
+
+  @override
+  String get shopActual => 'Actual unit price';
+
+  @override
+  String get shopFinish => 'Finish shopping';
+
+  @override
+  String get shopMove => 'Move remaining items to a new list';
+
+  @override
+  String get shopTemplate => 'Template';
+
+  @override
+  String get shopRefresh => 'Update prices';
+
+  @override
+  String get shopHistory => 'Price history';
+
+  @override
+  String get shopPin => 'Favorite';
+
+  @override
+  String get shopClear => 'Clear suggestions and favorites';
+
+  @override
+  String get shopBarcode => 'Barcode';
+
+  @override
+  String get shopReceipt => 'Receipt';
+
+  @override
+  String get shopScanError => 'Could not read the photo';
+
+  @override
+  String get shopManual => 'Manual order';
+
+  @override
+  String get shopRecent => 'Recent';
+
+  @override
+  String get shopFrequent => 'Frequent';
 }
