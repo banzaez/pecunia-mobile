@@ -80,7 +80,6 @@ class _ShoppingListDetailScreenState
   bool _isLoadingLinkedTx = false;
   int _linkedTxRequestId = 0;
   bool _showStickySummary = false;
-  bool _isSearchingItems = false;
   ShoppingItemUnit? _quickUnit;
   bool _addingItem = false;
   ShoppingListItem? _selected;
@@ -147,14 +146,6 @@ class _ShoppingListDetailScreenState
     _priceFocus.dispose();
     _qtyFocus.dispose();
     super.dispose();
-  }
-
-  void _toggleItemSearch() {
-    AppHaptics.selection();
-    setState(() {
-      _isSearchingItems = !_isSearchingItems;
-      if (!_isSearchingItems) _itemSearchCtrl.clear();
-    });
   }
 
   void _onScroll() {
@@ -626,7 +617,6 @@ class _ShoppingListDetailScreenState
         : null;
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final showCompactSticky =
-        !_isSearchingItems &&
         (_showStickySummary || keyboardOpen) &&
         (list.totalCount > 0 || list.budgetLimit != null);
 
@@ -636,32 +626,6 @@ class _ShoppingListDetailScreenState
         title: list.title,
         subtitle: wallet?.name,
         actions: [
-          PopupMenuButton<int>(
-            icon: const Icon(Icons.sort),
-            initialValue: _order,
-            onSelected: (v) => setState(() => _order = v),
-            itemBuilder: (_) => [
-              for (final (i, label) in [
-                l10n.shopManual,
-                l10n.categoriesTitle,
-                l10n.shoppingItemNameLabel,
-                l10n.shoppingItemPriceHint,
-                l10n.shopMissing,
-              ].indexed)
-                PopupMenuItem(value: i, child: Text(label)),
-            ],
-          ),
-          if (!list.isArchived)
-            IconButton(
-              tooltip: _isSearchingItems
-                  ? MaterialLocalizations.of(context).closeButtonTooltip
-                  : l10n.searchItemsHint,
-              onPressed: _toggleItemSearch,
-              icon: Icon(
-                _isSearchingItems ? Icons.close_rounded : Icons.search_rounded,
-                color: AppColors.onSurface(context),
-              ),
-            ),
           PopupMenuButton<String>(
             icon: Icon(
               Icons.more_horiz_rounded,
@@ -669,6 +633,8 @@ class _ShoppingListDetailScreenState
             ),
             onSelected: (action) async {
               switch (action) {
+                case 'sort':
+                  await _pickSortOrder(l10n);
                 case 'template':
                   await _saveTemplate(list, items);
                 case 'clear':
@@ -692,6 +658,21 @@ class _ShoppingListDetailScreenState
               }
             },
             itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'sort',
+                child: Row(
+                  children: [
+                    const Icon(Icons.sort_rounded, size: 18),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        _sortLabels(l10n)[_order],
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               if (items.isNotEmpty)
                 PopupMenuItem(
                   value: 'template',
@@ -817,16 +798,6 @@ class _ShoppingListDetailScreenState
                     )
                   : const SizedBox.shrink(),
             ),
-            if (_isSearchingItems)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: AppSearchField(
-                  controller: _itemSearchCtrl,
-                  hint: l10n.searchItemsHint,
-                  autofocus: true,
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
             Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
@@ -848,57 +819,107 @@ class _ShoppingListDetailScreenState
                               ),
                               AppSpaces.v12,
                             ],
-                            if (!keyboardOpen && !_isSearchingItems) ...[
-                              ShoppingSummaryLimitCard(
-                                list: list,
-                                currencySymbol: symbol,
-                                roundUp: roundUp,
-                                canEditLimit: !list.isArchived,
-                                onSetLimitTap: () => _editList(list),
-                              ),
-                              if (items.isNotEmpty)
-                                _forecast(list, items, symbol),
-                              if (!list.isArchived && list.checkedCount > 0)
-                                FilledButton.tonalIcon(
-                                  onPressed: _finishing
-                                      ? null
-                                      : () => _finish(list, wallet, items),
-                                  icon: const Icon(Icons.done_all),
-                                  label: Text(l10n.shopFinish),
-                                ),
-                              if ((!list.isArchived &&
-                                      list.checkedCount == 0) ||
-                                  list.linkedTransactionId != null) ...[
-                                AppSpaces.v12,
-                                ShoppingTransactionLinkSection(
-                                  list: list,
-                                  linkedTx: _linkedTx,
-                                  isLoadingLinkedTx: _isLoadingLinkedTx,
-                                  listWallet: wallet,
-                                  txWallet: txWallet ?? wallet,
-                                  onTransferTap: () =>
-                                      _transferToTransaction(list, wallet),
-                                  onOpenLinkedTap: _linkedTx == null
-                                      ? null
-                                      : () => _openLinkedTransaction(
-                                          list,
-                                          _linkedTx!,
+                            AnimatedSize(
+                              duration: const Duration(milliseconds: 180),
+                              curve: Curves.easeOut,
+                              alignment: Alignment.topCenter,
+                              child: !keyboardOpen
+                                  ? Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        ShoppingSummaryLimitCard(
+                                          list: list,
+                                          currencySymbol: symbol,
+                                          roundUp: roundUp,
+                                          canEditLimit: !list.isArchived,
+                                          onSetLimitTap: () => _editList(list),
                                         ),
-                                  onSyncAmountTap: _linkedTx == null
-                                      ? null
-                                      : () =>
-                                            _syncLinkedAmount(list, _linkedTx!),
-                                  onUnlinkTap: () async {
-                                    await ref
-                                        .read(
-                                          shoppingListNotifierProvider.notifier,
-                                        )
-                                        .linkTransaction(list.id, null);
-                                  },
-                                ),
-                              ],
-                              AppSpaces.v16,
+                                        if (items.isNotEmpty)
+                                          _forecast(list, items, symbol),
+                                        if (!list.isArchived &&
+                                            list.checkedCount > 0)
+                                          FilledButton.tonalIcon(
+                                            onPressed: _finishing
+                                                ? null
+                                                : () => _finish(
+                                                    list,
+                                                    wallet,
+                                                    items,
+                                                  ),
+                                            icon: const Icon(Icons.done_all),
+                                            label: Text(l10n.shopFinish),
+                                          ),
+                                        if ((!list.isArchived &&
+                                                list.checkedCount == 0) ||
+                                            list.linkedTransactionId !=
+                                                null) ...[
+                                          AppSpaces.v12,
+                                          ShoppingTransactionLinkSection(
+                                            list: list,
+                                            linkedTx: _linkedTx,
+                                            isLoadingLinkedTx:
+                                                _isLoadingLinkedTx,
+                                            listWallet: wallet,
+                                            txWallet: txWallet ?? wallet,
+                                            onTransferTap: () =>
+                                                _transferToTransaction(
+                                                  list,
+                                                  wallet,
+                                                ),
+                                            onOpenLinkedTap: _linkedTx == null
+                                                ? null
+                                                : () => _openLinkedTransaction(
+                                                    list,
+                                                    _linkedTx!,
+                                                  ),
+                                            onSyncAmountTap: _linkedTx == null
+                                                ? null
+                                                : () => _syncLinkedAmount(
+                                                    list,
+                                                    _linkedTx!,
+                                                  ),
+                                            onUnlinkTap: () async {
+                                              await ref
+                                                  .read(
+                                                    shoppingListNotifierProvider
+                                                        .notifier,
+                                                  )
+                                                  .linkTransaction(
+                                                    list.id,
+                                                    null,
+                                                  );
+                                            },
+                                          ),
+                                        ],
+                                      ],
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                            if (items.isNotEmpty) ...[
+                              AppSpaces.v12,
+                              Row(
+                                children: [
+                                  if (!list.isArchived) ...[
+                                    Expanded(
+                                      child: AppSearchField(
+                                        controller: _itemSearchCtrl,
+                                        hint: l10n.searchItemsHint,
+                                        compact: true,
+                                        onChanged: (_) => setState(() {}),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                  ],
+                                  _ListActionPill(
+                                    icon: Icons.sort_rounded,
+                                    label: _sortLabels(l10n)[_order],
+                                    onTap: () => _pickSortOrder(l10n),
+                                  ),
+                                ],
+                              ),
                             ],
+                            AppSpaces.v16,
                             if (!itemsLoaded && list.totalCount > 0)
                               const Padding(
                                 padding: EdgeInsets.symmetric(vertical: 48),
@@ -1080,7 +1101,7 @@ class _ShoppingListDetailScreenState
                 ),
               ),
             ),
-            if (!list.isArchived && !_isSearchingItems)
+            if (!list.isArchived)
               ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: limits.maxHeight * 0.86),
                 child: SingleChildScrollView(
@@ -1130,6 +1151,92 @@ class _ShoppingListDetailScreenState
       onEditPrice: () =>
           _editItem(list, item, symbol, roundUp: roundUp, focusPrice: true),
       onDelete: () => _deleteItem(item),
+    );
+  }
+
+  List<String> _sortLabels(AppLocalizations l10n) => [
+    l10n.shopManual,
+    l10n.categoriesTitle,
+    l10n.shoppingItemNameLabel,
+    l10n.shoppingItemPriceHint,
+    l10n.shopMissing,
+  ];
+
+  Future<void> _pickSortOrder(AppLocalizations l10n) async {
+    final labels = _sortLabels(l10n);
+    final picked = await appBottomSheet<int>(
+      context,
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (i, label) in labels.indexed)
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              title: Text(
+                label,
+                style: AppTextStyle.bodyLg(
+                  color: i == _order
+                      ? AppColors.primary(context)
+                      : AppColors.onSurface(context),
+                ),
+              ),
+              trailing: i == _order
+                  ? Icon(Icons.check_rounded, color: AppColors.primary(context))
+                  : null,
+              onTap: () => Navigator.of(context).pop(i),
+            ),
+        ],
+      ),
+    );
+    if (picked != null && mounted) {
+      AppHaptics.selection();
+      setState(() => _order = picked);
+    }
+  }
+}
+
+class _ListActionPill extends StatelessWidget {
+  const _ListActionPill({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = AppColors.onSurfaceVariant(context);
+    return SizedBox(
+      height: 38,
+      child: Material(
+        color: AppColors.surfaceContainerLowest(context),
+        shape: StadiumBorder(
+          side: BorderSide(color: AppColors.outlineVariant(context)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 17, color: fg),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.labelMd(color: fg),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

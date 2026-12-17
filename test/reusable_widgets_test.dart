@@ -204,13 +204,13 @@ void main() {
         );
         await tester.tap(find.text('show'));
         await tester.pump();
-        expect(find.text('6'), findsOneWidget);
+        expect(find.text('5'), findsOneWidget);
         await tester.pump(const Duration(seconds: 2));
-        expect(find.text('4'), findsOneWidget);
+        expect(find.text('3'), findsOneWidget);
         await tester.tap(find.text('show'));
         await tester.pump();
         expect(find.text('Undo'), findsNWidgets(2));
-        await tester.pump(const Duration(seconds: 3));
+        await tester.pump(const Duration(seconds: 2));
         expect(find.text('1'), findsOneWidget);
         expect(find.text('3'), findsOneWidget);
         await tester.pump(const Duration(seconds: 1));

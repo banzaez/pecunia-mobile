@@ -73,7 +73,7 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
   List<Map<String, Object?>> _templates = [];
   List<ShoppingListItem> _items = [];
   int? _sourceWallet;
-  bool _refresh = true, _busy = false;
+  bool _busy = false;
   Future<void> _loadOptions() async {
     try {
       final table = ref.read(sqlProviderProvider).shoppingLists;
@@ -81,7 +81,7 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
       final lists = await table.selectAll();
       if (!mounted) return;
       setState(() {
-        _templates = templates;
+        _templates = List.of(templates);
         if (lists.isNotEmpty && !_walletTouched) {
           lists.sort((a, b) => b.id.compareTo(a.id));
           _walletId = lists.first.walletId;
@@ -261,13 +261,11 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
               i.copyWith(clearPrice: true, estimated: false),
           ];
         }
-        if (_refresh) {
-          final history = ShoppingHistory(
-            await ref.read(sqlProviderProvider).shoppingLists.history(),
-            currency(resolvedWalletId),
-          );
-          items = items.map(history.refresh).toList();
-        }
+        final history = ShoppingHistory(
+          await ref.read(sqlProviderProvider).shoppingLists.history(),
+          currency(resolvedWalletId),
+        );
+        items = items.map(history.refresh).toList();
       } catch (_) {
         if (mounted) setState(() => _titleError = l10n.error);
         return;
@@ -367,11 +365,17 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
                                     await table.restoreTemplate(t);
                                     final templates = await table.templates();
                                     if (mounted) {
-                                      setState(() => _templates = templates);
+                                      setState(
+                                        () => _templates = List.of(templates),
+                                      );
                                     }
                                   });
                                   if (mounted) {
-                                    setState(() => _templates.remove(t));
+                                    setState(
+                                      () => _templates.removeWhere(
+                                        (row) => row['_id'] == t['_id'],
+                                      ),
+                                    );
                                   }
                                 }
                               },
@@ -382,20 +386,50 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
                   ),
                 if (_items.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: CheckboxListTile(
-                      secondary: IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () => setState(() => _items = []),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceContainerLow(context),
+                        borderRadius: AppRadius.mdAll,
+                        border: Border.all(
+                          color: AppColors.outlineVariant(context),
+                        ),
                       ),
-                      subtitle: Text(
-                        _items.map((i) => i.name).join(" · "),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${l10n.shopTemplate} · ${_items.length}',
+                                  style: AppTextStyle.labelMd(
+                                    color: AppColors.onSurface(context),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  _items.map((i) => i.name).join(' · '),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyle.bodySm(
+                                    color: AppColors.onSurfaceVariant(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 20,
+                              color: AppColors.onSurfaceVariant(context),
+                            ),
+                            onPressed: () => setState(() => _items = []),
+                          ),
+                        ],
                       ),
-                      value: _refresh,
-                      title: Text('${l10n.shopRefresh} · ${_items.length}'),
-                      onChanged: (v) => setState(() => _refresh = v!),
                     ),
                   ),
                 AppSpaces.v16,

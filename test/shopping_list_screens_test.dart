@@ -18,6 +18,7 @@ import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/screen/lists/lists_screen.dart';
 import 'package:pecunia/screen/lists/shopping_list_detail_screen.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_item_edit_sheet.dart';
+import 'package:pecunia/screen/lists/widgets/shopping_quick_add_bar.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_list_form_sheet.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart' hide Transaction;
 
@@ -212,7 +213,10 @@ void main() {
     tester.view.viewInsets = const FakeViewPadding(bottom: 240);
     addTearDown(tester.view.reset);
     await tester.pumpAndSettle();
-    final fields = find.byType(TextField);
+    final fields = find.descendant(
+      of: find.byType(ShoppingQuickAddBar),
+      matching: find.byType(TextField),
+    );
     expect(fields, findsNWidgets(3));
 
     await tester.enterText(fields.at(0), 'Apples');
@@ -333,7 +337,12 @@ void main() {
       wrapWithRouter(ShoppingListDetailScreen(listId: id!)),
     );
     await flushDb(tester);
-    final input = find.byType(TextField).first;
+    final input = find
+        .descendant(
+          of: find.byType(ShoppingQuickAddBar),
+          matching: find.byType(TextField),
+        )
+        .first;
     await tester.enterText(input, 'Apples 2,5 kg 32');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
