@@ -1023,4 +1023,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get datePickerApply => '適用';
+
+  @override
+  String get listsTitle => 'Lists';
+
+  @override
+  String get shoppingListsTitle => 'Shopping lists';
+
+  @override
+  String get listsPlaceholderSubtitle =>
+      'Shopping lists will appear here soon.';
 }

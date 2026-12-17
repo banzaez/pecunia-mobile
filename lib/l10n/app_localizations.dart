@@ -2038,6 +2038,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Apply'**
   String get datePickerApply;
+
+  /// No description provided for @listsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get listsTitle;
+
+  /// No description provided for @shoppingListsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping lists'**
+  String get shoppingListsTitle;
+
+  /// No description provided for @listsPlaceholderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping lists will appear here soon.'**
+  String get listsPlaceholderSubtitle;
 }
 
 class _AppLocalizationsDelegate

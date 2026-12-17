@@ -12,8 +12,6 @@ import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/widgets/fields/app_switch.dart';
-import 'package:pecunia/widgets/floating_bottom_nav.dart';
-import 'package:pecunia/widgets/list_edge_fade.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
 
 class CategoriesScreen extends ConsumerStatefulWidget {
@@ -91,12 +89,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
           ),
         ],
       ),
-      body: Stack(
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(16, 12, 16, systemBottom + 24),
         children: [
-          Positioned.fill(
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(16, 12, 16, systemBottom + 116),
-              children: [
                 AppSwitch<TransactionType>(
                   onChange: (value) => setState(() => _type = value),
                   values: [
@@ -262,22 +257,6 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 ),
               ],
             ),
-          ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 110,
-            child: ListEdgeFade(height: 110, forBottomNav: true),
-          ),
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: FloatingBottomNav(activeTab: FloatingNavTab.categories),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -13,7 +13,7 @@ import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
 
-enum FloatingNavTab { home, analytics, categories, profile }
+enum FloatingNavTab { home, lists, analytics, profile }
 
 class FloatingBottomNav extends ConsumerWidget {
   const FloatingBottomNav({
@@ -34,8 +34,8 @@ class FloatingBottomNav extends ConsumerWidget {
 
     final targetPath = switch (target) {
       FloatingNavTab.home => AppRoute.home.path,
+      FloatingNavTab.lists => AppRoute.lists.path,
       FloatingNavTab.analytics => AppRoute.analytics.path,
-      FloatingNavTab.categories => AppRoute.categories.path,
       FloatingNavTab.profile => AppRoute.profile.path,
     };
 
@@ -138,15 +138,15 @@ class FloatingBottomNav extends ConsumerWidget {
                         ),
                         Expanded(
                           child: _NavTabItem(
-                            icon: activeTab == FloatingNavTab.analytics
-                                ? Icons.donut_large_rounded
-                                : Icons.donut_large_outlined,
-                            label: l10n.analyticsTitle,
-                            isActive: activeTab == FloatingNavTab.analytics,
+                            icon: activeTab == FloatingNavTab.lists
+                                ? Icons.checklist_rounded
+                                : Icons.checklist_outlined,
+                            label: l10n.listsTitle,
+                            isActive: activeTab == FloatingNavTab.lists,
                             activeColor: primary,
                             onTap: () => _navigateToTab(
                               context,
-                              FloatingNavTab.analytics,
+                              FloatingNavTab.lists,
                             ),
                           ),
                         ),
@@ -186,15 +186,15 @@ class FloatingBottomNav extends ConsumerWidget {
                         ),
                         Expanded(
                           child: _NavTabItem(
-                            icon: activeTab == FloatingNavTab.categories
-                                ? Icons.category_rounded
-                                : Icons.category_outlined,
-                            label: l10n.categoriesTitle,
-                            isActive: activeTab == FloatingNavTab.categories,
+                            icon: activeTab == FloatingNavTab.analytics
+                                ? Icons.donut_large_rounded
+                                : Icons.donut_large_outlined,
+                            label: l10n.analyticsTitle,
+                            isActive: activeTab == FloatingNavTab.analytics,
                             activeColor: primary,
                             onTap: () => _navigateToTab(
                               context,
-                              FloatingNavTab.categories,
+                              FloatingNavTab.analytics,
                             ),
                           ),
                         ),

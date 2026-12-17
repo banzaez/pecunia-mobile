@@ -6,6 +6,7 @@ import 'package:pecunia/screen/backup/backup_screen.dart';
 import 'package:pecunia/screen/categories/categories_screen.dart';
 import 'package:pecunia/screen/currency_rates/currency_rates_screen.dart';
 import 'package:pecunia/screen/home/home_screen.dart';
+import 'package:pecunia/screen/lists/lists_screen.dart';
 import 'package:pecunia/screen/profile/profile_screen.dart';
 import 'package:pecunia/screen/recurring/recurring_form_screen.dart';
 import 'package:pecunia/screen/recurring/recurring_screen.dart';
@@ -22,6 +23,7 @@ import 'package:pecunia/widgets/route_error_screen.dart';
 
 enum AppRoute {
   home,
+  lists,
   analytics,
   backup,
   categories,
@@ -38,6 +40,7 @@ enum AppRoute {
 
   String get path => switch (this) {
         home => '/',
+        lists => '/lists',
         analytics => '/analytics',
         backup => '/backup',
         categories => '/categories',
@@ -55,6 +58,7 @@ enum AppRoute {
 
   String get name => switch (this) {
         home => 'home',
+        lists => 'lists',
         analytics => 'analytics',
         backup => 'backup',
         categories => 'categories',
@@ -79,6 +83,11 @@ final appRouter = GoRouter(
       path: AppRoute.home.path,
       name: AppRoute.home.name,
       builder: (context, state) => const HomeScreen(),
+    ),
+    GoRoute(
+      path: AppRoute.lists.path,
+      name: AppRoute.lists.name,
+      builder: (context, state) => const ListsScreen(),
     ),
     GoRoute(
       path: AppRoute.analytics.path,

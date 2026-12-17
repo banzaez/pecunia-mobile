@@ -10,18 +10,23 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.subtitle,
     this.actions,
+    this.showBackButton = true,
   });
 
   final String title;
   final String? subtitle;
   final List<Widget>? actions;
+  final bool showBackButton;
 
   @override
   Widget build(BuildContext context) {
-    final canPop = GoRouter.maybeOf(context)?.canPop() ?? Navigator.canPop(context);
+    final canPop =
+        showBackButton &&
+        (GoRouter.maybeOf(context)?.canPop() ?? Navigator.canPop(context));
     return AppBar(
       toolbarHeight: 64,
       leadingWidth: 64,
+      automaticallyImplyLeading: false,
       backgroundColor: AppColors.surface(context),
       leading: canPop
           ? Padding(

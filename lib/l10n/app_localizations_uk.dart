@@ -1040,4 +1040,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get datePickerApply => 'Застосувати';
+
+  @override
+  String get listsTitle => 'Списки';
+
+  @override
+  String get shoppingListsTitle => 'Списки покупок';
+
+  @override
+  String get listsPlaceholderSubtitle => 'Тут скоро з’являться списки покупок.';
 }

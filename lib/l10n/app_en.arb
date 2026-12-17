@@ -801,5 +801,11 @@
   "datePickerSelectDate": "Select date",
   "@datePickerSelectDate": {},
   "datePickerApply": "Apply",
-  "@datePickerApply": {}
+  "@datePickerApply": {},
+  "listsTitle": "Lists",
+  "@listsTitle": {},
+  "shoppingListsTitle": "Shopping lists",
+  "@shoppingListsTitle": {},
+  "listsPlaceholderSubtitle": "Shopping lists will appear here soon.",
+  "@listsPlaceholderSubtitle": {}
 }

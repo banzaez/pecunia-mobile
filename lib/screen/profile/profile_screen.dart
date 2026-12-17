@@ -36,7 +36,7 @@ class ProfileScreen extends ConsumerWidget {
     final onSurfaceVariant = AppColors.onSurfaceVariant(context);
 
     return Scaffold(
-      appBar: CustomAppBar(title: l10n.profileTitle),
+      appBar: CustomAppBar(title: l10n.profileTitle, showBackButton: false),
       body: Stack(
         children: [
           Positioned.fill(

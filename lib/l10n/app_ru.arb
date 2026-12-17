@@ -346,5 +346,8 @@
   "dateRangeThisYear": "Этот год",
   "datePickerSelectRange": "Выберите период",
   "datePickerSelectDate": "Выберите дату",
-  "datePickerApply": "Применить"
+  "datePickerApply": "Применить",
+  "listsTitle": "Списки",
+  "shoppingListsTitle": "Списки покупок",
+  "listsPlaceholderSubtitle": "Здесь скоро появятся списки покупок."
 }
