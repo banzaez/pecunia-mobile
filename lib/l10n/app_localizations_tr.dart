@@ -796,20 +796,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupExportCsv => 'CSV Dışa Aktar';
 
   @override
-  String get homeTipsTitle => 'Hızlı ipuçları';
-
-  @override
-  String get homeTipsBody =>
-      'Gider için + dokunun, gelir veya transfer için + basılı tutun. Cüzdan değiştirmek için kaydırın ve tutara 120+45 gibi işlemler yazın.';
-
-  @override
-  String get backupReminderTitle => 'Yedekleme zamanı';
-
-  @override
-  String get backupReminderBody =>
-      'Finansal geçmişinizi güvende tutmak için şifreli yedek kaydedin.';
-
-  @override
   String get recurringTitle => 'Yinelenen işlemler';
 
   @override
@@ -1012,18 +998,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String appLockDelayMinutes(int minutes) {
     return '$minutes dk';
   }
-
-  @override
-  String get onboardingTitle => 'Hızlı başlangıç';
-
-  @override
-  String get onboardingStepCurrency => 'Ana para biriminizi seçin';
-
-  @override
-  String get onboardingStepWallet => 'Cüzdanı kontrol edin veya ekleyin';
-
-  @override
-  String get onboardingStepTransaction => 'İlk işleminizi ekleyin';
 
   @override
   String get walletEditTooltip => 'Cüzdanı düzenle';
@@ -1263,7 +1237,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get searchListsHint => 'Listelerde ara...';
 
   @override
-  String get searchLoansHint => 'Search loans...';
+  String get searchLoansHint => 'Kredilerde ara...';
 
   @override
   String get searchItemsHint => 'Ürünlerde ara...';

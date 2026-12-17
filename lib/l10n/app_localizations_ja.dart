@@ -788,19 +788,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backupExportCsv => 'CSVエクスポート';
 
   @override
-  String get homeTipsTitle => 'ヒント';
-
-  @override
-  String get homeTipsBody =>
-      '+をタップで支出、長押しで収入や振替を追加できます。スワイプでウォレットを切り替え、金額欄では120+45のような計算も可能です。';
-
-  @override
-  String get backupReminderTitle => 'バックアップをおすすめします';
-
-  @override
-  String get backupReminderBody => '暗号化されたバックアップを保存して履歴を安全に保ちましょう。';
-
-  @override
   String get recurringTitle => '定期取引';
 
   @override
@@ -996,18 +983,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String appLockDelayMinutes(int minutes) {
     return '$minutes分';
   }
-
-  @override
-  String get onboardingTitle => 'クイックスタート';
-
-  @override
-  String get onboardingStepCurrency => 'メイン通貨を設定';
-
-  @override
-  String get onboardingStepWallet => 'ウォレットを確認または追加';
-
-  @override
-  String get onboardingStepTransaction => '最初の取引を追加';
 
   @override
   String get walletEditTooltip => 'ウォレットを編集';
@@ -1244,7 +1219,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchListsHint => 'リストを検索...';
 
   @override
-  String get searchLoansHint => 'Search loans...';
+  String get searchLoansHint => 'ローンを検索...';
 
   @override
   String get searchItemsHint => '商品を検索...';

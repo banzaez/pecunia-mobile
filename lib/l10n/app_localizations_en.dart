@@ -798,20 +798,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupExportCsv => 'Export CSV';
 
   @override
-  String get homeTipsTitle => 'Quick tips';
-
-  @override
-  String get homeTipsBody =>
-      'Tap + for expense, hold + for income or transfer. Swipe to switch wallets and type math like 120+45 in amount.';
-
-  @override
-  String get backupReminderTitle => 'Time to back up';
-
-  @override
-  String get backupReminderBody =>
-      'Save an encrypted backup to keep your financial history safe.';
-
-  @override
   String get recurringTitle => 'Recurring transactions';
 
   @override
@@ -1014,18 +1000,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String appLockDelayMinutes(int minutes) {
     return '$minutes min';
   }
-
-  @override
-  String get onboardingTitle => 'Quick start';
-
-  @override
-  String get onboardingStepCurrency => 'Set your main currency';
-
-  @override
-  String get onboardingStepWallet => 'Check or add a wallet';
-
-  @override
-  String get onboardingStepTransaction => 'Add your first transaction';
 
   @override
   String get walletEditTooltip => 'Edit wallet';

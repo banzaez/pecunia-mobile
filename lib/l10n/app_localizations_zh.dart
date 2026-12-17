@@ -784,19 +784,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupExportCsv => '导出 CSV';
 
   @override
-  String get homeTipsTitle => '实用提示';
-
-  @override
-  String get homeTipsBody =>
-      '点击 + 记录支出，长按 + 记录收入或转账。滑动可切换钱包，金额栏支持输入如 120+45 的算式。';
-
-  @override
-  String get backupReminderTitle => '该备份了';
-
-  @override
-  String get backupReminderBody => '保存加密备份以保护您的财务历史记录。';
-
-  @override
   String get recurringTitle => '定期交易';
 
   @override
@@ -992,18 +979,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String appLockDelayMinutes(int minutes) {
     return '$minutes分钟';
   }
-
-  @override
-  String get onboardingTitle => '快速开始';
-
-  @override
-  String get onboardingStepCurrency => '设置主货币';
-
-  @override
-  String get onboardingStepWallet => '检查或添加钱包';
-
-  @override
-  String get onboardingStepTransaction => '添加第一笔交易';
 
   @override
   String get walletEditTooltip => '编辑钱包';
@@ -1239,7 +1214,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchListsHint => '搜索清单...';
 
   @override
-  String get searchLoansHint => 'Search loans...';
+  String get searchLoansHint => '搜索贷款...';
 
   @override
   String get searchItemsHint => '搜索商品...';

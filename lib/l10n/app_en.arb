@@ -369,7 +369,9 @@
   "dateToday": "Today",
   "@dateToday": {},
   "dateTomorrow": "Tomorrow",
+  "@dateTomorrow": {},
   "timeLabel": "Time",
+  "@timeLabel": {},
   "dateYesterday": "Yesterday",
   "@dateYesterday": {},
   "emptyHistoryTitle": "History is empty",
@@ -540,14 +542,6 @@
   "budgetExceededAlert": "{category} budget exceeded ({percent}%)",
   "backupExportCsv": "Export CSV",
   "@backupExportCsv": {},
-  "homeTipsTitle": "Quick tips",
-  "@homeTipsTitle": {},
-  "homeTipsBody": "Tap + for expense, hold + for income or transfer. Swipe to switch wallets and type math like 120+45 in amount.",
-  "@homeTipsBody": {},
-  "backupReminderTitle": "Time to back up",
-  "@backupReminderTitle": {},
-  "backupReminderBody": "Save an encrypted backup to keep your financial history safe.",
-  "@backupReminderBody": {},
   "@budgetWarningAlert": {
     "placeholders": {
       "category": {
@@ -782,14 +776,6 @@
       }
     }
   },
-  "onboardingTitle": "Quick start",
-  "@onboardingTitle": {},
-  "onboardingStepCurrency": "Set your main currency",
-  "@onboardingStepCurrency": {},
-  "onboardingStepWallet": "Check or add a wallet",
-  "@onboardingStepWallet": {},
-  "onboardingStepTransaction": "Add your first transaction",
-  "@onboardingStepTransaction": {},
   "walletEditTooltip": "Edit wallet",
   "@walletEditTooltip": {},
   "dateRangeLast7Days": "Last 7 days",
@@ -839,7 +825,16 @@
   "shoppingListWalletLabel": "Wallet",
   "@shoppingListWalletLabel": {},
   "shoppingListBoughtProgress": "Bought {checked} of {total}",
-  "@shoppingListBoughtProgress": {},
+  "@shoppingListBoughtProgress": {
+    "placeholders": {
+      "checked": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
   "shoppingListEditAction": "Edit",
   "@shoppingListEditAction": {},
   "shoppingListArchiveAction": "Archive",
@@ -849,9 +844,21 @@
   "shoppingListLinkedBadge": "In expenses",
   "@shoppingListLinkedBadge": {},
   "shoppingListLimitExceededShort": "Over by {amount}",
-  "@shoppingListLimitExceededShort": {},
+  "@shoppingListLimitExceededShort": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
   "shoppingListLimitWarningShort": "{percent}% of limit",
-  "@shoppingListLimitWarningShort": {},
+  "@shoppingListLimitWarningShort": {
+    "placeholders": {
+      "percent": {
+        "type": "Object"
+      }
+    }
+  },
   "shoppingListArchivedToast": "List moved to archive",
   "@shoppingListArchivedToast": {},
   "shoppingListRestoredToast": "List restored",
@@ -867,17 +874,50 @@
   "shoppingListAddLimitButton": "Set limit",
   "@shoppingListAddLimitButton": {},
   "shoppingListTotalPlannedValue": "Total in list: {amount}",
-  "@shoppingListTotalPlannedValue": {},
+  "@shoppingListTotalPlannedValue": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
   "shoppingListLimitExceededBanner": "Limit exceeded by {amount}",
-  "@shoppingListLimitExceededBanner": {},
+  "@shoppingListLimitExceededBanner": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
   "shoppingListLimitWarningBanner": "{percent}% of limit used · {remaining} left",
-  "@shoppingListLimitWarningBanner": {},
+  "@shoppingListLimitWarningBanner": {
+    "placeholders": {
+      "percent": {
+        "type": "Object"
+      },
+      "remaining": {
+        "type": "Object"
+      }
+    }
+  },
   "shoppingListLimitRemainingText": "Remaining: {amount}",
-  "@shoppingListLimitRemainingText": {},
+  "@shoppingListLimitRemainingText": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
   "shoppingListTransferToExpense": "Move to expense",
   "@shoppingListTransferToExpense": {},
   "shoppingListTransferWithAmount": "Move to expense · {amount}",
-  "@shoppingListTransferWithAmount": {},
+  "@shoppingListTransferWithAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
   "shoppingListTransferredPrompt": "Expense saved and linked",
   "@shoppingListTransferredPrompt": {},
   "shoppingListLinkedExpenseTitle": "Linked to expense",
@@ -897,7 +937,13 @@
   "shoppingListEmptyItemsSubtitle": "Add items below — prices are optional.",
   "@shoppingListEmptyItemsSubtitle": {},
   "shoppingListCheckedSection": "Bought ({count})",
-  "@shoppingListCheckedSection": {},
+  "@shoppingListCheckedSection": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "shoppingItemAddHint": "Add item...",
   "@shoppingItemAddHint": {},
   "shoppingItemPriceHint": "Price",
@@ -927,7 +973,13 @@
   "shoppingItemQuantityLabel": "Qty",
   "@shoppingItemQuantityLabel": {},
   "shoppingItemLineTotal": "Total: {amount}",
-  "@shoppingItemLineTotal": {},
+  "@shoppingItemLineTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
   "shoppingListLimitReachedText": "Limit reached",
   "@shoppingListLimitReachedText": {},
   "searchListsHint": "Search lists...",
@@ -1187,48 +1239,91 @@
   "clearAmount": "Clear amount",
   "@clearAmount": {},
   "shopProduce": "Fruit and vegetables",
+  "@shopProduce": {},
   "shopDairy": "Dairy",
+  "@shopDairy": {},
   "shopMeat": "Meat and fish",
+  "@shopMeat": {},
   "shopDrinks": "Drinks",
+  "@shopDrinks": {},
   "shopPantry": "Pantry",
+  "@shopPantry": {},
   "shopHousehold": "Household",
+  "@shopHousehold": {},
   "shopOther": "Other",
+  "@shopOther": {},
   "shopAdd": "Add",
+  "@shopAdd": {},
   "shopMilk": "Milk",
+  "@shopMilk": {},
   "shopBread": "Bread",
+  "@shopBread": {},
   "shopEggs": "Eggs",
+  "@shopEggs": {},
   "shopRice": "Rice",
+  "@shopRice": {},
   "shopPasta": "Pasta",
+  "@shopPasta": {},
   "shopOil": "Oil",
+  "@shopOil": {},
   "shopSoap": "Soap",
+  "@shopSoap": {},
   "shopDetergent": "Detergent",
+  "@shopDetergent": {},
   "shopBags": "Trash bags",
+  "@shopBags": {},
   "shopWater": "Water",
+  "@shopWater": {},
   "shopSnacks": "Snacks",
+  "@shopSnacks": {},
   "shopWipes": "Wet wipes",
+  "@shopWipes": {},
   "undoDeleted": "Deleted",
+  "@undoDeleted": {},
   "undoArchived": "Archived",
+  "@undoArchived": {},
   "undoRestored": "Restored",
+  "@undoRestored": {},
   "shopBulk": "Add multiple items",
+  "@shopBulk": {},
   "shopLiteral": "Keep names as typed",
+  "@shopLiteral": {},
   "shopMerge": "Increase quantity",
+  "@shopMerge": {},
   "shopMissing": "No price",
+  "@shopMissing": {},
   "shopPlan": "Plan",
+  "@shopPlan": {},
   "shopForecast": "Forecast",
+  "@shopForecast": {},
   "shopActual": "Actual unit price",
+  "@shopActual": {},
   "shopFinish": "Finish shopping",
+  "@shopFinish": {},
   "shopMove": "Move remaining items to a new list",
+  "@shopMove": {},
   "shopTemplate": "Template",
+  "@shopTemplate": {},
   "shopRefresh": "Update prices",
+  "@shopRefresh": {},
   "shopHistory": "Price history",
+  "@shopHistory": {},
   "shopPin": "Favorite",
+  "@shopPin": {},
   "shopClear": "Clear suggestions and favorites",
+  "@shopClear": {},
   "shopBarcode": "Barcode",
+  "@shopBarcode": {},
   "shopReceipt": "Receipt",
+  "@shopReceipt": {},
   "shopScanError": "Could not read the photo",
+  "@shopScanError": {},
   "shopManual": "Manual order",
+  "@shopManual": {},
   "shopRecent": "Recent",
+  "@shopRecent": {},
   "shopFrequent": "Frequent",
+  "@shopFrequent": {},
   "periodLastYear": "Last year",
   "@periodLastYear": {}
 }

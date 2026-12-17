@@ -788,19 +788,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get backupExportCsv => 'CSV 내보내기';
 
   @override
-  String get homeTipsTitle => '빠른 팁';
-
-  @override
-  String get homeTipsBody =>
-      '+를 탭하면 지출, 길게 누르면 수입이나 이체를 추가합니다. 스와이프로 지갑을 전환하고 금액에 120+45처럼 수식을 입력하세요.';
-
-  @override
-  String get backupReminderTitle => '백업할 시간입니다';
-
-  @override
-  String get backupReminderBody => '금융 기록을 안전하게 보관하려면 암호화된 백업을 저장하세요.';
-
-  @override
   String get recurringTitle => '반복 거래';
 
   @override
@@ -997,18 +984,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String appLockDelayMinutes(int minutes) {
     return '$minutes분';
   }
-
-  @override
-  String get onboardingTitle => '빠른 시작';
-
-  @override
-  String get onboardingStepCurrency => '기본 통화 설정';
-
-  @override
-  String get onboardingStepWallet => '지갑 확인 또는 추가';
-
-  @override
-  String get onboardingStepTransaction => '첫 거래 추가';
 
   @override
   String get walletEditTooltip => '지갑 편집';
@@ -1245,7 +1220,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get searchListsHint => '목록 검색...';
 
   @override
-  String get searchLoansHint => 'Search loans...';
+  String get searchLoansHint => '대출 검색...';
 
   @override
   String get searchItemsHint => '항목 검색...';

@@ -13,7 +13,6 @@ import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
 import 'package:pecunia/widgets/nav_icons.dart';
-import 'package:pecunia/widgets/home_tip_banner.dart';
 import 'package:pecunia/widgets/skeleton_loader.dart';
 import 'package:pecunia/widgets/staggered_fade_in.dart';
 import 'package:pecunia/widgets/transaction_item.dart';
@@ -317,8 +316,7 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     }
 
     final groups = _getGroups(transactions);
-    final showBanner = !isFiltered;
-    final headerOffset = (hasTopHeader ? 1 : 0) + (showBanner ? 1 : 0);
+    final headerOffset = hasTopHeader ? 1 : 0;
 
     return ListView.builder(
       controller: _scrollController,
@@ -332,10 +330,6 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
         var cursor = index;
         if (hasTopHeader) {
           if (cursor == 0) return widget.topHeader!;
-          cursor -= 1;
-        }
-        if (showBanner) {
-          if (cursor == 0) return const HomeTipBanner();
           cursor -= 1;
         }
 

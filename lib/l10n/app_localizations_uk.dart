@@ -798,20 +798,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get backupExportCsv => 'Експорт у CSV';
 
   @override
-  String get homeTipsTitle => 'Корисні поради';
-
-  @override
-  String get homeTipsBody =>
-      'Натисніть + для витрати, утримуйте + для доходу чи переказу. Свайпайте для зміни гаманця та вводьте вирази на кшталт 120+45 у сумі.';
-
-  @override
-  String get backupReminderTitle => 'Час зробити резервну копію';
-
-  @override
-  String get backupReminderBody =>
-      'Збережіть зашифровану копію, щоб захистити свою фінансову історію.';
-
-  @override
   String get recurringTitle => 'Регулярні операції';
 
   @override
@@ -1013,18 +999,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String appLockDelayMinutes(int minutes) {
     return '$minutes хв';
   }
-
-  @override
-  String get onboardingTitle => 'Швидкий старт';
-
-  @override
-  String get onboardingStepCurrency => 'Виберіть основну валюту';
-
-  @override
-  String get onboardingStepWallet => 'Перевірте або додайте гаманець';
-
-  @override
-  String get onboardingStepTransaction => 'Додайте першу операцію';
 
   @override
   String get walletEditTooltip => 'Редагувати гаманець';
@@ -1266,7 +1240,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get searchListsHint => 'Пошук списків...';
 
   @override
-  String get searchLoansHint => 'Search loans...';
+  String get searchLoansHint => 'Пошук кредитів...';
 
   @override
   String get searchItemsHint => 'Пошук товарів...';

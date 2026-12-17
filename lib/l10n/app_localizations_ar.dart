@@ -797,20 +797,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupExportCsv => 'تصدير CSV';
 
   @override
-  String get homeTipsTitle => 'نصائح سريعة';
-
-  @override
-  String get homeTipsBody =>
-      'اضغط + للمصروف، واضغط مطولاً + للدخل أو التحويل. اسحب لتبديل المحافظ واكتب عمليات حسابية مثل 120+45.';
-
-  @override
-  String get backupReminderTitle => 'حان وقت النسخ الاحتياطي';
-
-  @override
-  String get backupReminderBody =>
-      'احفظ نسخة احتياطية مشفرة لحماية سجلك المالي.';
-
-  @override
   String get recurringTitle => 'المعاملات المتكررة';
 
   @override
@@ -1013,18 +999,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String appLockDelayMinutes(int minutes) {
     return '$minutes د';
   }
-
-  @override
-  String get onboardingTitle => 'البدء السريع';
-
-  @override
-  String get onboardingStepCurrency => 'حدد عملتك الرئيسية';
-
-  @override
-  String get onboardingStepWallet => 'تحقق من محفظة أو أضف واحدة';
-
-  @override
-  String get onboardingStepTransaction => 'أضف معاملتك الأولى';
 
   @override
   String get walletEditTooltip => 'تعديل المحفظة';
@@ -1264,7 +1238,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchListsHint => 'البحث في القوائم...';
 
   @override
-  String get searchLoansHint => 'Search loans...';
+  String get searchLoansHint => 'البحث في القروض...';
 
   @override
   String get searchItemsHint => 'البحث في العناصر...';

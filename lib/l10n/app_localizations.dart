@@ -1625,30 +1625,6 @@ abstract class AppLocalizations {
   /// **'Export CSV'**
   String get backupExportCsv;
 
-  /// No description provided for @homeTipsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick tips'**
-  String get homeTipsTitle;
-
-  /// No description provided for @homeTipsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap + for expense, hold + for income or transfer. Swipe to switch wallets and type math like 120+45 in amount.'**
-  String get homeTipsBody;
-
-  /// No description provided for @backupReminderTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Time to back up'**
-  String get backupReminderTitle;
-
-  /// No description provided for @backupReminderBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Save an encrypted backup to keep your financial history safe.'**
-  String get backupReminderBody;
-
   /// No description provided for @recurringTitle.
   ///
   /// In en, this message translates to:
@@ -1984,30 +1960,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{minutes} min'**
   String appLockDelayMinutes(int minutes);
-
-  /// No description provided for @onboardingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick start'**
-  String get onboardingTitle;
-
-  /// No description provided for @onboardingStepCurrency.
-  ///
-  /// In en, this message translates to:
-  /// **'Set your main currency'**
-  String get onboardingStepCurrency;
-
-  /// No description provided for @onboardingStepWallet.
-  ///
-  /// In en, this message translates to:
-  /// **'Check or add a wallet'**
-  String get onboardingStepWallet;
-
-  /// No description provided for @onboardingStepTransaction.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your first transaction'**
-  String get onboardingStepTransaction;
 
   /// No description provided for @walletEditTooltip.
   ///

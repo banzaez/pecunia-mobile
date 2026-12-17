@@ -798,20 +798,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backupExportCsv => 'Экспорт в CSV';
 
   @override
-  String get homeTipsTitle => 'Полезные советы';
-
-  @override
-  String get homeTipsBody =>
-      'Нажмите + для расхода, удерживайте + для дохода или перевода. Свайпайте для смены кошелька и вводите выражения вроде 120+45 в сумме.';
-
-  @override
-  String get backupReminderTitle => 'Пора сделать бэкап';
-
-  @override
-  String get backupReminderBody =>
-      'Сохраните зашифрованную копию, чтобы не потерять историю операций.';
-
-  @override
   String get recurringTitle => 'Регулярные операции';
 
   @override
@@ -1014,18 +1000,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String appLockDelayMinutes(int minutes) {
     return '$minutes мин';
   }
-
-  @override
-  String get onboardingTitle => 'Быстрый старт';
-
-  @override
-  String get onboardingStepCurrency => 'Выберите основную валюту';
-
-  @override
-  String get onboardingStepWallet => 'Проверьте или добавьте кошелёк';
-
-  @override
-  String get onboardingStepTransaction => 'Добавьте первую операцию';
 
   @override
   String get walletEditTooltip => 'Редактировать кошелёк';
