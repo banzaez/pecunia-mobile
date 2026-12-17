@@ -60,6 +60,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> waitUntil(
+    WidgetTester tester,
+    bool Function() condition, {
+    Duration timeout = const Duration(seconds: 5),
+  }) async {
+    final deadline = DateTime.now().add(timeout);
+    while (!condition()) {
+      if (DateTime.now().isAfter(deadline)) {
+        break;
+      }
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+    }
+  }
+
   Widget wrapWithRouter(Widget child) {
     final router = GoRouter(
       initialLocation: '/',
@@ -429,13 +446,25 @@ void main() {
     await tester.tap(find.text('Move remaining items to a new list'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Finish shopping').last);
-    await flushDb(tester);
+    await waitUntil(
+      tester,
+      () =>
+          container.read(shoppingListNotifierProvider).archivedLists.isNotEmpty &&
+          container.read(shoppingListNotifierProvider).activeLists.length == 1,
+    );
     final state = container.read(shoppingListNotifierProvider);
     expect(state.archivedLists.single.id, id);
     expect(state.activeLists.single.totalCount, 1);
     expect(state.archivedLists.single.linkedTransactionId, isNull);
     await tester.tap(find.text('Undo'));
-    await flushDb(tester);
+    await waitUntil(
+      tester,
+      () =>
+          container.read(shoppingListNotifierProvider).archivedLists.isEmpty &&
+          container.read(shoppingListNotifierProvider).activeLists.length == 1 &&
+          container.read(shoppingListNotifierProvider).activeLists.single.id ==
+              id,
+    );
     final restored = container.read(shoppingListNotifierProvider);
     expect(restored.activeLists.single.id, id);
     expect(restored.activeLists.single.totalCount, 2);
