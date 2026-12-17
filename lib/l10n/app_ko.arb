@@ -1325,5 +1325,7 @@
   "loansTotalDebt": "총 부채",
   "@loansTotalDebt": {},
   "periodLastYear": "작년",
-  "@periodLastYear": {}
+  "@periodLastYear": {},
+  "profileCurrencyAndRates": "통화 및 환율",
+  "profileSecurity": "보안"
 }

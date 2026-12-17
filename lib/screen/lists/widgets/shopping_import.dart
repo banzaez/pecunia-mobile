@@ -4,9 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/shopping_list_item.dart';
 import 'package:pecunia/models/shopping_item_unit.dart';
+import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_radius.dart';
+import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/shopping_input.dart';
 import 'package:pecunia/util/shopping_quantity.dart';
 import 'package:pecunia/util/ext_double.dart';
+import 'package:pecunia/widgets/app_card.dart';
 
 Future<String?> readShoppingPhoto(bool receipt, ImageSource source) async {
   final photo = await ImagePicker().pickImage(
@@ -62,15 +67,16 @@ class _ShoppingImportState extends State<ShoppingImport> {
       receipt: widget.receipt,
     );
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             widget.receipt ? l.shopReceipt : l.shopBulk,
-            style: Theme.of(context).textTheme.titleLarge,
+            textAlign: TextAlign.center,
+            style: AppTextStyle.titleLg(color: AppColors.onSurface(context)),
           ),
-          const SizedBox(height: 12),
+          AppSpaces.v16,
           TextFormField(
             initialValue: text,
             autofocus: text.isEmpty,
@@ -78,31 +84,120 @@ class _ShoppingImportState extends State<ShoppingImport> {
             maxLines: 6,
             onChanged: (v) => setState(() => text = v),
             decoration: InputDecoration(
-              border: const OutlineInputBorder(),
+              filled: true,
+              fillColor: AppColors.surfaceContainerLow(context),
+              border: OutlineInputBorder(
+                borderRadius: AppRadius.mdAll,
+                borderSide: BorderSide(
+                  color: AppColors.outlineVariant(context),
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: AppRadius.mdAll,
+                borderSide: BorderSide(
+                  color: AppColors.outlineVariant(context),
+                ),
+              ),
               hintText:
                   '${l.shoppingItemNameLabel} 2 ${l.shoppingUnitKg} 45\n${l.shoppingItemNameLabel} 28',
             ),
           ),
-          CheckboxListTile(
-            value: literal,
-            title: Text(l.shopLiteral),
-            onChanged: (v) => setState(() => literal = v!),
-          ),
-          if (widget.receipt)
-            Text(
-              '${l.shoppingListCheckedTotalLabel} · ${items.fold<double>(0, (sum, i) => sum + i.lineTotal).formatCurrency(widget.symbol)}',
+          AppSpaces.v12,
+          AppCard(
+            padding: EdgeInsets.zero,
+            radius: AppRadius.lgAll,
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              type: MaterialType.transparency,
+              child: CheckboxListTile(
+                value: literal,
+                activeColor: AppColors.primary(context),
+                checkboxShape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 2,
+                ),
+                visualDensity: const VisualDensity(vertical: -1),
+                title: Text(
+                  l.shopLiteral,
+                  style: AppTextStyle.bodyMd(
+                    color: AppColors.onSurface(context),
+                  ),
+                ),
+                onChanged: (v) => setState(() => literal = v!),
+              ),
             ),
+          ),
+          if (widget.receipt) ...[
+            AppSpaces.v12,
+            AppCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              color: AppColors.surfaceContainerLow(context),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l.shoppingListCheckedTotalLabel,
+                    style: AppTextStyle.labelMd(
+                      color: AppColors.onSurfaceVariant(context),
+                    ),
+                  ),
+                  Text(
+                    items
+                        .fold<double>(0, (sum, i) => sum + i.lineTotal)
+                        .formatCurrency(widget.symbol),
+                    style: AppTextStyle.monoMd(
+                      color: AppColors.onSurface(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          AppSpaces.v16,
           FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(50),
+              backgroundColor: AppColors.primary(context),
+              foregroundColor: AppColors.onPrimary(context),
+              shape: const StadiumBorder(),
+            ),
             onPressed: items.isEmpty
                 ? null
                 : () => Navigator.pop(context, items),
-            child: Text('${l.shopAdd} · ${items.length}'),
-          ),
-          for (final item in items)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Text(describeItem(item, l, widget.symbol)),
+            child: Text(
+              '${l.shopAdd} · ${items.length}',
+              style: AppTextStyle.titleMd(
+                color: items.isEmpty
+                    ? AppColors.onSurfaceVariant(context)
+                    : AppColors.onPrimary(context),
+              ),
             ),
+          ),
+          if (items.isNotEmpty) ...[
+            AppSpaces.v16,
+            AppCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              color: AppColors.surfaceContainerLow(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final item in items)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      child: Text(
+                        describeItem(item, l, widget.symbol),
+                        style: AppTextStyle.bodyMd(
+                          color: AppColors.onSurface(context),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );

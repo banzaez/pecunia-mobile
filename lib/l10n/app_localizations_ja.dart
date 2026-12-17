@@ -1682,4 +1682,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get periodLastYear => '昨年';
+
+  @override
+  String get profileCurrencyAndRates => '通貨とレート';
+
+  @override
+  String get profileSecurity => 'セキュリティ';
 }

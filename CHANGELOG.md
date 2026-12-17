@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.1
+
+- **Profile & Settings**:
+  - Split Currency & Rates and Security into dedicated settings sections
+- **Shopping Lists**:
+  - Refined shopping list card layout, checkout option tiles, and bulk import UI
+
 ## 3.0.0
 
 - **Shopping Lists**:

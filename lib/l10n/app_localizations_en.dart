@@ -1705,4 +1705,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get periodLastYear => 'Last year';
+
+  @override
+  String get profileCurrencyAndRates => 'Currency & rates';
+
+  @override
+  String get profileSecurity => 'Security';
 }

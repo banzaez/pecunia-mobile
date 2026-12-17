@@ -41,6 +41,7 @@ import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_snackbars.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
+import 'package:pecunia/widgets/app_card.dart';
 import 'package:pecunia/widgets/custom_app_bar.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
@@ -842,6 +843,12 @@ class _ShoppingListDetailScreenState
                                             list.checkedCount > 0) ...[
                                           AppSpaces.v12,
                                           FilledButton.tonalIcon(
+                                            style: FilledButton.styleFrom(
+                                              minimumSize: const Size.fromHeight(
+                                                48,
+                                              ),
+                                              shape: const StadiumBorder(),
+                                            ),
                                             onPressed: _finishing
                                                 ? null
                                                 : () => _finish(

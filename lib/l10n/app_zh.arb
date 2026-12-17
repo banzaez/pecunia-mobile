@@ -1325,5 +1325,7 @@
   "loansTotalDebt": "总负债",
   "@loansTotalDebt": {},
   "periodLastYear": "去年",
-  "@periodLastYear": {}
+  "@periodLastYear": {},
+  "profileCurrencyAndRates": "货币与汇率",
+  "profileSecurity": "安全"
 }

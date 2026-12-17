@@ -1701,4 +1701,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get periodLastYear => 'Geçen yıl';
+
+  @override
+  String get profileCurrencyAndRates => 'Para birimi ve kurlar';
+
+  @override
+  String get profileSecurity => 'Güvenlik';
 }

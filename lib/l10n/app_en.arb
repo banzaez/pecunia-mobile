@@ -1325,5 +1325,9 @@
   "shopFrequent": "Frequent",
   "@shopFrequent": {},
   "periodLastYear": "Last year",
-  "@periodLastYear": {}
+  "@periodLastYear": {},
+  "profileCurrencyAndRates": "Currency & rates",
+  "@profileCurrencyAndRates": {},
+  "profileSecurity": "Security",
+  "@profileSecurity": {}
 }

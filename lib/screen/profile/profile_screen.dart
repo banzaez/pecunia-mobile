@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/screen/profile/widgets/about_settings_card.dart';
+import 'package:pecunia/screen/profile/widgets/app_lock_settings_card.dart';
 import 'package:pecunia/screen/profile/widgets/appearance_settings_card.dart';
+import 'package:pecunia/screen/profile/widgets/currency_settings_card.dart';
 import 'package:pecunia/screen/profile/widgets/management_settings_card.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
@@ -36,9 +38,17 @@ class ProfileScreen extends ConsumerWidget {
                 const SizedBox(height: 8),
                 const AppearanceSettingsCard(),
                 const SizedBox(height: 20),
+                SettingsSectionHeader(title: l10n.profileCurrencyAndRates),
+                const SizedBox(height: 8),
+                const CurrencySettingsCard(),
+                const SizedBox(height: 20),
                 SettingsSectionHeader(title: l10n.profileManagement),
                 const SizedBox(height: 8),
                 const ManagementSettingsCard(),
+                const SizedBox(height: 20),
+                SettingsSectionHeader(title: l10n.profileSecurity),
+                const SizedBox(height: 8),
+                const SettingsCard(child: AppLockSettingsCard()),
                 const SizedBox(height: 20),
                 SettingsSectionHeader(title: l10n.profileAbout),
                 const SizedBox(height: 8),

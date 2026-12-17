@@ -1,4 +1,3 @@
-Version 3.0.0:
-• Shopping Lists: templates, favorites, price history, smart quick input & multi-line paste, department grouping, planned vs actual prices, expense checkout, plus on-device receipt OCR & barcode scanner
-• Loans & Credits: annuity/differentiated loans, credit cards with grace period, personal debts, payment schedules, and early repayment strategies
-• Navigation & UI: swipeable tabs, custom icons, and Last Year date preset
+Version 3.0.1:
+• Profile settings reorganized into dedicated Currency & Rates and Security sections
+• Refined shopping list cards, checkout flow, and bulk import UI

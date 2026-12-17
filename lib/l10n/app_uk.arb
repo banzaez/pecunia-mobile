@@ -1325,5 +1325,7 @@
   "loansTotalDebt": "Загальний борг",
   "@loansTotalDebt": {},
   "periodLastYear": "Минулий рік",
-  "@periodLastYear": {}
+  "@periodLastYear": {},
+  "profileCurrencyAndRates": "Валюта і курси",
+  "profileSecurity": "Безпека"
 }

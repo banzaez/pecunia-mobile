@@ -3286,6 +3286,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last year'**
   String get periodLastYear;
+
+  /// No description provided for @profileCurrencyAndRates.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency & rates'**
+  String get profileCurrencyAndRates;
+
+  /// No description provided for @profileSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get profileSecurity;
 }
 
 class _AppLocalizationsDelegate

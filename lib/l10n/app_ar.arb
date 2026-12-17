@@ -1325,5 +1325,7 @@
   "loansTotalDebt": "إجمالي الدين",
   "@loansTotalDebt": {},
   "periodLastYear": "العام الماضي",
-  "@periodLastYear": {}
+  "@periodLastYear": {},
+  "profileCurrencyAndRates": "العملة وأسعار الصرف",
+  "profileSecurity": "الأمان"
 }

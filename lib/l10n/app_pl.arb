@@ -1325,5 +1325,7 @@
   "loansTotalDebt": "Całkowity dług",
   "@loansTotalDebt": {},
   "periodLastYear": "Zeszły rok",
-  "@periodLastYear": {}
+  "@periodLastYear": {},
+  "profileCurrencyAndRates": "Waluta i kursy",
+  "profileSecurity": "Bezpieczeństwo"
 }

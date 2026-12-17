@@ -1712,4 +1712,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get periodLastYear => 'L\'année dernière';
+
+  @override
+  String get profileCurrencyAndRates => 'Devise et taux';
+
+  @override
+  String get profileSecurity => 'Sécurité';
 }

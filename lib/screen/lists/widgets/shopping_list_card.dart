@@ -86,12 +86,12 @@ class ShoppingListCard extends StatelessWidget {
             button: true,
             label: list.title,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
+              padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Container(
                         width: 40,
@@ -160,6 +160,7 @@ class ShoppingListCard extends StatelessWidget {
                           ],
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
@@ -178,9 +179,7 @@ class ShoppingListCard extends StatelessWidget {
                             )
                           else if (showPlannedSubline)
                             Text(
-                              l10n.shoppingListTotalPlannedValue(
-                                formattedTotal,
-                              ),
+                              '($formattedTotal)',
                               style: AppTextStyle.labelSm(
                                 color: AppColors.onSurfaceVariant(context),
                               ),
@@ -192,7 +191,14 @@ class ShoppingListCard extends StatelessWidget {
                             ),
                         ],
                       ),
+                      const SizedBox(width: 2),
                       PopupMenuButton<String>(
+                        padding: EdgeInsets.zero,
+                        style: IconButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(32, 36),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
                         icon: Icon(
                           Icons.more_vert_rounded,
                           size: 20,

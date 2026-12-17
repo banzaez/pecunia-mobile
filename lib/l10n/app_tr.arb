@@ -1325,5 +1325,7 @@
   "loansTotalDebt": "Toplam borç",
   "@loansTotalDebt": {},
   "periodLastYear": "Geçen yıl",
-  "@periodLastYear": {}
+  "@periodLastYear": {},
+  "profileCurrencyAndRates": "Para birimi ve kurlar",
+  "profileSecurity": "Güvenlik"
 }

@@ -1709,4 +1709,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get periodLastYear => 'Letztes Jahr';
+
+  @override
+  String get profileCurrencyAndRates => 'Währung & Kurse';
+
+  @override
+  String get profileSecurity => 'Sicherheit';
 }

@@ -1705,4 +1705,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get periodLastYear => 'Прошлый год';
+
+  @override
+  String get profileCurrencyAndRates => 'Валюта и курсы';
+
+  @override
+  String get profileSecurity => 'Безопасность';
 }

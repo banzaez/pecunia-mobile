@@ -1706,4 +1706,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get periodLastYear => 'Ano passado';
+
+  @override
+  String get profileCurrencyAndRates => 'Moeda e taxas';
+
+  @override
+  String get profileSecurity => 'Segurança';
 }

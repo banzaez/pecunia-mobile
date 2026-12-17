@@ -1325,5 +1325,7 @@
   "loansTotalDebt": "Debito totale",
   "@loansTotalDebt": {},
   "periodLastYear": "L'anno scorso",
-  "@periodLastYear": {}
+  "@periodLastYear": {},
+  "profileCurrencyAndRates": "Valuta e tassi",
+  "profileSecurity": "Sicurezza"
 }

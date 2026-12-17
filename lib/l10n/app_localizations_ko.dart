@@ -1683,4 +1683,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get periodLastYear => '작년';
+
+  @override
+  String get profileCurrencyAndRates => '통화 및 환율';
+
+  @override
+  String get profileSecurity => '보안';
 }

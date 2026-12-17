@@ -1325,5 +1325,7 @@
   "shopFrequent": "Частые",
   "@shopFrequent": {},
   "periodLastYear": "Прошлый год",
-  "@periodLastYear": {}
+  "@periodLastYear": {},
+  "profileCurrencyAndRates": "Валюта и курсы",
+  "profileSecurity": "Безопасность"
 }

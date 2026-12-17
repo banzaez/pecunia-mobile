@@ -1702,4 +1702,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get periodLastYear => 'العام الماضي';
+
+  @override
+  String get profileCurrencyAndRates => 'العملة وأسعار الصرف';
+
+  @override
+  String get profileSecurity => 'الأمان';
 }

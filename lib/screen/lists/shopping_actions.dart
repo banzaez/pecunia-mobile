@@ -42,18 +42,26 @@ extension _ShoppingActions on _ShoppingListDetailScreenState {
     final merge = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
         title: Text(
           drafts.first.isChecked
               ? l.shoppingListCheckedTotalLabel
               : l.shopMerge,
+          style: AppTextStyle.titleLg(color: AppColors.onSurface(c)),
         ),
-        content: SingleChildScrollView(child: Text(batch.matches.join('\n'))),
+        content: SingleChildScrollView(
+          child: Text(
+            batch.matches.join('\n'),
+            style: AppTextStyle.bodyMd(color: AppColors.onSurfaceVariant(c)),
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
             child: Text(l.shopAdd),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(shape: const StadiumBorder()),
             onPressed: () => Navigator.pop(c, true),
             child: Text(
               drafts.first.isChecked ? l.shoppingListEditAction : l.shopMerge,
@@ -112,7 +120,9 @@ extension _ShoppingActions on _ShoppingListDetailScreenState {
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   child: Text(
                     _group(item),
-                    style: Theme.of(c).textTheme.labelSmall,
+                    style: AppTextStyle.labelSm(
+                      color: AppColors.onSurfaceVariant(c),
+                    ),
                   ),
                 ),
               Padding(
@@ -266,13 +276,20 @@ extension _ShoppingActions on _ShoppingListDetailScreenState {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('${l.shopClear} · ${l.shopHistory}'),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
+        title: Text(
+          '${l.shopClear} · ${l.shopHistory}',
+          style: AppTextStyle.titleLg(color: AppColors.onSurface(c)),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c),
             child: Text(l.dialogDeleteCancel),
           ),
           TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.errorOnSurface(c),
+            ),
             onPressed: () => Navigator.pop(c, true),
             child: Text(l.dialogDeleteDelete),
           ),
@@ -323,56 +340,163 @@ extension _ShoppingActions on _ShoppingListDetailScreenState {
     final action = await appBottomSheet<String>(
       context,
       SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ListTile(
-              title: Text(item.name),
-              subtitle: Text(departmentName(departmentOf(item), l)),
+            Text(
+              item.name,
+              textAlign: TextAlign.center,
+              style: AppTextStyle.titleLg(color: AppColors.onSurface(context)),
             ),
-            ListTile(
-              leading: Icon(pinned == null ? Icons.star_outline : Icons.star),
-              title: Text(l.shopPin),
-              onTap: () => Navigator.pop(context, 'pin'),
+            const SizedBox(height: 4),
+            Text(
+              departmentName(departmentOf(item), l),
+              textAlign: TextAlign.center,
+              style: AppTextStyle.bodySm(
+                color: AppColors.onSurfaceVariant(context),
+              ),
             ),
-            ListTile(
-              leading: const Icon(Icons.delete_outline),
-              title: Text(l.dialogDeleteDelete),
-              onTap: () => Navigator.pop(context, 'delete'),
+            AppSpaces.v16,
+            AppCard(
+              padding: EdgeInsets.zero,
+              radius: AppRadius.xlAll,
+              clipBehavior: Clip.antiAlias,
+              child: Material(
+                type: MaterialType.transparency,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 2,
+                      ),
+                      leading: Icon(
+                        pinned == null
+                            ? Icons.star_outline_rounded
+                            : Icons.star_rounded,
+                        color: pinned == null
+                            ? AppColors.onSurface(context)
+                            : AppColors.warningColor(context),
+                      ),
+                      title: Text(
+                        l.shopPin,
+                        style: AppTextStyle.bodyMd(
+                          color: AppColors.onSurface(context),
+                        ),
+                      ),
+                      onTap: () => Navigator.pop(context, 'pin'),
+                    ),
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: AppColors.outlineVariant(context),
+                    ),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 2,
+                      ),
+                      leading: Icon(
+                        Icons.delete_outline_rounded,
+                        color: AppColors.errorOnSurface(context),
+                      ),
+                      title: Text(
+                        l.dialogDeleteDelete,
+                        style: AppTextStyle.bodyMd(
+                          color: AppColors.errorOnSurface(context),
+                        ),
+                      ),
+                      onTap: () => Navigator.pop(context, 'delete'),
+                    ),
+                  ],
+                ),
+              ),
             ),
             if (prices.isNotEmpty) ...[
-              ListTile(
-                title: Text(l.shopHistory),
-                trailing: change == null
-                    ? null
-                    : Text(
-                        '${change > 0 ? "+" : ""}${change.toStringAsFixed(1)}%',
+              AppSpaces.v16,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      l.shopHistory,
+                      style: AppTextStyle.labelMd(
+                        color: AppColors.onSurfaceVariant(context),
                       ),
-              ),
-              for (final i in prices)
-                ListTile(
-                  dense: true,
-                  title: Text(
-                    '${i.effectivePrice!.formatCurrency(symbol)} / ${(i.unit ?? ShoppingItemUnit.pcs).localizedName(l)}',
-                  ),
-                  subtitle: _history.dates[i.id] == null
-                      ? null
-                      : Text(
-                          MaterialLocalizations.of(context)
-                              .formatMediumDate(_history.dates[i.id]!),
-                        ),
-                  trailing: SizedBox(
-                    width: 112,
-                    child: Text(
-                      ref
-                              .read(shoppingListNotifierProvider)
-                              .listById(i.listId)
-                              ?.title ??
-                          '',
-                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
+                    if (change != null)
+                      Text(
+                        '${change > 0 ? "+" : ""}${change.toStringAsFixed(1)}%',
+                        style: AppTextStyle.labelSm(
+                          color: change > 0
+                              ? AppColors.errorOnSurface(context)
+                              : AppColors.incomeOnSurface(context),
+                        ),
+                      ),
+                  ],
                 ),
+              ),
+              AppSpaces.v8,
+              AppCard(
+                padding: EdgeInsets.zero,
+                radius: AppRadius.xlAll,
+                color: AppColors.surfaceContainerLow(context),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final (idx, i) in prices.indexed) ...[
+                      if (idx > 0)
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: AppColors.outlineVariant(context),
+                        ),
+                      ListTile(
+                        dense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 2,
+                        ),
+                        title: Text(
+                          '${i.effectivePrice!.formatCurrency(symbol)} / ${(i.unit ?? ShoppingItemUnit.pcs).localizedName(l)}',
+                          style: AppTextStyle.monoMd(
+                            color: AppColors.onSurface(context),
+                          ),
+                        ),
+                        subtitle: _history.dates[i.id] == null
+                            ? null
+                            : Text(
+                                MaterialLocalizations.of(context)
+                                    .formatMediumDate(_history.dates[i.id]!),
+                                style: AppTextStyle.bodySm(
+                                  color: AppColors.onSurfaceVariant(context),
+                                ),
+                              ),
+                        trailing: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 112),
+                          child: Text(
+                            ref
+                                    .read(shoppingListNotifierProvider)
+                                    .listById(i.listId)
+                                    ?.title ??
+                                '',
+                            textAlign: TextAlign.end,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyle.bodySm(
+                              color: AppColors.onSurfaceVariant(context),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ],
           ],
         ),
@@ -413,62 +537,227 @@ extension _ShoppingActions on _ShoppingListDetailScreenState {
       var pay = canPay && missing == 0 && !linked;
       var archive = true;
       var move = false;
+      final symbol = wallet?.currency?.symbol;
+      final roundUp = wallet?.isRoundUp ?? false;
+      final overLimit =
+          list.budgetLimit != null && list.checkedAmount > list.budgetLimit!;
       final ok = await appBottomSheet<bool>(
         context,
         StatefulBuilder(
           builder: (c, update) => SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l.shopFinish, style: Theme.of(c).textTheme.titleLarge),
                 Text(
-                  list.checkedAmount.formatCurrency(wallet?.currency?.symbol),
-                  style: Theme.of(c).textTheme.headlineMedium,
+                  l.shopFinish,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyle.titleLg(color: AppColors.onSurface(c)),
                 ),
-                Text(
-                  l.shoppingListBoughtProgress(
-                    list.checkedCount,
-                    list.totalCount,
-                  ),
-                ),
-                if (list.budgetLimit != null)
-                  Text(
-                    list.checkedAmount > list.budgetLimit!
-                        ? l.shoppingListLimitExceededBanner(
-                            (list.checkedAmount - list.budgetLimit!)
-                                .formatCurrency(wallet?.currency?.symbol),
-                          )
-                        : l.shoppingListLimitRemainingText(
-                            (list.budgetLimit! - list.checkedAmount)
-                                .formatCurrency(wallet?.currency?.symbol),
+                AppSpaces.v16,
+                AppCard(
+                  padding: const EdgeInsets.all(16),
+                  radius: AppRadius.xlAll,
+                  color: AppColors.surfaceContainerLow(c),
+                  borderColor: overLimit
+                      ? AppColors.errorOnSurface(c).withValues(alpha: 0.45)
+                      : null,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l.shoppingListCheckedTotalLabel,
+                                  style: AppTextStyle.labelMd(
+                                    color: AppColors.onSurfaceVariant(c),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  list.checkedAmount.formatCurrency(
+                                    symbol,
+                                    roundUp: roundUp,
+                                  ),
+                                  style: AppTextStyle.displayLgMobile(
+                                    color: overLimit
+                                        ? AppColors.errorOnSurface(c)
+                                        : AppColors.onSurface(c),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceContainer(c),
+                              borderRadius: AppRadius.fullAll,
+                            ),
+                            child: Text(
+                              l.shoppingListBoughtProgress(
+                                list.checkedCount,
+                                list.totalCount,
+                              ),
+                              style: AppTextStyle.labelSm(
+                                color: AppColors.onSurfaceVariant(c),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (list.budgetLimit != null) ...[
+                        AppSpaces.v12,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: overLimit
+                                ? AppColors.errorContainer(c)
+                                : AppColors.surfaceContainer(c),
+                            borderRadius: AppRadius.mdAll,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                overLimit
+                                    ? Icons.warning_amber_rounded
+                                    : Icons.account_balance_wallet_outlined,
+                                size: 16,
+                                color: overLimit
+                                    ? AppColors.errorOnSurface(c)
+                                    : AppColors.onSurfaceVariant(c),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  overLimit
+                                      ? l.shoppingListLimitExceededBanner(
+                                          (list.checkedAmount -
+                                                  list.budgetLimit!)
+                                              .formatCurrency(
+                                                symbol,
+                                                roundUp: roundUp,
+                                              ),
+                                        )
+                                      : l.shoppingListLimitRemainingText(
+                                          (list.budgetLimit! -
+                                                  list.checkedAmount)
+                                              .formatCurrency(
+                                                symbol,
+                                                roundUp: roundUp,
+                                              ),
+                                        ),
+                                  style: AppTextStyle.bodySm(
+                                    color: overLimit
+                                        ? AppColors.errorOnSurface(c)
+                                        : AppColors.onSurfaceVariant(c),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      if (missing > 0) ...[
+                        AppSpaces.v8,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.info_outline_rounded,
+                              size: 16,
+                              color: AppColors.warningColor(c),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                '${l.shopMissing} · $missing',
+                                style: AppTextStyle.bodySm(
+                                  color: AppColors.warningColor(c),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
                   ),
-                if (missing > 0) Text('${l.shopMissing} · $missing'),
-                CheckboxListTile(
-                  value: pay,
-                  title: Text(
-                    linked
-                        ? l.shoppingListSyncAmountAction
-                        : l.shoppingListTransferToExpense,
-                  ),
-                  subtitle: Text(wallet?.name ?? l.shoppingNoWallet),
-                  onChanged: canPay ? (v) => update(() => pay = v!) : null,
                 ),
-                CheckboxListTile(
-                  value: archive,
-                  title: Text(l.shoppingListArchiveAction),
-                  onChanged: (v) => update(() => archive = v!),
-                ),
-                if (list.totalCount > list.checkedCount)
-                  CheckboxListTile(
-                    value: move,
-                    title: Text(l.shopMove),
-                    onChanged: (v) => update(() => move = v!),
+                AppSpaces.v12,
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  radius: AppRadius.xlAll,
+                  clipBehavior: Clip.antiAlias,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _FinishOptionTile(
+                          icon: Icons.receipt_long_outlined,
+                          value: pay,
+                          title: linked
+                              ? l.shoppingListSyncAmountAction
+                              : l.shoppingListTransferToExpense,
+                          subtitle: wallet?.name ?? l.shoppingNoWallet,
+                          onChanged: canPay
+                              ? (v) => update(() => pay = v!)
+                              : null,
+                        ),
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: AppColors.outlineVariant(c),
+                        ),
+                        _FinishOptionTile(
+                          icon: Icons.inventory_2_outlined,
+                          value: archive,
+                          title: l.shoppingListArchiveAction,
+                          onChanged: (v) => update(() => archive = v!),
+                        ),
+                        if (list.totalCount > list.checkedCount) ...[
+                          Divider(
+                            height: 1,
+                            thickness: 1,
+                            color: AppColors.outlineVariant(c),
+                          ),
+                          _FinishOptionTile(
+                            icon: Icons.drive_file_move_outlined,
+                            value: move,
+                            title: l.shopMove,
+                            onChanged: (v) => update(() => move = v!),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
+                ),
+                AppSpaces.v20,
                 FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(50),
+                    backgroundColor: AppColors.primary(c),
+                    foregroundColor: AppColors.onPrimary(c),
+                    shape: const StadiumBorder(),
+                  ),
                   onPressed: () => Navigator.pop(c, true),
-                  child: Text(l.shopFinish),
+                  child: Text(
+                    l.shopFinish,
+                    style: AppTextStyle.titleMd(
+                      color: AppColors.onPrimary(c),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -531,31 +820,103 @@ class _QuantitySheetState extends State<_QuantitySheet> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             '${widget.item.name} · ${(widget.item.unit ?? ShoppingItemUnit.pcs).localizedName(l)}',
-            style: Theme.of(context).textTheme.titleMedium,
+            textAlign: TextAlign.center,
+            style: AppTextStyle.titleLg(color: AppColors.onSurface(context)),
           ),
-          const SizedBox(height: 12),
-          QuantityStepper(controller: controller),
-          const SizedBox(height: 12),
+          AppSpaces.v16,
+          Center(child: QuantityStepper(controller: controller)),
+          AppSpaces.v20,
           ValueListenableBuilder(
             valueListenable: controller,
             builder: (context, value, _) {
               final qty = ShoppingQuantity.parse(value.text);
               return FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(50),
+                  backgroundColor: AppColors.primary(context),
+                  foregroundColor: AppColors.onPrimary(context),
+                  shape: const StadiumBorder(),
+                ),
                 onPressed: qty == null
                     ? null
                     : () => Navigator.pop(context, qty),
-                child: Text(l.settingTranSave),
+                child: Text(
+                  l.settingTranSave,
+                  style: AppTextStyle.titleMd(
+                    color: qty == null
+                        ? AppColors.onSurfaceVariant(context)
+                        : AppColors.onPrimary(context),
+                  ),
+                ),
               );
             },
           ),
         ],
       ),
+    );
+  }
+}
+
+class _FinishOptionTile extends StatelessWidget {
+  const _FinishOptionTile({
+    required this.icon,
+    required this.value,
+    required this.title,
+    this.subtitle,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final bool value;
+  final String title;
+  final String? subtitle;
+  final ValueChanged<bool?>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onChanged != null;
+    final muted = AppColors.onSurfaceVariant(context);
+    return CheckboxListTile(
+      value: value,
+      onChanged: onChanged,
+      activeColor: AppColors.primary(context),
+      checkboxShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(5),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      visualDensity: const VisualDensity(vertical: -1),
+      secondary: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainer(context),
+          borderRadius: AppRadius.mdAll,
+        ),
+        child: Icon(
+          icon,
+          size: 18,
+          color: enabled ? AppColors.onSurface(context) : muted,
+        ),
+      ),
+      title: Text(
+        title,
+        style: AppTextStyle.bodyMd(
+          color: enabled ? AppColors.onSurface(context) : muted,
+        ),
+      ),
+      subtitle: subtitle == null
+          ? null
+          : Text(
+              subtitle!,
+              style: AppTextStyle.bodySm(color: muted),
+            ),
     );
   }
 }

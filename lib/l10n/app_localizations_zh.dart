@@ -1676,4 +1676,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get periodLastYear => '去年';
+
+  @override
+  String get profileCurrencyAndRates => '货币与汇率';
+
+  @override
+  String get profileSecurity => '安全';
 }
