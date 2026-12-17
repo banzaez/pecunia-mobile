@@ -560,5 +560,6 @@
   "loansEmptySubtitle": "تتبع الرهون العقارية وقروض السيارات وبطاقات الائتمان والديون الشخصية مع جداول السداد.",
   "loansEmptyTitle": "لا توجد قروض بعد",
   "loansTitle": "القروض",
-  "loansTotalDebt": "إجمالي الدين"
+  "loansTotalDebt": "إجمالي الدين",
+  "periodLastYear": "العام الماضي"
 }

@@ -1701,4 +1701,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shopFrequent => 'よく買う';
+
+  @override
+  String get periodLastYear => '昨年';
 }

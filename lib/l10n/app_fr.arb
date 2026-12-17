@@ -560,5 +560,6 @@
   "loansEmptySubtitle": "Suivez vos prêts immobiliers, auto, cartes de crédit et dettes personnelles avec échéanciers.",
   "loansEmptyTitle": "Aucun prêt pour le moment",
   "loansTitle": "Prêts",
-  "loansTotalDebt": "Dette totale"
+  "loansTotalDebt": "Dette totale",
+  "periodLastYear": "L'année dernière"
 }

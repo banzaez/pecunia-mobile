@@ -3322,6 +3322,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Frequent'**
   String get shopFrequent;
+
+  /// No description provided for @periodLastYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Last year'**
+  String get periodLastYear;
 }
 
 class _AppLocalizationsDelegate

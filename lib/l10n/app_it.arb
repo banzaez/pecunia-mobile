@@ -560,5 +560,6 @@
   "loansEmptySubtitle": "Tieni traccia di mutui, prestiti auto, carte di credito e debiti personali con piani di pagamento.",
   "loansEmptyTitle": "Nessun prestito",
   "loansTitle": "Prestiti",
-  "loansTotalDebt": "Debito totale"
+  "loansTotalDebt": "Debito totale",
+  "periodLastYear": "L'anno scorso"
 }

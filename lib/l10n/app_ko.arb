@@ -560,5 +560,6 @@
   "loansEmptySubtitle": "주택담보대출, 자동차 대출, 신용카드 및 개인 채무를 상환 일정과 함께 관리하세요.",
   "loansEmptyTitle": "아직 대출이 없습니다",
   "loansTitle": "대출",
-  "loansTotalDebt": "총 부채"
+  "loansTotalDebt": "총 부채",
+  "periodLastYear": "작년"
 }

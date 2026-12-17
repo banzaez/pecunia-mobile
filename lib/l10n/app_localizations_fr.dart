@@ -1732,4 +1732,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shopFrequent => 'Fréquents';
+
+  @override
+  String get periodLastYear => 'L\'année dernière';
 }

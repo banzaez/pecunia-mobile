@@ -560,5 +560,6 @@
   "loansEmptySubtitle": "跟踪房贷、车贷、信用卡和个人借贷及还款计划。",
   "loansEmptyTitle": "暂无贷款",
   "loansTitle": "贷款",
-  "loansTotalDebt": "总负债"
+  "loansTotalDebt": "总负债",
+  "periodLastYear": "去年"
 }

@@ -1725,4 +1725,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shopFrequent => 'Частые';
+
+  @override
+  String get periodLastYear => 'Прошлый год';
 }

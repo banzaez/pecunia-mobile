@@ -1702,4 +1702,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shopFrequent => '자주 구매';
+
+  @override
+  String get periodLastYear => '작년';
 }

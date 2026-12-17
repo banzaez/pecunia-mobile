@@ -560,5 +560,6 @@
   "shopScanError": "Не удалось прочитать фото",
   "shopManual": "Вручную",
   "shopRecent": "Недавние",
-  "shopFrequent": "Частые"
+  "shopFrequent": "Частые",
+  "periodLastYear": "Прошлый год"
 }

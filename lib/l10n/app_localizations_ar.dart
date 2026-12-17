@@ -1722,4 +1722,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shopFrequent => 'متكرر';
+
+  @override
+  String get periodLastYear => 'العام الماضي';
 }

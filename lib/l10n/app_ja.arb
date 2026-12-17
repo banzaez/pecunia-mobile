@@ -560,5 +560,6 @@
   "loansEmptySubtitle": "住宅ローン、自動車ローン、クレジットカード、個人間の貸借を返済スケジュールとともに管理します。",
   "loansEmptyTitle": "ローンはまだありません",
   "loansTitle": "ローン",
-  "loansTotalDebt": "総債務"
+  "loansTotalDebt": "総債務",
+  "periodLastYear": "昨年"
 }

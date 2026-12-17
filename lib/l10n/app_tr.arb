@@ -560,5 +560,6 @@
   "loansEmptySubtitle": "Konut kredisi, taşıt kredisi, kredi kartı ve kişisel borçları ödeme planlarıyla takip edin.",
   "loansEmptyTitle": "Henüz kredi yok",
   "loansTitle": "Krediler",
-  "loansTotalDebt": "Toplam borç"
+  "loansTotalDebt": "Toplam borç",
+  "periodLastYear": "Geçen yıl"
 }

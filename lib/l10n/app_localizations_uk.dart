@@ -1725,4 +1725,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get shopFrequent => 'Часті';
+
+  @override
+  String get periodLastYear => 'Минулий рік';
 }

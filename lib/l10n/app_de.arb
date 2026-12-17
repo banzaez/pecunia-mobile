@@ -560,5 +560,6 @@
   "loansEmptySubtitle": "Verwalten Sie Hypotheken, Autokredite, Kreditkarten und private Schulden mit Zahlungsplänen.",
   "loansEmptyTitle": "Noch keine Kredite",
   "loansTitle": "Kredite",
-  "loansTotalDebt": "Gesamtschuld"
+  "loansTotalDebt": "Gesamtschuld",
+  "periodLastYear": "Letztes Jahr"
 }

@@ -1721,4 +1721,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get shopFrequent => 'Sık';
+
+  @override
+  String get periodLastYear => 'Geçen yıl';
 }

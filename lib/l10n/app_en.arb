@@ -981,7 +981,9 @@
   "loansActiveCount": "{count} active",
   "@loansActiveCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "loanMonthlyPayment": "Monthly payment",
@@ -993,7 +995,9 @@
   "loanUpcomingPayment": "Upcoming: {name}",
   "@loanUpcomingPayment": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "loanDueToday": "Payment due today",
@@ -1001,7 +1005,9 @@
   "loanDueInDays": "Due in {days} d.",
   "@loanDueInDays": {
     "placeholders": {
-      "days": { "type": "int" }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "loanFilterAll": "All",
@@ -1220,5 +1226,7 @@
   "shopScanError": "Could not read the photo",
   "shopManual": "Manual order",
   "shopRecent": "Recent",
-  "shopFrequent": "Frequent"
+  "shopFrequent": "Frequent",
+  "periodLastYear": "Last year",
+  "@periodLastYear": {}
 }

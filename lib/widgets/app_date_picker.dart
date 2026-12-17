@@ -1062,13 +1062,13 @@ class _AppYearPickerSheetState extends State<_AppYearPickerSheet> {
       presets: [
         if (nowYear >= firstYear && nowYear <= lastYear)
           _PresetChip(
-            label: '$nowYear',
+            label: l10n.dateRangeThisYear,
             isSelected: _selectedYear == nowYear,
             onTap: () => _selectAndPop(nowYear),
           ),
         if (nowYear - 1 >= firstYear && nowYear - 1 <= lastYear)
           _PresetChip(
-            label: '${nowYear - 1}',
+            label: l10n.periodLastYear,
             isSelected: _selectedYear == nowYear - 1,
             onTap: () => _selectAndPop(nowYear - 1),
           ),

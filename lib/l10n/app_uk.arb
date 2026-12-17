@@ -560,5 +560,6 @@
   "loansEmptySubtitle": "Ведіть облік іпотеки, кредитів, кредитних карток і особистих боргів із графіком платежів.",
   "loansEmptyTitle": "Кредитів і боргів немає",
   "loansTitle": "Кредити",
-  "loansTotalDebt": "Загальний борг"
+  "loansTotalDebt": "Загальний борг",
+  "periodLastYear": "Минулий рік"
 }

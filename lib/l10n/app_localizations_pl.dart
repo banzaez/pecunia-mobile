@@ -1726,4 +1726,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get shopFrequent => 'Częste';
+
+  @override
+  String get periodLastYear => 'Zeszły rok';
 }

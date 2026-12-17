@@ -560,5 +560,6 @@
   "loansEmptySubtitle": "Controla hipotecas, préstamos de coche, tarjetas de crédito y deudas personales con calendarios de pago.",
   "loansEmptyTitle": "Aún no hay préstamos",
   "loansTitle": "Préstamos",
-  "loansTotalDebt": "Deuda total"
+  "loansTotalDebt": "Deuda total",
+  "periodLastYear": "El año pasado"
 }

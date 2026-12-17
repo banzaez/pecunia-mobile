@@ -1695,4 +1695,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shopFrequent => '常买';
+
+  @override
+  String get periodLastYear => '去年';
 }
