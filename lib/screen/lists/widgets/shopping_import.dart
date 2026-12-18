@@ -13,7 +13,7 @@ import 'package:pecunia/util/shopping_quantity.dart';
 import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/widgets/app_card.dart';
 
-Future<String?> readShoppingPhoto(bool receipt, ImageSource source) async {
+Future<String?> readReceiptPhoto(ImageSource source, {String? locale}) async {
   final photo = await ImagePicker().pickImage(
     source: source,
     maxWidth: 2200,
@@ -22,10 +22,10 @@ Future<String?> readShoppingPhoto(bool receipt, ImageSource source) async {
   );
   if (photo == null) return null;
   final text = await const MethodChannel('pecunia/shopping')
-      .invokeMethod<String>(
-        receipt ? 'receipt' : 'barcode',
-        await photo.readAsBytes(),
-      );
+      .invokeMethod<String>('receipt', {
+        'bytes': await photo.readAsBytes(),
+        'locale': ?locale,
+      });
   if (text == null || text.trim().isEmpty) throw const FormatException();
   return text;
 }

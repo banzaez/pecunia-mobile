@@ -4,22 +4,84 @@ import 'package:pecunia/util/shopping_quantity.dart';
 
 enum Department { produce, dairy, meat, drinks, pantry, household, other }
 
+const _departmentTerms = [
+  [
+    'яблок',
+    'яблук',
+    'банан',
+    'карто',
+    'помид',
+    'томат',
+    'огур',
+    'огір',
+    'лук',
+    'цибул',
+    'морков',
+    'моркв',
+    'apple',
+    'banana',
+    'potato',
+    'tomato',
+    'fruit',
+    'carrot',
+  ],
+  [
+    'молок',
+    'сир',
+    'сыр',
+    'творог',
+    'йогур',
+    'сметан',
+    'кефір',
+    'кефир',
+    'milk',
+    'cheese',
+    'yogurt',
+  ],
+  [
+    'мяс',
+    'м’яс',
+    'куриц',
+    'курк',
+    'рыб',
+    'риб',
+    'колбас',
+    'ковбас',
+    'meat',
+    'fish',
+    'chicken',
+    'beef',
+  ],
+  ['вод', 'сок', 'сік', 'кофе', 'кав', 'чай', 'water', 'juice', 'coffee', 'tea'],
+  [
+    'хлеб',
+    'хліб',
+    'яйц',
+    'рис',
+    'мука',
+    'борошн',
+    'макарон',
+    'соль',
+    'сіль',
+    'сахар',
+    'цукор',
+    'bread',
+    'egg',
+    'flour',
+    'pasta',
+    'rice',
+  ],
+  ['мыло', 'мило', 'шамп', 'порошок', 'soap', 'detergent', 'shampoo'],
+];
+
 Department departmentOf(ShoppingListItem item) {
   for (final d in Department.values) {
     if (d.name == item.department) return d;
   }
-  const terms = [
-    'яблок яблук банан карто помид томат огур огір лук цибул морков моркв apple banana potato tomato fruit carrot',
-    'молок сир сыр творог йогур сметан кефір кефир milk cheese yogurt',
-    'мяс м’яс куриц курк рыб риб колбас ковбас meat fish chicken beef',
-    'вод сок сік кофе кав чай water juice coffee tea',
-    'хлеб хліб яйц рис мука борошн макарон соль сіль сахар цукор bread egg flour pasta rice',
-    'мыло мило шамп порошок soap detergent shampoo',
-  ];
-  for (var i = 0; i < terms.length; i++) {
-    if (item.key
-        .split(' ')
-        .any((word) => terms[i].split(' ').any(word.startsWith))) {
+  final words = item.key.split(' ');
+  for (var i = 0; i < _departmentTerms.length; i++) {
+    final terms = _departmentTerms[i];
+    if (words.any((word) => terms.any(word.startsWith))) {
       return Department.values[i];
     }
   }
@@ -31,8 +93,9 @@ class ShoppingInput {
     units.addAll(localized);
     final suffix = units.keys.map(RegExp.escape).join('|');
     pattern = RegExp(
-      '^(.+?)\\s+(?:($number)\\s*($suffix)\\.?(?:\\s+|\$))?(?:[@×x]?[ ]*($number)\\s*[₴₽€£\$]?)?\$',
+      '^(.+?)\\s+(?:($number)\\s*($suffix)\\.?(?:\\s+|\$))?(?:[@×x]?[ ]*($number)\\s*(?:\\p{Sc})?)?\$',
       caseSensitive: false,
+      unicode: true,
     );
   }
   static const number = r'\d+(?:[.,]\d+)?';
@@ -98,22 +161,52 @@ class ShoppingInput {
       })
       .toList();
 
+  static final _receiptTotalPattern = RegExp(
+    r'^(?:'
+    r'итог[оа]?|всего|сумма|к\s*оплате|ндс|сдача|наличн\p{L}*|безнал\p{L}*|карт[аой]\p{L}*|'
+    r'разом|усього|всього|сума|до\s*сплати|пдв|решта|здача|готівк\p{L}*|'
+    r'total|subtotal|tax|vat|cash|change|card|balance|amount\s*due|'
+    r'iva|impuesto|efectivo|cambio|tarjeta|a\s*pagar|importe|'
+    r'sous-total|tva|espèces|rendu|monnaie|carte|net\s*à\s*payer|montant|'
+    r'summe|gesamt|zwischensumme|mwst|ust|bar|wechselgeld|rückgeld|zu\s*zahlen|'
+    r'suma|łącznie|podsuma|ptu|gotówka|reszta|karta|do\s*zapłaty|'
+    r'dinheiro|troco|cartão|totale|subtotale|contanti|resto|importo|'
+    r'toplam|ara\s*toplam|kdv|nakit|para\s*üstü|kart|ödenecek|'
+    r'合計|小計|消費税|税込|お預り|お釣り|現金|カード|'
+    r'합계|소계|부가세|현금|거스름돈|카드|총액|결제금액|'
+    r'合计|總計|小计|税|稅|现金|現金|找零|实付|實付|'
+    r'المجموع|الإجمالي|الإجمالى|الفرعي|الضريبة|نقدا|الباقي|المدفوع|بطاقة'
+    r')(?:[\s:*=]|$)',
+    caseSensitive: false,
+    unicode: true,
+  );
+  static final _receiptPricePattern = RegExp(
+    r'^(.+?)\s+((?:\d{1,3}(?:[ \u00A0]\d{3})+|\d+)(?:[.,]\d{2})?)(?:\s*(\p{Sc}|\p{L}{1,4}|\*))?$',
+    unicode: true,
+  );
+  static final _hasLetterPattern = RegExp(r'\p{L}', unicode: true);
+  static final _currencySymbolPattern = RegExp(r'^\p{Sc}$', unicode: true);
+  static final _decimalPartPattern = RegExp(r'[.,]\d{2}$');
+
+  static bool _isValidReceiptPrice(RegExpMatch m) {
+    final amount = m[2]!;
+    if (_decimalPartPattern.hasMatch(amount)) return true;
+    final suffix = m[3];
+    if (suffix != null) {
+      return suffix == '*' || _currencySymbolPattern.hasMatch(suffix);
+    }
+    return amount.length >= 2;
+  }
+
   static String receipt(String text) {
-    final total = RegExp(
-      r'^(?:итог|всего|разом|сума|усього|всього|до сплати|пдв|ндс|решта|здача|сдача|total|subtotal|tax|cash|change|к оплате)',
-      caseSensitive: false,
-    );
-    final price = RegExp(
-      r'^(.+?)\s+(\d+[.,]\d{2})(?:\s*[A-Za-zА-Яа-я₴₽€$]{1,3})?$',
-    );
     return text
         .split('\n')
         .map((s) => s.trim())
-        .where((s) => !total.hasMatch(s))
-        .map(price.firstMatch)
+        .where((s) => !_receiptTotalPattern.hasMatch(s))
+        .map(_receiptPricePattern.firstMatch)
         .whereType<RegExpMatch>()
-        .where((m) => m[1]!.contains(RegExp(r'[a-zA-Zа-яА-ЯіІїЇ]')))
-        .map((m) => '${m[1]} @${m[2]}')
+        .where((m) => _hasLetterPattern.hasMatch(m[1]!) && _isValidReceiptPrice(m))
+        .map((m) => '${m[1]} @${m[2]!.replaceAll(RegExp(r'[ \u00A0]'), '')}')
         .join('\n');
   }
 }
@@ -136,7 +229,6 @@ class ShoppingHistory {
       recent.putIfAbsent(item.key, () => draft);
       counts.update(item.key, (n) => n + 1, ifAbsent: () => 1);
       if (row['pinned'] == 1) pins[item.key] = item.id;
-      if (item.barcode != null) codes.putIfAbsent(item.barcode!, () => draft);
       if (same &&
           item.isChecked &&
           (!item.estimated || item.actualPrice != null) &&
@@ -146,8 +238,7 @@ class ShoppingHistory {
     }
   }
   final dates = <int, DateTime>{};
-  final recent = <String, ShoppingListItem>{},
-      codes = <String, ShoppingListItem>{};
+  final recent = <String, ShoppingListItem>{};
   final pins = <String, int>{}, counts = <String, int>{};
   final prices = <(String, ShoppingItemUnit?), List<ShoppingListItem>>{};
   ShoppingListItem refresh(ShoppingListItem item) {

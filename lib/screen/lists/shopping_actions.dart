@@ -2,10 +2,17 @@ part of 'shopping_list_detail_screen.dart';
 
 extension _ShoppingActions on _ShoppingListDetailScreenState {
   AppLocalizations get _l => AppLocalizations.of(context);
-  ShoppingInput get _parser => ShoppingInput({
-    for (final u in ShoppingItemUnit.values)
-      u.localizedName(_l).toLowerCase(): u,
-  });
+  ShoppingInput get _parser {
+    final l = _l;
+    if (_cachedParser != null && _parserLocale == l.localeName) {
+      return _cachedParser!;
+    }
+    _parserLocale = l.localeName;
+    return _cachedParser = ShoppingInput({
+      for (final u in ShoppingItemUnit.values)
+        u.localizedName(l).toLowerCase(): u,
+    });
+  }
   ShoppingListItem _draft(int id) {
     final item = _parser.parse(_nameCtrl.text, id, literal: _literal);
     final qty = ShoppingQuantity.parse(_qtyCtrl.text);
@@ -203,7 +210,7 @@ extension _ShoppingActions on _ShoppingListDetailScreenState {
       tooltip: l.shopReceipt,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-      onSelected: (source) => _import(list, symbol, 'receipt-${source.name}'),
+      onSelected: (source) => _scanReceipt(list, symbol, source),
       itemBuilder: (_) => [
         for (final source in ImageSource.values)
           PopupMenuItem(
@@ -242,50 +249,45 @@ extension _ShoppingActions on _ShoppingListDetailScreenState {
     );
   }
 
-  Future<void> _import(ShoppingList list, String? symbol, String action) async {
+  Future<void> _scanReceipt(
+    ShoppingList list,
+    String? symbol,
+    ImageSource source,
+  ) async {
     final l = _l;
-    String text = '';
-    if (action != 'bulk') {
-      _change(() => _scanning = true);
-      try {
-        final receipt = action.startsWith('receipt');
-        final result = await readShoppingPhoto(
-          receipt,
-          ImageSource.values.byName(action.split('-').last),
-        );
-        if (!mounted || result == null) return;
-        if (!receipt) {
-          final known = _history.codes[result];
-          final item = await showShoppingItemEditSheet(
-            context,
-            item:
-                known?.draft(list.id) ??
-                ShoppingListItem(listId: list.id, name: '', barcode: result),
-            currencySymbol: symbol,
-          );
-          if (item != null && mounted) await _insert(list, [item]);
-          return;
-        }
-        text = ShoppingInput.receipt(result);
-        if (text.isEmpty) {
-          showAppSnackBar(context, l.shopScanError);
-          text = result;
-        }
-      } catch (_) {
-        if (mounted) showAppSnackBar(context, l.shopScanError);
-        return;
-      } finally {
-        _change(() => _scanning = false);
+    String text;
+    _change(() => _scanning = true);
+    try {
+      final result = await readReceiptPhoto(source, locale: l.localeName);
+      if (!mounted || result == null) return;
+      text = ShoppingInput.receipt(result);
+      if (text.isEmpty) {
+        showAppSnackBar(context, l.shopScanError);
+        text = result;
       }
+    } catch (_) {
+      if (mounted) showAppSnackBar(context, l.shopScanError);
+      return;
+    } finally {
+      _change(() => _scanning = false);
     }
     if (!mounted) return;
+    await _openBulkImport(list, symbol, text: text, receipt: true);
+  }
+
+  Future<void> _openBulkImport(
+    ShoppingList list,
+    String? symbol, {
+    String text = '',
+    bool receipt = false,
+  }) async {
     final items = await appBottomSheet<List<ShoppingListItem>>(
       context,
       ShoppingImport(
         parser: _parser,
         listId: list.id,
         text: text,
-        receipt: action.startsWith("receipt"),
+        receipt: receipt,
         symbol: symbol,
       ),
     );

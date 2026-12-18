@@ -93,6 +93,8 @@ class _ShoppingListDetailScreenState
   int _order = 0, _historyRequest = 0;
   ShoppingHistory _history = ShoppingHistory([], null);
   String? _currency;
+  String? _parserLocale;
+  ShoppingInput? _cachedParser;
   List<ShoppingListItem>? _lastItems;
   void _change(VoidCallback action) {
     if (mounted) setState(action);
@@ -1173,7 +1175,7 @@ class _ShoppingListDetailScreenState
                     unit: _quickUnit,
                     onUnitChanged: (unit) => setState(() => _quickUnit = unit),
                     onSubmit: () => _addQuickItem(list),
-                    onBulkAdd: () => _import(list, symbol, 'bulk'),
+                    onBulkAdd: () => _openBulkImport(list, symbol),
                   ),
                 ),
               ),

@@ -35,6 +35,37 @@ void main() {
     );
     expect(rows.map((i) => i.price), [45, 28]);
   });
+  test('receipt parses unicode scripts, currencies and multilingual totals', () {
+    final parsed = ShoppingInput.receipt(
+      'Käse 4,50 €\n'
+      'Żurek 12.90 zł\n'
+      'Kahve 85.00 ₺\n'
+      'りんご 150 ¥\n'
+      '우유 2 500 ₩\n'
+      '苹果 12.50 *\n'
+      'خبز 5 €\n'
+      'Касса 1\n'
+      'Milk 2 pcs\n'
+      'MwSt 0,70\n'
+      'Suma 17,40\n'
+      'Toplam 85,00\n'
+      '合計 150\n'
+      '합계 2500\n'
+      '合计 12.50\n'
+      'المجموع 5',
+    );
+    final rows = input.lines(parsed, 1);
+    expect(rows.map((i) => i.name), [
+      'Käse',
+      'Żurek',
+      'Kahve',
+      'りんご',
+      '우유',
+      '苹果',
+      'خبز',
+    ]);
+    expect(rows.map((i) => i.price), [4.5, 12.9, 85, 150, 2500, 12.5, 5]);
+  });
   test(
     'price history respects currency, quantity unit and purchase status',
     () {
