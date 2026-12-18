@@ -1,7 +1,6 @@
 ---
 description: Deterministic waiting in Flutter widget tests that trigger async SQLite operations
-globs:
-  - "test/**/*.dart"
+globs: "test/**/*.dart"
 ---
 
 # Async SQLite Operations in Widget Tests
