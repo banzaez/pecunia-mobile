@@ -97,19 +97,3 @@ class ShoppingScanner(private val context: Context) : MethodChannel.MethodCallHa
         }
     }
 }
-                context.assets.open("tessdata/${target.name}").use { input ->
-                    tmp.outputStream().use { input.copyTo(it) }
-                }
-                check(tmp.renameTo(target))
-            }
-        }
-        val api = TessBaseAPI()
-        try {
-            check(api.init(root.absolutePath, "rus+ukr+eng"))
-            api.setImage(image)
-            return api.getUTF8Text()
-        } finally {
-            api.recycle()
-        }
-    }
-}
