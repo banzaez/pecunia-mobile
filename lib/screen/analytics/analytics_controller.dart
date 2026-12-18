@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/models/analytics.dart';
 import 'package:pecunia/models/analytics_filter.dart';
+import 'package:pecunia/models/analytics_total.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
@@ -83,7 +84,52 @@ class AnalyticsState {
 
   // ----------DATA-------------------------------------------------------------------------------
 
-  double get total => category.fold(0.0, (acc, e) => acc + e.total);
+  // Built-in subcategories encode the parent in the first two digits.
+  // Custom categories supply it explicitly. Keep income and expense separate.
+  late final _children = _indexSubcategories();
+
+  Map<(int, bool), List<Analytics>> _indexSubcategories() {
+    final index = <(int, bool), List<Analytics>>{};
+    for (final row in subcategory) {
+      final child = row.category;
+      if (child == null) continue;
+      final parent =
+          child.parentId ??
+          (child.id >= 100 && child.id <= 999 ? child.id ~/ 10 : null);
+      if (parent == null) continue;
+      index.putIfAbsent((parent, row.total > 0), () => []).add(row);
+    }
+    return index;
+  }
+
+  List<Analytics> childrenOf(Analytics parent) {
+    final id = parent.category?.id;
+    if (id == null) return const [];
+    final rows = _children[(id, parent.total > 0)];
+    if (rows == null) return const [];
+    final missing = parent.count - rows.fold<int>(0, (n, row) => n + row.count);
+    if (missing <= 0) return rows;
+    final remainder =
+        parent.total - rows.fold<double>(0, (n, row) => n + row.total);
+    return [...rows, Analytics(null, remainder, parent.date, missing)];
+  }
+
+  late final AnalyticsTotal periodTotals = _sumBySign();
+
+  AnalyticsTotal _sumBySign() {
+    var income = 0.0;
+    var expense = 0.0;
+    for (final item in category) {
+      if (item.total > 0) {
+        income += item.total;
+      } else {
+        expense += item.total;
+      }
+    }
+    return AnalyticsTotal(income + expense, income, expense);
+  }
+
+  double get total => periodTotals.total;
 
   double? get deltaPercent {
     final prev = previousTotal;
@@ -224,37 +270,25 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
 
     try {
       final prevInterval = state.previousInterval;
+      final interval = state.interval;
+      final source = ref.read(sqlProviderProvider).analytics;
+      final filter = state.filter;
       final results = await Future.wait([
-        ref
-            .read(sqlProviderProvider)
-            .analytics
-            .selectByWalletId(
-              walletId: _walletId,
-              filter: state.filter,
-              detail: false,
-              startDate: state.interval.first,
-              endDate: state.interval.last,
-            ),
-        ref
-            .read(sqlProviderProvider)
-            .analytics
-            .selectByWalletId(
-              walletId: _walletId,
-              filter: state.filter,
-              detail: true,
-              startDate: state.interval.first,
-              endDate: state.interval.last,
-            ),
-        ref
-            .read(sqlProviderProvider)
-            .analytics
-            .selectByWalletId(
-              walletId: _walletId,
-              filter: state.filter,
-              detail: false,
-              startDate: prevInterval.first,
-              endDate: prevInterval.last,
-            ),
+        for (final detail in [false, true])
+          source.selectByWalletId(
+            walletId: _walletId,
+            filter: filter,
+            detail: detail,
+            splitBySign: filter == AnalyticsFilter.total,
+            startDate: interval.first,
+            endDate: interval.last,
+          ),
+        source.selectByWalletId(
+          walletId: _walletId,
+          filter: filter,
+          startDate: prevInterval.first,
+          endDate: prevInterval.last,
+        ),
       ]);
       if (gen != _refreshGeneration) return;
       ref.read(selectedCategoryIndexProvider.notifier).reset();
@@ -314,7 +348,14 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
   void setFilter(AnalyticsFilter value) {
     if (state.filter == value) return;
     ref.read(selectedCategoryIndexProvider.notifier).reset();
-    state = state.copyWith(filter: value, isLoading: true, clearError: true);
+    state = state.copyWith(
+      filter: value,
+      category: const [],
+      subcategory: const [],
+      clearPreviousTotal: true,
+      isLoading: true,
+      clearError: true,
+    );
     final generation = ++_refreshGeneration;
     _applyFilterChange(generation);
   }
@@ -450,14 +491,17 @@ class AnalyticsNotifier extends Notifier<AnalyticsState> {
     setDate(nextDate, state.period);
   }
 
-  TransactionsArguments? buildDetailsArgs(int categoryId) {
+  TransactionsArguments? buildDetailsArgs(
+    int categoryId, {
+    AnalyticsFilter? section,
+  }) {
     if (categoryId <= 0 || _walletId <= 0) return null;
     return TransactionsArguments(
       walletId: _walletId,
       categoryId: categoryId,
       startDate: state.interval.first,
       endDate: state.interval.last,
-      filter: state.filter,
+      filter: section ?? state.filter,
     );
   }
 

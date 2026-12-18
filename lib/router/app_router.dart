@@ -95,37 +95,32 @@ final appRouter = GoRouter(
   errorBuilder: (context, state) => RouteErrorScreen(error: state.error),
   routes: [
     ShellRoute(
-      builder: (context, state, child) => MainShellScreen(
-        location: state.uri.path,
-      ),
+      builder: (context, state, child) =>
+          MainShellScreen(location: state.uri.path),
       routes: [
         GoRoute(
           path: AppRoute.home.path,
           name: AppRoute.home.name,
-          pageBuilder: (context, state) => const NoTransitionPage(
-            child: SizedBox.shrink(),
-          ),
+          pageBuilder: (context, state) =>
+              const NoTransitionPage(child: SizedBox.shrink()),
         ),
         GoRoute(
           path: AppRoute.lists.path,
           name: AppRoute.lists.name,
-          pageBuilder: (context, state) => const NoTransitionPage(
-            child: SizedBox.shrink(),
-          ),
+          pageBuilder: (context, state) =>
+              const NoTransitionPage(child: SizedBox.shrink()),
         ),
         GoRoute(
           path: AppRoute.loans.path,
           name: AppRoute.loans.name,
-          pageBuilder: (context, state) => const NoTransitionPage(
-            child: SizedBox.shrink(),
-          ),
+          pageBuilder: (context, state) =>
+              const NoTransitionPage(child: SizedBox.shrink()),
         ),
         GoRoute(
           path: AppRoute.profile.path,
           name: AppRoute.profile.name,
-          pageBuilder: (context, state) => const NoTransitionPage(
-            child: SizedBox.shrink(),
-          ),
+          pageBuilder: (context, state) =>
+              const NoTransitionPage(child: SizedBox.shrink()),
         ),
       ],
     ),
@@ -151,7 +146,10 @@ final appRouter = GoRouter(
         if (id == null || id <= 0) {
           return const RouteErrorScreen();
         }
-        return LoanDetailScreen(loanId: id);
+        return LoanDetailScreen(
+          loanId: id,
+          showHistory: state.uri.queryParameters["tab"] == "history",
+        );
       },
     ),
     GoRoute(

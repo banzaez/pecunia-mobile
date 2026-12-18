@@ -422,10 +422,13 @@ class _LoansSummaryCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                heroLabel,
-                style: AppTextStyle.bodySm(color: onSurfaceVariant),
+              Expanded(
+                child: Text(
+                  heroLabel,
+                  style: AppTextStyle.bodySm(color: onSurfaceVariant),
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -537,8 +540,6 @@ class _SummaryMetric extends StatelessWidget {
             children: [
               Text(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: AppTextStyle.bodySm(
                   color: AppColors.onSurfaceVariant(context),
                 ),
@@ -753,7 +754,7 @@ class _LoanCard extends StatelessWidget {
     final sym = loan.currency.symbol;
     final nextDate = loan.nextPaymentDate();
     final days = loan.daysUntilNextPayment();
-    final pct = (loan.progress * 100).round();
+    final pct = (loan.displayProgress * 100).round();
     final (iconBg, iconFg) = _iconColors(context);
 
     final progressColor = loan.isClosed
@@ -776,7 +777,7 @@ class _LoanCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -846,7 +847,7 @@ class _LoanCard extends StatelessWidget {
                 ClipRRect(
                   borderRadius: AppRadius.fullAll,
                   child: LinearProgressIndicator(
-                    value: loan.progress,
+                    value: loan.displayProgress,
                     minHeight: 6,
                     semanticsLabel: loan.name,
                     semanticsValue: '$pct%',
@@ -855,148 +856,138 @@ class _LoanCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      loan.isClosed
-                          ? l10n.loanClosedBadge
-                          : '${l10n.loanPaidLabel} ${loan.paidPrincipal.formatCurrency(sym, roundUp: roundUp)}',
-                      style: AppTextStyle.bodySm(color: onSurfaceVariant),
-                    ),
-                    Text(
-                      '$pct%',
-                      style: AppTextStyle.monoSm(color: onSurfaceVariant),
-                    ),
-                  ],
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        loan.isClosed
+                            ? l10n.loanClosedBadge
+                            : loan.type == LoanType.creditCard
+                            ? '${l10n.loanUsed} ${loan.remainingPrincipal.formatCurrency(sym, roundUp: roundUp)} / ${(loan.creditLimit ?? loan.principalAmount).formatCurrency(sym, roundUp: roundUp)}'
+                            : '${l10n.loanPaidLabel} ${loan.paidPrincipal.formatCurrency(sym, roundUp: roundUp)}',
+                        style: AppTextStyle.bodySm(color: onSurfaceVariant),
+                      ),
+                      Text(
+                        '$pct%',
+                        style: AppTextStyle.monoSm(color: onSurfaceVariant),
+                      ),
+                    ],
+                  ),
                 ),
                 if (!loan.isClosed &&
                     (nextDate != null || onQuickPay != null)) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Divider(height: 1, thickness: 1, color: outlineVariant),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      if (nextDate != null)
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.event_outlined,
-                                size: 15,
-                                color: days <= 0
-                                    ? AppColors.errorOnSurface(context)
-                                    : onSurfaceVariant,
-                              ),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  nextAmount > 0
-                                      ? '${nextDate.formatDDMMM} · ${nextAmount.formatCurrency(sym, roundUp: roundUp)}'
-                                      : nextDate.formatDDMMM,
-                                  style: AppTextStyle.bodySm(
-                                    color: days < 0
-                                        ? AppColors.errorOnSurface(context)
-                                        : onSurfaceVariant,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              if (!loan.isOwedToMe && days <= 5) ...[
-                                const SizedBox(width: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: days < 0
-                                        ? AppColors.errorContainer(context)
-                                        : AppColors.expenseContainerColor(
-                                            context,
-                                          ),
-                                    borderRadius: AppRadius.fullAll,
-                                  ),
-                                  child: Text(
-                                    days < 0
-                                        ? l10n.loanOverdueDays(days.abs())
-                                        : (days == 0
-                                              ? l10n.loanDueToday
-                                              : l10n.loanDueInDays(days)),
-                                    style: AppTextStyle.labelSm(
-                                      color: days < 0
-                                          ? AppColors.errorOnSurface(context)
-                                          : AppColors.onExpenseContainerColor(
-                                              context,
-                                            ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        )
-                      else
-                        const Spacer(),
-                      if (onQuickPay != null) ...[
-                        const SizedBox(width: 8),
-                        Material(
-                          color: loan.isOwedToMe
-                              ? AppColors.incomeContainerColor(context)
-                              : AppColors.expenseContainerColor(context),
-                          borderRadius: AppRadius.fullAll,
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            onTap: onQuickPay,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 7,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.payments_outlined,
-                                    size: 15,
-                                    color: loan.isOwedToMe
-                                        ? AppColors.onIncomeContainerColor(
-                                            context,
-                                          )
-                                        : AppColors.onExpenseContainerColor(
-                                            context,
-                                          ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    loan.isOwedToMe
-                                        ? l10n.loanReceiveAction
-                                        : l10n.loanPayAction,
-                                    style: AppTextStyle.labelMd(
-                                      color: loan.isOwedToMe
-                                          ? AppColors.onIncomeContainerColor(
-                                              context,
-                                            )
-                                          : AppColors.onExpenseContainerColor(
-                                              context,
-                                            ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                  const SizedBox(height: 8),
+                  _paymentFooter(context, nextDate, days),
                 ],
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _paymentFooter(BuildContext context, DateTime? date, int days) {
+    final l = AppLocalizations.of(context);
+    final incoming = loan.isOwedToMe;
+    final foreground = incoming
+        ? AppColors.onIncomeContainerColor(context)
+        : AppColors.onExpenseContainerColor(context);
+    final due = switch (days) {
+      < 0 when !incoming => l.loanOverdueDays(days.abs()),
+      0 when !incoming => l.loanDueToday,
+      _ => date?.formatDDMMM,
+    };
+    final caption = Text(
+      due ?? '',
+      style: AppTextStyle.bodySm(
+        color: !incoming && days <= 0
+            ? AppColors.errorOnSurface(context)
+            : AppColors.onSurfaceVariant(context),
+      ),
+    );
+    final amount = nextAmount > 0
+        ? Text(
+            nextAmount.formatCurrency(loan.currency.symbol, roundUp: roundUp),
+            key: ValueKey('next_payment_${loan.id}'),
+            style: AppTextStyle.monoMd(
+              color: AppColors.onSurface(context),
+            ),
+          )
+        : null;
+    final action = onQuickPay == null
+        ? null
+        : Material(
+            color: incoming
+                ? AppColors.incomeContainerColor(context)
+                : AppColors.expenseContainerColor(context),
+            borderRadius: AppRadius.fullAll,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onQuickPay,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                child: Text(
+                  incoming ? l.loanReceiveAction : l.loanPayAction,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyle.labelMd(color: foreground),
+                ),
+              ),
+            ),
+          );
+    if (date == null) {
+      return action == null
+          ? const SizedBox.shrink()
+          : Align(alignment: Alignment.centerRight, child: action);
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final narrow =
+            constraints.maxWidth <
+            270 * MediaQuery.textScalerOf(context).scale(14) / 14;
+        if (narrow) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [caption, ?amount],
+              ),
+              if (action != null) ...[const SizedBox(height: 8), action],
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  caption,
+                  if (amount != null) ...[const SizedBox(height: 2), amount],
+                ],
+              ),
+            ),
+            if (action != null) ...[
+              const SizedBox(width: 12),
+              action,
+            ],
+          ],
+        );
+      },
     );
   }
 }

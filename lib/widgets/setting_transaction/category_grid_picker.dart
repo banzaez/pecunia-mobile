@@ -11,7 +11,7 @@ import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
 
-/// 4-column category tile grid matching the redesigned transaction sheet.
+/// Responsive category grid for the transaction sheet.
 class CategoryGridPicker extends ConsumerWidget {
   const CategoryGridPicker({
     super.key,
@@ -121,10 +121,9 @@ class CategoryGridPicker extends ConsumerWidget {
         LayoutBuilder(
           builder: (context, constraints) {
             final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
-            final columns = (constraints.maxWidth / (78 * scale)).floor().clamp(
-              2,
-              4,
-            );
+            final columns = (constraints.maxWidth / (106 * scale))
+                .floor()
+                .clamp(1, 4);
             const spacing = 8.0;
             final tileWidth =
                 (constraints.maxWidth - spacing * (columns - 1)) / columns;
@@ -288,12 +287,14 @@ class _CategoryTile extends StatelessWidget {
                 children: [
                   Icon(icon, size: 22, color: iconColor),
                   const SizedBox(height: 5),
-                  Text(
-                    label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyle.labelSm(color: textColor),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyle.labelSm(color: textColor),
+                    ),
                   ),
                 ],
               ),

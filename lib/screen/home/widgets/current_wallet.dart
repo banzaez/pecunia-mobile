@@ -1,6 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
@@ -8,22 +8,10 @@ import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/screen/wallet_form/wallet_form_arguments.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
-import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/widgets/dialogs/dialog_choose_wallet.dart';
 
 class CurrentWallet extends ConsumerWidget {
   const CurrentWallet({super.key});
-
-  String _periodSubtitle(HomeState homeState, String locale) {
-    final range = homeState.activeRange;
-    if (homeState.period == HomePeriodType.custom &&
-        homeState.customRange != null) {
-      return formatDateRange(range.start, range.end, locale);
-    }
-    final raw = range.start.toFormat('LLLL yyyy', locale: locale);
-    if (raw.isEmpty) return '';
-    return raw[0].toUpperCase() + raw.substring(1);
-  }
 
   Future<void> _createAndSelectWallet(
     BuildContext context,
@@ -55,52 +43,74 @@ class CurrentWallet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final homeState = ref.watch(homeNotifierProvider);
     final currentWallet = homeState.currentWallet;
-    final locale = Localizations.localeOf(context).toString();
+    final wallets = ref.watch(walletNotifierProvider.select((s) => s.wallets));
     final name = currentWallet?.name ?? '—';
-    final subtitle = _periodSubtitle(homeState, locale);
+
     final titleColor = AppColors.onSurface(context);
     final muted = AppColors.onSurfaceVariant(context);
 
-    return DialogChooseWallet(
-      selectedWalletId: currentWallet?.id,
-      onChanged: (value) {
-        if (value != null) {
-          ref.read(homeNotifierProvider.notifier).selectWallet(value);
-        }
-      },
-      onCreateWallet: () => _createAndSelectWallet(context, ref),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.titleLg(color: titleColor),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Icon(Icons.expand_more_rounded, size: 18, color: muted),
-              ],
-            ),
-            if (subtitle.isNotEmpty) ...[
-              const SizedBox(height: 1),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.bodySm(color: muted),
-              ),
-            ],
-          ],
+    final index = wallets.indexWhere(
+      (wallet) => wallet.id == currentWallet?.id,
+    );
+    final canSwitch = wallets.length > 1 && index >= 0;
+    final labels = MaterialLocalizations.of(context);
+
+    Widget arrow(bool next) {
+      final enabled = next ? index < wallets.length - 1 : index > 0;
+      return IconButton(
+        constraints: const BoxConstraints.tightFor(width: 40, height: 48),
+        style: IconButton.styleFrom(
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
-      ),
+        tooltip: next ? labels.nextPageTooltip : labels.previousPageTooltip,
+        icon: Icon(
+          next ? Icons.chevron_right_rounded : Icons.chevron_left_rounded,
+        ),
+        color: titleColor,
+        onPressed: enabled
+            ? () => ref
+                  .read(homeNotifierProvider.notifier)
+                  .stepWallet(next ? 1 : -1)
+            : null,
+      );
+    }
+
+    return Row(
+      children: [
+        if (canSwitch) arrow(false),
+        Expanded(
+          child: Center(
+            child: DialogChooseWallet(
+              selectedWalletId: currentWallet?.id,
+              onChanged: (value) {
+                if (value != null) {
+                  ref.read(homeNotifierProvider.notifier).selectWallet(value);
+                }
+              },
+              onCreateWallet: () => _createAndSelectWallet(context, ref),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyle.titleMd(color: titleColor),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(Icons.expand_more_rounded, size: 18, color: muted),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (canSwitch) arrow(true),
+      ],
     );
   }
 }

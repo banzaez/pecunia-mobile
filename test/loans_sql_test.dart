@@ -1,3 +1,4 @@
+import 'package:pecunia/data/sql/sql_migrations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/providers/loan_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
@@ -38,6 +39,50 @@ void main() {
       await tempDir.delete(recursive: true);
     }
   });
+
+  test(
+    'version 10 migration preserves past payments without inventing a term',
+    () async {
+      final db = sqlProvider.database;
+      await db.execute('DROP TRIGGER protect_loan_payment');
+      await db.execute('DROP INDEX idx_payment_transaction');
+      await db.execute('ALTER TABLE loan_payments DROP COLUMN base_term');
+      final now = DateTime(2026);
+      final id = await sqlProvider.loans.insertLoan(
+        Loan(
+          name: 'Legacy',
+          type: LoanType.annuity,
+          currency: Loan.defaultCurrency,
+          principalAmount: 1000,
+          remainingPrincipal: 900,
+          interestRate: 5,
+          termMonths: 11,
+          startDate: now,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      final payment = await sqlProvider.loans.insertPayment(
+        LoanPayment(
+          loanId: id,
+          totalAmount: 100,
+          principalPart: 100,
+          interestPart: 0,
+          paymentDate: now,
+          isEarlyRepayment: true,
+          strategy: EarlyRepaymentStrategy.reduceTerm,
+        ),
+      );
+      await SqlMigrations.onUpgrade(db, 10, 11);
+      await SqlMigrations.onUpgrade(db, 10, 11);
+      expect(await sqlProvider.loans.needsTermReview(payment), isTrue);
+      expect(
+        (await sqlProvider.loans.selectPayments(id)).single.principalPart,
+        100,
+      );
+      expect((await sqlProvider.loans.selectById(id))!.termMonths, 11);
+    },
+  );
 
   test('inserts, updates, records payment, and deletes a loan', () async {
     final now = DateTime(2026, 5, 1);

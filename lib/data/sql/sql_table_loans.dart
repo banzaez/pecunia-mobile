@@ -1,3 +1,4 @@
+import 'package:pecunia/util/loan_calculator.dart';
 import 'package:pecunia/data/sql/sql_undo.dart';
 import 'package:pecunia/data/sql/sql_table_transactions.dart';
 import 'package:pecunia/models/loan.dart';
@@ -56,6 +57,21 @@ class SQLTableLoans {
     return rows.map(Loan.fromSql).toList();
   }
 
+  Future<bool> needsTermReview(int id) async => (await _database.query(
+    paymentsTableName,
+    columns: ['base_term'],
+    where: '_id=? AND base_term IS NULL',
+    whereArgs: [id],
+  )).isNotEmpty;
+
+  Future<Loan?> linkedLoan(int transactionId) async {
+    final rows = await _database.rawQuery(
+      'SELECT l.* FROM loans l JOIN loan_payments p ON p.loan_id=l._id WHERE p.transaction_id=? LIMIT 1',
+      [transactionId],
+    );
+    return rows.isEmpty ? null : Loan.fromSql(rows.first);
+  }
+
   Future<Loan?> selectById(int id) async {
     final rows = await _database.query(
       loansTableName,
@@ -74,12 +90,37 @@ class SQLTableLoans {
 
   Future<int> updateLoan(Loan loan) async {
     final map = loan.toSql()..remove(columnId);
-    return _database.update(
-      loansTableName,
-      map,
-      where: '$columnId = ?',
-      whereArgs: [loan.id],
-    );
+    return _database.transaction((tx) async {
+      final old = (await tx.query(
+        loansTableName,
+        where: '_id=?',
+        whereArgs: [loan.id],
+      )).single;
+      // A manual change of terms starts a new schedule. Earlier payments
+      // remain in history but must not override the manual correction.
+      if ([
+        columnTermMonths,
+        columnType,
+        columnInterestRate,
+        columnStartDate,
+        columnRemainingPrincipal,
+        columnPaymentDay,
+        columnPrincipalAmount,
+      ].any((key) => old[key] != map[key])) {
+        await tx.update(
+          paymentsTableName,
+          {'base_term': null},
+          where: 'loan_id=?',
+          whereArgs: [loan.id],
+        );
+      }
+      return tx.update(
+        loansTableName,
+        map,
+        where: '_id=?',
+        whereArgs: [loan.id],
+      );
+    });
   }
 
   Future<int> deleteLoan(int id) async {
@@ -113,6 +154,67 @@ class SQLTableLoans {
     );
   }
 
+  // All payments since the last manual change share one starting term.
+  // Reconstruct balances from recorded principal parts, including backdated
+  // entries. Never infer the original term of a pre-migration payment.
+  Future<void> rebuildTerm(
+    sql.Transaction tx,
+    int loanId, {
+    int? fallback,
+  }) async {
+    final rows = await tx.query(
+      paymentsTableName,
+      where: 'loan_id=? AND base_term IS NOT NULL',
+      whereArgs: [loanId],
+      orderBy: 'payment_date, _id',
+    );
+    var term = rows.firstOrNull?['base_term'] as int? ?? fallback;
+    if (term == null) return;
+    final loan = Loan.fromSql(
+      (await tx.query(
+        loansTableName,
+        where: '_id=?',
+        whereArgs: [loanId],
+      )).single,
+    );
+    final payments = rows.map(LoanPayment.fromSql).toList();
+    var balance = payments.fold<double>(
+      loan.remainingPrincipal,
+      (sum, p) => sum + p.principalPart,
+    );
+    for (final payment in payments) {
+      final date = payment.paymentDate;
+      if (payment.isEarlyRepayment &&
+          payment.strategy == EarlyRepaymentStrategy.reduceTerm &&
+          balance - payment.principalPart > 0.005) {
+        final before = loan.copyWith(
+          termMonths: term,
+          remainingPrincipal: balance,
+        );
+        final preview = LoanCalculator.previewEarlyRepayment(
+          loan: before,
+          extraAmount: payment.principalPart,
+          strategy: EarlyRepaymentStrategy.reduceTerm,
+          fromDate: date,
+        );
+        final elapsed =
+            (before.termMonths -
+                    LoanCalculator.remainingMonthsFor(before, date))
+                .clamp(0, before.termMonths);
+        term = (elapsed + preview.newRemainingMonths).clamp(1, 600);
+      }
+      balance -= payment.principalPart;
+    }
+    if (term != loan.termMonths) {
+      await tx.update(
+        loansTableName,
+        {columnTermMonths: term},
+        where: '_id=?',
+        whereArgs: [loanId],
+      );
+    }
+  }
+
   /// Atomically inserts an optional wallet [linkedTransaction], records the
   /// [payment], and updates [updatedLoan].
   Future<({int paymentId, int? transactionId})> recordPaymentAtomic({
@@ -130,6 +232,14 @@ class SQLTableLoans {
 
       final paymentMap = payment.toSql()..remove(columnPaymentId);
       paymentMap[columnTransactionId] = txId;
+      if (updatedLoan.type != LoanType.creditCard) {
+        final base = await txn.rawQuery(
+          'SELECT base_term FROM loan_payments WHERE loan_id=? AND base_term IS NOT NULL LIMIT 1',
+          [payment.loanId],
+        );
+        paymentMap['base_term'] =
+            base.firstOrNull?['base_term'] ?? updatedLoan.termMonths;
+      }
       final paymentId = await txn.insert(paymentsTableName, paymentMap);
 
       final loanMap = updatedLoan.toSql()..remove(columnId);
@@ -140,6 +250,9 @@ class SQLTableLoans {
         whereArgs: [updatedLoan.id],
       );
 
+      if (paymentMap['base_term'] != null) {
+        await rebuildTerm(txn, payment.loanId);
+      }
       return (paymentId: paymentId, transactionId: txId);
     });
   }
@@ -156,6 +269,11 @@ class SQLTableLoans {
       if (linkedTransactionId != null && linkedTransactionId > 0) {
         await deleted?.captureTransactions(txn, '_id=?', [linkedTransactionId]);
       }
+      final removed = (await txn.query(
+        paymentsTableName,
+        where: '_id=? AND loan_id=?',
+        whereArgs: [paymentId, updatedLoan.id],
+      )).single;
       await deleted?.capture(txn, paymentsTableName, '_id=?', [paymentId]);
       final count = await txn.delete(
         paymentsTableName,
@@ -179,6 +297,8 @@ class SQLTableLoans {
         where: '$columnId = ?',
         whereArgs: [updatedLoan.id],
       );
+      final base = removed['base_term'] as int?;
+      if (base != null) await rebuildTerm(txn, updatedLoan.id, fallback: base);
     });
   }
 }

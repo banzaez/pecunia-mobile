@@ -52,7 +52,18 @@ const _departmentTerms = [
     'chicken',
     'beef',
   ],
-  ['вод', 'сок', 'сік', 'кофе', 'кав', 'чай', 'water', 'juice', 'coffee', 'tea'],
+  [
+    'вод',
+    'сок',
+    'сік',
+    'кофе',
+    'кав',
+    'чай',
+    'water',
+    'juice',
+    'coffee',
+    'tea',
+  ],
   [
     'хлеб',
     'хліб',
@@ -205,16 +216,62 @@ class ShoppingInput {
         .where((s) => !_receiptTotalPattern.hasMatch(s))
         .map(_receiptPricePattern.firstMatch)
         .whereType<RegExpMatch>()
-        .where((m) => _hasLetterPattern.hasMatch(m[1]!) && _isValidReceiptPrice(m))
+        .where(
+          (m) => _hasLetterPattern.hasMatch(m[1]!) && _isValidReceiptPrice(m),
+        )
         .map((m) => '${m[1]} @${m[2]!.replaceAll(RegExp(r'[ \u00A0]'), '')}')
         .join('\n');
   }
 }
 
 class ShoppingHistory {
-  ShoppingHistory(List<Map<String, Object?>> rows, String? currency) {
+  ShoppingHistory(List<Map<String, Object?>> rows, this.currency) {
+    _index(rows);
+  }
+  final String? currency;
+  final _keyById = <int, String>{};
+  final _byKey = <String, Map<int, Map<String, Object?>>>{};
+
+  // Rebuild only the affected product groups, including both names on rename.
+  void updateRows(List<Map<String, Object?>> changes) {
+    _rankedKeys = null;
+    final keys = <String>{};
+    for (final row in changes) {
+      final item = ShoppingListItem.fromMap(row);
+      final old = _keyById[item.id];
+      if (old != null) {
+        _byKey[old]?.remove(item.id);
+        keys.add(old);
+      }
+      dates.remove(item.id);
+      (_byKey[item.key] ??= {})[item.id] = row;
+      keys.add(item.key);
+    }
+    for (final key in keys) {
+      recent.remove(key);
+      counts.remove(key);
+      pins.remove(key);
+      for (final unit in [null, ...ShoppingItemUnit.values]) {
+        prices.remove((key, unit));
+      }
+      final rows = _byKey.remove(key)!.values.toList()
+        ..sort((a, b) {
+          final order = ((b['seen'] as int?) ?? 0).compareTo(
+            (a['seen'] as int?) ?? 0,
+          );
+          return order != 0
+              ? order
+              : (b['_id'] as int).compareTo(a['_id'] as int);
+        });
+      _index(rows);
+    }
+  }
+
+  void _index(List<Map<String, Object?>> rows) {
     for (final row in rows) {
       final item = ShoppingListItem.fromMap(row);
+      _keyById[item.id] = item.key;
+      (_byKey[item.key] ??= {})[item.id] = row;
       final same = row['currency'] == currency;
       final seen = row['seen'] as int?;
       if (seen != null && seen > 0) {
@@ -237,6 +294,7 @@ class ShoppingHistory {
       }
     }
   }
+
   final dates = <int, DateTime>{};
   final recent = <String, ShoppingListItem>{};
   final pins = <String, int>{}, counts = <String, int>{};
@@ -250,11 +308,10 @@ class ShoppingHistory {
     );
   }
 
-  List<ShoppingListItem> suggestions(String query) {
-    final matches = recent.keys
-        .where((s) => s.contains(query.trim().toLowerCase()))
-        .toList();
-    final order = {for (final (i, key) in matches.indexed) key: i};
+  List<String>? _rankedKeys;
+  List<String> _rankProducts() {
+    final matches = recent.keys.toList();
+
     int rank(String k) => pins.containsKey(k)
         ? 0
         : counts[k]! > 1
@@ -264,9 +321,27 @@ class ShoppingHistory {
       final cmp = rank(a).compareTo(rank(b));
       if (cmp != 0) return cmp;
       final freq = counts[b]!.compareTo(counts[a]!);
-      return freq != 0 ? freq : order[a]!.compareTo(order[b]!);
+      if (freq != 0) return freq;
+      final first = _byKey[a]!.values.first;
+      final second = _byKey[b]!.values.first;
+      final order = ((second['seen'] as int?) ?? 0).compareTo(
+        (first['seen'] as int?) ?? 0,
+      );
+      return order != 0
+          ? order
+          : (second['_id'] as int).compareTo(first['_id'] as int);
     });
-    return matches.take(24).map((s) => refresh(recent[s]!)).toList();
+    return matches;
+  }
+
+  List<ShoppingListItem> suggestions(String query) {
+    final needle = query.trim().toLowerCase();
+    final ranked = _rankedKeys ??= _rankProducts();
+    return ranked
+        .where((key) => key.contains(needle))
+        .take(24)
+        .map((key) => refresh(recent[key]!))
+        .toList();
   }
 }
 

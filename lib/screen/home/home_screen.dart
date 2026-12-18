@@ -1,9 +1,14 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:ui';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
+import 'package:pecunia/router/app_router.dart';
+import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/screen/home/widgets/current_wallet.dart';
 import 'package:pecunia/screen/home/widgets/home_bottom_overlay.dart';
@@ -11,6 +16,9 @@ import 'package:pecunia/screen/home/widgets/home_error_listener.dart';
 import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/screen/home/widgets/home_period_filter.dart';
 import 'package:pecunia/screen/home/widgets/home_transaction_list.dart';
+import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/util/ext_datetime.dart';
+import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
 import 'package:pecunia/widgets/list_edge_fade.dart';
 import 'package:pecunia/widgets/search_app_bar.dart';
 import 'package:pecunia/widgets/setting_wallet/setting_wallet.dart';
@@ -58,6 +66,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: isInitializing
           ? const HomeSkeletonScreen()
           : Scaffold(
+              extendBodyBehindAppBar: !isSearching,
               appBar: _appBar(context, currentWallet, isSearching),
               body: HomeScreenBody(
                 isRoundUp: isRoundUp,
@@ -89,27 +98,66 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     return AppBar(
-      toolbarHeight: 64,
-      leadingWidth: 64,
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 16),
-        child: Center(child: SettingWallet(update: currentWallet)),
+      automaticallyImplyLeading: false,
+      toolbarHeight: 72,
+      titleSpacing: 16,
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      flexibleSpace: Column(
+        children: [
+          Expanded(
+            child: ColoredBox(
+              color: AppColors.surface(context),
+              child: const SizedBox.expand(),
+            ),
+          ),
+          const ListEdgeFade(height: 60, top: true),
+        ],
       ),
-      title: const CurrentWallet(),
-      centerTitle: true,
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 16),
-          child: Center(
-            child: HomeHeaderButton(
-              icon: Icons.search_rounded,
-              tooltip: l10n.searchPlaceholder,
-              onPressed: () =>
-                  ref.read(homeNotifierProvider.notifier).toggleSearch(),
+      title: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(32),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(
+              height: 56,
+              padding: const EdgeInsets.symmetric(horizontal: 7),
+              decoration: ShapeDecoration(
+                color: AppColors.surfaceContainerLowest(context)
+                    .withValues(alpha: 0.92),
+                shape: StadiumBorder(
+                  side: BorderSide(color: AppColors.outlineVariant(context)),
+                ),
+              ),
+              child: Row(
+                children: [
+                  if (currentWallet != null)
+                    SettingWallet(update: currentWallet),
+                  const Expanded(child: CurrentWallet()),
+                  HomeHeaderButton(
+                    icon: Icons.search_rounded,
+                    tooltip: l10n.searchPlaceholder,
+                    onPressed: () =>
+                        ref.read(homeNotifierProvider.notifier).toggleSearch(),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -120,6 +168,17 @@ class HomeScreenBody extends ConsumerWidget {
     required this.isRoundUp,
     this.showBottomNav = true,
   });
+
+  String _periodSubtitle(HomeState homeState, String locale) {
+    final range = homeState.activeRange;
+    if (homeState.period == HomePeriodType.custom &&
+        homeState.customRange != null) {
+      return formatDateRange(range.start, range.end, locale);
+    }
+    final raw = range.start.toFormat('LLLL yyyy', locale: locale);
+    if (raw.isEmpty) return '';
+    return raw[0].toUpperCase() + raw.substring(1);
+  }
 
   final bool isRoundUp;
   final bool showBottomNav;
@@ -141,10 +200,11 @@ class HomeScreenBody extends ConsumerWidget {
       homeNotifierProvider.select((s) => s.balanceHistory),
     );
     final total = periodTotal ?? fallbackTotal;
+    final locale = Localizations.localeOf(context).toString();
 
     final systemBottom = MediaQuery.viewPaddingOf(context).bottom;
-    final bottomPadding = 132.0 + systemBottom;
-    const bottomFadeHeight = 140.0;
+    final bottomPadding = 92.0 + systemBottom;
+    const bottomFadeHeight = 96.0;
 
     final topHeader = Column(
       mainAxisSize: MainAxisSize.min,
@@ -160,6 +220,20 @@ class HomeScreenBody extends ConsumerWidget {
           },
           child: TotalHeader(
             total: total,
+            periodLabel: ref.watch(
+              homeNotifierProvider.select((s) => _periodSubtitle(s, locale)),
+            ),
+            onAnalytics: () {
+              final home = ref.read(homeNotifierProvider);
+              final analytics = ref.read(analyticsNotifierProvider.notifier);
+              if (home.period == HomePeriodType.custom &&
+                  home.customRange != null) {
+                analytics.setCustomRange(home.customRange!);
+              } else {
+                analytics.setDate(home.activeRange.start, DateType.month);
+              }
+              context.push(AppRoute.analytics.path);
+            },
             isRoundUp: isRoundUp,
             showBalance: showBalance,
             currencySymbol: currencySymbol,
@@ -181,7 +255,7 @@ class HomeScreenBody extends ConsumerWidget {
               order: const NumericFocusOrder(1),
               child: HomeTransactionList(
                 isRoundUp: isRoundUp,
-                topPadding: 8,
+                topPadding: MediaQuery.paddingOf(context).top + 8,
                 bottomPadding: bottomPadding,
                 topHeader: topHeader,
               ),

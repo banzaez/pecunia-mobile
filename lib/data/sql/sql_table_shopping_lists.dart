@@ -138,7 +138,10 @@ class SQLTableShoppingLists {
     );
   }
 
-  Future<Set<int>> selectAllLinkedTransactionIds({int? excludeListId}) async {
+  Future<Set<int>> selectAllLinkedTransactionIds({
+    int? excludeListId,
+    bool includeLoanPayments = false,
+  }) async {
     final rows = await _database.query(
       listsTableName,
       columns: [columnLinkedTransactionId],
@@ -147,10 +150,17 @@ class SQLTableShoppingLists {
           : '$columnLinkedTransactionId IS NOT NULL AND $columnId != ?',
       whereArgs: excludeListId == null ? null : [excludeListId],
     );
-    return rows
+    final ids = rows
         .map((r) => (r[columnLinkedTransactionId] as num?)?.toInt())
         .whereType<int>()
         .toSet();
+    if (includeLoanPayments) {
+      final payments = await _database.rawQuery(
+        'SELECT transaction_id FROM loan_payments WHERE transaction_id IS NOT NULL',
+      );
+      ids.addAll(payments.map((row) => row['transaction_id'] as int));
+    }
+    return ids;
   }
 
   Future<int> duplicateList(
@@ -393,6 +403,22 @@ class SQLTableShoppingLists {
 
   Future<List<Map<String, Object?>>> history() =>
       _database.query('shopping_history', orderBy: 'seen DESC,_id DESC');
+  Future<List<Map<String, Object?>>> historyFor(Set<int> ids) async {
+    final rows = <Map<String, Object?>>[];
+    final pending = ids.toList();
+    for (var i = 0; i < pending.length; i += 500) {
+      final batch = pending.skip(i).take(500).toList();
+      rows.addAll(
+        await _database.query(
+          'shopping_history',
+          where: '_id IN (${List.filled(batch.length, "?").join(",")})',
+          whereArgs: batch,
+        ),
+      );
+    }
+    return rows;
+  }
+
   Future<void> pin(int id, bool value) async {
     // Recreate the entry when pinning a product after clearing suggestions.
     if (value) {

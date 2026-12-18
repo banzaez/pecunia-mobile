@@ -20,8 +20,10 @@ class TransactionRecentPresets extends ConsumerWidget {
     required this.currencySymbol,
     required this.accent,
     required this.onSelected,
+    this.categoriesOnly = false,
   });
 
+  final bool categoriesOnly;
   final TransactionType type;
   final int walletId;
   final String? currencySymbol;
@@ -44,8 +46,9 @@ class TransactionRecentPresets extends ConsumerWidget {
           tx.category!.id == FinanceCategories.transfer.id) {
         continue;
       }
-      final key =
-          '${tx.category?.id}_${tx.subcategory?.id}_${tx.amount.abs().toStringAsFixed(2)}_${tx.description}';
+      final key = categoriesOnly
+          ? '${tx.category?.id}_${tx.subcategory?.id}'
+          : '${tx.category?.id}_${tx.subcategory?.id}_${tx.amount.abs().toStringAsFixed(2)}_${tx.description}';
       if (seen.add(key)) {
         presets.add(tx);
         if (presets.length >= 4) break;
@@ -68,7 +71,9 @@ class TransactionRecentPresets extends ConsumerWidget {
           itemBuilder: (context, index) {
             final preset = presets[index];
             final catName = preset.category?.localizedName(l10n) ?? '';
-            final labelText = preset.description.isNotEmpty
+            final labelText = categoriesOnly
+                ? preset.subcategory?.localizedName(l10n) ?? catName
+                : preset.description.isNotEmpty
                 ? preset.description
                 : catName;
             final amountText = AmountExpressionParser.formatResult(
@@ -109,12 +114,13 @@ class TransactionRecentPresets extends ConsumerWidget {
                           style: AppTextStyle.labelMd(),
                         ),
                       ),
-                      Text(
-                        ' · $fullAmount',
-                        style: AppTextStyle.labelMd(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      if (!categoriesOnly)
+                        Text(
+                          ' · $fullAmount',
+                          style: AppTextStyle.labelMd(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                     ],
                   ),
                 ),

@@ -10,6 +10,15 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get betweenWallets => 'Virement interne';
+
+  @override
+  String get shoppingAfterAll => 'Après les achats';
+
+  @override
+  String get loanUsed => 'Utilisé';
+
+  @override
   String get yes => 'Oui';
 
   @override
@@ -147,6 +156,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get analyticsTotal => 'Total';
+
+  @override
+  String get analyticsTurnover => 'Total des flux';
 
   @override
   String get analyticsTotalPeriod => 'Total cumulé';
@@ -385,7 +397,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingTranDescription => 'Note';
 
   @override
-  String get totalSum => 'Solde';
+  String get totalSum => 'Solde actuel';
 
   @override
   String get incomesSum => 'Revenus';
@@ -1393,6 +1405,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loanFieldRate => 'Taux annuel';
 
   @override
+  String get loanReviewTerm =>
+      'Durée initiale inconnue. Vérifiez la durée auprès de votre banque après la suppression.';
+
+  @override
   String get loanFieldTermMonths => 'Durée (mois)';
 
   @override
@@ -1666,7 +1682,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shopPlan => 'Prévu';
 
   @override
-  String get shopForecast => 'Prévision';
+  String get shopForecast => 'Écart prévu';
 
   @override
   String get shopActual => 'Prix unitaire réel';

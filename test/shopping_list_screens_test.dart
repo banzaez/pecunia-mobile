@@ -155,6 +155,28 @@ void main() {
     expect(find.textContaining('Limit exceeded'), findsNothing);
   });
 
+  testWidgets('Budget projection includes unchecked items', (tester) async {
+    final listId = await tester.runAsync(() async {
+      final notifier = container.read(shoppingListNotifierProvider.notifier);
+      final id = (await notifier.createList(
+        title: 'Weekly',
+        budgetLimit: 120,
+      ))!;
+      await notifier.addItem(listId: id, name: 'Bread', price: 49);
+      await notifier.toggleItem(
+        (await sqlProvider.shoppingLists.selectItems(id)).single,
+      );
+      await notifier.addItem(listId: id, name: 'Milk', price: 40);
+      return id;
+    });
+    await tester.pumpWidget(
+      wrapWithRouter(ShoppingListDetailScreen(listId: listId!)),
+    );
+    await flushDb(tester);
+    expect(find.textContaining('After all purchases · 31'), findsOneWidget);
+    expect(find.textContaining('Remaining: 71'), findsNothing);
+  });
+
   testWidgets('Archived list shows read-only banner and hides quick-add bar', (
     tester,
   ) async {
@@ -235,6 +257,9 @@ void main() {
       of: find.byType(ShoppingQuickAddBar),
       matching: find.byType(TextField),
     );
+    expect(fields, findsOneWidget);
+    await tester.tap(fields.first);
+    await tester.pumpAndSettle();
     expect(fields, findsNWidgets(3));
 
     await tester.enterText(fields.at(0), 'Apples');
@@ -242,6 +267,15 @@ void main() {
     await tester.enterText(fields.at(2), '10');
     await tester.pump();
 
+    expect(find.text('Total: 25.00'), findsOneWidget);
+    await tester.enterText(fields.first, 'Milk 2 l 50\nCheese');
+    await tester.pumpAndSettle();
+    expect(fields, findsOneWidget);
+    expect(find.textContaining('No price · 1'), findsOneWidget);
+    expect(find.textContaining('100.00'), findsWidgets);
+    expect(find.text('Total: 25.00'), findsNothing);
+    await tester.enterText(fields.first, 'Apples');
+    await tester.pumpAndSettle();
     expect(find.text('Total: 25.00'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
     await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
@@ -467,7 +501,10 @@ void main() {
     await waitUntil(
       tester,
       () =>
-          container.read(shoppingListNotifierProvider).archivedLists.isNotEmpty &&
+          container
+              .read(shoppingListNotifierProvider)
+              .archivedLists
+              .isNotEmpty &&
           container.read(shoppingListNotifierProvider).activeLists.length == 1,
     );
     final state = container.read(shoppingListNotifierProvider);
@@ -479,7 +516,8 @@ void main() {
       tester,
       () =>
           container.read(shoppingListNotifierProvider).archivedLists.isEmpty &&
-          container.read(shoppingListNotifierProvider).activeLists.length == 1 &&
+          container.read(shoppingListNotifierProvider).activeLists.length ==
+              1 &&
           container.read(shoppingListNotifierProvider).activeLists.single.id ==
               id,
     );

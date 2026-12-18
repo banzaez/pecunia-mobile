@@ -1,3 +1,5 @@
+import 'package:pecunia/providers/sql_provider_ref.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pecunia/util/app_snackbars.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +14,23 @@ Future<List<Transaction>> deleteTransactionWithUndo(
   int id, {
   double bottomMargin = 16,
 }) async {
+  final loan = await ref.read(sqlProviderProvider).loans.linkedLoan(id);
+  if (!context.mounted) return [];
+  if (loan != null) {
+    final l = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${l.rfcLoanPayments} · ${loan.name}'),
+        action: SnackBarAction(
+          label: l.loanHistoryTab,
+          onPressed: () {
+            if (context.mounted) context.push('/loans/${loan.id}?tab=history');
+          },
+        ),
+      ),
+    );
+    return [];
+  }
   final present = _prepareTransactionUndo(context, ref, bottomMargin);
   final deleted = await ref
       .read(transactionNotifierProvider.notifier)

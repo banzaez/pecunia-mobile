@@ -13,6 +13,7 @@ extension _ShoppingActions on _ShoppingListDetailScreenState {
         u.localizedName(l).toLowerCase(): u,
     });
   }
+
   ShoppingListItem _draft(int id) {
     final item = _parser.parse(_nameCtrl.text, id, literal: _literal);
     final qty = ShoppingQuantity.parse(_qtyCtrl.text);
@@ -90,20 +91,32 @@ extension _ShoppingActions on _ShoppingListDetailScreenState {
       if (raw.contains('\n') || raw.contains('\r')) {
         final lines = _parser.lines(raw, list.id, literal: _literal);
         if (lines.length > 1) {
+          final total = lines.fold<double>(
+            0,
+            (sum, item) => sum + item.lineTotal,
+          );
+          final missing = lines.where((i) => i.effectivePrice == null).length;
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
+                ActionChip(
+                  label: Text('${l.shopAdd} · ${lines.length}'),
+                  onPressed: () => _addQuickItem(list),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  [
+                    if (total > 0) total.formatCurrency(symbol),
+                    if (missing > 0) '${l.shopMissing} · $missing',
+                  ].join('  '),
+                ),
+                const SizedBox(width: 8),
                 FilterChip(
                   label: Text(l.shopLiteral),
                   selected: _literal,
                   onSelected: (v) => _change(() => _literal = v),
-                ),
-                const SizedBox(width: 8),
-                ActionChip(
-                  label: Text('${l.shopAdd} · ${lines.length}'),
-                  onPressed: () => _addQuickItem(list),
                 ),
               ],
             ),
@@ -795,9 +808,7 @@ extension _ShoppingActions on _ShoppingListDetailScreenState {
                   onPressed: () => Navigator.pop(c, true),
                   child: Text(
                     l.shopFinish,
-                    style: AppTextStyle.titleMd(
-                      color: AppColors.onPrimary(c),
-                    ),
+                    style: AppTextStyle.titleMd(color: AppColors.onPrimary(c)),
                   ),
                 ),
               ],
@@ -954,10 +965,7 @@ class _FinishOptionTile extends StatelessWidget {
       ),
       subtitle: subtitle == null
           ? null
-          : Text(
-              subtitle!,
-              style: AppTextStyle.bodySm(color: muted),
-            ),
+          : Text(subtitle!, style: AppTextStyle.bodySm(color: muted)),
     );
   }
 }

@@ -10,6 +10,15 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
+  String get betweenWallets => 'Між рахунками';
+
+  @override
+  String get shoppingAfterAll => 'Після всіх покупок';
+
+  @override
+  String get loanUsed => 'Використано';
+
+  @override
   String get yes => 'Так';
 
   @override
@@ -146,6 +155,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get analyticsTotal => 'Загалом';
+
+  @override
+  String get analyticsTurnover => 'Загальний оборот';
 
   @override
   String get analyticsTotalPeriod => 'Разом';
@@ -384,7 +396,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingTranDescription => 'Примітка';
 
   @override
-  String get totalSum => 'Баланс';
+  String get totalSum => 'Поточний баланс';
 
   @override
   String get incomesSum => 'Доходи';
@@ -1387,6 +1399,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get loanFieldRate => 'Річна ставка';
 
   @override
+  String get loanReviewTerm =>
+      'Початковий строк невідомий. Після видалення звірте строк із банком.';
+
+  @override
   String get loanFieldTermMonths => 'Термін (міс.)';
 
   @override
@@ -1659,7 +1675,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get shopPlan => 'План';
 
   @override
-  String get shopForecast => 'Прогноз';
+  String get shopForecast => 'До плану';
 
   @override
   String get shopActual => 'Фактична ціна за одиницю';

@@ -1,3 +1,7 @@
+import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
+
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:pecunia/util/shopping_input.dart';
@@ -100,12 +104,62 @@ class _ShoppingListDetailScreenState
     if (mounted) setState(action);
   }
 
+  Timer? _historyTimer;
+  final _dirtyHistory = <int>{};
+  bool _hasHistory = false;
+
+  void _scheduleHistory(List<ShoppingListItem> items, String? currency) {
+    final previous = _lastItems;
+    _lastItems = items;
+    if (previous == null || _currency != currency) {
+      _currency = currency;
+      _hasHistory = false;
+      _reloadHistory();
+      return;
+    }
+    final old = {for (final item in previous) item.id: item};
+    for (final item in items) {
+      final prior = old[item.id];
+      if (prior == null ||
+          (!identical(prior, item) &&
+              !mapEquals(prior.toMap(), item.toMap()))) {
+        _dirtyHistory.add(item.id);
+      }
+    }
+    if (_dirtyHistory.isEmpty) return;
+    _historyTimer?.cancel();
+    _historyTimer = Timer(const Duration(milliseconds: 180), _flushHistory);
+  }
+
+  Future<void> _flushHistory() async {
+    if (!_hasHistory || !mounted || _dirtyHistory.isEmpty) return;
+    final revision = _historyRequest;
+    final ids = Set.of(_dirtyHistory);
+    _dirtyHistory.clear();
+    try {
+      final changes = await ref
+          .read(sqlProviderProvider)
+          .shoppingLists
+          .historyFor(ids);
+      if (mounted && revision == _historyRequest) {
+        setState(() => _history.updateRows(changes));
+      }
+    } catch (_) {
+      if (mounted && revision == _historyRequest) await _reloadHistory();
+    }
+  }
+
   Future<void> _reloadHistory() async {
+    _historyTimer?.cancel();
+    _dirtyHistory.clear();
+    _hasHistory = false;
     final request = ++_historyRequest;
     try {
       final rows = await ref.read(sqlProviderProvider).shoppingLists.history();
       if (mounted && request == _historyRequest) {
         setState(() => _history = ShoppingHistory(rows, _currency));
+        _hasHistory = true;
+        await _flushHistory();
       }
     } catch (_) {
       if (mounted) showAppSnackBar(context, AppLocalizations.of(context).error);
@@ -141,6 +195,7 @@ class _ShoppingListDetailScreenState
 
   @override
   void dispose() {
+    _historyTimer?.cancel();
     _scrollCtrl.removeListener(_onScroll);
     _scrollCtrl.dispose();
     _nameCtrl.dispose();
@@ -474,9 +529,9 @@ class _ShoppingListDetailScreenState
   }
 
   Future<void> _openLinkedTransaction(ShoppingList list, Transaction tx) async {
-    await context.push<bool>(
-      AppRoute.transactionForm.path,
-      extra: TransactionFormArguments(
+    await SettingTransaction.openForm(
+      context,
+      TransactionFormArguments(
         type: tx.type,
         transaction: tx,
         sourceShoppingListId: list.id,
@@ -604,11 +659,7 @@ class _ShoppingListDetailScreenState
     if (itemsLoaded &&
         (_currency != wallet?.currency?.code ||
             !identical(items, _lastItems))) {
-      _currency = wallet?.currency?.code;
-      _lastItems = items;
-      Future.microtask(() {
-        if (mounted) _reloadHistory();
-      });
+      _scheduleHistory(items, wallet?.currency?.code);
     }
     final itemQuery = _itemSearchCtrl.text.trim().toLowerCase();
     bool matchesQuery(ShoppingListItem i) =>
@@ -858,9 +909,8 @@ class _ShoppingListDetailScreenState
                                           AppSpaces.v12,
                                           FilledButton.tonalIcon(
                                             style: FilledButton.styleFrom(
-                                              minimumSize: const Size.fromHeight(
-                                                48,
-                                              ),
+                                              minimumSize:
+                                                  const Size.fromHeight(48),
                                               shape: const StadiumBorder(),
                                             ),
                                             onPressed: _finishing
@@ -1076,9 +1126,8 @@ class _ShoppingListDetailScreenState
                               Expanded(
                                 child: InkWell(
                                   borderRadius: AppRadius.smAll,
-                                  onTap: () => setState(
-                                    () => _collapsed = !_collapsed,
-                                  ),
+                                  onTap: () =>
+                                      setState(() => _collapsed = !_collapsed),
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 4,

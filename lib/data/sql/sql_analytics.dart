@@ -25,7 +25,12 @@ class SQLAnalytics {
     required DateTime startDate,
     required DateTime endDate,
     bool detail = false,
+    bool splitBySign = false,
   }) async {
+    // A transfer or refund can occur on both sides of the same category.
+    final signGroup = splitBySign
+        ? ', (${SQLTableTransactions.columnAmount} > 0)'
+        : '';
     final categoryColumn = detail
         ? SQLTableTransactions.columnSubCategoryId
         : SQLTableTransactions.columnCategoryId;
@@ -45,7 +50,7 @@ class SQLAnalytics {
         AND ${SQLTableTransactions.columnCreatedAt} BETWEEN ? AND ?
         $detailFilter
         ${_filterByAmount(filter)}
-      GROUP BY $categoryColumn
+      GROUP BY $categoryColumn$signGroup
       ORDER BY ABS(total) DESC
       ''',
       [walletId, fromDateTime(startDate), fromDateTime(endDate)],

@@ -10,7 +10,7 @@ import 'package:pecunia/models/finance_categories.dart';
 
 /// Текущая версия схемы БД. При изменении схемы увеличить и добавить шаг в [_migrateTo].
 abstract final class SqlMigrations {
-  static const int currentVersion = 10;
+  static const int currentVersion = 11;
 
   static Future<void> onCreate(sql.Database db) async {
     final existingWallets = await db.rawQuery(
@@ -70,6 +70,7 @@ abstract final class SqlMigrations {
     await _createShoppingListsTables(db);
     await _createLoansTables(db);
     await _shoppingTools(db);
+    await _paymentSchedule(db);
 
     await db.execute("INSERT INTO ${SQLTableWallets.tableName} DEFAULT VALUES");
   }
@@ -228,7 +229,26 @@ abstract final class SqlMigrations {
         await _createLoansTables(db);
       case 10:
         await _shoppingTools(db);
+      case 11:
+        await _paymentSchedule(db);
     }
+  }
+
+  static Future<void> _paymentSchedule(sql.Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(loan_payments)');
+    if (!columns.any((row) => row['name'] == 'base_term')) {
+      await db.execute(
+        'ALTER TABLE loan_payments ADD COLUMN base_term INTEGER',
+      );
+    }
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_payment_transaction ON loan_payments(transaction_id)',
+    );
+    await db.execute('''CREATE TRIGGER IF NOT EXISTS protect_loan_payment
+      BEFORE UPDATE OF amount, wallet_id, created_at ON transactions
+      WHEN (NEW.amount != OLD.amount OR NEW.wallet_id != OLD.wallet_id OR NEW.created_at IS NOT OLD.created_at)
+        AND EXISTS (SELECT 1 FROM loan_payments WHERE transaction_id=OLD._id)
+      BEGIN SELECT RAISE(ABORT, 'Linked loan payment'); END''');
   }
 
   static Future<void> _shoppingTools(sql.Database db) async {

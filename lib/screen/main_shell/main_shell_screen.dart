@@ -1,11 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
-import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/screen/home/home_screen.dart';
-import 'package:pecunia/screen/home/widgets/wallet_dots.dart';
 import 'package:pecunia/screen/lists/lists_screen.dart';
 import 'package:pecunia/screen/loans/loans_screen.dart';
 import 'package:pecunia/screen/profile/profile_screen.dart';
@@ -120,10 +117,6 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final hasMultipleWallets = ref.watch(
-      walletNotifierProvider.select((s) => s.wallets.length > 1),
-    );
-
     return PopScope(
       canPop: _activeTab == FloatingNavTab.home,
       onPopInvokedWithResult: (didPop, result) {
@@ -152,35 +145,10 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
             child: FloatingBottomNav(
               activeTab: _activeTab,
               onTabSelected: _onTabSelected,
-              topWidget: _activeTab == FloatingNavTab.home && hasMultipleWallets
-                  ? const _HomeWalletDots()
-                  : null,
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _HomeWalletDots extends ConsumerWidget {
-  const _HomeWalletDots();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final currentWalletId = ref.watch(
-      homeNotifierProvider.select((s) => s.currentWallet?.id),
-    );
-    final wallets = ref.watch(walletNotifierProvider.select((s) => s.wallets));
-    final currentIndex = wallets.indexWhere((e) => e.id == currentWalletId);
-
-    return WalletDots(
-      walletCount: wallets.length,
-      currentIndex: currentIndex,
-      onStep: (direction) {
-        AppHaptics.selection();
-        ref.read(homeNotifierProvider.notifier).stepWallet(direction);
-      },
     );
   }
 }

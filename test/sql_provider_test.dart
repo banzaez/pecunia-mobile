@@ -1,3 +1,5 @@
+import 'package:pecunia/models/transaction_type.dart';
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -32,6 +34,51 @@ void main() {
       await tempDir.delete(recursive: true);
     }
   });
+
+  test(
+    'wallet search pages same-date rows and filters before limiting',
+    () async {
+      final wallet = (await sqlProvider.wallets.selectAll()).first.id;
+      final sql = sqlProvider.transactions;
+      await sql.addBatch(
+        values: [
+          for (var i = 0; i < 152; i++)
+            Transaction(
+              walletId: wallet,
+              amount: i == 0 ? 1234.5 : -1234.5,
+              category: FinanceCategories.salary,
+              createdAt: DateTime(2026),
+              description: 'sample',
+            ),
+        ],
+      );
+      final page = await sql.searchByWalletId(wallet, '1 234,50');
+      expect(page, hasLength(150));
+      final next = await sql.searchByWalletId(
+        wallet,
+        '1 234,50',
+        before: page.last,
+      );
+      expect(next, hasLength(2));
+      expect([...page, ...next].map((tx) => tx.id).toSet(), hasLength(152));
+      expect(
+        (await sql.searchByWalletId(
+          wallet,
+          '1234,50',
+          type: TransactionType.income,
+        )).single.amount,
+        1234.5,
+      );
+      expect(
+        await sql.searchByWalletId(
+          wallet,
+          '-1234.5',
+          type: TransactionType.income,
+        ),
+        isEmpty,
+      );
+    },
+  );
 
   test('init creates default wallet', () async {
     final wallets = await sqlProvider.wallets.selectAll();

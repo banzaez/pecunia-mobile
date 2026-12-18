@@ -10,6 +10,15 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get betweenWallets => 'بين الحسابات';
+
+  @override
+  String get shoppingAfterAll => 'بعد كل المشتريات';
+
+  @override
+  String get loanUsed => 'المستخدم';
+
+  @override
   String get yes => 'نعم';
 
   @override
@@ -145,6 +154,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get analyticsTotal => 'الإجمالي';
+
+  @override
+  String get analyticsTurnover => 'إجمالي التدفقات';
 
   @override
   String get analyticsTotalPeriod => 'الإجمالي';
@@ -383,7 +395,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingTranDescription => 'الوصف';
 
   @override
-  String get totalSum => 'الرصيد';
+  String get totalSum => 'الرصيد الحالي';
 
   @override
   String get incomesSum => 'الدخل';
@@ -1385,6 +1397,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loanFieldRate => 'الفائدة السنوية';
 
   @override
+  String get loanReviewTerm =>
+      'المدة الأصلية غير معروفة. تحقق من المدة مع البنك بعد الحذف.';
+
+  @override
   String get loanFieldTermMonths => 'المدة (أشهر)';
 
   @override
@@ -1656,7 +1672,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shopPlan => 'الخطة';
 
   @override
-  String get shopForecast => 'التوقع';
+  String get shopForecast => 'مقارنة بالخطة';
 
   @override
   String get shopActual => 'سعر الوحدة الفعلي';

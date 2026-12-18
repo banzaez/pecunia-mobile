@@ -10,6 +10,15 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get betweenWallets => 'Hesaplar arası';
+
+  @override
+  String get shoppingAfterAll => 'Alışveriş sonrası';
+
+  @override
+  String get loanUsed => 'Kullanılan';
+
+  @override
   String get yes => 'Evet';
 
   @override
@@ -146,6 +155,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get analyticsTotal => 'Toplam';
+
+  @override
+  String get analyticsTurnover => 'Toplam para hareketi';
 
   @override
   String get analyticsTotalPeriod => 'Toplam';
@@ -384,7 +396,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingTranDescription => 'Açıklama';
 
   @override
-  String get totalSum => 'Bakiye';
+  String get totalSum => 'Güncel bakiye';
 
   @override
   String get incomesSum => 'Gelirler';
@@ -1384,6 +1396,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get loanFieldRate => 'Yıllık faiz oranı';
 
   @override
+  String get loanReviewTerm =>
+      'İlk vade bilinmiyor. Sildikten sonra vadeyi bankanızdan doğrulayın.';
+
+  @override
   String get loanFieldTermMonths => 'Vade (ay)';
 
   @override
@@ -1655,7 +1671,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get shopPlan => 'Plan';
 
   @override
-  String get shopForecast => 'Tahmin';
+  String get shopForecast => 'Plandan fark';
 
   @override
   String get shopActual => 'Gerçek birim fiyat';

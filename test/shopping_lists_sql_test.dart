@@ -1,3 +1,5 @@
+import 'package:pecunia/util/shopping_input.dart';
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +31,30 @@ void main() {
     addTearDown(sql.close);
     return sql;
   }
+
+  test('large purchase history updates only the requested products', () async {
+    final sql = await createTestSql();
+    final db = sql.database;
+    await db.execute('''WITH RECURSIVE ids(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM ids WHERE i<10000)
+      INSERT INTO shopping_history (_id,list_id,name,quantity,price,is_checked,currency,seen,pinned)
+      SELECT i,1,'Product '||i,1,10,1,'USD',i,i=1 FROM ids''');
+    final history = ShoppingHistory(await sql.shoppingLists.history(), 'USD');
+    expect(history.suggestions('').first.name, 'Product 1');
+    await db.execute(
+      'UPDATE shopping_history SET price=15, seen=10001 WHERE _id BETWEEN 2 AND 21',
+    );
+    final changes = await sql.shoppingLists.historyFor({
+      for (var id = 2; id <= 21; id++) id,
+    });
+    expect(changes, hasLength(20));
+    history.updateRows(changes);
+    final suggestions = history.suggestions('');
+    expect(suggestions, hasLength(24));
+    expect(suggestions.first.name, 'Product 1');
+    expect(suggestions[1].name, 'Product 21');
+    expect(suggestions[1].price, 15);
+    expect(history.suggestions('product 9999').single.price, 10);
+  });
 
   test(
     'SqlMigrations upgrades v5 database to v6 and validates backup',

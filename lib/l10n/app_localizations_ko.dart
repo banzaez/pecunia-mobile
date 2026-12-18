@@ -10,6 +10,15 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get betweenWallets => '계좌 간 이체';
+
+  @override
+  String get shoppingAfterAll => '모두 구매한 후';
+
+  @override
+  String get loanUsed => '사용액';
+
+  @override
   String get yes => '예';
 
   @override
@@ -145,6 +154,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get analyticsTotal => '합계';
+
+  @override
+  String get analyticsTurnover => '총 입출금액';
 
   @override
   String get analyticsTotalPeriod => '합계';
@@ -383,7 +395,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingTranDescription => '설명';
 
   @override
-  String get totalSum => '잔액';
+  String get totalSum => '현재 잔액';
 
   @override
   String get incomesSum => '수입';
@@ -1367,6 +1379,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get loanFieldRate => '연이율';
 
   @override
+  String get loanReviewTerm => '최초 기간을 알 수 없습니다. 삭제 후 은행에 기간을 확인하세요.';
+
+  @override
   String get loanFieldTermMonths => '기간(개월)';
 
   @override
@@ -1637,7 +1652,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shopPlan => '계획';
 
   @override
-  String get shopForecast => '예상';
+  String get shopForecast => '계획 대비';
 
   @override
   String get shopActual => '실제 단가';

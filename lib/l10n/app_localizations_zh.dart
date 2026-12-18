@@ -10,6 +10,15 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get betweenWallets => '账户间转账';
+
+  @override
+  String get shoppingAfterAll => '全部购买后';
+
+  @override
+  String get loanUsed => '已用额度';
+
+  @override
   String get yes => '是';
 
   @override
@@ -144,6 +153,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get analyticsTotal => '总计';
+
+  @override
+  String get analyticsTurnover => '收支总额';
 
   @override
   String get analyticsTotalPeriod => '总计';
@@ -382,7 +394,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingTranDescription => '备注';
 
   @override
-  String get totalSum => '余额';
+  String get totalSum => '当前余额';
 
   @override
   String get incomesSum => '收入';
@@ -1360,6 +1372,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loanFieldRate => '年利率';
 
   @override
+  String get loanReviewTerm => '原始期限未知。删除后请向银行核实期限。';
+
+  @override
   String get loanFieldTermMonths => '期限（月）';
 
   @override
@@ -1630,7 +1645,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shopPlan => '计划';
 
   @override
-  String get shopForecast => '预计';
+  String get shopForecast => '与计划相比';
 
   @override
   String get shopActual => '实际单价';

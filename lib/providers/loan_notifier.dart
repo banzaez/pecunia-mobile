@@ -260,29 +260,10 @@ class LoanNotifier extends Notifier<LoanState> {
         0.0,
         double.infinity,
       );
-      var newTermMonths = loan.termMonths;
-      if (isEarlyRepayment &&
-          strategy == EarlyRepaymentStrategy.reduceTerm &&
-          loan.type != LoanType.creditCard &&
-          newRemaining > 0.005) {
-        final preview = LoanCalculator.previewEarlyRepayment(
-          loan: loan,
-          extraAmount: effectivePrincipal,
-          strategy: EarlyRepaymentStrategy.reduceTerm,
-          fromDate: paymentDate,
-        );
-        final elapsed =
-            (loan.termMonths -
-                    LoanCalculator.remainingMonthsFor(loan, paymentDate))
-                .clamp(0, loan.termMonths);
-        newTermMonths = (elapsed + preview.newRemainingMonths).clamp(1, 600);
-      }
-
       final shouldArchive =
           loan.type != LoanType.creditCard && newRemaining <= 0.005;
       final updatedLoan = loan.copyWith(
         remainingPrincipal: newRemaining,
-        termMonths: newTermMonths,
         isArchived: shouldArchive ? true : loan.isArchived,
         updatedAt: DateTime.now(),
       );
@@ -351,6 +332,7 @@ class LoanNotifier extends Notifier<LoanState> {
               [delta, newRemaining, loan.isArchived ? 1 : 0, loan.id],
             );
             if (count != 1) throw StateError('Loan unavailable');
+            await sql.loans.rebuildTerm(tx, loan.id);
           },
         );
         if (!ref.mounted) return;

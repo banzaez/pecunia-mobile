@@ -1,3 +1,4 @@
+import 'package:pecunia/util/ext_double.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -130,7 +131,12 @@ class _TransactionFormContentState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isEditing = _ctrl.transaction.id != 0;
-    final title = isEditing ? l10n.settingTranTitle : l10n.settingTranTitleNew;
+    final checkout = !isEditing && widget.args.sourceShoppingListId != null;
+    final title = checkout
+        ? l10n.tranItemExpense
+        : isEditing
+        ? l10n.settingTranTitle
+        : l10n.settingTranTitleNew;
 
     final wallets = ref.watch(walletNotifierProvider.select((s) => s.wallets));
     final existingId = _ctrl.transaction.id;
@@ -187,31 +193,32 @@ class _TransactionFormContentState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            TransactionTypeControl(
-                              value: _ctrl.type,
-                              expenseLabel: l10n.settingTranExpenses,
-                              incomeLabel: l10n.settingTranIncome,
-                              transferLabel: !isEditing && wallets.length > 1
-                                  ? l10n.rfcTransfer
-                                  : null,
-                              onTransferTap: !isEditing && wallets.length > 1
-                                  ? () {
-                                      AppHaptics.selection();
-                                      if (widget.isSheet) {
-                                        Navigator.of(context).pop();
-                                        context.push(AppRoute.transfer.path);
-                                      } else {
-                                        context.pushReplacement(
-                                          AppRoute.transfer.path,
-                                        );
+                            if (!checkout && linkedShoppingList == null)
+                              TransactionTypeControl(
+                                value: _ctrl.type,
+                                expenseLabel: l10n.settingTranExpenses,
+                                incomeLabel: l10n.settingTranIncome,
+                                transferLabel: !isEditing && wallets.length > 1
+                                    ? l10n.betweenWallets
+                                    : null,
+                                onTransferTap: !isEditing && wallets.length > 1
+                                    ? () {
+                                        AppHaptics.selection();
+                                        if (widget.isSheet) {
+                                          Navigator.of(context).pop();
+                                          context.push(AppRoute.transfer.path);
+                                        } else {
+                                          context.pushReplacement(
+                                            AppRoute.transfer.path,
+                                          );
+                                        }
                                       }
-                                    }
-                                  : null,
-                              onChanged: (value) {
-                                AppHaptics.selection();
-                                _ctrl.type = value;
-                              },
-                            ),
+                                    : null,
+                                onChanged: (value) {
+                                  AppHaptics.selection();
+                                  _ctrl.type = value;
+                                },
+                              ),
                             if (linkedShoppingList != null) ...[
                               AppSpaces.v12,
                               LinkedShoppingListBanner(
@@ -272,16 +279,21 @@ class _TransactionFormContentState
                       ),
                       if (!isEditing)
                         TransactionRecentPresets(
+                          categoriesOnly: checkout,
                           walletId: activeWallet?.id ?? _ctrl.walletId,
                           type: _ctrl.type,
                           currencySymbol: currencySymbol,
                           accent: accent,
                           onSelected: (preset) {
                             AppHaptics.selection();
-                            _ctrl.amount.number = preset.amount.abs();
+                            if (!checkout) {
+                              _ctrl.amount.number = preset.amount.abs();
+                            }
                             _ctrl.category = preset.category;
                             _ctrl.subcategory = preset.subcategory;
-                            _ctrl.description.text = preset.description;
+                            if (!checkout) {
+                              _ctrl.description.text = preset.description;
+                            }
                             FocusScope.of(context).unfocus();
                           },
                         ),
@@ -291,7 +303,7 @@ class _TransactionFormContentState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // Category section header + 4-column Category Grid
+                            // Category section header and responsive grid
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -340,7 +352,7 @@ class _TransactionFormContentState
                                     iconColor: accent,
                                     onChanged: _ctrl.setDatetime,
                                   ),
-                                  if (!isEditing) ...[
+                                  if (!isEditing && !checkout) ...[
                                     Divider(
                                       height: 1,
                                       thickness: 1,
@@ -397,12 +409,38 @@ class _TransactionFormContentState
                 ),
               ),
             ),
-            TransactionSaveButton(
-              isExpense: isExpense,
-              bottomPadding: widget.isSheet
-                  ? (systemBottom > 0 ? systemBottom : 16)
-                  : 14,
-              onSave: _isSaving ? null : _save,
+            if (checkout)
+              ListenableBuilder(
+                listenable: _ctrl.amount,
+                builder: (context, _) {
+                  final initial = _ctrl.transaction.amount.abs();
+                  final value = _ctrl.amount.completeAmount;
+                  if (initial == 0 ||
+                      value == null ||
+                      (initial - value).abs() < 0.005) {
+                    return const SizedBox.shrink();
+                  }
+                  final difference = value - initial;
+                  return Text(
+                    '${l10n.shoppingListTotalPlannedValue(initial.formatCurrency(currencySymbol))} · ${difference > 0 ? "+" : ""}${difference.formatCurrency(currencySymbol)}',
+                    textAlign: TextAlign.center,
+                  );
+                },
+              ),
+            ListenableBuilder(
+              listenable: _ctrl.amount,
+              builder: (context, _) => TransactionSaveButton(
+                onEnterAmount: () {
+                  _amountFocus.requestFocus();
+                  revealField(context, _amountKey);
+                },
+                hasAmount: (_ctrl.amount.completeAmount ?? 0) > 0,
+                isExpense: isExpense,
+                bottomPadding: widget.isSheet
+                    ? (systemBottom > 0 ? systemBottom : 16)
+                    : 14,
+                onSave: _isSaving ? null : _save,
+              ),
             ),
           ],
         );

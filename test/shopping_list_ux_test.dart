@@ -290,7 +290,7 @@ void main() {
       await tester.pumpWidget(wrapWithRouter(const ListsScreen()));
       await flushDb(tester);
 
-      expect(find.text('12.00'), findsOneWidget);
+      expect(find.text('Total · 12.00'), findsOneWidget);
       expect(find.textContaining(r'$'), findsNothing);
     });
 

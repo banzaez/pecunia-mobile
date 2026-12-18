@@ -1,3 +1,4 @@
+import 'package:pecunia/util/amount_search.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/models/transaction.dart';
@@ -80,7 +81,11 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
     if (position.pixels >= position.maxScrollExtent - 200) {
-      ref.read(transactionNotifierProvider.notifier).loadMore();
+      if (ref.read(homeNotifierProvider).searchQuery.trim().isNotEmpty) {
+        ref.read(homeNotifierProvider.notifier).loadMoreSearch();
+      } else {
+        ref.read(transactionNotifierProvider.notifier).loadMore();
+      }
     }
   }
 
@@ -110,6 +115,7 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     if (query.isEmpty && typeFilter == null) {
       return transactions;
     }
+    final amount = AmountSearch(query);
     return transactions.where((t) {
       if (typeFilter == TransactionType.expense && t.amount >= 0) return false;
       if (typeFilter == TransactionType.income && t.amount <= 0) return false;
@@ -118,13 +124,11 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
       final subcategoryName =
           t.subcategory?.localizedName(l10n).toLowerCase() ?? '';
       final desc = t.description.toLowerCase();
-      final amount = t.amount.toString();
-      final amountAbs = t.amount.abs().toString();
+
       return categoryName.contains(query) ||
           subcategoryName.contains(query) ||
           desc.contains(query) ||
-          amount.contains(query) ||
-          amountAbs.contains(query);
+          amount.matches(t.amount);
     }).toList();
   }
 

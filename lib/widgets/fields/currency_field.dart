@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/models/currency.dart';
+import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/styles/app_border_style.dart';
 import 'package:pecunia/styles/app_colors.dart';
@@ -73,7 +74,9 @@ class CurrencyField extends ConsumerWidget {
                       ],
                       Expanded(
                         child: Text(
-                          currency?.name ?? '',
+                          currency?.name ??
+                              AppLocalizations.of(context)
+                                  .settingWalletErrorCurrency,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyle.labelLg(),

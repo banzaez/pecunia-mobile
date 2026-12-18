@@ -119,6 +119,24 @@ abstract class AppLocalizations {
     Locale('ar'),
   ];
 
+  /// No description provided for @betweenWallets.
+  ///
+  /// In en, this message translates to:
+  /// **'Between wallets'**
+  String get betweenWallets;
+
+  /// No description provided for @shoppingAfterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'After all purchases'**
+  String get shoppingAfterAll;
+
+  /// No description provided for @loanUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get loanUsed;
+
   /// No description provided for @yes.
   ///
   /// In en, this message translates to:
@@ -382,6 +400,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total'**
   String get analyticsTotal;
+
+  /// No description provided for @analyticsTurnover.
+  ///
+  /// In en, this message translates to:
+  /// **'Total inflows and outflows'**
+  String get analyticsTurnover;
 
   /// No description provided for @analyticsTotalPeriod.
   ///
@@ -854,7 +878,7 @@ abstract class AppLocalizations {
   /// No description provided for @totalSum.
   ///
   /// In en, this message translates to:
-  /// **'Balance'**
+  /// **'Current balance'**
   String get totalSum;
 
   /// No description provided for @incomesSum.
@@ -2663,6 +2687,12 @@ abstract class AppLocalizations {
   /// **'Annual interest rate'**
   String get loanFieldRate;
 
+  /// No description provided for @loanReviewTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'The original term is unavailable. Check the term with your lender after deletion.'**
+  String get loanReviewTerm;
+
   /// No description provided for @loanFieldTermMonths.
   ///
   /// In en, this message translates to:
@@ -3194,7 +3224,7 @@ abstract class AppLocalizations {
   /// No description provided for @shopForecast.
   ///
   /// In en, this message translates to:
-  /// **'Forecast'**
+  /// **'Vs plan'**
   String get shopForecast;
 
   /// No description provided for @shopActual.

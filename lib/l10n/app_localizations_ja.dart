@@ -10,6 +10,15 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get betweenWallets => '口座間振替';
+
+  @override
+  String get shoppingAfterAll => '全品購入後';
+
+  @override
+  String get loanUsed => '利用額';
+
+  @override
   String get yes => 'はい';
 
   @override
@@ -145,6 +154,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get analyticsTotal => '合計';
+
+  @override
+  String get analyticsTurnover => '入出金合計';
 
   @override
   String get analyticsTotalPeriod => '合計';
@@ -383,7 +395,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingTranDescription => 'メモ';
 
   @override
-  String get totalSum => '残高';
+  String get totalSum => '現在の残高';
 
   @override
   String get incomesSum => '収入';
@@ -1366,6 +1378,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loanFieldRate => '年利';
 
   @override
+  String get loanReviewTerm => '当初の期間は不明です。削除後に銀行に期間をご確認ください。';
+
+  @override
   String get loanFieldTermMonths => '期間（ヶ月）';
 
   @override
@@ -1636,7 +1651,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shopPlan => '計画';
 
   @override
-  String get shopForecast => '予測';
+  String get shopForecast => '計画との差';
 
   @override
   String get shopActual => '実際の単価';

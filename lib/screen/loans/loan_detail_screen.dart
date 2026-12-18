@@ -1,3 +1,5 @@
+import 'package:pecunia/providers/sql_provider_ref.dart';
+import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/util/app_snackbars.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,7 +27,12 @@ import 'package:pecunia/widgets/nav_icons.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
 
 class LoanDetailScreen extends ConsumerStatefulWidget {
-  const LoanDetailScreen({super.key, required this.loanId});
+  const LoanDetailScreen({
+    super.key,
+    required this.loanId,
+    this.showHistory = false,
+  });
+  final bool showHistory;
 
   final int loanId;
 
@@ -39,6 +46,7 @@ class _LoanDetailScreenState extends ConsumerState<LoanDetailScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.showHistory) _tabIndex = 1;
     Future.microtask(() {
       if (!mounted) return;
       final notifier = ref.read(loanNotifierProvider.notifier);
@@ -72,9 +80,34 @@ class _LoanDetailScreenState extends ConsumerState<LoanDetailScreen> {
   }
 
   Future<void> _deletePayment(Loan loan, LoanPayment payment) async {
-    final confirmed = await showConfirmDeleteDialog(context);
-    if (!confirmed || !mounted) return;
     final l = AppLocalizations.of(context);
+    final wallet = ref
+        .read(walletNotifierProvider)
+        .wallets
+        .where((w) => w.id == payment.walletId)
+        .firstOrNull;
+    final sql = ref.read(sqlProviderProvider);
+    final tx = payment.transactionId == null
+        ? null
+        : await sql.transactions.selectById(payment.transactionId!);
+    final legacy =
+        payment.strategy == EarlyRepaymentStrategy.reduceTerm &&
+        await sql.loans.needsTermReview(payment.id);
+    if (!mounted) return;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l.dialogDeleteTitle,
+      content: [
+        '${loan.name} · ${payment.totalAmount.formatCurrency(loan.currency.symbol)}',
+        '${l.loanFieldRemaining} +${payment.principalPart.formatCurrency(loan.currency.symbol)}',
+        if (tx != null)
+          '${l.dialogDeleteDelete} · ${wallet?.name ?? l.walletsTitle} · ${tx.amount.formatCurrency(wallet?.currency?.symbol)}',
+        if (legacy) l.loanReviewTerm,
+      ].join('\n'),
+      confirmLabel: l.dialogDeleteDelete,
+      cancelLabel: l.dialogDeleteCancel,
+    );
+    if (confirmed != true || !mounted) return;
     await ref
         .read(loanNotifierProvider.notifier)
         .deletePayment(
@@ -248,10 +281,10 @@ class _LoanDetailScreenState extends ConsumerState<LoanDetailScreen> {
                 ClipRRect(
                   borderRadius: AppRadius.fullAll,
                   child: LinearProgressIndicator(
-                    value: loan.progress,
+                    value: loan.displayProgress,
                     minHeight: 8,
                     semanticsLabel: loan.name,
-                    semanticsValue: '${(loan.progress * 100).round()}%',
+                    semanticsValue: '${(loan.displayProgress * 100).round()}%',
                     backgroundColor: AppColors.surfaceContainer(context),
                     color: loan.isClosed
                         ? AppColors.incomeOnSurface(context)
@@ -261,18 +294,25 @@ class _LoanDetailScreenState extends ConsumerState<LoanDetailScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '${l10n.loanPaidLabel}: ${loan.paidPrincipal.formatCurrency(sym, roundUp: roundUp)}',
-                      style: AppTextStyle.bodySm(color: onSurfaceVariant),
-                    ),
-                    Text(
-                      '${(loan.progress * 100).round()}%',
-                      style: AppTextStyle.monoMd(color: primary),
-                    ),
-                  ],
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        loan.type == LoanType.creditCard
+                            ? '${l10n.loanUsed} ${loan.remainingPrincipal.formatCurrency(sym, roundUp: roundUp)} / ${(loan.creditLimit ?? loan.principalAmount).formatCurrency(sym, roundUp: roundUp)}'
+                            : '${l10n.loanPaidLabel} ${loan.paidPrincipal.formatCurrency(sym, roundUp: roundUp)}',
+                        style: AppTextStyle.bodySm(color: onSurfaceVariant),
+                      ),
+                      Text(
+                        '${(loan.displayProgress * 100).round()}%',
+                        style: AppTextStyle.monoMd(color: primary),
+                      ),
+                    ],
+                  ),
                 ),
                 const Divider(height: 24),
                 Wrap(

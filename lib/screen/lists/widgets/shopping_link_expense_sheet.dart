@@ -1,3 +1,5 @@
+import 'package:pecunia/models/transaction_type.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -67,10 +69,12 @@ class ShoppingLinkExpenseSheetState extends State<ShoppingLinkExpenseSheet> {
             : widget.sql.transactions.searchByWalletId(
                 widget.walletId,
                 trimmed,
+                type: TransactionType.expense,
                 limit: 50,
               ),
         widget.sql.shoppingLists.selectAllLinkedTransactionIds(
           excludeListId: widget.excludeListId,
+          includeLoanPayments: true,
         ),
       ]);
       if (!mounted || reqId != _requestId) return;

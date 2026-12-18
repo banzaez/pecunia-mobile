@@ -6,6 +6,7 @@ import 'package:pecunia/models/analytics.dart';
 import 'package:pecunia/providers/budget_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/screen/analytics/analytics_controller.dart';
+import 'package:pecunia/screen/analytics/analytics_share.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
@@ -49,6 +50,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final share = AnalyticsShare(Localizations.localeOf(context).toString());
     final isIncome = analytics.total > 0;
     final accentColor = isIncome
         ? AppColors.incomeOnSurface(context)
@@ -165,56 +167,36 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      analytics.category?.localizedName(l10n) ??
-                                          '',
-                                      style: AppTextStyle.titleMd(
-                                        color: titleColor,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  if (percentage > 0) ...[
-                                    const SizedBox(width: 6),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.surfaceContainer(
-                                          context,
-                                        ),
-                                        borderRadius: BorderRadius.circular(
-                                          9999,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        '${percentage.round()}%',
-                                        style:
-                                            AppTextStyle.labelSm(
-                                              color: AppColors.onSurfaceVariant(
-                                                context,
-                                              ),
-                                            ).copyWith(
-                                              fontFeatures:
-                                                  AppTextStyle.tabularFigures,
-                                            ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
+                              Text(
+                                analytics.category?.localizedName(l10n) ?? '',
+                                style: AppTextStyle.titleMd(color: titleColor),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 2),
-                              Text(
-                                l10n.transactionsCount(analytics.count),
-                                style: AppTextStyle.bodySm(
-                                  color: AppColors.onSurfaceVariant(context),
-                                ),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 2,
+                                children: [
+                                  if (percentage > 0)
+                                    Text(
+                                      share.format(
+                                        analytics.total.abs(),
+                                        totalSum!,
+                                      ),
+                                      style: AppTextStyle.labelMd(
+                                        color: accentColor,
+                                      ),
+                                    ),
+                                  Text(
+                                    l10n.transactionsCount(analytics.count),
+                                    style: AppTextStyle.bodySm(
+                                      color: AppColors.onSurfaceVariant(
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
@@ -281,7 +263,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                             ),
                           ),
                           FractionallySizedBox(
-                            widthFactor: (percentage / 100).clamp(0.02, 1.0),
+                            widthFactor: (percentage / 100).clamp(0.0, 1.0),
                             child: Container(
                               height: 6,
                               decoration: BoxDecoration(
@@ -341,7 +323,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                                                 subcat.category?.localizedName(
                                                       l10n,
                                                     ) ??
-                                                    "",
+                                                    l10n.loanNotSet,
                                                 style: AppTextStyle.bodySm(
                                                   color:
                                                       AppColors.onSurfaceVariant(
@@ -365,7 +347,10 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                                             ),
                                             const SizedBox(width: 6),
                                             Text(
-                                              "${subcatPercentage.toStringAsFixed(0)}%",
+                                              share.format(
+                                                subcat.total.abs(),
+                                                analytics.total.abs(),
+                                              ),
                                               style: AppTextStyle.labelMd(
                                                 color:
                                                     AppColors.neutralSecondary(
@@ -399,7 +384,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                                               FractionallySizedBox(
                                                 widthFactor:
                                                     (subcatPercentage / 100)
-                                                        .clamp(0.02, 1.0),
+                                                        .clamp(0.0, 1.0),
                                                 child: Container(
                                                   height: 2.5,
                                                   decoration: BoxDecoration(
@@ -542,7 +527,7 @@ class _BudgetProgressRow extends StatelessWidget {
               ),
             ),
             FractionallySizedBox(
-              widthFactor: ratio.clamp(0.02, 1.0),
+              widthFactor: ratio.clamp(0.0, 1.0),
               child: Container(
                 height: 5,
                 decoration: BoxDecoration(

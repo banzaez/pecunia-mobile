@@ -1,3 +1,6 @@
+import 'package:pecunia/screen/transaction_form/widgets/transaction_recent_presets.dart';
+import 'package:pecunia/screen/transaction_form/widgets/transaction_type_control.dart';
+
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -159,16 +162,16 @@ void main() {
 
     expect(find.byType(TransactionFormScreen), findsOneWidget);
 
-    // Tap Save with empty amount and no category -> shows validation errors
+    // A missing amount explains why saving is disabled.
+    expect(find.text('Enter the amount'), findsOneWidget);
+    expect(find.text('Save'), findsNothing);
+    await tester.enterText(find.byType(TextField).first, '150.50');
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-
     expect(find.byType(TransactionFormScreen), findsOneWidget);
-    expect(find.text('Enter the amount'), findsOneWidget);
     expect(find.text('Enter the category'), findsOneWidget);
-
-    // Enter amount and select a category
-    await tester.enterText(find.byType(TextField).first, '150.50');
+    await tester.ensureVisible(find.text('Food & Drinks'));
     await tester.tap(find.text('Food & Drinks'));
     await tester.pumpAndSettle();
 
@@ -189,6 +192,69 @@ void main() {
     expect(saved.single.category, FinanceCategories.foodAndDrinks);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'checkout keeps receipt amount and list title when picking a recent category',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
+      );
+      addTearDown(container.dispose);
+      final id = await tester.runAsync(() async {
+        final id = (await sqlProvider.wallets.selectAll()).first.id;
+        await sqlProvider.transactions.add(
+          value: Transaction(
+            walletId: id,
+            amount: -390,
+            category: FinanceCategories.foodAndDrinks,
+            createdAt: DateTime.now(),
+            description: 'Cafe',
+          ),
+        );
+        await container
+            .read(transactionNotifierProvider.notifier)
+            .changeWallet(id);
+        return id;
+      });
+      await tester.pumpWidget(
+        buildApp(
+          container: container,
+          args: TransactionFormArguments(
+            type: TransactionType.expense,
+            sourceShoppingListId: 1,
+            transaction: Transaction(
+              walletId: id!,
+              amount: -1250,
+              createdAt: DateTime.now(),
+              description: 'Weekend',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TransactionTypeControl), findsNothing);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(TransactionRecentPresets),
+          matching: find.text('Food & Drinks'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pumpAndSettle();
+      final saved = await tester.runAsync(
+        () => sqlProvider.transactions.selectByWalletId(id),
+      );
+      expect(saved, hasLength(2));
+      expect(saved!.first.amount, -1250);
+      expect(saved.first.description, 'Weekend');
+    },
+  );
 
   testWidgets('pre-fills fields when editing existing transaction', (
     tester,

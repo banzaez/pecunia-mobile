@@ -245,10 +245,12 @@ class FloatingBottomNav extends ConsumerWidget {
                                         child: SizedBox(
                                           width: 48,
                                           height: 48,
-                                          child: NavAddIcon(
-                                            kind: NavAddIconKind.add,
-                                            size: 24,
-                                            color: onPrimary,
+                                          child: Center(
+                                            child: NavAddIcon(
+                                              kind: NavAddIconKind.add,
+                                              size: 38,
+                                              color: onPrimary,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -324,11 +326,14 @@ class _NavTabItem extends StatelessWidget {
             children: [
               NavIcon(kind: kind, color: color, isActive: isActive, size: 22),
               const SizedBox(height: 3),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.labelSm(color: color),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.labelSm(color: color),
+                ),
               ),
             ],
           ),

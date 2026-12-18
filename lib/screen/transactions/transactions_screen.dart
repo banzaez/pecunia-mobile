@@ -1,3 +1,4 @@
+import 'package:pecunia/util/amount_search.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
@@ -105,19 +106,17 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       return _transactions;
     }
     final query = _searchQuery.toLowerCase().trim();
+    final amount = AmountSearch(query);
     return _transactions.where((t) {
       final categoryName = t.category?.localizedName(l10n).toLowerCase() ?? '';
       final subcategoryName =
           t.subcategory?.localizedName(l10n).toLowerCase() ?? '';
       final desc = t.description.toLowerCase();
-      final amount = t.amount.toString();
-      final amountFormatted = t.amount.abs().toString();
 
       return categoryName.contains(query) ||
           subcategoryName.contains(query) ||
           desc.contains(query) ||
-          amount.contains(query) ||
-          amountFormatted.contains(query);
+          amount.matches(t.amount);
     }).toList();
   }
 

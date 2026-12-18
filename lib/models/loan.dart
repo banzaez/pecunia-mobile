@@ -93,6 +93,13 @@ class Loan {
     return (paidPrincipal / principalAmount).clamp(0.0, 1.0);
   }
 
+  /// Cards track utilization. Other loans track principal repaid.
+  double get displayProgress {
+    if (type != LoanType.creditCard) return progress;
+    final limit = creditLimit ?? principalAmount;
+    return limit > 0 ? (remainingPrincipal / limit).clamp(0.0, 1.0) : 0;
+  }
+
   double get availableCredit {
     if (type != LoanType.creditCard) return 0.0;
     final limit = creditLimit ?? principalAmount;
@@ -227,13 +234,15 @@ class Loan {
         (row[SQLTableLoans.columnInterestRate] as num?)?.toDouble() ?? 0.0,
     termMonths: (row[SQLTableLoans.columnTermMonths] as num?)?.toInt() ?? 12,
     startDate:
-        DateTime.tryParse((row[SQLTableLoans.columnStartDate] as String?) ?? '') ??
+        DateTime.tryParse(
+          (row[SQLTableLoans.columnStartDate] as String?) ?? '',
+        ) ??
         DateTime.now(),
     paymentDay: (row[SQLTableLoans.columnPaymentDay] as num?)?.toInt() ?? 1,
     walletId: (row[SQLTableLoans.columnWalletId] as num?)?.toInt(),
     creditLimit: (row[SQLTableLoans.columnCreditLimit] as num?)?.toDouble(),
-    gracePeriodDays:
-        (row[SQLTableLoans.columnGracePeriodDays] as num?)?.toInt(),
+    gracePeriodDays: (row[SQLTableLoans.columnGracePeriodDays] as num?)
+        ?.toInt(),
     graceEndDate: DateTime.tryParse(
       (row[SQLTableLoans.columnGraceEndDate] as String?) ?? '',
     ),
@@ -243,10 +252,14 @@ class Loan {
         ((row[SQLTableLoans.columnIsArchived] as num?)?.toInt() ?? 0) == 1,
     notes: (row[SQLTableLoans.columnNotes] as String?) ?? '',
     createdAt:
-        DateTime.tryParse((row[SQLTableLoans.columnCreatedAt] as String?) ?? '') ??
+        DateTime.tryParse(
+          (row[SQLTableLoans.columnCreatedAt] as String?) ?? '',
+        ) ??
         DateTime.now(),
     updatedAt:
-        DateTime.tryParse((row[SQLTableLoans.columnUpdatedAt] as String?) ?? '') ??
+        DateTime.tryParse(
+          (row[SQLTableLoans.columnUpdatedAt] as String?) ?? '',
+        ) ??
         DateTime.now(),
   );
 

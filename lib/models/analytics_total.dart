@@ -13,6 +13,10 @@ class AnalyticsTotal {
 
   const AnalyticsTotal(this.total, this.income, this.expense);
 
+  double get turnover => income + expense.abs();
+
+  double get incomeShare => turnover > 0 ? income / turnover : 0;
+
   factory AnalyticsTotal.fromJson(Map<String, dynamic> json) =>
       _$AnalyticsTotalFromJson(json);
 

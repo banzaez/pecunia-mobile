@@ -31,7 +31,7 @@ class TransactionTypeControl extends StatelessWidget {
     final transferColor = AppColors.primary(context);
 
     return Container(
-      height: 44,
+      height: 10 + MediaQuery.textScalerOf(context).scale(36),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLow(context),
@@ -116,9 +116,11 @@ class _SegmentButton extends StatelessWidget {
                 curve: Curves.easeOut,
                 builder: (context, animatedFg, _) => Text(
                   label,
-                  maxLines: 1,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.labelLg(color: animatedFg ?? fgColor),
+                  style: AppTextStyle.labelLg(color: animatedFg ?? fgColor)
+                      .copyWith(height: 1.1),
                 ),
               ),
             ),

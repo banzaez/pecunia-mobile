@@ -10,6 +10,15 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get betweenWallets => 'Между счетами';
+
+  @override
+  String get shoppingAfterAll => 'Остаток после покупок';
+
+  @override
+  String get loanUsed => 'Использовано';
+
+  @override
   String get yes => 'Да';
 
   @override
@@ -146,6 +155,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get analyticsTotal => 'Суммарно';
+
+  @override
+  String get analyticsTurnover => 'Общий оборот';
 
   @override
   String get analyticsTotalPeriod => 'Итого';
@@ -318,7 +330,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rfcVeterinary => 'Ветеринар';
 
   @override
-  String get rfcGiftsAndCharity => 'Подарки и благотворительность';
+  String get rfcGiftsAndCharity => 'Подарки и помощь';
 
   @override
   String get rfcInternetAndCommunication => 'Интернет и связь';
@@ -384,7 +396,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingTranDescription => 'Примечание';
 
   @override
-  String get totalSum => 'Баланс';
+  String get totalSum => 'Текущий баланс';
 
   @override
   String get incomesSum => 'Доходы';
@@ -1387,6 +1399,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loanFieldRate => 'Годовая ставка';
 
   @override
+  String get loanReviewTerm =>
+      'Исходный срок неизвестен. После удаления сверьте срок с банком.';
+
+  @override
   String get loanFieldTermMonths => 'Срок (мес.)';
 
   @override
@@ -1659,7 +1675,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shopPlan => 'План';
 
   @override
-  String get shopForecast => 'Прогноз';
+  String get shopForecast => 'К плану';
 
   @override
   String get shopActual => 'Фактическая цена за единицу';

@@ -9,9 +9,13 @@ class TransactionSaveButton extends StatelessWidget {
     required this.isExpense,
     required this.bottomPadding,
     required this.onSave,
+    required this.hasAmount,
+    required this.onEnterAmount,
   });
 
   final bool isExpense;
+  final bool hasAmount;
+  final VoidCallback onEnterAmount;
   final double bottomPadding;
   final VoidCallback? onSave;
 
@@ -31,26 +35,35 @@ class TransactionSaveButton extends StatelessWidget {
         height: 50,
         child: ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
-            backgroundColor: isExpense
+            backgroundColor: !hasAmount
+                ? AppColors.surfaceContainer(context)
+                : isExpense
                 ? AppColors.primary(context)
                 : AppColors.incomeOnSurface(context),
-            foregroundColor: isExpense
+            foregroundColor: !hasAmount
+                ? AppColors.onSurfaceVariant(context)
+                : isExpense
                 ? AppColors.onPrimary(context)
                 : AppColors.onIncome,
             elevation: 0,
             shape: const StadiumBorder(),
           ),
-          onPressed: onSave,
+          onPressed: hasAmount || onSave == null ? onSave : onEnterAmount,
           icon: onSave == null
               ? const SizedBox.square(
                   dimension: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Icon(Icons.check_rounded, size: 20),
+              : Icon(
+                  hasAmount ? Icons.check_rounded : Icons.edit_outlined,
+                  size: 20,
+                ),
           label: Text(
-            l10n.settingTranSave,
+            hasAmount ? l10n.settingTranSave : l10n.tranItemErrorAmount,
             style: AppTextStyle.button(
-              color: isExpense
+              color: !hasAmount
+                  ? AppColors.onSurfaceVariant(context)
+                  : isExpense
                   ? AppColors.onPrimary(context)
                   : AppColors.onIncome,
             ),

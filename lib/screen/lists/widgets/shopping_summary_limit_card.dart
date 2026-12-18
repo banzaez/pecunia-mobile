@@ -57,7 +57,8 @@ class ShoppingSummaryLimitCard extends StatelessWidget {
         );
     final delta = list.totalAmount - plan;
     final hasDelta = items.isNotEmpty && delta.abs() >= 0.005;
-    final showFooter = items.isNotEmpty && (hasDelta || missing > 0);
+    final showFooter = missing > 0 || (hasDelta && list.budgetLimit == null);
+    final projected = list.limitRemaining - list.limitOverage;
 
     return AppCard(
       padding: const EdgeInsets.all(16),
@@ -169,7 +170,19 @@ class ShoppingSummaryLimitCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            if (isExceeded)
+            if (!isExceeded &&
+                missing == 0 &&
+                hasChecked &&
+                list.totalAmount > list.checkedAmount + 0.01)
+              Text(
+                '${l10n.shoppingAfterAll} · ${estimated ? "≈" : ""}${projected.formatCurrency(currencySymbol, roundUp: roundUp)}',
+                style: AppTextStyle.labelMd(
+                  color: projected < 0
+                      ? AppColors.errorOnSurface(context)
+                      : AppColors.onSurface(context),
+                ),
+              )
+            else if (isExceeded)
               ShoppingLimitAlertBanner(
                 icon: Icons.warning_amber_rounded,
                 text: l10n.shoppingListLimitExceededBanner(
@@ -189,7 +202,7 @@ class ShoppingSummaryLimitCard extends StatelessWidget {
                 backgroundColor: AppColors.warningColor(context)
                     .withValues(alpha: 0.14),
               )
-            else if (isWarning)
+            else if (isWarning && missing == 0)
               ShoppingLimitAlertBanner(
                 icon: Icons.info_outline_rounded,
                 text: l10n.shoppingListLimitWarningBanner(
@@ -203,7 +216,7 @@ class ShoppingSummaryLimitCard extends StatelessWidget {
                 backgroundColor: AppColors.warningColor(context)
                     .withValues(alpha: 0.14),
               )
-            else
+            else if (missing == 0)
               Text(
                 l10n.shoppingListLimitRemainingText(
                   list.heroLimitRemaining.formatCurrency(
@@ -229,7 +242,7 @@ class ShoppingSummaryLimitCard extends StatelessWidget {
               runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (hasDelta) ...[
+                if (hasDelta && missing == 0) ...[
                   _ForecastStat(
                     label: l10n.shopPlan,
                     value: plan.formatCurrency(
@@ -288,9 +301,8 @@ class _ForecastStat extends StatelessWidget {
         ),
         Text(
           value,
-          style: AppTextStyle.labelSm(
-            color: AppColors.onSurface(context),
-          ).copyWith(fontFeatures: AppTextStyle.tabularFigures),
+          style: AppTextStyle.labelSm(color: AppColors.onSurface(context))
+              .copyWith(fontFeatures: AppTextStyle.tabularFigures),
         ),
       ],
     );

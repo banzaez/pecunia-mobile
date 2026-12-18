@@ -1,3 +1,5 @@
+import 'package:pecunia/util/amount_search.dart';
+import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/models/analytics_filter.dart';
 import 'package:pecunia/models/analytics_total.dart';
 import 'package:pecunia/models/transaction.dart';
@@ -319,6 +321,8 @@ class SQLTableTransactions {
     String query, {
     List<int> matchingCategoryIds = const [],
     int limit = 150,
+    TransactionType? type,
+    Transaction? before,
   }) async {
     final trimmed = query.trim().toLowerCase();
     if (trimmed.isEmpty) return const [];
@@ -328,24 +332,32 @@ class SQLTableTransactions {
     // folds ASCII), so scan in chunks to bound memory and stop early.
     const chunkSize = 500;
     final matches = <Transaction>[];
-    var offset = 0;
+    final amount = AmountSearch(trimmed);
+    final sign = switch (type) {
+      TransactionType.income => 'AND amount > 0',
+      TransactionType.expense => 'AND amount < 0',
+      _ => '',
+    };
+    String? date = before == null ? null : fromDateTime(before.createdAt);
+    int? id = before?.id;
     while (matches.length < limit) {
       final rows = await _database.query(
         tableName,
-        where: '$columnWalletId = ?',
-        whereArgs: [walletId],
+        where:
+            'wallet_id = ? $sign ${date == null ? "" : "AND (created_at < ? OR (created_at = ? AND _id < ?))"}',
+        whereArgs: [
+          walletId,
+          if (date != null) ...[date, date, id],
+        ],
         orderBy: '$columnCreatedAt DESC, $columnId DESC',
         limit: chunkSize,
-        offset: offset,
       );
       if (rows.isEmpty) break;
 
       for (final row in rows) {
         final tx = Transaction.fromJson(row);
         final descMatch = tx.description.toLowerCase().contains(trimmed);
-        final amountMatch =
-            tx.amount.abs().toString().contains(trimmed) ||
-            tx.amount.toString().contains(trimmed);
+        final amountMatch = amount.matches(tx.amount);
         final catMatch =
             catSet.isNotEmpty &&
             ((tx.category != null && catSet.contains(tx.category!.id)) ||
@@ -357,7 +369,8 @@ class SQLTableTransactions {
         }
       }
       if (rows.length < chunkSize) break;
-      offset += chunkSize;
+      date = rows.last[columnCreatedAt] as String;
+      id = rows.last[columnId] as int;
     }
     return matches;
   }

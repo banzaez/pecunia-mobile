@@ -14,6 +14,28 @@ abstract final class SettingTransaction {
     TransactionType type, [
     Transaction? transaction,
   ]) async {
+    return openForm(
+      context,
+      TransactionFormArguments(type: type, transaction: transaction),
+    );
+  }
+
+  static Future<void> openForm(
+    BuildContext context,
+    TransactionFormArguments args,
+  ) async {
+    final transaction = args.transaction;
+    if (transaction != null && transaction.id > 0) {
+      final loan = await ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(sqlProviderProvider).loans.linkedLoan(transaction.id);
+      if (!context.mounted) return;
+      if (loan != null) {
+        await context.push('/loans/${loan.id}?tab=history');
+        return;
+      }
+    }
     final groupId = transaction?.transferGroupId;
     if (transaction != null && groupId != null) {
       final pair = await ProviderScope.containerOf(context)
@@ -32,9 +54,6 @@ abstract final class SettingTransaction {
       }
     }
     if (!context.mounted) return;
-    await context.push<bool>(
-      AppRoute.transactionForm.path,
-      extra: TransactionFormArguments(type: type, transaction: transaction),
-    );
+    await context.push<bool>(AppRoute.transactionForm.path, extra: args);
   }
 }

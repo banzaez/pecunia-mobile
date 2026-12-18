@@ -123,7 +123,7 @@ class ShoppingListCard extends StatelessWidget {
                           children: [
                             Text(
                               list.title,
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: AppTextStyle.titleMd(
                                 color: AppColors.onSurface(context),
@@ -160,38 +160,6 @@ class ShoppingListCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            formattedAmount,
-                            style: AppTextStyle.monoMd(
-                              color: isHeroOver
-                                  ? AppColors.errorOnSurface(context)
-                                  : AppColors.onSurface(context),
-                            ),
-                          ),
-                          if (showPlannedSubline && formattedLimit != null)
-                            Text(
-                              '$formattedTotal / $formattedLimit',
-                              style: AppTextStyle.labelSm(color: statusColor),
-                            )
-                          else if (showPlannedSubline)
-                            Text(
-                              '($formattedTotal)',
-                              style: AppTextStyle.labelSm(
-                                color: AppColors.onSurfaceVariant(context),
-                              ),
-                            )
-                          else if (formattedLimit != null)
-                            Text(
-                              '/ $formattedLimit',
-                              style: AppTextStyle.labelSm(color: statusColor),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(width: 2),
                       PopupMenuButton<String>(
                         padding: EdgeInsets.zero,
                         style: IconButton.styleFrom(
@@ -285,6 +253,33 @@ class ShoppingListCard extends StatelessWidget {
                           ),
                         ],
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        '${hasChecked ? l10n.shoppingListCheckedTotalLabel : l10n.shoppingListPlannedTotalLabel} · $formattedAmount',
+                        style: AppTextStyle.labelMd(
+                          color: isHeroOver
+                              ? AppColors.errorOnSurface(context)
+                              : AppColors.onSurface(context),
+                        ),
+                      ),
+                      if (showPlannedSubline)
+                        Text(
+                          l10n.shoppingListTotalPlannedValue(formattedTotal),
+                          style: AppTextStyle.bodySm(
+                            color: AppColors.onSurfaceVariant(context),
+                          ),
+                        ),
+                      if (formattedLimit != null)
+                        Text(
+                          '${l10n.shoppingListLimitLabel} · $formattedLimit',
+                          style: AppTextStyle.labelMd(color: statusColor),
+                        ),
                     ],
                   ),
                   if (progress != null) ...[

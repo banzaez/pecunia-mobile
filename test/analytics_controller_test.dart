@@ -1,13 +1,20 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
+import 'package:pecunia/models/analytics.dart';
+import 'package:pecunia/models/analytics_filter.dart';
+import 'package:pecunia/models/analytics_total.dart';
+import 'package:pecunia/models/finance_categories.dart';
+import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
+import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart' hide Transaction;
 
 void main() {
   setUpAll(() {
@@ -38,6 +45,87 @@ void main() {
       await tempDir.delete(recursive: true);
     }
   });
+
+  test(
+    'subcategory shares retain uncategorized amounts and separate signs',
+    () {
+      final date = DateTime(2025, 2);
+      const housing = FinanceCategories.housing;
+      final parent = Analytics(housing, -100, date, 3);
+      final state = AnalyticsState(
+        category: [parent],
+        subcategory: [
+          Analytics(housing.subcategories.first, -65, date, 1),
+          Analytics(housing.subcategories.first, 20, date, 1),
+          Analytics(housing.subcategories.last, -25, date, 1),
+        ],
+      );
+      final rows = state.childrenOf(parent);
+      expect(rows.map((e) => e.total), [-65, -25, -10]);
+      expect(rows.last.category, isNull);
+      expect(rows.last.count, 1);
+    },
+  );
+
+  test('turnover shares use gross amounts even with a negative net result', () {
+    const totals = AnalyticsTotal(-3030, 2000, -5030);
+    expect(totals.turnover, 7030);
+    expect(totals.incomeShare, closeTo(0.2845, 0.0001));
+    expect(const AnalyticsTotal(0, 0, 0).incomeShare, 0);
+    expect(const AnalyticsTotal(0, 100, -100).incomeShare, 0.5);
+    expect(const AnalyticsTotal(100, 100, 0).incomeShare, 1);
+    expect(const AnalyticsTotal(-100, 0, -100).incomeShare, 0);
+  });
+
+  test(
+    'summary keeps both signs in one category and excludes prior months',
+    () async {
+      final wallet = (await sqlProvider.wallets.selectAll()).first;
+      for (final (month, amount) in [(1, 900.0), (2, 200.0), (2, -70.0)]) {
+        await sqlProvider.transactions.add(
+          value: Transaction(
+            walletId: wallet.id,
+            amount: amount,
+            category: FinanceCategories.transfer,
+            createdAt: DateTime(2025, month, 5),
+            description: 'Transfer',
+          ),
+        );
+      }
+      await container
+          .read(transactionNotifierProvider.notifier)
+          .changeWallet(wallet.id);
+      final ready = Completer<AnalyticsState>();
+      container.listen(analyticsNotifierProvider, (_, next) {
+        if (!next.isLoading &&
+            next.period == DateType.month &&
+            !ready.isCompleted) {
+          ready.complete(next);
+        }
+      });
+      container
+          .read(analyticsNotifierProvider.notifier)
+          .setDate(DateTime(2025, 2), DateType.month);
+      final result = await ready.future.timeout(const Duration(seconds: 5));
+      expect(result.error, isNull);
+      expect(result.total, 130);
+      expect(result.periodTotals.income, 200);
+      expect(result.periodTotals.expense, -70);
+      expect(result.category.map((e) => e.total), [200, -70]);
+      final notifier = container.read(analyticsNotifierProvider.notifier);
+      for (final section in [
+        AnalyticsFilter.income,
+        AnalyticsFilter.expenses,
+      ]) {
+        final args = notifier.buildDetailsArgs(
+          FinanceCategories.transfer.id,
+          section: section,
+        )!;
+        expect(args.filter, section);
+        expect(args.startDate.month, 2);
+      }
+    },
+  );
 
   test('shiftPeriod clamps month-end dates without overflowing', () {
     final notifier = container.read(analyticsNotifierProvider.notifier);

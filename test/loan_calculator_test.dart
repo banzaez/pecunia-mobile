@@ -129,6 +129,13 @@ void main() {
         termMonths: 0,
       );
       expect(card.availableCredit, closeTo(3800, 0.01));
+      expect(card.displayProgress, closeTo(0.24, 0.001));
+      expect(card.copyWith(remainingPrincipal: 0).displayProgress, 0);
+      expect(card.copyWith(remainingPrincipal: 5500).displayProgress, 1);
+      expect(
+        card.copyWith(type: LoanType.annuity).displayProgress,
+        closeTo(0.76, 0.001),
+      );
     });
 
     test('credit card with zero remaining is not closed unless archived', () {
@@ -144,14 +151,8 @@ void main() {
     });
 
     test('remainingMonthsFor accounts for day of month', () {
-      final loan = makeLoan(
-        startDate: DateTime(2026, 3, 25),
-        termMonths: 12,
-      );
-      expect(
-        LoanCalculator.remainingMonthsFor(loan, DateTime(2026, 4, 1)),
-        12,
-      );
+      final loan = makeLoan(startDate: DateTime(2026, 3, 25), termMonths: 12);
+      expect(LoanCalculator.remainingMonthsFor(loan, DateTime(2026, 4, 1)), 12);
       expect(
         LoanCalculator.remainingMonthsFor(loan, DateTime(2026, 4, 25)),
         11,

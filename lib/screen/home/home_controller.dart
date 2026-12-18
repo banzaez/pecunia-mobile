@@ -37,6 +37,7 @@ class HomeState {
   final String searchQuery;
   final List<Transaction>? searchResults;
   final bool isSearchLoading;
+  final bool hasMoreSearch;
   final TransactionType? typeFilter;
 
   const HomeState({
@@ -52,6 +53,7 @@ class HomeState {
     this.searchQuery = '',
     this.searchResults,
     this.isSearchLoading = false,
+    this.hasMoreSearch = false,
     this.typeFilter,
   });
 
@@ -95,6 +97,7 @@ class HomeState {
     List<Transaction>? searchResults,
     bool clearSearchResults = false,
     bool? isSearchLoading,
+    bool? hasMoreSearch,
     TransactionType? typeFilter,
     bool clearTypeFilter = false,
   }) => HomeState(
@@ -116,6 +119,7 @@ class HomeState {
         ? null
         : (searchResults ?? this.searchResults),
     isSearchLoading: isSearchLoading ?? this.isSearchLoading,
+    hasMoreSearch: !clearSearchResults && (hasMoreSearch ?? this.hasMoreSearch),
     typeFilter: clearTypeFilter ? null : (typeFilter ?? this.typeFilter),
   );
 }
@@ -297,6 +301,7 @@ class HomeNotifier extends Notifier<HomeState> {
       _lastSearchL10n = l10n;
     }
     if (state.searchQuery == query) return;
+    _searchRequestId++;
     _searchDebounce?.cancel();
     _searchDebounce = null;
     final trimmed = query.trim();
@@ -341,12 +346,34 @@ class HomeNotifier extends Notifier<HomeState> {
     );
   }
 
+  Future<void> loadMoreSearch() async {
+    final walletId = state.currentWallet?.id;
+    if (walletId == null ||
+        state.isSearchLoading ||
+        !state.hasMoreSearch ||
+        state.searchQuery.trim().isEmpty) {
+      return;
+    }
+    await _runSearch(
+      walletId: walletId,
+      rawQuery: state.searchQuery,
+      trimmed: state.searchQuery.trim(),
+      l10n: _lastSearchL10n,
+      append: true,
+    );
+  }
+
   Future<void> _runSearch({
+    bool append = false,
     required int walletId,
     required String rawQuery,
     required String trimmed,
     AppLocalizations? l10n,
   }) async {
+    const pageSize = 150;
+    final previous = append
+        ? state.searchResults ?? const <Transaction>[]
+        : const <Transaction>[];
     final requestId = ++_searchRequestId;
     state = state.copyWith(searchQuery: rawQuery, isSearchLoading: true);
 
@@ -375,13 +402,20 @@ class HomeNotifier extends Notifier<HomeState> {
             walletId,
             trimmed,
             matchingCategoryIds: matchingIds.toList(),
+            type: state.typeFilter,
+            before: previous.lastOrNull,
+            limit: pageSize + 1,
           );
       if (!ref.mounted ||
           requestId != _searchRequestId ||
           state.currentWallet?.id != walletId) {
         return;
       }
-      state = state.copyWith(searchResults: results, isSearchLoading: false);
+      state = state.copyWith(
+        searchResults: [...previous, ...results.take(pageSize)],
+        hasMoreSearch: results.length > pageSize,
+        isSearchLoading: false,
+      );
     } catch (e, st) {
       AppLogger.error('HomeNotifier._runSearch', e, st);
       if (!ref.mounted || requestId != _searchRequestId) return;
@@ -399,6 +433,8 @@ class HomeNotifier extends Notifier<HomeState> {
       case TransactionType.income:
         state = state.copyWith(clearTypeFilter: true);
     }
+    _searchDebounce?.cancel();
+    _refreshSearchResults();
   }
 
   Future<void> _loadPeriodData({int? walletIdOverride}) async {

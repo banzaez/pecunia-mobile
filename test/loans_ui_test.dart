@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/loan.dart';
+import 'package:pecunia/models/currency.dart';
+import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/providers/loan_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
@@ -238,6 +240,87 @@ void main() {
     expect(loans!.first.name, 'Home Mortgage');
     expect(loans.first.principalAmount, 15000);
   });
+
+  testWidgets(
+    'Russian loan card keeps the full payment visible on narrow screens',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 900);
+      addTearDown(tester.view.reset);
+      final today = DateTime.now();
+      final id = await tester.runAsync(
+        () => sqlProvider.loans.insertLoan(
+          Loan(
+            name: 'Car',
+            lender: 'Privat',
+            type: LoanType.annuity,
+            currency: CurrencyService().findByCode('UAH')!,
+            principalAmount: 19845,
+            remainingPrincipal: 19845,
+            interestRate: 5,
+            termMonths: 12,
+            paymentDay: today.day,
+            startDate: today,
+            createdAt: today,
+            updatedAt: today,
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        wrapApp(const LoansScreen(), locale: const Locale('ru')),
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 120)),
+      );
+      await tester.pumpAndSettle();
+      for (final width in [360.0, 320.0, 412.0]) {
+        tester.view.physicalSize = Size(width, 900);
+        await tester.pumpAndSettle();
+        final amount = find.byKey(ValueKey('next_payment_$id'));
+        expect(amount, findsOneWidget);
+        final label = tester.widget<Text>(amount);
+        final container = ProviderScope.containerOf(
+          tester.element(amount),
+          listen: false,
+        );
+        final payment = container
+            .read(loansSummaryProvider)
+            .nextPaymentByLoanId[id]!;
+        expect(
+          label.data,
+          payment.formatCurrency(
+            '₴',
+            roundUp: container.read(settingsNotifierProvider).isRoundUp,
+          ),
+        );
+        expect(label.overflow, isNot(TextOverflow.ellipsis));
+        expect(find.text('Платёж сегодня'), findsWidgets);
+        final action = find.text('Внести платёж').last;
+        expect(
+          tester.getRect(amount).overlaps(tester.getRect(action)),
+          isFalse,
+        );
+        if (width == 320) {
+          expect(
+            tester.getRect(action).top,
+            greaterThan(tester.getRect(amount).bottom),
+          );
+        }
+        if (width >= 360) {
+          expect(
+            tester.getRect(action).left,
+            greaterThan(tester.getRect(amount).right),
+          );
+          expect(
+            tester.getRect(amount).left,
+            tester.getRect(find.text('Платёж сегодня').last).left,
+          );
+        }
+        expect(tester.getRect(amount).right, lessThan(width));
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
 
   testWidgets('LoansScreen renders summary, filter pills, and loan cards', (
     tester,
