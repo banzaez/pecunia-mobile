@@ -231,6 +231,23 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> waitUntil(
+      WidgetTester tester,
+      bool Function() condition, {
+      Duration timeout = const Duration(seconds: 5),
+    }) async {
+      final deadline = DateTime.now().add(timeout);
+      while (!condition()) {
+        if (DateTime.now().isAfter(deadline)) {
+          break;
+        }
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pumpAndSettle();
+      }
+    }
+
     Widget wrapWithRouter(Widget child) {
       final router = GoRouter(
         initialLocation: '/',
@@ -315,7 +332,15 @@ void main() {
       await tester.enterText(fields.at(1), '2');
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
-      await flushDb(tester);
+      await waitUntil(
+        tester,
+        () =>
+            (container
+                        .read(shoppingListNotifierProvider)
+                        .itemsByListId[listId] ??
+                    const [])
+                .isNotEmpty,
+      );
 
       expect(find.text('×2 kg'), findsOneWidget);
       expect(find.text('pcs'), findsOneWidget);

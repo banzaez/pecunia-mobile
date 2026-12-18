@@ -279,7 +279,15 @@ void main() {
     expect(find.text('Total: 25.00'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
     await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
-    await flushDb(tester);
+    await waitUntil(
+      tester,
+      () =>
+          (container
+                      .read(shoppingListNotifierProvider)
+                      .itemsByListId[listId] ??
+                  const [])
+              .isNotEmpty,
+    );
 
     expect(find.text('Apples'), findsOneWidget);
     expect(find.text('×2.5'), findsOneWidget);
