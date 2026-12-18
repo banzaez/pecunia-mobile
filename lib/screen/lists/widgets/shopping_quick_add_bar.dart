@@ -25,6 +25,7 @@ class ShoppingQuickAddBar extends StatelessWidget {
     required this.unit,
     required this.onUnitChanged,
     required this.onSubmit,
+    this.onBulkAdd,
     this.tools,
     this.suggestions,
   });
@@ -39,6 +40,7 @@ class ShoppingQuickAddBar extends StatelessWidget {
   final ShoppingItemUnit? unit;
   final ValueChanged<ShoppingItemUnit?> onUnitChanged;
   final VoidCallback onSubmit;
+  final VoidCallback? onBulkAdd;
   final Widget? tools, suggestions;
 
   @override
@@ -62,11 +64,13 @@ class ShoppingQuickAddBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                ?tools,
+                if (tools != null) ...[tools!, const SizedBox(width: 8)],
                 Expanded(
                   child: TextField(
                     controller: nameController,
                     focusNode: nameFocus,
+                    minLines: 1,
+                    maxLines: 5,
                     textCapitalization: TextCapitalization.sentences,
                     textInputAction: TextInputAction.done,
                     onEditingComplete: () {},
@@ -77,6 +81,24 @@ class ShoppingQuickAddBar extends StatelessWidget {
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 11,
+                      ),
+                      suffixIcon: onBulkAdd == null
+                          ? null
+                          : IconButton(
+                              key: const ValueKey('quick_add_bulk_btn'),
+                              tooltip: l10n.shopBulk,
+                              onPressed: onBulkAdd,
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.zero,
+                              icon: Icon(
+                                Icons.playlist_add_rounded,
+                                size: 22,
+                                color: AppColors.onSurfaceVariant(context),
+                              ),
+                            ),
+                      suffixIconConstraints: const BoxConstraints(
+                        minWidth: 38,
+                        minHeight: 38,
                       ),
                       filled: true,
                       fillColor: AppColors.surfaceContainerLow(context),
@@ -138,7 +160,8 @@ class ShoppingQuickAddBar extends StatelessWidget {
                   constraints: const BoxConstraints(maxWidth: 74),
                   child: Container(
                     height: 44,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.only(left: 10, right: 6),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceContainerLow(context),
                       borderRadius: AppRadius.mdAll,
@@ -148,14 +171,27 @@ class ShoppingQuickAddBar extends StatelessWidget {
                         value: unit ?? ShoppingItemUnit.pcs,
                         isDense: true,
                         isExpanded: true,
+                        alignment: Alignment.center,
                         borderRadius: AppRadius.mdAll,
                         style: AppTextStyle.labelMd(
                           color: AppColors.onSurface(context),
                         ),
-                        icon: const Icon(
-                          Icons.arrow_drop_down_rounded,
-                          size: 20,
+                        icon: Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 18,
+                          color: AppColors.onSurfaceVariant(context),
                         ),
+                        selectedItemBuilder: (context) => [
+                          for (final u in ShoppingItemUnit.values)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                u.localizedName(l10n),
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(height: 1.0),
+                              ),
+                            ),
+                        ],
                         items: [
                           for (final u in ShoppingItemUnit.values)
                             DropdownMenuItem(

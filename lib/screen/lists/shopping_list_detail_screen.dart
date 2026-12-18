@@ -225,36 +225,48 @@ class _ShoppingListDetailScreenState
     }
 
     final l10n = AppLocalizations.of(context);
+    final multiLines = name.contains('\n') || name.contains('\r')
+        ? _parser.lines(name, list.id, literal: _literal)
+        : const <ShoppingListItem>[];
     final priceRaw = _priceCtrl.text.trim();
-    final evaluated = priceRaw.isEmpty ? null : _priceCtrl.completeAmount;
-    if (priceRaw.isNotEmpty && (evaluated == null || evaluated <= 0)) {
-      _priceFocus.requestFocus();
-      showAppSnackBar(context, l10n.shoppingItemInvalidNumber);
-      return;
-    }
-
     final qtyRaw = _qtyCtrl.text.trim();
-    final qty = qtyRaw.isEmpty ? 1.0 : ShoppingQuantity.parse(qtyRaw);
-    if (qty == null) {
-      _qtyFocus.requestFocus();
-      showAppSnackBar(context, l10n.shoppingItemInvalidNumber);
-      return;
+
+    late final List<ShoppingListItem> drafts;
+    late final double addedTotal;
+    if (multiLines.length > 1) {
+      drafts = multiLines;
+      addedTotal = multiLines.fold<double>(0, (s, i) => s + i.lineTotal);
+    } else {
+      final evaluated = priceRaw.isEmpty ? null : _priceCtrl.completeAmount;
+      if (priceRaw.isNotEmpty && (evaluated == null || evaluated <= 0)) {
+        _priceFocus.requestFocus();
+        showAppSnackBar(context, l10n.shoppingItemInvalidNumber);
+        return;
+      }
+
+      final qty = qtyRaw.isEmpty ? 1.0 : ShoppingQuantity.parse(qtyRaw);
+      if (qty == null) {
+        _qtyFocus.requestFocus();
+        showAppSnackBar(context, l10n.shoppingItemInvalidNumber);
+        return;
+      }
+
+      final draft = _draft(list.id);
+      drafts = [draft];
+      addedTotal = (draft.price ?? 0) * draft.quantity;
     }
 
-    final draft = _draft(list.id);
-    final price = draft.price;
     final willExceed =
         list.budgetLimit != null &&
         list.budgetLimit! > 0 &&
         list.totalAmount <= list.budgetLimit! &&
-        (list.totalAmount + ((price ?? 0) * draft.quantity)) >
-            list.budgetLimit!;
+        (list.totalAmount + addedTotal) > list.budgetLimit!;
 
     AppHaptics.light();
     final unit = _quickUnit;
     _addingItem = true;
     try {
-      final ok = await _insert(list, [draft]);
+      final ok = await _insert(list, drafts);
       if (!ok || !mounted) return;
       // A new draft may already be in progress while the database was busy.
       if (_nameCtrl.text.trim() != name ||
@@ -1161,6 +1173,7 @@ class _ShoppingListDetailScreenState
                     unit: _quickUnit,
                     onUnitChanged: (unit) => setState(() => _quickUnit = unit),
                     onSubmit: () => _addQuickItem(list),
+                    onBulkAdd: () => _import(list, symbol, 'bulk'),
                   ),
                 ),
               ),

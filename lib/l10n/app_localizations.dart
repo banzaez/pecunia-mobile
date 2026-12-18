@@ -3298,6 +3298,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Security'**
   String get profileSecurity;
+
+  /// No description provided for @shopCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get shopCamera;
+
+  /// No description provided for @shopGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get shopGallery;
 }
 
 class _AppLocalizationsDelegate

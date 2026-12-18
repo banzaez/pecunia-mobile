@@ -1715,4 +1715,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profileSecurity => 'Seguridad';
+
+  @override
+  String get shopCamera => 'Camera';
+
+  @override
+  String get shopGallery => 'File';
 }

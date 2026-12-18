@@ -79,8 +79,31 @@ extension _ShoppingActions on _ShoppingListDetailScreenState {
     builder: (c, _) {
       final raw = _nameCtrl.text.trim();
       if (raw.isEmpty && !_nameFocus.hasFocus) return const SizedBox.shrink();
-      final parsed = _parser.parse(raw, list.id);
       final l = _l;
+      if (raw.contains('\n') || raw.contains('\r')) {
+        final lines = _parser.lines(raw, list.id, literal: _literal);
+        if (lines.length > 1) {
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                FilterChip(
+                  label: Text(l.shopLiteral),
+                  selected: _literal,
+                  onSelected: (v) => _change(() => _literal = v),
+                ),
+                const SizedBox(width: 8),
+                ActionChip(
+                  label: Text('${l.shopAdd} · ${lines.length}'),
+                  onPressed: () => _addQuickItem(list),
+                ),
+              ],
+            ),
+          );
+        }
+      }
+      final parsed = _parser.parse(raw, list.id);
       final suggestions = _history.suggestions(raw);
       if (parsed.name == raw && suggestions.isEmpty) {
         return const SizedBox.shrink();
@@ -165,7 +188,10 @@ extension _ShoppingActions on _ShoppingListDetailScreenState {
       ? _l.shopFrequent
       : _l.shopRecent;
 
-  Widget _tools(ShoppingList list, String? symbol) {
+  Widget? _tools(ShoppingList list, String? symbol) {
+    if (defaultTargetPlatform != TargetPlatform.android || kIsWeb) {
+      return null;
+    }
     final l = _l;
     if (_scanning) {
       return const SizedBox.square(
@@ -173,33 +199,46 @@ extension _ShoppingActions on _ShoppingListDetailScreenState {
         child: CircularProgressIndicator(),
       );
     }
-    return PopupMenuButton<String>(
-      tooltip: l.shopBulk,
-      icon: const Icon(Icons.add_circle_outline),
-      onSelected: (action) => _import(list, symbol, action),
+    return PopupMenuButton<ImageSource>(
+      tooltip: l.shopReceipt,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      onSelected: (source) => _import(list, symbol, 'receipt-${source.name}'),
       itemBuilder: (_) => [
-        PopupMenuItem(value: 'bulk', child: Text(l.shopBulk)),
-        if (defaultTargetPlatform == TargetPlatform.android && !kIsWeb)
-          for (final (code, title) in [
-            ('barcode', l.shopBarcode),
-            ('receipt', l.shopReceipt),
-          ])
-            for (final source in ImageSource.values)
-              PopupMenuItem(
-                value: '$code-${source.name}',
-                child: Row(
-                  children: [
-                    Icon(
-                      source == ImageSource.camera
-                          ? Icons.photo_camera_outlined
-                          : Icons.photo_library_outlined,
-                    ),
-                    const SizedBox(width: 10),
-                    Flexible(child: Text(title)),
-                  ],
+        for (final source in ImageSource.values)
+          PopupMenuItem(
+            value: source,
+            child: Row(
+              children: [
+                Icon(
+                  source == ImageSource.camera
+                      ? Icons.photo_camera_outlined
+                      : Icons.photo_library_outlined,
                 ),
-              ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    source == ImageSource.camera ? l.shopCamera : l.shopGallery,
+                  ),
+                ),
+              ],
+            ),
+          ),
       ],
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainerLow(context),
+          borderRadius: AppRadius.mdAll,
+        ),
+        alignment: Alignment.center,
+        child: Icon(
+          Icons.document_scanner_outlined,
+          size: 20,
+          color: AppColors.onSurfaceVariant(context),
+        ),
+      ),
     );
   }
 

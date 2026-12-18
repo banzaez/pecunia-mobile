@@ -1707,4 +1707,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileSecurity => 'Güvenlik';
+
+  @override
+  String get shopCamera => 'Camera';
+
+  @override
+  String get shopGallery => 'File';
 }

@@ -1711,4 +1711,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get profileSecurity => 'Безпека';
+
+  @override
+  String get shopCamera => 'Камера';
+
+  @override
+  String get shopGallery => 'Файл';
 }

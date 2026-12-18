@@ -350,28 +350,51 @@ class _ShoppingItemEditBodyState extends State<_ShoppingItemEditBody> {
     );
   }
 
-  Widget _unitField(AppLocalizations l10n) =>
-      DropdownButtonFormField<ShoppingItemUnit>(
-        isExpanded: true,
-        initialValue: _unit ?? ShoppingItemUnit.pcs,
-        decoration: InputDecoration(
-          labelText: l10n.shoppingItemUnitLabel,
-          filled: true,
-          fillColor: AppColors.surfaceContainerLow(context),
-          border: OutlineInputBorder(
-            borderRadius: AppRadius.mdAll,
-            borderSide: BorderSide(color: AppColors.outlineVariant(context)),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: AppRadius.mdAll,
-            borderSide: BorderSide(color: AppColors.outlineVariant(context)),
-          ),
+  Widget _unitField(AppLocalizations l10n) => SizedBox(
+    height: 54,
+    child: DropdownButtonFormField<ShoppingItemUnit>(
+      isExpanded: true,
+      isDense: true,
+      initialValue: _unit ?? ShoppingItemUnit.pcs,
+      icon: Icon(
+        Icons.keyboard_arrow_down_rounded,
+        size: 20,
+        color: AppColors.onSurfaceVariant(context),
+      ),
+      decoration: InputDecoration(
+        labelText: l10n.shoppingItemUnitLabel,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 15,
         ),
-        items: [
-          for (final u in ShoppingItemUnit.values)
-            DropdownMenuItem(value: u, child: Text(u.localizedName(l10n))),
-        ],
-        onChanged: (u) =>
-            setState(() => _unit = u == ShoppingItemUnit.pcs ? null : u),
-      );
+        filled: true,
+        fillColor: AppColors.surfaceContainerLow(context),
+        border: OutlineInputBorder(
+          borderRadius: AppRadius.mdAll,
+          borderSide: BorderSide(color: AppColors.outlineVariant(context)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: AppRadius.mdAll,
+          borderSide: BorderSide(color: AppColors.outlineVariant(context)),
+        ),
+      ),
+      selectedItemBuilder: (context) => [
+        for (final u in ShoppingItemUnit.values)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              u.localizedName(l10n),
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(height: 1.0),
+            ),
+          ),
+      ],
+      items: [
+        for (final u in ShoppingItemUnit.values)
+          DropdownMenuItem(value: u, child: Text(u.localizedName(l10n))),
+      ],
+      onChanged: (u) =>
+          setState(() => _unit = u == ShoppingItemUnit.pcs ? null : u),
+    ),
+  );
 }

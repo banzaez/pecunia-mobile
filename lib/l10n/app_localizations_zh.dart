@@ -1682,4 +1682,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profileSecurity => '安全';
+
+  @override
+  String get shopCamera => 'Camera';
+
+  @override
+  String get shopGallery => 'File';
 }

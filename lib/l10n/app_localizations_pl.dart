@@ -1712,4 +1712,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get profileSecurity => 'Bezpieczeństwo';
+
+  @override
+  String get shopCamera => 'Camera';
+
+  @override
+  String get shopGallery => 'File';
 }

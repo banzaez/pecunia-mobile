@@ -373,9 +373,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
     await flushDb(tester);
-    await tester.tap(find.byIcon(Icons.add_circle_outline));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Add multiple items'));
+    await tester.tap(find.byKey(const ValueKey('quick_add_bulk_btn')));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextFormField),
@@ -391,6 +389,26 @@ void main() {
     expect(items.first.lineTotal, 80);
     expect(items.last.quantity, 10);
     expect(items[1].price, isNull);
+
+    await tester.enterText(input, 'Milk 2 l 50\n- Cheese 0.5 kg');
+    await tester.pumpAndSettle();
+    expect(find.text('Add · 2'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
+    await flushDb(tester);
+    final updated = container
+        .read(shoppingListNotifierProvider)
+        .itemsByListId[id]!;
+    expect(updated.map((i) => i.name), [
+      'Apples',
+      'iPhone 16',
+      'Bread',
+      'Eggs',
+      'Milk',
+      'Cheese',
+    ]);
+    expect(updated[4].quantity, 2);
+    expect(updated[4].price, 50);
+    expect(updated[5].quantity, 0.5);
   });
   testWidgets('template picker creates editable weekly groceries', (
     tester,

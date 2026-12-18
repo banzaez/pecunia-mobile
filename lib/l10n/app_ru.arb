@@ -1327,5 +1327,7 @@
   "periodLastYear": "Прошлый год",
   "@periodLastYear": {},
   "profileCurrencyAndRates": "Валюта и курсы",
-  "profileSecurity": "Безопасность"
+  "profileSecurity": "Безопасность",
+  "shopCamera": "Камера",
+  "shopGallery": "Файл"
 }
