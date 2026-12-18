@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.1.0
+
+- **Loans & Credits**:
+  - Added full payment schedule view for loans
+- **Analytics**:
+  - Added analytics summary sharing and refined category breakdown layout
+- **Shopping Lists**:
+  - Optimized receipt OCR scanner with localized Tesseract and parser caching
+  - Added multiline shopping item input and refined quick-add bar
+- **UX & Polish**:
+  - Visual and layout improvements across home, transaction form, and navigation
+
 ## 3.0.1
 
 - **Profile & Settings**:

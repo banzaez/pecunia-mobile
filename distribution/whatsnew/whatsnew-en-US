@@ -1,3 +1,5 @@
-Version 3.0.1:
-• Profile settings reorganized into dedicated Currency & Rates and Security sections
-• Refined shopping list cards, checkout flow, and bulk import UI
+Version 3.1.0:
+• Added loan payment schedule view
+• Added analytics summary sharing and improved category breakdown
+• Optimized receipt OCR scanner and added multiline shopping item input
+• UI and UX improvements across home and transaction screens

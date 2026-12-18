@@ -386,6 +386,7 @@ void main() {
         ),
       );
 
+      // ignore: invalid_use_of_visible_for_testing_member
       SharedPreferences.setMockInitialValues({
         'theme_mode': 'dark',
         'locale': 'en',
@@ -399,53 +400,6 @@ void main() {
       tester.binding.setSurfaceSize(null);
       tester.binding.platformDispatcher.clearTextScaleFactorTestValue();
     });
-
-    final captureKey = GlobalKey();
-    final router = GoRouter(
-      initialLocation: AppRoute.home.path,
-      routes: [
-        ShellRoute(
-          builder: (context, state, child) => MainShellScreen(
-            location: state.uri.path,
-          ),
-          routes: [
-            GoRoute(
-              path: AppRoute.home.path,
-              builder: (_, _) => const SizedBox.shrink(),
-            ),
-            GoRoute(
-              path: AppRoute.lists.path,
-              builder: (_, _) => const SizedBox.shrink(),
-            ),
-            GoRoute(
-              path: AppRoute.loans.path,
-              builder: (_, _) => const SizedBox.shrink(),
-            ),
-            GoRoute(
-              path: AppRoute.profile.path,
-              builder: (_, _) => const SizedBox.shrink(),
-            ),
-          ],
-        ),
-        GoRoute(
-          path: AppRoute.analytics.path,
-          builder: (_, _) => const AnalyticsScreen(),
-        ),
-        GoRoute(
-          path: AppRoute.transactionForm.path,
-          builder: (_, _) => const TransactionFormScreen(
-            args: TransactionFormArguments(type: TransactionType.expense),
-          ),
-        ),
-        GoRoute(
-          path: AppRoute.shoppingListDetail.path,
-          builder: (_, state) {
-            final id = int.parse(state.pathParameters['id']!);
-            return ShoppingListDetailScreen(listId: id);
-          },
-        ),
-      ],
-    );
 
     for (final entry in [
       (
