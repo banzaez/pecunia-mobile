@@ -405,16 +405,27 @@ void main() {
           matching: find.byType(TextField),
         )
         .first;
+    Future<void> waitForCount(int count) => waitUntil(
+      tester,
+      () =>
+          (container
+                      .read(shoppingListNotifierProvider)
+                      .itemsByListId[id] ??
+                  const [])
+              .length ==
+          count,
+    );
+
     await tester.enterText(input, 'Apples 2,5 kg 32');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
-    await flushDb(tester);
+    await waitForCount(1);
     await tester.enterText(input, 'iPhone 16');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Keep names as typed'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
-    await flushDb(tester);
+    await waitForCount(2);
     await tester.tap(find.byKey(const ValueKey('quick_add_bulk_btn')));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -423,7 +434,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add · 2'));
-    await flushDb(tester);
+    await waitForCount(4);
     final items = container
         .read(shoppingListNotifierProvider)
         .itemsByListId[id]!;
@@ -436,7 +447,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Add · 2'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('quick_add_submit_btn')));
-    await flushDb(tester);
+    await waitForCount(6);
     final updated = container
         .read(shoppingListNotifierProvider)
         .itemsByListId[id]!;
