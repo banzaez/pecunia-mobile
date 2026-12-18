@@ -1332,5 +1332,7 @@
   "periodLastYear": "昨年",
   "@periodLastYear": {},
   "profileCurrencyAndRates": "通貨とレート",
-  "profileSecurity": "セキュリティ"
+  "profileSecurity": "セキュリティ",
+  "shopCamera": "カメラ",
+  "shopGallery": "ファイル"
 }

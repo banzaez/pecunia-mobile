@@ -1726,8 +1726,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileSecurity => 'الأمان';
 
   @override
-  String get shopCamera => 'Camera';
+  String get shopCamera => 'الكاميرا';
 
   @override
-  String get shopGallery => 'File';
+  String get shopGallery => 'ملف';
 }

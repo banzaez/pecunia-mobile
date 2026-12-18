@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/util/app_snackbars.dart';
@@ -7,7 +8,7 @@ import 'package:pecunia/util/app_snackbars.dart';
 void listenProviderError(
   WidgetRef ref,
   BuildContext context, {
-  required dynamic provider,
+  required ProviderListenable<Object> provider,
   required String? Function(Object? state) selectError,
   required void Function() clearError,
   String Function(String error, AppLocalizations l10n)? formatError,

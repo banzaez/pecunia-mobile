@@ -1332,5 +1332,7 @@
   "periodLastYear": "Zeszły rok",
   "@periodLastYear": {},
   "profileCurrencyAndRates": "Waluta i kursy",
-  "profileSecurity": "Bezpieczeństwo"
+  "profileSecurity": "Bezpieczeństwo",
+  "shopCamera": "Aparat",
+  "shopGallery": "Plik"
 }

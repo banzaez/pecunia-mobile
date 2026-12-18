@@ -107,8 +107,7 @@ class AppLockNotifier extends Notifier<AppLockState> {
     final lockoutUntil = lockoutMs != null
         ? DateTime.fromMillisecondsSinceEpoch(lockoutMs)
         : null;
-    final activeLockout =
-        lockoutUntil != null && DateTime.now().isBefore(lockoutUntil)
+    final activeLockout = lockoutUntil != null && _now().isBefore(lockoutUntil)
         ? lockoutUntil
         : null;
     Future.microtask(_refreshCapability);
@@ -307,7 +306,7 @@ class AppLockNotifier extends Notifier<AppLockState> {
 
   Future<bool> unlockWithPin(String pin) async {
     final currentLockout = state.lockoutUntil;
-    if (currentLockout != null && DateTime.now().isBefore(currentLockout)) {
+    if (currentLockout != null && _now().isBefore(currentLockout)) {
       state = state.copyWith(error: AppLockError.lockedOut);
       return false;
     }
@@ -336,7 +335,7 @@ class AppLockNotifier extends Notifier<AppLockState> {
     if (attempts >= _maxAttemptsBeforeLockout) {
       final exponent = attempts - _maxAttemptsBeforeLockout;
       final seconds = min(300, 30 * (1 << min(exponent, 4)));
-      final until = DateTime.now().add(Duration(seconds: seconds));
+      final until = _now().add(Duration(seconds: seconds));
       await _prefs.setInt(lockoutUntilPrefsKey, until.millisecondsSinceEpoch);
       if (!ref.mounted) return false;
       state = state.copyWith(

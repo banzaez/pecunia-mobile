@@ -1332,5 +1332,7 @@
   "periodLastYear": "العام الماضي",
   "@periodLastYear": {},
   "profileCurrencyAndRates": "العملة وأسعار الصرف",
-  "profileSecurity": "الأمان"
+  "profileSecurity": "الأمان",
+  "shopCamera": "الكاميرا",
+  "shopGallery": "ملف"
 }

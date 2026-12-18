@@ -1332,5 +1332,7 @@
   "periodLastYear": "작년",
   "@periodLastYear": {},
   "profileCurrencyAndRates": "통화 및 환율",
-  "profileSecurity": "보안"
+  "profileSecurity": "보안",
+  "shopCamera": "카메라",
+  "shopGallery": "파일"
 }

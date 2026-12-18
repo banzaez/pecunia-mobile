@@ -1332,5 +1332,7 @@
   "periodLastYear": "去年",
   "@periodLastYear": {},
   "profileCurrencyAndRates": "货币与汇率",
-  "profileSecurity": "安全"
+  "profileSecurity": "安全",
+  "shopCamera": "相机",
+  "shopGallery": "文件"
 }

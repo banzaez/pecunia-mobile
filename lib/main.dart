@@ -17,6 +17,7 @@ import 'package:pecunia/screen/lock/app_lock_screen.dart';
 import 'package:pecunia/screen/startup/startup_error_screen.dart';
 import 'package:pecunia/styles/app_system_ui.dart';
 import 'package:pecunia/styles/app_themes.dart';
+import 'package:pecunia/util/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> startApp() async {
@@ -69,7 +70,7 @@ Future<_BootstrapResult> _bootstrap() async {
       sharedPreferences: sharedPreferences,
     );
   } catch (e, stackTrace) {
-    debugPrint('Startup error: $e\n$stackTrace');
+    AppLogger.error('Startup', e, stackTrace);
     return _BootstrapResult(error: e.toString());
   }
 }

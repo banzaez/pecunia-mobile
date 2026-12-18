@@ -487,7 +487,7 @@ void main() {
                       onPressed: () {
                         showTransactionUndoSnackBar(context, ref, [tx]);
                         Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(
+                          MaterialPageRoute<void>(
                             builder: (_) => const Scaffold(body: Text('Next')),
                           ),
                         );

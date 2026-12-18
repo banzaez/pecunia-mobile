@@ -1730,8 +1730,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profileSecurity => 'Segurança';
 
   @override
-  String get shopCamera => 'Camera';
+  String get shopCamera => 'Câmara';
 
   @override
-  String get shopGallery => 'File';
+  String get shopGallery => 'Ficheiro';
 }

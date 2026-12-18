@@ -64,8 +64,8 @@ jobs:
       - name: Prepare release notes
         run: |
           mkdir -p build/whatsnew
-          if [ -d distribution/whatsnew ] && ls distribution/whatsnew/whatsnew-* >/dev/null 2>&1; then
-            cp distribution/whatsnew/whatsnew-* build/whatsnew/
+          if [ -d docs/distribution/whatsnew ] && ls docs/distribution/whatsnew/whatsnew-* >/dev/null 2>&1; then
+            cp docs/distribution/whatsnew/whatsnew-* build/whatsnew/
           else
             NOTES=$(git log -1 --pretty=%B | head -c 500)
             if [ -z "$NOTES" ]; then

@@ -83,7 +83,7 @@ class FloatingBottomNav extends ConsumerWidget {
         ref.read(walletNotifierProvider).wallets.length > 1;
     final rootContext = context;
     AppHaptics.medium();
-    appBottomSheet(
+    appBottomSheet<void>(
       context,
       _QuickAddMenuSheet(
         hasMultipleWallets: hasMultipleWallets,

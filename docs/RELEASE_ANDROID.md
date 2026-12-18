@@ -23,7 +23,7 @@
 
 ## Описание версии («Что нового»)
 
-1. **Вручную:** файлы в `distribution/whatsnew/whatsnew-*` (лимит Play — 500 символов).
+1. **Вручную:** файлы в `docs/distribution/whatsnew/whatsnew-*` (лимит Play — 500 символов).
 2. **Автоматически:** текст последнего коммита (до 500 символов) в `whatsnew-en-US` и `whatsnew-ru-RU`.
 
 ## Секреты GitHub Actions

@@ -1332,5 +1332,7 @@
   "periodLastYear": "Geçen yıl",
   "@periodLastYear": {},
   "profileCurrencyAndRates": "Para birimi ve kurlar",
-  "profileSecurity": "Güvenlik"
+  "profileSecurity": "Güvenlik",
+  "shopCamera": "Kamera",
+  "shopGallery": "Dosya"
 }

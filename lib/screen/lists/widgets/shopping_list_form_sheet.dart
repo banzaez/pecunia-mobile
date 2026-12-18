@@ -160,8 +160,9 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
   }
 
   void _choose(Map<String, Object?> row) {
-    final data = jsonDecode(row['payload'] as String);
-    final list = ShoppingList.fromMap(data['list']);
+    final data = jsonDecode(row['payload'] as String) as Map<String, Object?>;
+    final list = ShoppingList.fromMap(data['list'] as Map<String, Object?>);
+    final rawItems = data['items'] as List<Object?>;
     setState(() {
       _titleCtrl.text = list.title;
       _walletTouched = true;
@@ -171,7 +172,10 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
           : AmountExpressionParser.formatResult(list.budgetLimit!);
       _style = list.style;
       _tint = list.tint;
-      _items = [for (final i in data['items']) ShoppingListItem.fromMap(i)];
+      _items = [
+        for (final i in rawItems)
+          ShoppingListItem.fromMap(i as Map<String, Object?>),
+      ];
     });
   }
 

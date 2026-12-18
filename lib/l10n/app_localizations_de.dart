@@ -1733,8 +1733,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profileSecurity => 'Sicherheit';
 
   @override
-  String get shopCamera => 'Camera';
+  String get shopCamera => 'Kamera';
 
   @override
-  String get shopGallery => 'File';
+  String get shopGallery => 'Datei';
 }

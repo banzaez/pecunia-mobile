@@ -133,7 +133,7 @@ class AppLockSettingsCard extends ConsumerWidget {
     AppLocalizations l10n,
     int currentSeconds,
   ) {
-    appBottomSheet(
+    appBottomSheet<void>(
       context,
       Column(
         mainAxisSize: MainAxisSize.min,

@@ -1725,8 +1725,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profileSecurity => 'Güvenlik';
 
   @override
-  String get shopCamera => 'Camera';
+  String get shopCamera => 'Kamera';
 
   @override
-  String get shopGallery => 'File';
+  String get shopGallery => 'Dosya';
 }

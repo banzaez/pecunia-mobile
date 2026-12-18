@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/data/currency_rates/currency_rate_api_client.dart';
 import 'package:pecunia/data/currency_rates/currency_rate_source.dart';
 import 'package:pecunia/data/currency_rates/exchange_rate_sync_meta.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
+import 'package:pecunia/util/app_logger.dart';
 
 final currencyRateFetcherProvider = Provider<CurrencyRateFetcher>(
   (ref) => HttpCurrencyRateClient(),
@@ -100,7 +100,10 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
     if (!ref.mounted || gen != _syncGeneration) return false;
 
     if (result == null) {
-      debugPrint('Currency rate sync failed: $lastError');
+      AppLogger.error(
+        'CurrencyRateSync',
+        lastError ?? 'Unknown sync error',
+      );
       state = state.copyWith(
         isSyncing: false,
         errorMessage: lastError?.toString() ?? 'Sync failed',
@@ -118,8 +121,8 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
     final persistedRates = Map<String, double>.unmodifiable(result.usdRates);
     try {
       await sql.userData.replaceApiRates(persistedRates, nextMeta);
-    } catch (e) {
-      debugPrint('Currency rate cache persist failed: $e');
+    } catch (e, st) {
+      AppLogger.error('CurrencyRateSync.persist', e, st);
       if (ref.mounted && gen == _syncGeneration) {
         state = state.copyWith(isSyncing: false, errorMessage: e.toString());
       }

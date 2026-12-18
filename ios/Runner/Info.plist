@@ -49,12 +49,20 @@
 		<false/>
 		<key>CFBundleLocalizations</key>
 		<array>
+			<string>ar</string>
+			<string>de</string>
 			<string>en</string>
 			<string>es</string>
 			<string>fr</string>
+			<string>it</string>
+			<string>ja</string>
+			<string>ko</string>
 			<string>pl</string>
+			<string>pt</string>
 			<string>ru</string>
+			<string>tr</string>
 			<string>uk</string>
+			<string>zh</string>
 		</array>
 		<key>LSApplicationQueriesSchemes</key>
 		<array>
@@ -62,5 +70,9 @@
 		</array>
 		<key>NSFaceIDUsageDescription</key>
 		<string>Unlock Pecunia with Face ID</string>
+		<key>NSCameraUsageDescription</key>
+		<string>Scan receipts with the camera to add shopping items</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Select receipt photos to add shopping items</string>
 	</dict>
 </plist>

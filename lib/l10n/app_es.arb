@@ -1332,5 +1332,7 @@
   "periodLastYear": "El año pasado",
   "@periodLastYear": {},
   "profileCurrencyAndRates": "Moneda y tasas",
-  "profileSecurity": "Seguridad"
+  "profileSecurity": "Seguridad",
+  "shopCamera": "Cámara",
+  "shopGallery": "Archivo"
 }

@@ -1706,8 +1706,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileSecurity => '보안';
 
   @override
-  String get shopCamera => 'Camera';
+  String get shopCamera => '카메라';
 
   @override
-  String get shopGallery => 'File';
+  String get shopGallery => '파일';
 }

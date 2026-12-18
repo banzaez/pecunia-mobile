@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
 import 'package:pecunia/data/sql/sql_table_transactions.dart';
@@ -27,6 +27,7 @@ import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/util/app_logger.dart';
 import 'package:pecunia/util/backup_crypto.dart';
 import 'package:pecunia/util/csv_import_parser.dart';
 import 'package:pecunia/util/ext_datetime.dart';
@@ -91,7 +92,7 @@ class BackupNotifier extends Notifier<BackupState> {
         if (!ref.mounted) return;
         state = state.copyWith(filename: sqlProvider.filename, sizeKb: sizeKb);
       } catch (e, st) {
-        debugPrint('Backup size refresh failed: $e\n$st');
+        AppLogger.error('Backup.sizeRefresh', e, st);
       }
     });
     return const BackupState();
@@ -104,7 +105,7 @@ class BackupNotifier extends Notifier<BackupState> {
       if (!ref.mounted) return;
       state = state.copyWith(sizeKb: sizeKb);
     } catch (e, st) {
-      debugPrint('Backup size refresh failed: $e\n$st');
+      AppLogger.error('Backup.sizeRefresh', e, st);
     }
   }
 
@@ -170,7 +171,7 @@ class BackupNotifier extends Notifier<BackupState> {
         isError: false,
       );
     } catch (e, st) {
-      debugPrint('Backup archiving failed: $e\n$st');
+      AppLogger.error('Backup.archive', e, st);
       if (!ref.mounted) return;
       state = state.copyWith(
         isLoading: false,
@@ -262,7 +263,7 @@ class BackupNotifier extends Notifier<BackupState> {
         isError: false,
       );
     } catch (e, st) {
-      debugPrint('CSV export failed: $e\n$st');
+      AppLogger.error('Backup.csvExport', e, st);
       if (!ref.mounted) return;
       state = state.copyWith(
         isLoading: false,
@@ -304,7 +305,7 @@ class BackupNotifier extends Notifier<BackupState> {
       final existingNames = wallets.map((w) => w.name).toSet();
       return CsvImportParser.parse(content, existingWalletNames: existingNames);
     } catch (e, st) {
-      debugPrint('CSV parse failed: $e\n$st');
+      AppLogger.error('Backup.csvParse', e, st);
       if (ref.mounted) {
         state = state.copyWith(
           snackType: BackupSnackType.formatError,
@@ -460,7 +461,7 @@ class BackupNotifier extends Notifier<BackupState> {
       );
       return importedCount;
     } catch (e, st) {
-      debugPrint('CSV import failed: $e\n$st');
+      AppLogger.error('Backup.csvImport', e, st);
       if (ref.mounted) {
         state = state.copyWith(
           isLoading: false,
@@ -612,7 +613,7 @@ class BackupNotifier extends Notifier<BackupState> {
         );
         return true;
       } catch (e, st) {
-        debugPrint('Backup restore failed: $e\n$st');
+        AppLogger.error('Backup.restore', e, st);
         try {
           await sqlProvider.close();
         } catch (_) {}
@@ -630,7 +631,7 @@ class BackupNotifier extends Notifier<BackupState> {
             }
             await rollbackFile.rename(dbPath);
           } catch (rollbackError, rollbackSt) {
-            debugPrint('Backup rollback failed: $rollbackError\n$rollbackSt');
+            AppLogger.error('Backup.rollback', rollbackError, rollbackSt);
           }
         }
         try {
@@ -639,7 +640,7 @@ class BackupNotifier extends Notifier<BackupState> {
             await _refreshAll();
           }
         } catch (reinitError, reinitSt) {
-          debugPrint('Backup re-init failed: $reinitError\n$reinitSt');
+          AppLogger.error('Backup.reinit', reinitError, reinitSt);
         }
         if (!ref.mounted) return false;
         state = state.copyWith(
@@ -656,12 +657,12 @@ class BackupNotifier extends Notifier<BackupState> {
           try {
             await rollbackFile.delete();
           } catch (cleanupError, cleanupSt) {
-            debugPrint('Rollback cleanup failed: $cleanupError\n$cleanupSt');
+            AppLogger.error('Backup.rollbackCleanup', cleanupError, cleanupSt);
           }
         }
       }
     } catch (e, st) {
-      debugPrint('Backup restore prepare failed: $e\n$st');
+      AppLogger.error('Backup.restorePrepare', e, st);
       if (ref.mounted) {
         state = state.copyWith(
           isLoading: false,
