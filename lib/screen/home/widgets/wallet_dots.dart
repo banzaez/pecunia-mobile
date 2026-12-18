@@ -40,7 +40,9 @@ class WalletDots extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
+      child: Material(
+        type: MaterialType.transparency,
+        child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           _chevron(
@@ -88,6 +90,7 @@ class WalletDots extends StatelessWidget {
             onTap: () => onStep(1),
           ),
         ],
+      ),
       ),
     );
   }
