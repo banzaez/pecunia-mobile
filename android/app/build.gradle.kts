@@ -72,6 +72,6 @@ flutter {
 
 dependencies {
     implementation("androidx.exifinterface:exifinterface:1.4.2")
-    implementation("com.google.zxing:core:3.5.3")
+    implementation("com.google.zxing:core:3.5.4")
     implementation("com.github.adaptech-cz.Tesseract4Android:tesseract4android:4.8.0")
 }
