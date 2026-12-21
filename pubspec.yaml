@@ -31,7 +31,7 @@ dependencies:
   sqflite_common: ^2.5.18
   url_launcher: ^6.3.3
   flutter_secure_storage: ^11.2.0
-  local_auth: ^3.0.3
+  local_auth: ^3.0.4
   package_info_plus: ^10.2.2
   cryptography: ^2.9.0
 
