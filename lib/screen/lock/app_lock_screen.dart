@@ -151,7 +151,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen>
     final l10n = AppLocalizations.of(context);
     final lock = ref.watch(appLockNotifierProvider);
     _syncLockoutTimer(lock.lockoutUntil);
-    final isLockedOut = lock.isLockedOut;
+    final isLockedOut = lock.isLockedOutAt(ref.read(appLockClockProvider)());
     final controlsDisabled = _busy || isLockedOut;
     final errorMessage = _errorText(lock, l10n);
     final primary = AppColors.primary(context);

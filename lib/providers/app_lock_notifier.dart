@@ -45,8 +45,10 @@ class AppLockState {
 
   bool get canUseBiometrics => biometricAvailable && biometricEnabled;
 
-  bool get isLockedOut =>
-      lockoutUntil != null && DateTime.now().isBefore(lockoutUntil!);
+  bool isLockedOutAt(DateTime now) =>
+      lockoutUntil != null && now.isBefore(lockoutUntil!);
+
+  bool get isLockedOut => isLockedOutAt(DateTime.now());
 
   AppLockState copyWith({
     bool? enabled,
@@ -122,13 +124,15 @@ class AppLockNotifier extends Notifier<AppLockState> {
     );
   }
 
-  Future<String?> _readStoredPin() async {
+  Future<({bool ok, String? value})> _readStoredPinResult() async {
     try {
-      return await _secureStorage.read(key: pinStorageKey);
+      return (ok: true, value: await _secureStorage.read(key: pinStorageKey));
     } catch (_) {
-      return null;
+      return (ok: false, value: null);
     }
   }
+
+  Future<String?> _readStoredPin() async => (await _readStoredPinResult()).value;
 
   Future<bool> _writeStoredPin(String value) async {
     try {
@@ -158,11 +162,13 @@ class AppLockNotifier extends Notifier<AppLockState> {
     } catch (_) {
       biometricAvailable = false;
     }
-    final pin = await _readStoredPin();
-    final hasPin = pin != null && pin.isNotEmpty;
+    final pinResult = await _readStoredPinResult();
+    final hasPin = pinResult.value != null && pinResult.value!.isNotEmpty;
     if (!ref.mounted) return;
 
-    if (state.enabled && !hasPin && !biometricAvailable) {
+    // Only auto-disable app lock when secure storage succeeded and confirmed
+    // no PIN exists; transient keystore errors must never unlock the app.
+    if (pinResult.ok && state.enabled && !hasPin && !biometricAvailable) {
       await _prefs.setBool(prefsKey, false);
       if (!ref.mounted) return;
       state = state.copyWith(
@@ -178,7 +184,7 @@ class AppLockNotifier extends Notifier<AppLockState> {
 
     state = state.copyWith(
       biometricAvailable: biometricAvailable,
-      hasPin: hasPin,
+      hasPin: pinResult.ok ? hasPin : state.hasPin,
     );
   }
 

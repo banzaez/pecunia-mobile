@@ -34,6 +34,7 @@ import 'package:pecunia/widgets/settings_section.dart';
 
 part 'widgets/loan_form_actions.dart';
 part 'widgets/hero_principal_card.dart';
+part 'widgets/loan_form_sections.dart';
 enum _LoanCategory { credit, creditCard, personalDebt }
 
 class LoanFormScreen extends ConsumerStatefulWidget {
@@ -178,9 +179,7 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
     );
 
     final primary = AppColors.primary(context);
-    final onSurface = AppColors.onSurface(context);
     final onSurfaceVariant = AppColors.onSurfaceVariant(context);
-    final outlineVariant = AppColors.outlineVariant(context);
     final selectedWallet = _selectedWallet(wallets);
 
     final principal = _principal ?? 0;
@@ -489,67 +488,12 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
                     if (previewSchedule != null &&
                         previewSchedule.monthlyPayment > 0) ...[
                       AppSpaces.v12,
-                      AppCard(
-                        color: AppColors.surfaceContainerLow(context),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 14,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    l10n.loanMonthlyPayment,
-                                    style: AppTextStyle.bodySm(
-                                      color: onSurfaceVariant,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    previewSchedule.monthlyPayment
-                                        .formatCurrency(
-                                          _currency.symbol,
-                                          roundUp: settings.isRoundUp,
-                                        ),
-                                    style: AppTextStyle.monoTitleMd(
-                                      color: primary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (previewSchedule.totalInterest > 0) ...[
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Text(
-                                      l10n.loanTotalInterest,
-                                      style: AppTextStyle.bodySm(
-                                        color: onSurfaceVariant,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      previewSchedule.totalInterest
-                                          .formatCurrency(
-                                            _currency.symbol,
-                                            roundUp: settings.isRoundUp,
-                                          ),
-                                      style: AppTextStyle.monoTitleMd(
-                                        color: onSurface,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
+                      _LoanPreviewCard(
+                        monthlyPayment: previewSchedule.monthlyPayment,
+                        totalInterest: previewSchedule.totalInterest,
+                        currencySymbol: _currency.symbol,
+                        roundUp: settings.isRoundUp,
+                        l10n: l10n,
                       ),
                     ],
                     AppSpaces.v20,
@@ -557,150 +501,42 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
                     // 6. Section: Schedule & wallet
                     SettingsSectionHeader(title: l10n.loanSectionSchedule),
                     AppSpaces.v8,
-                    AppCard(
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        children: [
-                          LoanParamRow(
-                            icon: Icons.calendar_today_rounded,
-                            iconColor: primary,
-                            iconBackgroundColor:
-                                AppColors.expenseContainerColor(context),
-                            label: _type == LoanType.creditCard
-                                ? l10n.loanFieldGraceEnd
-                                : l10n.loanFieldStartDate,
-                            value: _type == LoanType.creditCard
-                                ? (_graceEndDate != null
-                                      ? _graceEndDate!.toRelativeDateLabel(
-                                          l10n,
-                                          locale,
-                                        )
-                                      : l10n.loanNotSet)
-                                : _startDate.toRelativeDateLabel(l10n, locale),
-                            isPlaceholder:
-                                _type == LoanType.creditCard &&
-                                _graceEndDate == null,
-                            onClear:
-                                _type == LoanType.creditCard &&
-                                    _graceEndDate != null
-                                ? () => setState(() => _graceEndDate = null)
-                                : null,
-                            onTap: () => _pickDate(
-                              isGraceEnd: _type == LoanType.creditCard,
-                            ),
-                          ),
-                          Divider(
-                            height: 1,
-                            thickness: 1,
-                            color: outlineVariant,
-                          ),
-                          LoanParamRow(
-                            icon: Icons.event_repeat_rounded,
-                            iconColor: primary,
-                            iconBackgroundColor:
-                                AppColors.expenseContainerColor(context),
-                            label: l10n.loanFieldPaymentDay,
-                            value: l10n.loanPaymentDayValue(_paymentDay),
-                            trailingIcon: Icons.unfold_more_rounded,
-                            onTap: _pickPaymentDay,
-                          ),
-                          if (wallets.isNotEmpty) ...[
-                            Divider(
-                              height: 1,
-                              thickness: 1,
-                              color: outlineVariant,
-                            ),
-                            LoanParamRow(
-                              icon: Icons.account_balance_wallet_outlined,
-                              iconColor: AppColors.secondary(context),
-                              iconBackgroundColor:
-                                  AppColors.incomeContainerColor(context),
-                              label: l10n.walletLabel,
-                              value: selectedWallet != null
-                                  ? '${selectedWallet.name} · ${selectedWallet.currency?.code ?? ''}'
-                                  : l10n.loanNotSet,
-                              isPlaceholder: selectedWallet == null,
-                              onClear: selectedWallet != null
-                                  ? () => setState(() => _walletId = null)
-                                  : null,
-                              onTap: () => _pickWallet(wallets),
-                            ),
-                          ],
-                        ],
-                      ),
+                    _LoanScheduleCard(
+                      isCreditCard: _type == LoanType.creditCard,
+                      startDate: _startDate,
+                      graceEndDate: _graceEndDate,
+                      paymentDay: _paymentDay,
+                      wallets: wallets,
+                      selectedWallet: selectedWallet,
+                      locale: locale,
+                      l10n: l10n,
+                      onPickDate: () =>
+                          _pickDate(isGraceEnd: _type == LoanType.creditCard),
+                      onClearGraceEnd: () =>
+                          setState(() => _graceEndDate = null),
+                      onPickPaymentDay: _pickPaymentDay,
+                      onPickWallet: () => _pickWallet(wallets),
+                      onClearWallet: () => setState(() => _walletId = null),
                     ),
 
                     AppSpaces.v12,
 
                     // 7. Notes Card
-                    AppCard(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      child: TextField(
-                        controller: _notesCtrl,
-                        minLines: 2,
-                        maxLines: 4,
-                        textInputAction: TextInputAction.done,
-                        style: AppTextStyle.bodyMd(color: onSurface),
-                        decoration: InputDecoration(
-                          labelText: l10n.loanFieldNotes,
-                          labelStyle: AppTextStyle.bodySm(
-                            color: onSurfaceVariant,
-                          ),
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          filled: false,
-                          contentPadding: EdgeInsets.zero,
-                          isDense: true,
-                        ),
-                      ),
+                    _LoanNotesCard(
+                      controller: _notesCtrl,
+                      labelText: l10n.loanFieldNotes,
                     ),
                   ],
                 ),
               ),
             ),
           ),
-          Container(
-            decoration: BoxDecoration(
-              color: AppColors.surface(context).withValues(alpha: 0.95),
-              border: Border(top: BorderSide(color: outlineVariant)),
-            ),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: ctaBg,
-                      foregroundColor: ctaFg,
-                      elevation: 0,
-                      shape: const StadiumBorder(),
-                    ),
-                    onPressed: _isSaving ? null : _submit,
-                    icon: _isSaving
-                        ? SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: ctaFg,
-                            ),
-                          )
-                        : const Icon(Icons.check_rounded, size: 20),
-                    label: Text(
-                      _isEditing ? l10n.loanSaveAction : createLabel,
-                      style: AppTextStyle.button(color: ctaFg),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          _LoanSubmitBar(
+            label: _isEditing ? l10n.loanSaveAction : createLabel,
+            backgroundColor: ctaBg,
+            foregroundColor: ctaFg,
+            isSaving: _isSaving,
+            onPressed: _submit,
           ),
         ],
       ),

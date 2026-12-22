@@ -55,6 +55,7 @@ class HttpCurrencyRateClient implements CurrencyRateFetcher {
   );
 
   static const int _minValidCurrencies = 10;
+  static const int _maxResponseBytes = 2 * 1024 * 1024; // 2 MiB
 
   final Future<String> Function(Uri uri) _getBody;
   final CurrencyService currencyService;
@@ -76,10 +77,22 @@ class HttpCurrencyRateClient implements CurrencyRateFetcher {
           'HTTP ${response.statusCode} from ${uri.host}',
         );
       }
-      return await response
-          .transform(utf8.decoder)
-          .join()
-          .timeout(const Duration(seconds: 12));
+      if (response.contentLength > _maxResponseBytes) {
+        await response.drain<void>();
+        throw CurrencyRateFetchException(
+          'Response from ${uri.host} exceeds $_maxResponseBytes bytes',
+        );
+      }
+      final chunks = <int>[];
+      await for (final chunk in response.timeout(const Duration(seconds: 12))) {
+        if (chunks.length + chunk.length > _maxResponseBytes) {
+          throw CurrencyRateFetchException(
+            'Response from ${uri.host} exceeds $_maxResponseBytes bytes',
+          );
+        }
+        chunks.addAll(chunk);
+      }
+      return utf8.decode(chunks);
     } finally {
       client.close(force: true);
     }

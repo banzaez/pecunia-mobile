@@ -360,6 +360,7 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Semantics(
+                  container: true,
                   header: true,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -392,13 +393,16 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
                       thickness: 1,
                       color: AppColors.outlineVariant(context),
                     ),
-                  TransactionItem(
-                    key: ValueKey(group.transactions[i].id),
-                    transaction: group.transactions[i],
-                    isRoundUp: widget.isRoundUp,
-                    currencySymbol: currencySymbol,
-                    groupedInCard: true,
-                    onDelete: () => _deleteTransaction(group.transactions[i]),
+                  Semantics(
+                    container: true,
+                    child: TransactionItem(
+                      key: ValueKey(group.transactions[i].id),
+                      transaction: group.transactions[i],
+                      isRoundUp: widget.isRoundUp,
+                      currencySymbol: currencySymbol,
+                      groupedInCard: true,
+                      onDelete: () => _deleteTransaction(group.transactions[i]),
+                    ),
                   ),
                 ],
               ],

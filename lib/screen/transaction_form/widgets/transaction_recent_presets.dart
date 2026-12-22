@@ -8,8 +8,8 @@ import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
-import 'package:pecunia/util/amount_expression_parser.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
+import 'package:pecunia/util/ext_double.dart';
 
 /// Up to 4 distinct recent transactions of [type] as quick-fill chips.
 class TransactionRecentPresets extends ConsumerWidget {
@@ -76,11 +76,12 @@ class TransactionRecentPresets extends ConsumerWidget {
                 : preset.description.isNotEmpty
                 ? preset.description
                 : catName;
-            final amountText = AmountExpressionParser.formatResult(
-              preset.amount.abs(),
+            final isWhole = (preset.amount - preset.amount.roundToDouble())
+                .abs() < 1e-6;
+            final fullAmount = preset.amount.abs().formatCurrency(
+              currencySymbol,
+              roundUp: isWhole,
             );
-            final sym = currencySymbol ?? '';
-            final fullAmount = sym.isEmpty ? amountText : '$amountText $sym';
 
             return Material(
               color: surface,

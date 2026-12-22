@@ -44,7 +44,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
   ) => amount.abs().formatCurrency(
     currencySymbol,
     roundUp: isRoundUp,
-    sign: isIncome ? '+ ' : '- ',
+    sign: isIncome ? '+' : '−',
   );
 
   @override

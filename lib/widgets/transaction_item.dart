@@ -96,10 +96,7 @@ class TransactionItem extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _label(context),
-                        if (transaction.description.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          _description(context),
-                        ],
+                        _subtitle(context),
                       ],
                     );
                     final value = FittedBox(
@@ -115,8 +112,10 @@ class TransactionItem extends StatelessWidget {
                           Row(
                             children: [
                               Flexible(child: value),
-                              const SizedBox(width: 8),
-                              _date(context),
+                              if (!groupedInCard) ...[
+                                const SizedBox(width: 8),
+                                _date(context),
+                              ],
                             ],
                           ),
                         ],
@@ -135,8 +134,10 @@ class TransactionItem extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               value,
-                              const SizedBox(height: 2),
-                              _date(context),
+                              if (!groupedInCard) ...[
+                                const SizedBox(height: 2),
+                                _date(context),
+                              ],
                             ],
                           ),
                         ),
@@ -242,20 +243,30 @@ class TransactionItem extends StatelessWidget {
     }
 
     return Text(
-      '$categoryName${subcategoryName != null ? ' · $subcategoryName' : ''}',
+      subcategoryName ?? categoryName,
       style: AppTextStyle.titleMd(color: titleColor),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
   }
 
-  Widget _description(BuildContext context) {
-    if (transaction.description.isEmpty) return const SizedBox.shrink();
-    return Text(
-      transaction.description,
-      style: AppTextStyle.bodySm(color: AppColors.onSurfaceVariant(context)),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+  Widget _subtitle(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final categoryName = transaction.category?.localizedName(l10n) ?? '';
+    final hasSubcategory = transaction.subcategory != null && categoryName.isNotEmpty;
+    final parts = <String>[
+      if (hasSubcategory) categoryName,
+      if (transaction.description.isNotEmpty) transaction.description,
+    ];
+    if (parts.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Text(
+        parts.join(' · '),
+        style: AppTextStyle.bodySm(color: AppColors.onSurfaceVariant(context)),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
     );
   }
 

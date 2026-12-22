@@ -32,9 +32,12 @@ class LoanParamRow extends StatelessWidget {
     final onSurface = AppColors.onSurface(context);
     final onSurfaceVariant = AppColors.onSurfaceVariant(context);
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
+    return Semantics(
+      button: true,
+      label: '$label, $value',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -76,6 +79,7 @@ class LoanParamRow extends StatelessWidget {
               if (onClear != null)
                 IconButton(
                   onPressed: onClear,
+                  tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(
@@ -93,6 +97,7 @@ class LoanParamRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

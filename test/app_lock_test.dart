@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeSecureStorage extends FlutterSecureStorage {
   final Map<String, String> data = {};
+  bool throwOnRead = false;
 
   @override
   Future<String?> read({
@@ -24,7 +25,10 @@ class _FakeSecureStorage extends FlutterSecureStorage {
     WebOptions? webOptions,
     AppleOptions? mOptions,
     WindowsOptions? wOptions,
-  }) async => data[key];
+  }) async {
+    if (throwOnRead) throw Exception('keystore temporarily unavailable');
+    return data[key];
+  }
 
   @override
   Future<void> write({
@@ -175,6 +179,20 @@ void main() {
     final state = container.read(appLockNotifierProvider);
     expect(state.enabled, isFalse);
     expect(state.unlocked, isTrue);
+  });
+
+  test('does not disable lock on transient secure storage read error', () async {
+    localAuth.canCheck = false;
+    localAuth.available = const [];
+    storage.throwOnRead = true;
+    SharedPreferences.setMockInitialValues({AppLockNotifier.prefsKey: true});
+    final container = await createContainer();
+    container.read(appLockNotifierProvider);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    final state = container.read(appLockNotifierProvider);
+    expect(state.enabled, isTrue);
+    expect(state.unlocked, isFalse);
   });
 
   test('lock(), unlockWithPin(), and changePin() work as expected', () async {

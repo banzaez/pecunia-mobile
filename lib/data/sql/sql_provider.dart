@@ -405,6 +405,10 @@ class SQLProvider {
           SQLTableShoppingLists.listsTableName,
           SQLTableShoppingLists.itemsTableName,
         ],
+        if (userVersion >= 9) ...[
+          SQLTableLoans.loansTableName,
+          SQLTableLoans.paymentsTableName,
+        ],
         if (userVersion >= 10) ...['shopping_history', 'shopping_templates'],
       ];
       final placeholders = List.filled(requiredTables.length, '?').join(', ');

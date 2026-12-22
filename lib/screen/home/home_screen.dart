@@ -17,6 +17,7 @@ import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/screen/home/widgets/home_period_filter.dart';
 import 'package:pecunia/screen/home/widgets/home_transaction_list.dart';
 import 'package:pecunia/styles/app_colors.dart';
+import 'package:pecunia/styles/app_motion.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
 import 'package:pecunia/widgets/list_edge_fade.dart';
@@ -83,80 +84,95 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   ) {
     final l10n = AppLocalizations.of(context);
 
-    if (isSearching) {
-      return SearchAppBar(
-        controller: _searchController,
-        hintText: l10n.searchPlaceholder,
-        onChanged: (value) => ref
-            .read(homeNotifierProvider.notifier)
-            .setSearchQuery(value, l10n: l10n),
-        onClose: () {
-          _searchController.clear();
-          ref.read(homeNotifierProvider.notifier).toggleSearch();
-        },
-      );
-    }
-
-    return AppBar(
-      automaticallyImplyLeading: false,
-      toolbarHeight: 72,
-      titleSpacing: 16,
-      backgroundColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      flexibleSpace: Column(
-        children: [
-          Expanded(
-            child: ColoredBox(
-              color: AppColors.surface(context),
-              child: const SizedBox.expand(),
+    final PreferredSizeWidget appBar = isSearching
+        ? SearchAppBar(
+            key: const ValueKey('home_search_bar'),
+            controller: _searchController,
+            hintText: l10n.searchPlaceholder,
+            onChanged: (value) => ref
+                .read(homeNotifierProvider.notifier)
+                .setSearchQuery(value, l10n: l10n),
+            onClose: () {
+              _searchController.clear();
+              ref.read(homeNotifierProvider.notifier).toggleSearch();
+            },
+          )
+        : AppBar(
+            key: const ValueKey('home_default_bar'),
+            automaticallyImplyLeading: false,
+            toolbarHeight: 72,
+            titleSpacing: 16,
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            flexibleSpace: Column(
+              children: [
+                Expanded(
+                  child: ColoredBox(
+                    color: AppColors.surface(context),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+                const ListEdgeFade(height: 60, top: true),
+              ],
             ),
-          ),
-          const ListEdgeFade(height: 60, top: true),
-        ],
-      ),
-      title: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(32),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(32),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: Container(
-              height: 56,
-              padding: const EdgeInsets.symmetric(horizontal: 7),
-              decoration: ShapeDecoration(
-                color: AppColors.surfaceContainerLowest(context)
-                    .withValues(alpha: 0.92),
-                shape: StadiumBorder(
-                  side: BorderSide(color: AppColors.outlineVariant(context)),
+            title: RepaintBoundary(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(32),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(32),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                    child: Container(
+                      height: 56,
+                      padding: const EdgeInsets.symmetric(horizontal: 7),
+                      decoration: ShapeDecoration(
+                        color: AppColors.surfaceContainerLowest(context)
+                            .withValues(alpha: 0.92),
+                        shape: StadiumBorder(
+                          side: BorderSide(
+                            color: AppColors.outlineVariant(context),
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          if (currentWallet != null)
+                            SettingWallet(update: currentWallet),
+                          const Expanded(child: CurrentWallet()),
+                          HomeHeaderButton(
+                            icon: Icons.search_rounded,
+                            tooltip: l10n.searchPlaceholder,
+                            onPressed: () => ref
+                                .read(homeNotifierProvider.notifier)
+                                .toggleSearch(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              child: Row(
-                children: [
-                  if (currentWallet != null)
-                    SettingWallet(update: currentWallet),
-                  const Expanded(child: CurrentWallet()),
-                  HomeHeaderButton(
-                    icon: Icons.search_rounded,
-                    tooltip: l10n.searchPlaceholder,
-                    onPressed: () =>
-                        ref.read(homeNotifierProvider.notifier).toggleSearch(),
-                  ),
-                ],
-              ),
             ),
-          ),
-        ),
+          );
+
+    return PreferredSize(
+      preferredSize: appBar.preferredSize,
+      child: AnimatedSwitcher(
+        duration: AppMotion.stateChange,
+        switchInCurve: AppMotion.ease,
+        switchOutCurve: AppMotion.ease,
+        child: appBar,
       ),
     );
   }

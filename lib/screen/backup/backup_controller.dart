@@ -33,6 +33,9 @@ import 'package:pecunia/util/csv_import_parser.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/sqlite_file.dart';
 
+part 'backup_csv_actions.dart';
+part 'backup_restore_actions.dart';
+
 enum BackupSnackType {
   saved,
   restored,
@@ -208,48 +211,10 @@ class BackupNotifier extends Notifier<BackupState> {
     if (state.isLoading) return;
     state = state.copyWith(isLoading: true, clearSnack: true);
     try {
-      final sql = ref.read(sqlProviderProvider);
-      final transactions = await sql.transactions.selectAll();
-      final wallets = await sql.wallets.selectAll();
-      final walletMap = {for (final w in wallets) w.id: w};
-
-      final buffer = StringBuffer('\uFEFF');
-      buffer.writeln(
-        'Date,Wallet,Currency,Type,Category,Subcategory,Amount,Description',
+      final bytes = await _buildTransactionsCsvBytes(
+        ref.read(sqlProviderProvider),
+        l10n,
       );
-
-      String csvEscape(String raw) {
-        final trimmedLeft = raw.trimLeft();
-        final needsFormulaPrefix =
-            trimmedLeft.isNotEmpty &&
-            const ['=', '+', '-', '@', '\t', '\r'].contains(trimmedLeft[0]);
-        final neutralized = needsFormulaPrefix ? "'$raw" : raw;
-        final escaped = neutralized.replaceAll('"', '""');
-        return '"$escaped"';
-      }
-
-      for (final t in transactions) {
-        final wallet = walletMap[t.walletId];
-        final walletName = wallet?.name ?? '';
-        final currency = wallet?.currency?.code ?? '';
-        final type = t.amount >= 0 ? 'income' : 'expense';
-        final cat = t.category?.localizedName(l10n) ?? '';
-        final sub = t.subcategory?.localizedName(l10n) ?? '';
-        buffer.writeln(
-          [
-            csvEscape(t.createdAt.toIso8601String()),
-            csvEscape(walletName),
-            csvEscape(currency),
-            csvEscape(type),
-            csvEscape(cat),
-            csvEscape(sub),
-            t.amount.toStringAsFixed(2),
-            csvEscape(t.description),
-          ].join(','),
-        );
-      }
-
-      final bytes = Uint8List.fromList(utf8.encode(buffer.toString()));
       final savedPath = await FilePicker.saveFile(
         fileName: 'pecunia_export_${DateTime.now().toFormat("yyyyMMdd")}.csv',
         bytes: bytes,
@@ -324,135 +289,18 @@ class BackupNotifier extends Notifier<BackupState> {
     if (preview.rows.isEmpty || state.isLoading) return 0;
     state = state.copyWith(isLoading: true, clearSnack: true);
     try {
-      final sql = ref.read(sqlProviderProvider);
-      final existingWallets = await sql.wallets.selectAll();
-      final walletByLower = <String, Wallet>{
-        for (final w in existingWallets) w.name.trim().toLowerCase(): w,
-      };
-      final fallbackWallet = existingWallets.isNotEmpty
-          ? existingWallets.first
-          : null;
-      final defaultCurrency = ref.read(settingsNotifierProvider).currency;
-      const currencyService = CurrencyService();
-
       final categoryState = ref.read(categoryNotifierProvider);
-      final allIncome = categoryState.activeCategories(TransactionType.income);
-      final allExpense = categoryState.activeCategories(
-        TransactionType.expense,
+      final importedCount = await _importCsvRowsIntoDb(
+        sql: ref.read(sqlProviderProvider),
+        preview: preview,
+        l10n: l10n,
+        defaultCurrency: ref.read(settingsNotifierProvider).currency,
+        allIncome: categoryState.activeCategories(TransactionType.income),
+        allExpense: categoryState.activeCategories(TransactionType.expense),
       );
-
-      FinanceCategory matchCategory(
-        String name,
-        String subName,
-        bool isIncome,
-      ) {
-        final pool = isIncome ? allIncome : allExpense;
-        final lower = name.trim().toLowerCase();
-        if (lower.isEmpty) {
-          return isIncome
-              ? FinanceCategories.otherIncome
-              : FinanceCategories.otherExpenses;
-        }
-        for (final cat in pool) {
-          if (cat.localizedName(l10n).toLowerCase() == lower) {
-            return cat;
-          }
-        }
-        return isIncome
-            ? FinanceCategories.otherIncome
-            : FinanceCategories.otherExpenses;
-      }
-
-      FinanceCategory? matchSubcategory(
-        FinanceCategory parent,
-        String subName,
-      ) {
-        final lower = subName.trim().toLowerCase();
-        if (lower.isEmpty) return null;
-        for (final sub in parent.subcategories) {
-          if (sub.localizedName(l10n).toLowerCase() == lower) {
-            return sub;
-          }
-        }
-        return null;
-      }
-
-      var importedCount = 0;
-      await sql.database.transaction((txn) async {
-        final transactions = <Transaction>[];
-        for (final row in preview.rows) {
-          Wallet? wallet;
-          if (row.walletName.isNotEmpty) {
-            final key = row.walletName.trim().toLowerCase();
-            wallet = walletByLower[key];
-            if (wallet == null) {
-              final currency =
-                  currencyService.findByCode(row.currencyCode) ??
-                  defaultCurrency;
-              final newWallet = Wallet(
-                name: row.walletName,
-                currency: currency,
-                description: '',
-                showBalance: true,
-                isRoundUp: false,
-              );
-              final newId = await txn.insert(
-                SQLTableWallets.tableName,
-                newWallet.toJson()..remove(SQLTableWallets.columnId),
-              );
-              wallet = Wallet(
-                id: newId,
-                name: newWallet.name,
-                currency: newWallet.currency,
-                description: newWallet.description,
-                showBalance: newWallet.showBalance,
-                isRoundUp: newWallet.isRoundUp,
-              );
-              walletByLower[key] = wallet;
-            }
-          } else {
-            wallet = fallbackWallet;
-          }
-
-          if (wallet == null) continue;
-
-          final cat = matchCategory(
-            row.categoryName,
-            row.subcategoryName,
-            row.isIncome,
-          );
-          final sub = matchSubcategory(cat, row.subcategoryName);
-
-          transactions.add(
-            Transaction(
-              id: 0,
-              walletId: wallet.id,
-              amount: row.amount,
-              category: cat,
-              subcategory: sub,
-              description: row.description,
-              createdAt: row.date,
-            ),
-          );
-        }
-
-        if (transactions.isNotEmpty) {
-          final batch = txn.batch();
-          for (final tx in transactions) {
-            batch.insert(
-              SQLTableTransactions.tableName,
-              tx.toJson()..remove(SQLTableTransactions.columnId),
-            );
-          }
-          await batch.commit(noResult: true);
-        }
-        importedCount = transactions.length;
-      });
-
       await _refreshAll();
       await _refreshSize();
       if (!ref.mounted) return importedCount;
-
       state = state.copyWith(
         isLoading: false,
         snackType: BackupSnackType.imported,
@@ -470,15 +318,6 @@ class BackupNotifier extends Notifier<BackupState> {
         );
       }
       return 0;
-    }
-  }
-
-  Future<void> _deleteWalSidecars(String dbPath) async {
-    for (final suffix in const ['-wal', '-shm']) {
-      final sidecar = File('$dbPath$suffix');
-      if (await sidecar.exists()) {
-        await sidecar.delete();
-      }
     }
   }
 
@@ -506,80 +345,29 @@ class BackupNotifier extends Notifier<BackupState> {
     if (state.isLoading) return false;
     state = state.copyWith(isLoading: true, clearSnack: true);
 
-    final sourceFile = File(path);
     Directory? tempDir;
-    var sqlitePath = path;
-
     try {
-      if (!await sourceFile.exists() ||
-          await sourceFile.length() > maxImportFileBytes) {
-        state = state.copyWith(
-          isLoading: false,
-          snackType: BackupSnackType.formatError,
-          isError: true,
-        );
-        return false;
-      }
-
-      final raw = await sourceFile.readAsBytes();
-      final backupVer = _crypto.backupVersion(raw);
-      if (backupVer != null) {
-        final String? passphrase;
-        if (BackupCrypto.requiresPassword(backupVer)) {
-          passphrase = await onPasswordRequired?.call();
-          if (passphrase == null || passphrase.isEmpty) {
-            if (ref.mounted) {
-              state = state.copyWith(isLoading: false);
-            }
-            return false;
-          }
-        } else {
-          passphrase = ref.read(sqlProviderProvider).passphrase;
-          if (passphrase == null) {
-            state = state.copyWith(
-              isLoading: false,
-              snackType: BackupSnackType.formatError,
-              isError: true,
-            );
-            return false;
-          }
-        }
-
-        final Uint8List plain;
-        try {
-          plain = await _crypto.decrypt(raw, passphrase: passphrase);
-        } on SecretBoxAuthenticationError {
-          if (ref.mounted) {
-            state = state.copyWith(
-              isLoading: false,
-              snackType: BackupSnackType.wrongPassword,
-              isError: true,
-            );
-          }
-          return false;
-        }
-        tempDir = await Directory.systemTemp.createTemp('pecunia_restore_');
-        sqlitePath = '${tempDir.path}/restore.db';
-        await File(sqlitePath).writeAsBytes(plain, flush: true);
-      } else if (!await isSqliteFile(sourceFile)) {
-        state = state.copyWith(
-          isLoading: false,
-          snackType: BackupSnackType.formatError,
-          isError: true,
-        );
-        return false;
-      }
-
-      if (!await SQLProvider.validateBackupDatabase(sqlitePath)) {
-        state = state.copyWith(
-          isLoading: false,
-          snackType: BackupSnackType.formatError,
-          isError: true,
-        );
-        return false;
-      }
-
       final sqlProvider = ref.read(sqlProviderProvider);
+      final prepared = await _prepareRestoreFile(
+        path: path,
+        crypto: _crypto,
+        devicePassphrase: sqlProvider.passphrase,
+        maxBytes: maxImportFileBytes,
+        onPasswordRequired: onPasswordRequired,
+      );
+      if (prepared is _PreparedRestoreFailed) {
+        if (ref.mounted) {
+          state = state.copyWith(
+            isLoading: false,
+            snackType: prepared.snackType,
+            isError: prepared.isError,
+          );
+        }
+        return false;
+      }
+      final ready = prepared as _PreparedRestoreReady;
+      tempDir = ready.tempDir;
+
       final dbPath = sqlProvider.databasePath;
       final rollbackFile = File('$dbPath.rollback');
       final incomingFile = File('$dbPath.incoming');
@@ -587,17 +375,15 @@ class BackupNotifier extends Notifier<BackupState> {
 
       try {
         await sqlProvider.close();
-
         final currentDb = File(dbPath);
         if (await currentDb.exists()) {
           await currentDb.copy(rollbackFile.path);
         }
         await _deleteWalSidecars(dbPath);
-
         if (await incomingFile.exists()) {
           await incomingFile.delete();
         }
-        await File(sqlitePath).copy(incomingFile.path);
+        await File(ready.sqlitePath).copy(incomingFile.path);
         await incomingFile.rename(dbPath);
 
         await sqlProvider.init();
@@ -614,31 +400,15 @@ class BackupNotifier extends Notifier<BackupState> {
         return true;
       } catch (e, st) {
         AppLogger.error('Backup.restore', e, st);
-        try {
-          await sqlProvider.close();
-        } catch (_) {}
-        if (await incomingFile.exists()) {
-          try {
-            await incomingFile.delete();
-          } catch (_) {}
-        }
-        if (await rollbackFile.exists()) {
-          try {
-            await _deleteWalSidecars(dbPath);
-            final currentDb = File(dbPath);
-            if (await currentDb.exists()) {
-              await currentDb.delete();
-            }
-            await rollbackFile.rename(dbPath);
-          } catch (rollbackError, rollbackSt) {
-            AppLogger.error('Backup.rollback', rollbackError, rollbackSt);
-          }
-        }
+        await _rollbackDatabaseRestore(
+          sqlProvider: sqlProvider,
+          dbPath: dbPath,
+          incomingFile: incomingFile,
+          rollbackFile: rollbackFile,
+        );
         try {
           await sqlProvider.init();
-          if (ref.mounted) {
-            await _refreshAll();
-          }
+          if (ref.mounted) await _refreshAll();
         } catch (reinitError, reinitSt) {
           AppLogger.error('Backup.reinit', reinitError, reinitSt);
         }
@@ -651,8 +421,7 @@ class BackupNotifier extends Notifier<BackupState> {
         return false;
       } finally {
         // Keep .rollback when the restore failed and the rollback rename also
-        // failed: it may be the only copy of the old database, and startup
-        // recovery (_recoverRollbackIfNeeded) still needs it.
+        // failed: startup recovery (_recoverRollbackIfNeeded) still needs it.
         if (restoreCommitted && await rollbackFile.exists()) {
           try {
             await rollbackFile.delete();

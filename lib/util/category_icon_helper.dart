@@ -113,9 +113,10 @@ abstract final class CategoryIconHelper {
     if (lower.contains('parking')) {
       return Icons.local_parking_rounded;
     }
-    if (lower.contains('transport') ||
-        lower.contains('auto') ||
-        lower.contains('car')) {
+    if (lower.contains('transport')) {
+      return Icons.commute_rounded;
+    }
+    if (lower.contains('auto') || lower.contains('car')) {
       return Icons.directions_car_rounded;
     }
 
@@ -176,6 +177,9 @@ abstract final class CategoryIconHelper {
         lower.contains('communication') ||
         lower.contains('phone')) {
       return Icons.wifi_rounded;
+    }
+    if (lower.contains('personal')) {
+      return Icons.person_rounded;
     }
     if (lower.contains('transfer')) {
       return Icons.swap_horiz_rounded;

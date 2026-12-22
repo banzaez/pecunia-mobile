@@ -226,8 +226,11 @@ class _PeriodSummaryState extends ConsumerState<_PeriodSummary> {
     final share = AnalyticsShare(locale);
     // Round once so the two displayed shares always add up to 100%.
     final incomeTenths = (totals.incomeShare * 1000).round();
-    String money(double value) =>
-        value.formatCurrency(symbol, roundUp: roundUp);
+    String money(double value) => value.abs().formatCurrency(
+      symbol,
+      roundUp: roundUp,
+      sign: value < 0 ? '−' : null,
+    );
     Widget line(
       String name,
       double amount,

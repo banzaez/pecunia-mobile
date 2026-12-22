@@ -89,7 +89,7 @@ class HeroAmountField extends StatelessWidget {
                           controller: controller,
                           focusNode: focusNode,
                           autofocus: autofocus,
-                          textAlign: TextAlign.center,
+                          textAlign: TextAlign.start,
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),

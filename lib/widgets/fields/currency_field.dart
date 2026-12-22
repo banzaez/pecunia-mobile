@@ -31,16 +31,16 @@ class CurrencyField extends ConsumerWidget {
     final hasError = errorText != null;
     final secondary = AppColors.neutralSecondary(context);
 
+    final lang = Localizations.localeOf(context).languageCode;
+    final displayName = currency?.localizedName(lang);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Semantics(
           button: true,
-          label: semanticLabel ?? currency?.name,
-          value: currency != null
-              ? '${currency!.name} (${currency!.code})'
-              : null,
+          label: semanticLabel ?? displayName,
+          value: currency != null ? '$displayName (${currency!.code})' : null,
           child: Material(
             color: AppColors.surfaceElevated(context),
             shape: RoundedRectangleBorder(
@@ -74,7 +74,7 @@ class CurrencyField extends ConsumerWidget {
                       ],
                       Expanded(
                         child: Text(
-                          currency?.name ??
+                          displayName ??
                               AppLocalizations.of(context)
                                   .settingWalletErrorCurrency,
                           maxLines: 1,

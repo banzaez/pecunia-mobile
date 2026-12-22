@@ -212,9 +212,12 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
     const currencyService = CurrencyService();
     final totalsSummary = allTotals.entries
         .map((e) {
-          final formatted = e.value.formatSumCustom(roundUp: isRoundUp);
           final sym = currencyService.findByCode(e.key)?.symbol ?? e.key;
-          return sym.isEmpty ? formatted : '$formatted $sym';
+          return e.value.abs().formatCurrency(
+            sym,
+            roundUp: isRoundUp,
+            sign: e.value < 0 ? '−' : null,
+          );
         })
         .join(' · ');
 
@@ -226,8 +229,12 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
           allTotals,
           mainCurrency.code,
         );
-        final formattedNetWorth = converted.formatSumCustom(roundUp: isRoundUp);
-        netWorthSuffix = ' (≈ $formattedNetWorth ${mainCurrency.symbol})';
+        final formattedNetWorth = converted.abs().formatCurrency(
+          mainCurrency.symbol,
+          roundUp: isRoundUp,
+          sign: converted < 0 ? '−' : null,
+        );
+        netWorthSuffix = ' (≈ $formattedNetWorth)';
       }
     }
 

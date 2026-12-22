@@ -39,10 +39,15 @@ class ShoppingListCard extends StatelessWidget {
     final progress = list.limitProgress;
     final checkedProgress = list.checkedLimitProgress;
     final isExceeded = list.isHeroExceeded;
+    final isPlannedExceeded =
+        !isExceeded &&
+        list.budgetLimit != null &&
+        list.budgetLimit! > 0 &&
+        list.totalAmount > list.budgetLimit! + 0.005;
     final isReached = list.isHeroReached;
     final isWarning = list.isHeroWarning;
 
-    final statusColor = isExceeded
+    final statusColor = (isExceeded || isPlannedExceeded)
         ? AppColors.errorOnSurface(context)
         : (isWarning || isReached)
         ? AppColors.warningColor(context)
@@ -292,6 +297,7 @@ class ShoppingListCard extends StatelessWidget {
                   ],
                   if (list.linkedTransactionId != null ||
                       isExceeded ||
+                      isPlannedExceeded ||
                       isReached ||
                       isWarning) ...[
                     const SizedBox(height: 10),
@@ -316,6 +322,16 @@ class ShoppingListCard extends StatelessWidget {
                                 symbol,
                                 roundUp: roundUp,
                               ),
+                            ),
+                            color: AppColors.errorOnSurface(context),
+                            backgroundColor: AppColors.errorContainer(context),
+                          )
+                        else if (isPlannedExceeded)
+                          _StatusChip(
+                            icon: Icons.warning_amber_rounded,
+                            label: l10n.shoppingListLimitExceededShort(
+                              (list.totalAmount - list.budgetLimit!)
+                                  .formatCurrency(symbol, roundUp: roundUp),
                             ),
                             color: AppColors.errorOnSurface(context),
                             backgroundColor: AppColors.errorContainer(context),

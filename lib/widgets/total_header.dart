@@ -48,10 +48,11 @@ class _TotalHeaderState extends State<TotalHeader> {
   }
 
   String _formatAmount(double value, {bool symbolPrefix = true}) =>
-      value.formatCurrency(
+      value.abs().formatCurrency(
         widget.currencySymbol,
         roundUp: widget.isRoundUp,
         symbolPrefix: symbolPrefix,
+        sign: value < 0 ? '−' : null,
       );
 
   String _formatCompactAmount(double value, {String prefix = ''}) =>
@@ -90,184 +91,188 @@ class _TotalHeaderState extends State<TotalHeader> {
       ),
       child: ClipRRect(
         borderRadius: AppRadius.lgAll,
-        child: Stack(
-          children: [
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 96,
-              child: IgnorePointer(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: _SparklineWavePainter(
-                      points: _visible ? widget.balanceHistory : const [],
-                      accentColor: incomeColor,
-                      negativeColor: expenseColor,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Top row: Balance label + hide toggle + Analytics link
-                  SizedBox(
-                    width: double.infinity,
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      runSpacing: 4,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Top row: Balance label + hide toggle + Analytics link
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: 4,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              l10n.totalSum,
-                              style: AppTextStyle.bodySm(
-                                color: onSurfaceVariant,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            InkWell(
-                              onTap: () => setState(() => _visible = !_visible),
-                              borderRadius: AppRadius.fullAll,
-                              child: SizedBox(
-                                width: 28,
-                                height: 28,
-                                child: Icon(
-                                  _visible
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                  size: 16,
-                                  color: onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          l10n.totalSum,
+                          style: AppTextStyle.bodySm(
+                            color: onSurfaceVariant,
+                          ),
                         ),
+                        const SizedBox(width: 6),
                         InkWell(
-                          onTap: widget.onAnalytics,
+                          onTap: () => setState(() => _visible = !_visible),
                           borderRadius: AppRadius.fullAll,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 2,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  l10n.analyticsTitle,
-                                  style: AppTextStyle.labelMd(color: primary),
-                                ),
-                                const SizedBox(width: 4),
-                                Icon(
-                                  Icons.arrow_forward_rounded,
-                                  size: 15,
-                                  color: primary,
-                                ),
-                              ],
+                          child: SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: Icon(
+                              _visible
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              size: 16,
+                              color: onSurfaceVariant,
                             ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  // Hero Balance
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      _visible ? _formatAmount(widget.total.total) : '••••',
-                      semanticsLabel: _visible
-                          ? _formatAmount(widget.total.total)
-                          : l10n.balanceHidden,
-                      style: AppTextStyle.displayLgMobile(color: onSurface),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  // Income & Expense Summary
-                  Container(
-                    padding: const EdgeInsets.only(top: 12),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(color: outlineVariant, width: 1),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.periodLabel,
-                          style: AppTextStyle.labelMd(color: onSurfaceVariant),
+                    InkWell(
+                      onTap: widget.onAnalytics,
+                      borderRadius: AppRadius.fullAll,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 2,
                         ),
-                        const SizedBox(height: 8),
-                        Row(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Expanded(
-                              child: _SummaryMetric(
-                                icon: Icons.south_west_rounded,
-                                iconBg: AppColors.incomeContainerColor(context),
-                                iconColor: AppColors.onIncomeContainerColor(
-                                  context,
-                                ),
-                                label: l10n.incomesSum,
-                                value: _visible
-                                    ? _formatCompactAmount(
-                                        widget.total.income,
-                                        prefix: '+',
-                                      )
-                                    : '••••',
-                                semanticValue: _visible
-                                    ? _formatCompactAmount(
-                                        widget.total.income,
-                                        prefix: '+',
-                                      )
-                                    : l10n.balanceHidden,
-                                valueColor: incomeColor,
-                              ),
+                            Text(
+                              l10n.analyticsTitle,
+                              style: AppTextStyle.labelMd(color: primary),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _SummaryMetric(
-                                icon: Icons.north_east_rounded,
-                                iconBg: AppColors.expenseContainerColor(
-                                  context,
-                                ),
-                                iconColor: AppColors.onExpenseContainerColor(
-                                  context,
-                                ),
-                                label: l10n.expensesSum,
-                                value: _visible
-                                    ? _formatCompactAmount(
-                                        widget.total.expense.abs(),
-                                        prefix: '−',
-                                      )
-                                    : '••••',
-                                semanticValue: _visible
-                                    ? _formatCompactAmount(
-                                        widget.total.expense.abs(),
-                                        prefix: '−',
-                                      )
-                                    : l10n.balanceHidden,
-                                valueColor: expenseColor,
-                              ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 15,
+                              color: primary,
                             ),
                           ],
                         ),
-                      ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              // Hero Balance + subtle non-overlapping sparkline
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        _visible ? _formatAmount(widget.total.total) : '••••',
+                        semanticsLabel: _visible
+                            ? _formatAmount(widget.total.total)
+                            : l10n.balanceHidden,
+                        style: AppTextStyle.displayLgMobile(color: onSurface),
+                      ),
                     ),
                   ),
+                  if (_visible && widget.balanceHistory.length >= 2) ...[
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      width: 88,
+                      height: 36,
+                      child: IgnorePointer(
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            painter: _SparklineWavePainter(
+                              points: widget.balanceHistory,
+                              accentColor: incomeColor,
+                              negativeColor: expenseColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+              // Income & Expense Summary
+              Container(
+                padding: const EdgeInsets.only(top: 12),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: outlineVariant, width: 1),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.periodLabel,
+                      style: AppTextStyle.labelMd(color: onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _SummaryMetric(
+                            icon: Icons.south_west_rounded,
+                            iconBg: AppColors.incomeContainerColor(context),
+                            iconColor: AppColors.onIncomeContainerColor(
+                              context,
+                            ),
+                            label: l10n.incomesSum,
+                            value: _visible
+                                ? _formatCompactAmount(
+                                    widget.total.income,
+                                    prefix: '+',
+                                  )
+                                : '••••',
+                            semanticValue: _visible
+                                ? _formatCompactAmount(
+                                    widget.total.income,
+                                    prefix: '+',
+                                  )
+                                : l10n.balanceHidden,
+                            valueColor: incomeColor,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _SummaryMetric(
+                            icon: Icons.north_east_rounded,
+                            iconBg: AppColors.expenseContainerColor(
+                              context,
+                            ),
+                            iconColor: AppColors.onExpenseContainerColor(
+                              context,
+                            ),
+                            label: l10n.expensesSum,
+                            value: _visible
+                                ? _formatCompactAmount(
+                                    widget.total.expense.abs(),
+                                    prefix: '−',
+                                  )
+                                : '••••',
+                            semanticValue: _visible
+                                ? _formatCompactAmount(
+                                    widget.total.expense.abs(),
+                                    prefix: '−',
+                                  )
+                                : l10n.balanceHidden,
+                            valueColor: expenseColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -409,7 +414,7 @@ class _SparklineWavePainter extends CustomPainter {
       ).createShader(Rect.fromLTWH(0, 0, w, h));
 
     final strokePaint = Paint()
-      ..color = lineColor.withValues(alpha: 0.16)
+      ..color = lineColor.withValues(alpha: 0.65)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0
       ..strokeCap = StrokeCap.round;

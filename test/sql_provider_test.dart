@@ -186,6 +186,23 @@ void main() {
   );
 
   test(
+    'validateBackupDatabase rejects v9+ db missing loans table',
+    () async {
+      final brokenPath = '${tempDir.path}/broken_v9.db';
+      final brokenProvider = SQLProvider(
+        encrypt: false,
+        databasePath: brokenPath,
+      );
+      await brokenProvider.init();
+      await brokenProvider.database.execute('DROP TABLE loan_payments');
+      await brokenProvider.database.execute('DROP TABLE loans');
+      await brokenProvider.close();
+
+      expect(await SQLProvider.validateBackupDatabase(brokenPath), isFalse);
+    },
+  );
+
+  test(
     'availableMonths and availableDays return sorted distinct dates',
     () async {
       final walletId = (await sqlProvider.wallets.selectAll()).first.id;

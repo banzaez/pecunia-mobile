@@ -90,6 +90,34 @@ enum AppRoute {
   };
 }
 
+CustomTransitionPage<bool> _modalTransitionPage({
+  required LocalKey key,
+  required Widget child,
+}) {
+  return CustomTransitionPage<bool>(
+    key: key,
+    transitionDuration: const Duration(milliseconds: 220),
+    reverseTransitionDuration: const Duration(milliseconds: 200),
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.12),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
 final appRouter = GoRouter(
   initialLocation: AppRoute.home.path,
   errorBuilder: (context, state) => RouteErrorScreen(error: state.error),
@@ -157,27 +185,9 @@ final appRouter = GoRouter(
       name: AppRoute.loanForm.name,
       pageBuilder: (context, state) {
         final extra = state.extra;
-        return CustomTransitionPage<bool>(
+        return _modalTransitionPage(
           key: state.pageKey,
-          transitionDuration: const Duration(milliseconds: 220),
-          reverseTransitionDuration: const Duration(milliseconds: 200),
           child: LoanFormScreen(existing: extra is Loan ? extra : null),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            final curved = CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            );
-            return FadeTransition(
-              opacity: curved,
-              child: SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 0.12),
-                  end: Offset.zero,
-                ).animate(curved),
-                child: child,
-              ),
-            );
-          },
         );
       },
     ),
@@ -211,29 +221,11 @@ final appRouter = GoRouter(
       name: AppRoute.recurringForm.name,
       pageBuilder: (context, state) {
         final extra = state.extra;
-        return CustomTransitionPage<bool>(
+        return _modalTransitionPage(
           key: state.pageKey,
-          transitionDuration: const Duration(milliseconds: 220),
-          reverseTransitionDuration: const Duration(milliseconds: 200),
           child: RecurringFormScreen(
             existing: extra is RecurringRule ? extra : null,
           ),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            final curved = CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            );
-            return FadeTransition(
-              opacity: curved,
-              child: SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 0.12),
-                  end: Offset.zero,
-                ).animate(curved),
-                child: child,
-              ),
-            );
-          },
         );
       },
     ),
@@ -253,30 +245,11 @@ final appRouter = GoRouter(
       name: AppRoute.transactionForm.name,
       pageBuilder: (context, state) {
         final args = state.extra;
-        final child = args is TransactionFormArguments
-            ? TransactionFormScreen(args: args)
-            : const RouteErrorScreen();
-        return CustomTransitionPage<bool>(
+        return _modalTransitionPage(
           key: state.pageKey,
-          transitionDuration: const Duration(milliseconds: 220),
-          reverseTransitionDuration: const Duration(milliseconds: 200),
-          child: child,
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            final curved = CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            );
-            return FadeTransition(
-              opacity: curved,
-              child: SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 0.12),
-                  end: Offset.zero,
-                ).animate(curved),
-                child: child,
-              ),
-            );
-          },
+          child: args is TransactionFormArguments
+              ? TransactionFormScreen(args: args)
+              : const RouteErrorScreen(),
         );
       },
     ),
@@ -290,31 +263,13 @@ final appRouter = GoRouter(
       name: AppRoute.walletForm.name,
       pageBuilder: (context, state) {
         final args = state.extra;
-        return CustomTransitionPage<bool>(
+        return _modalTransitionPage(
           key: state.pageKey,
-          transitionDuration: const Duration(milliseconds: 220),
-          reverseTransitionDuration: const Duration(milliseconds: 200),
           child: WalletFormScreen(
             args: args is WalletFormArguments
                 ? args
                 : const WalletFormArguments(),
           ),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            final curved = CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            );
-            return FadeTransition(
-              opacity: curved,
-              child: SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 0.12),
-                  end: Offset.zero,
-                ).animate(curved),
-                child: child,
-              ),
-            );
-          },
         );
       },
     ),
@@ -328,29 +283,11 @@ final appRouter = GoRouter(
       name: AppRoute.transfer.name,
       pageBuilder: (context, state) {
         final extra = state.extra;
-        return CustomTransitionPage<bool>(
+        return _modalTransitionPage(
           key: state.pageKey,
-          transitionDuration: const Duration(milliseconds: 220),
-          reverseTransitionDuration: const Duration(milliseconds: 200),
           child: TransferScreen(
             args: extra is TransferArguments ? extra : null,
           ),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            final curved = CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            );
-            return FadeTransition(
-              opacity: curved,
-              child: SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 0.12),
-                  end: Offset.zero,
-                ).animate(curved),
-                child: child,
-              ),
-            );
-          },
         );
       },
     ),

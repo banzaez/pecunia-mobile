@@ -102,17 +102,22 @@ class WalletDots extends StatelessWidget {
     required bool enabled,
     required VoidCallback onTap,
   }) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        borderRadius: AppRadius.fullAll,
-        child: Padding(
-          padding: const EdgeInsets.all(2),
-          child: Icon(
-            icon,
-            size: 16,
-            color: enabled ? color : color.withValues(alpha: 0.3),
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          borderRadius: AppRadius.fullAll,
+          child: Padding(
+            padding: const EdgeInsets.all(2),
+            child: Icon(
+              icon,
+              size: 16,
+              color: enabled ? color : color.withValues(alpha: 0.3),
+            ),
           ),
         ),
       ),

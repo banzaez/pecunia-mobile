@@ -214,28 +214,37 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                     ),
                   ],
                   const SizedBox(height: 14),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(
-                      children: [
-                        for (final (idx, f) in _LoanFilter.values.indexed) ...[
-                          _FilterPill(
-                            label: _filterPillLabel(
-                              l10n,
-                              f,
-                              _applyFilter(loanState.loans, f).length,
+                  ShaderMask(
+                    shaderCallback: (rect) => const LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [Colors.white, Colors.white, Colors.transparent],
+                      stops: [0.0, 0.90, 1.0],
+                    ).createShader(rect),
+                    blendMode: BlendMode.dstIn,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.fromLTRB(16, 0, 28, 0),
+                      child: Row(
+                        children: [
+                          for (final (idx, f) in _LoanFilter.values.indexed) ...[
+                            _FilterPill(
+                              label: _filterPillLabel(
+                                l10n,
+                                f,
+                                _applyFilter(loanState.loans, f).length,
+                              ),
+                              isSelected: _filter == f,
+                              onTap: () {
+                                AppHaptics.selection();
+                                setState(() => _filter = f);
+                              },
                             ),
-                            isSelected: _filter == f,
-                            onTap: () {
-                              AppHaptics.selection();
-                              setState(() => _filter = f);
-                            },
-                          ),
-                          if (idx < _LoanFilter.values.length - 1)
-                            const SizedBox(width: 8),
+                            if (idx < _LoanFilter.values.length - 1)
+                              const SizedBox(width: 8),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),

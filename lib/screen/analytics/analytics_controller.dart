@@ -203,7 +203,7 @@ class AnalyticsState {
     }
     return switch (period) {
       DateType.year => date.toFormat("yyyy", locale: locale),
-      DateType.month => date.toFormat("MMMM yyyy", locale: locale),
+      DateType.month => date.toFormat("LLLL yyyy", locale: locale),
       DateType.day ||
       DateType.hour ||
       DateType.minute => date.toFormat("dd MMMM yyyy", locale: locale),
