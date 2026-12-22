@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/widgets/app_flag.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/currency.dart';
 import 'package:pecunia/providers/currency_rate_notifier.dart';
@@ -121,10 +122,7 @@ class _CurrencyRatesScreenState extends ConsumerState<CurrencyRatesScreen> {
           ),
           child: Row(
             children: [
-              Text(
-                baseCurrency?.flag ?? '💱',
-                style: const TextStyle(fontSize: 28),
-              ),
+              AppFlag(baseCurrency?.flagCountryCode, width: 34),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -196,10 +194,7 @@ class _CurrencyRatesScreenState extends ConsumerState<CurrencyRatesScreen> {
           onPressed: () async {
             final picked = await appBottomSheet<Currency>(
               context,
-              CurrencyPickerSheet(
-                selectedCode: null,
-                favoriteCode: baseCode,
-              ),
+              CurrencyPickerSheet(selectedCode: null, favoriteCode: baseCode),
             );
             if (picked != null && picked.code != baseCode && context.mounted) {
               await _editRate(
@@ -337,10 +332,7 @@ class _CurrencyRatesScreenState extends ConsumerState<CurrencyRatesScreen> {
                     ),
                     child: Row(
                       children: [
-                        Text(
-                          currency?.flag ?? '💱',
-                          style: const TextStyle(fontSize: 22),
-                        ),
+                        AppFlag(currency?.flagCountryCode, width: 28),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(

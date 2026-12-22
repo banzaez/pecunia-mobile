@@ -1,5 +1,6 @@
-Version 3.1.0:
-• Added loan payment schedule view
-• Added analytics summary sharing and improved category breakdown
-• Optimized receipt OCR scanner and added multiline shopping item input
-• UI and UX improvements across home and transaction screens
+Version 3.2.0
+• Enter amounts with the new calculator keypad. Press and hold a transaction on the home screen to repeat it.
+• Hide transaction amounts and daily totals with your balance.
+• Recognize categories by color in your history and analytics.
+• Tap the cart beside a list to open shopping mode and check off items.
+• Tap a loan payment in the schedule to see principal, interest and remaining debt.

@@ -1,3 +1,4 @@
+import 'package:pecunia/styles/category_colors.dart';
 import 'package:pecunia/util/app_snackbars.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -146,18 +147,14 @@ class AnalyticsCategoryItem extends ConsumerWidget {
                           width: 40,
                           height: 40,
                           decoration: BoxDecoration(
-                            color: isIncome
-                                ? AppColors.incomeContainerColor(context)
-                                : AppColors.expenseContainerColor(context),
+                            color: CategoryColors.tint(context, displayColor),
                             borderRadius: AppRadius.mdAll,
                           ),
                           child: Icon(
                             CategoryIconHelper.getCategoryIcon(
                               analytics.category,
                             ),
-                            color: isIncome
-                                ? AppColors.onIncomeContainerColor(context)
-                                : AppColors.onExpenseContainerColor(context),
+                            color: displayColor,
                             size: 20,
                           ),
                         ),

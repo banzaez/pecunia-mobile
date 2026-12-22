@@ -1,3 +1,4 @@
+import 'package:pecunia/styles/category_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/transaction.dart';
@@ -21,6 +22,8 @@ class TransactionItem extends StatelessWidget {
     this.confirmBeforeDelete = false,
     this.groupedInCard = false,
     this.showCategoryIcon = true,
+    this.showAmount = true,
+    this.onRepeat,
     this.showDeleteButton = false,
   });
 
@@ -31,6 +34,8 @@ class TransactionItem extends StatelessWidget {
   final bool confirmBeforeDelete;
   final bool groupedInCard;
   final bool showCategoryIcon;
+  final bool showAmount;
+  final VoidCallback? onRepeat;
   final bool showDeleteButton;
 
   String _formatAmount(bool isIncome) =>
@@ -47,17 +52,14 @@ class TransactionItem extends StatelessWidget {
         ? AppColors.incomeOnSurface(context)
         : AppColors.expenseAccent(context);
 
-    final iconBgColor = isIncome
-        ? AppColors.incomeContainerColor(context)
-        : AppColors.expenseContainerColor(context);
-    final iconColor = isIncome
-        ? AppColors.onIncomeContainerColor(context)
-        : AppColors.onExpenseContainerColor(context);
+    final iconColor = CategoryColors.of(context, transaction.category);
+    final iconBgColor = CategoryColors.tint(context, iconColor);
 
     final rowBody = Material(
       color: Colors.transparent,
       child: InkWell(
         borderRadius: AppRadius.mdAll,
+        onLongPress: onRepeat,
         onTap: () =>
             SettingTransaction.setting(context, transaction.type, transaction),
         child: Padding(
@@ -85,7 +87,9 @@ class TransactionItem extends StatelessWidget {
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    final amount = _formatAmount(isIncome);
+                    final amount = showAmount
+                        ? _formatAmount(isIncome)
+                        : '••••';
                     final amountStyle = AppTextStyle.monoMd(color: amountColor);
                     final compact =
                         constraints.maxWidth < 225 ||
@@ -94,10 +98,7 @@ class TransactionItem extends StatelessWidget {
                     final details = Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _label(context),
-                        _subtitle(context),
-                      ],
+                      children: [_label(context), _subtitle(context)],
                     );
                     final value = FittedBox(
                       fit: BoxFit.scaleDown,
@@ -253,7 +254,8 @@ class TransactionItem extends StatelessWidget {
   Widget _subtitle(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final categoryName = transaction.category?.localizedName(l10n) ?? '';
-    final hasSubcategory = transaction.subcategory != null && categoryName.isNotEmpty;
+    final hasSubcategory =
+        transaction.subcategory != null && categoryName.isNotEmpty;
     final parts = <String>[
       if (hasSubcategory) categoryName,
       if (transaction.description.isNotEmpty) transaction.description,

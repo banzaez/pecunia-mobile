@@ -158,6 +158,9 @@ class _LoanDetailScreenState extends ConsumerState<LoanDetailScreen> {
     final payments =
         loanState.paymentsByLoanId[loan.id] ?? const <LoanPayment>[];
     final schedule = LoanCalculator.buildRemainingSchedule(loan);
+    final nextDate = loan.nextPaymentDate();
+    final nextAmount =
+        schedule.entries.firstOrNull?.payment ?? schedule.monthlyPayment;
     final sym = loan.currency.symbol;
     final roundUp = settings.isRoundUp;
     final primary = AppColors.primary(context);
@@ -222,8 +225,15 @@ class _LoanDetailScreenState extends ConsumerState<LoanDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (loan.lender.isNotEmpty ||
-                    loan.type == LoanType.personalDebt) ...[
+                if (loan.type != LoanType.personalDebt)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 5),
+                    child: Text(
+                      l10n.loanFieldRemaining,
+                      style: AppTextStyle.labelMd(color: onSurfaceVariant),
+                    ),
+                  ),
+                if (loan.type == LoanType.personalDebt) ...[
                   Row(
                     children: [
                       if (loan.lender.isNotEmpty && loan.lender != loan.name)
@@ -315,56 +325,117 @@ class _LoanDetailScreenState extends ConsumerState<LoanDetailScreen> {
                   ),
                 ),
                 const Divider(height: 24),
-                Wrap(
-                  spacing: 16,
-                  runSpacing: 12,
-                  children: [
-                    _MetricChip(
-                      label: loan.type == LoanType.creditCard
-                          ? l10n.loanFieldCreditLimit
-                          : l10n.loanFieldPrincipal,
-                      value: loan.principalAmount.formatCurrency(
-                        sym,
-                        roundUp: roundUp,
-                      ),
-                    ),
-                    if (loan.interestRate > 0)
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final columns =
+                        constraints.maxWidth >=
+                            270 *
+                                MediaQuery.textScalerOf(context).scale(14) /
+                                14
+                        ? 2
+                        : 1;
+                    final metrics = [
+                      if (loan.lender.isNotEmpty &&
+                          loan.lender != loan.name &&
+                          loan.type != LoanType.personalDebt)
+                        _MetricChip(
+                          label: l10n.loanFieldLender,
+                          value: loan.lender,
+                        ),
                       _MetricChip(
-                        label: l10n.loanFieldRate,
-                        value:
-                            '${LoanCalculator.formatInterestRate(loan.interestRate)}%',
-                      ),
-                    if (schedule.monthlyPayment > 0)
-                      _MetricChip(
-                        label: l10n.loanMonthlyPayment,
-                        value: schedule.monthlyPayment.formatCurrency(
+                        label: loan.type == LoanType.creditCard
+                            ? l10n.loanFieldCreditLimit
+                            : l10n.loanFieldPrincipal,
+                        value: loan.principalAmount.formatCurrency(
                           sym,
                           roundUp: roundUp,
                         ),
                       ),
-                    if (schedule.totalInterest > 0)
-                      _MetricChip(
-                        label: l10n.loanOverpaymentRemaining,
-                        value: schedule.totalInterest.formatCurrency(
-                          sym,
-                          roundUp: roundUp,
+                      if (loan.interestRate > 0)
+                        _MetricChip(
+                          label: l10n.loanFieldRate,
+                          value:
+                              '${LoanCalculator.formatInterestRate(loan.interestRate)}%',
                         ),
-                      ),
-                    if (loan.type == LoanType.creditCard)
-                      _MetricChip(
-                        label: l10n.loanAvailableCredit,
-                        value: loan.availableCredit.formatCurrency(
-                          sym,
-                          roundUp: roundUp,
+                      if (schedule.totalInterest > 0)
+                        _MetricChip(
+                          label: l10n.loanOverpaymentRemaining,
+                          value: schedule.totalInterest.formatCurrency(
+                            sym,
+                            roundUp: roundUp,
+                          ),
                         ),
-                      ),
-                    if (loan.nextPaymentDate() != null)
-                      _MetricChip(
-                        label: l10n.loanNextPaymentDate,
-                        value: loan.nextPaymentDate()!.formatDDMMM,
-                      ),
-                  ],
+                      if (loan.type == LoanType.creditCard)
+                        _MetricChip(
+                          label: l10n.loanAvailableCredit,
+                          value: loan.availableCredit.formatCurrency(
+                            sym,
+                            roundUp: roundUp,
+                          ),
+                        ),
+                    ];
+                    return Wrap(
+                      spacing: 16,
+                      runSpacing: 12,
+                      children: [
+                        for (final metric in metrics)
+                          SizedBox(
+                            width:
+                                (constraints.maxWidth - 16 * (columns - 1)) /
+                                columns,
+                            child: metric,
+                          ),
+                      ],
+                    );
+                  },
                 ),
+                if (!loan.isClosed && (nextDate != null || nextAmount > 0)) ...[
+                  const Divider(height: 24),
+                  Row(
+                    children: [
+                      Icon(Icons.event_rounded, color: primary, size: 21),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.loanNextPaymentDate,
+                              style: AppTextStyle.bodySm(
+                                color: onSurfaceVariant,
+                              ),
+                            ),
+                            if (nextDate != null)
+                              Text(
+                                nextDate.toFormat('dd MMM yyyy'),
+                                style: AppTextStyle.titleMd(color: onSurface),
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (nextAmount > 0)
+                        Flexible(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                nextAmount.formatCurrency(
+                                  sym,
+                                  roundUp: roundUp,
+                                ),
+                                style: AppTextStyle.monoTitleMd(
+                                  color: loan.isOwedToMe
+                                      ? AppColors.incomeOnSurface(context)
+                                      : primary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
                 if (loan.notes.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   Text(
@@ -452,20 +523,13 @@ class _LoanDetailScreenState extends ConsumerState<LoanDetailScreen> {
                 ),
               )
             else
-              AppCard(
-                child: Column(
-                  children: [
-                    for (var i = 0; i < schedule.entries.length; i++) ...[
-                      if (i > 0) const Divider(height: 1),
-                      _ScheduleRow(
-                        entry: schedule.entries[i],
-                        symbol: sym,
-                        roundUp: roundUp,
-                      ),
-                    ],
-                  ],
-                ),
-              )
+              for (final entry in schedule.entries)
+                _ScheduleRow(
+                  key: ValueKey(entry.monthIndex),
+                  entry: entry,
+                  symbol: sym,
+                  roundUp: roundUp,
+                )
           else if (payments.isEmpty)
             AppCard(
               padding: const EdgeInsets.all(20),
@@ -528,6 +592,7 @@ class _MetricChip extends StatelessWidget {
 
 class _ScheduleRow extends StatelessWidget {
   const _ScheduleRow({
+    super.key,
     required this.entry,
     required this.symbol,
     required this.roundUp,
@@ -543,51 +608,67 @@ class _ScheduleRow extends StatelessWidget {
     final onSurface = AppColors.onSurface(context);
     final onSurfaceVariant = AppColors.onSurfaceVariant(context);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(
+    String money(double value) =>
+        value.formatCurrency(symbol, roundUp: roundUp);
+    return ExpansionTile(
+      key: PageStorageKey((entry.monthIndex, entry.date)),
+      backgroundColor: AppColors.surfaceContainerLowest(context),
+      collapsedBackgroundColor: AppColors.surfaceContainerLowest(context),
+      shape: Border(
+        bottom: BorderSide(color: AppColors.outlineVariant(context)),
+      ),
+      collapsedShape: Border(
+        bottom: BorderSide(color: AppColors.outlineVariant(context)),
+      ),
+      tilePadding: const EdgeInsets.symmetric(horizontal: 14),
+      childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+      title: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 4,
         children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 38),
-            child: Text(
-              '#${entry.monthIndex}',
-              style: AppTextStyle.labelMd(color: onSurfaceVariant),
-            ),
+          Text(
+            entry.date.toFormat('dd MMM yyyy'),
+            style: AppTextStyle.titleMd(color: onSurface),
           ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Text(
+            money(entry.payment),
+            style: AppTextStyle.monoMd(color: onSurface),
+          ),
+        ],
+      ),
+      children: [
+        for (final (label, amount) in [
+          (l10n.loanPrincipalPart, entry.principalPart),
+          (l10n.loanInterestPart, entry.interestPart),
+          (l10n.loanBalanceAfterPayment, entry.remainingPrincipal),
+        ])
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
               children: [
-                Text(
-                  entry.date.toFormat('dd MMM yyyy'),
-                  style: AppTextStyle.titleMd(color: onSurface),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: AppTextStyle.bodySm(color: onSurfaceVariant),
+                  ),
                 ),
-                Text(
-                  '${l10n.loanPrincipalPart}: ${entry.principalPart.formatCurrency(symbol, roundUp: roundUp)} · ${l10n.loanInterestPart}: ${entry.interestPart.formatCurrency(symbol, roundUp: roundUp)}',
-                  style: AppTextStyle.bodySm(color: onSurfaceVariant),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Text(
+                      money(amount),
+                      textAlign: TextAlign.end,
+                      style: AppTextStyle.labelMd(color: onSurface),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                entry.payment.formatCurrency(symbol, roundUp: roundUp),
-                style: AppTextStyle.monoMd(color: onSurface),
-              ),
-              Text(
-                entry.remainingPrincipal.formatCurrency(
-                  symbol,
-                  roundUp: roundUp,
-                ),
-                style: AppTextStyle.bodySm(color: onSurfaceVariant),
-              ),
-            ],
-          ),
-        ],
-      ),
+      ],
     );
   }
 }

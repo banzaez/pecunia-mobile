@@ -1,3 +1,4 @@
+import 'package:pecunia/styles/category_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
@@ -20,10 +21,14 @@ class CategoryGridPicker extends ConsumerWidget {
     required this.selectedSubcategory,
     required this.onCategoryChanged,
     required this.onSubcategoryChanged,
+    this.onExpand,
+    this.preferredIds = const [],
     this.onTransferTap,
     this.errorText,
   });
 
+  final VoidCallback? onExpand;
+  final List<int> preferredIds;
   final TransactionType type;
   final FinanceCategory? selectedCategory;
   final FinanceCategory? selectedSubcategory;
@@ -46,7 +51,9 @@ class CategoryGridPicker extends ConsumerWidget {
     final resolvedSelected = categoryState.resolveCategory(selectedCategory);
 
     final categories = [
-      ...activeCategories,
+      for (final id in preferredIds)
+        ...activeCategories.where((c) => c.id == id),
+      ...activeCategories.where((c) => !preferredIds.contains(c.id)),
       if (resolvedSelected != null &&
           !activeCategories.any((c) => c.id == resolvedSelected.id))
         resolvedSelected,
@@ -64,86 +71,16 @@ class CategoryGridPicker extends ConsumerWidget {
         resolvedSelected.id != FinanceCategories.transfer.id &&
         !resolvedSelected.isArchived;
 
-    final accent = _accentColor(context);
+    final accent = resolvedSelected == null
+        ? _accentColor(context)
+        : CategoryColors.of(context, resolvedSelected);
     final errorColor = AppColors.errorOnSurface(context);
 
-    final tiles = <Widget>[
-      for (final item in categories)
-        _CategoryTile(
-          label: item.localizedName(l10n),
-          icon: CategoryIconHelper.getCategoryIcon(item),
-          isSelected: resolvedSelected == item,
-          accentColor: accent,
-          isDark: isDark,
-          hasError: errorText != null && resolvedSelected == null,
-          onTap: () => onCategoryChanged(item),
-        ),
-      if (onTransferTap != null)
-        _CategoryTile(
-          label: l10n.homeButtonTransfer,
-          icon: Icons.swap_horiz_rounded,
-          isSelected: false,
-          accentColor: accent,
-          isDark: isDark,
-          onTap: onTransferTap!,
-        ),
-      _CategoryTile(
-        label: l10n.categoryAddShort,
-        icon: Icons.add_rounded,
-        isSelected: false,
-        accentColor: accent,
-        isDark: isDark,
-        isMuted: true,
-        onTap: () async {
-          final created = await CategoryFormSheet.show(context, type: type);
-          if (created != null && context.mounted) {
-            onCategoryChanged(created);
-          }
-        },
-      ),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (errorText != null)
-          Semantics(
-            liveRegion: true,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                errorText!,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: errorColor),
-              ),
-            ),
-          ),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
-            final columns = (constraints.maxWidth / (106 * scale))
-                .floor()
-                .clamp(1, 4);
-            const spacing = 8.0;
-            final tileWidth =
-                (constraints.maxWidth - spacing * (columns - 1)) / columns;
-            return Wrap(
-              spacing: spacing,
-              runSpacing: spacing,
-              children: [
-                for (final tile in tiles)
-                  SizedBox(
-                    width: tileWidth,
-                    height: 46 + 32 * scale,
-                    child: tile,
-                  ),
-              ],
-            );
-          },
-        ),
-        if (subcategories.isNotEmpty || canAddSubcategory) ...[
-          const SizedBox(height: 12),
-          Container(
+    final selectedIndex = categories.indexWhere(
+      (c) => c.id == resolvedSelected?.id,
+    );
+    final subcategoryPanel = subcategories.isNotEmpty || canAddSubcategory
+        ? Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: accent.withValues(alpha: isDark ? 0.08 : 0.06),
@@ -210,8 +147,134 @@ class CategoryGridPicker extends ConsumerWidget {
                 ),
               ],
             ),
+          )
+        : null;
+
+    if (onExpand != null && resolvedSelected != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Material(
+            color: CategoryColors.tint(context, accent),
+            borderRadius: AppRadius.mdAll,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onExpand,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      CategoryIconHelper.getCategoryIcon(resolvedSelected),
+                      color: accent,
+                      size: 22,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        resolvedSelected.localizedName(l10n),
+                        style: AppTextStyle.titleMd(
+                          color: AppColors.onSurface(context),
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.unfold_more_rounded, size: 20, color: accent),
+                  ],
+                ),
+              ),
+            ),
           ),
+          if (subcategoryPanel != null) ...[
+            const SizedBox(height: 8),
+            subcategoryPanel,
+          ],
         ],
+      );
+    }
+
+    final tiles = <Widget>[
+      for (final item in categories)
+        _CategoryTile(
+          label: item.localizedName(l10n),
+          icon: CategoryIconHelper.getCategoryIcon(item),
+          isSelected: resolvedSelected == item,
+          accentColor: CategoryColors.of(context, item),
+          hasError: errorText != null && resolvedSelected == null,
+          onTap: () => onCategoryChanged(item),
+        ),
+      if (onTransferTap != null)
+        _CategoryTile(
+          label: l10n.homeButtonTransfer,
+          icon: Icons.swap_horiz_rounded,
+          isSelected: false,
+          accentColor: accent,
+          onTap: onTransferTap!,
+        ),
+      _CategoryTile(
+        label: l10n.categoryAddShort,
+        icon: Icons.add_rounded,
+        isSelected: false,
+        accentColor: accent,
+        isMuted: true,
+        onTap: () async {
+          final created = await CategoryFormSheet.show(context, type: type);
+          if (created != null && context.mounted) {
+            onCategoryChanged(created);
+          }
+        },
+      ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (errorText != null)
+          Semantics(
+            liveRegion: true,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                errorText!,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: errorColor),
+              ),
+            ),
+          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
+            final columns = (constraints.maxWidth / (106 * scale))
+                .floor()
+                .clamp(1, 4);
+            const spacing = 8.0;
+            final tileWidth =
+                (constraints.maxWidth - spacing * (columns - 1)) / columns;
+            return Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+              children: [
+                for (var i = 0; i < tiles.length; i++) ...[
+                  SizedBox(
+                    width: tileWidth,
+                    height: 41 + 32 * scale,
+                    child: tiles[i],
+                  ),
+                  if (subcategoryPanel != null &&
+                      selectedIndex >= 0 &&
+                      i ~/ columns == selectedIndex ~/ columns &&
+                      ((i + 1) % columns == 0 || i == tiles.length - 1))
+                    SizedBox(
+                      width: constraints.maxWidth,
+                      child: subcategoryPanel,
+                    ),
+                ],
+              ],
+            );
+          },
+        ),
       ],
     );
   }
@@ -223,7 +286,6 @@ class _CategoryTile extends StatelessWidget {
     required this.icon,
     required this.isSelected,
     required this.accentColor,
-    required this.isDark,
     required this.onTap,
     this.hasError = false,
     this.isMuted = false,
@@ -233,35 +295,24 @@ class _CategoryTile extends StatelessWidget {
   final IconData icon;
   final bool isSelected;
   final Color accentColor;
-  final bool isDark;
   final VoidCallback onTap;
   final bool hasError;
   final bool isMuted;
 
   @override
   Widget build(BuildContext context) {
-    final isExpense = accentColor == AppColors.expenseAccent(context);
+    final iconColor = isMuted
+        ? AppColors.onSurfaceVariant(context)
+        : accentColor;
     final borderColor = hasError
         ? AppColors.errorOnSurface(context)
         : isSelected
-        ? AppColors.primary(context)
+        ? iconColor
         : AppColors.outlineVariant(context);
-
     final bgColor = isSelected
-        ? (isExpense
-              ? AppColors.expenseContainerColor(context)
-              : AppColors.incomeContainerColor(context))
+        ? CategoryColors.tint(context, iconColor)
         : AppColors.surfaceContainerLowest(context);
-
-    final iconColor = isSelected
-        ? (isExpense
-              ? AppColors.onExpenseContainerColor(context)
-              : AppColors.onIncomeContainerColor(context))
-        : isMuted
-        ? AppColors.onSurfaceVariant(context)
-        : AppColors.onSurface(context);
-
-    final textColor = isSelected ? iconColor : AppColors.onSurface(context);
+    final textColor = AppColors.onSurface(context);
 
     return Semantics(
       button: true,
@@ -281,12 +332,20 @@ class _CategoryTile extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, size: 22, color: iconColor),
-                  const SizedBox(height: 5),
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: CategoryColors.tint(context, iconColor),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, size: 19, color: iconColor),
+                  ),
+                  const SizedBox(height: 3),
                   Flexible(
                     child: Text(
                       label,

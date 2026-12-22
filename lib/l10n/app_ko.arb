@@ -841,6 +841,8 @@
   "@shoppingListRestoreAction": {},
   "shoppingListLinkedBadge": "지출 연결됨",
   "@shoppingListLinkedBadge": {},
+  "shoppingProjectedOverage": "{amount} 초과 예상",
+  "@shoppingProjectedOverage": {"placeholders": {"amount": {"type": "Object"}}},
   "shoppingListLimitExceededShort": "{amount} 초과",
   "@shoppingListLimitExceededShort": {
     "placeholders": {
@@ -1122,6 +1124,7 @@
   "@shopForecast": {},
   "shopActual": "실제 단가",
   "@shopActual": {},
+  "shopMode": "쇼핑 모드",
   "shopFinish": "쇼핑 완료",
   "@shopFinish": {},
   "shopMove": "남은 상품을 새 목록으로 이동",

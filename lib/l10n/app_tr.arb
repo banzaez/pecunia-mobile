@@ -841,6 +841,8 @@
   "@shoppingListRestoreAction": {},
   "shoppingListLinkedBadge": "Harcamalarda",
   "@shoppingListLinkedBadge": {},
+  "shoppingProjectedOverage": "Tahmini aşım {amount}",
+  "@shoppingProjectedOverage": {"placeholders": {"amount": {"type": "Object"}}},
   "shoppingListLimitExceededShort": "{amount} aşıldı",
   "@shoppingListLimitExceededShort": {
     "placeholders": {
@@ -1122,6 +1124,7 @@
   "@shopForecast": {},
   "shopActual": "Gerçek birim fiyat",
   "@shopActual": {},
+  "shopMode": "Alışveriş modu",
   "shopFinish": "Alışverişi bitir",
   "@shopFinish": {},
   "shopMove": "Kalanları yeni listeye taşı",

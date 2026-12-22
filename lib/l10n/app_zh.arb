@@ -841,6 +841,8 @@
   "@shoppingListRestoreAction": {},
   "shoppingListLinkedBadge": "已计入支出",
   "@shoppingListLinkedBadge": {},
+  "shoppingProjectedOverage": "预计超出预算 {amount}",
+  "@shoppingProjectedOverage": {"placeholders": {"amount": {"type": "Object"}}},
   "shoppingListLimitExceededShort": "超出 {amount}",
   "@shoppingListLimitExceededShort": {
     "placeholders": {
@@ -1122,6 +1124,7 @@
   "@shopForecast": {},
   "shopActual": "实际单价",
   "@shopActual": {},
+  "shopMode": "购物模式",
   "shopFinish": "完成购物",
   "@shopFinish": {},
   "shopMove": "将剩余商品移至新清单",

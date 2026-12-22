@@ -841,6 +841,8 @@
   "@shoppingListRestoreAction": {},
   "shoppingListLinkedBadge": "Dans les dépenses",
   "@shoppingListLinkedBadge": {},
+  "shoppingProjectedOverage": "Dépassement prévu de {amount}",
+  "@shoppingProjectedOverage": {"placeholders": {"amount": {"type": "Object"}}},
   "shoppingListLimitExceededShort": "Dépassement {amount}",
   "@shoppingListLimitExceededShort": {
     "placeholders": {
@@ -1122,6 +1124,7 @@
   "@shopForecast": {},
   "shopActual": "Prix unitaire réel",
   "@shopActual": {},
+  "shopMode": "Mode courses",
   "shopFinish": "Terminer les achats",
   "@shopFinish": {},
   "shopMove": "Déplacer le reste vers une nouvelle liste",

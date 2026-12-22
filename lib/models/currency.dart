@@ -11,6 +11,15 @@ class Currency {
   final String symbol;
   final String flag;
 
+  /// Decode the catalog's two Unicode regional indicators (e.g. 🇪🇺 → EU).
+  String? get flagCountryCode {
+    final letters = flag.runes.toList();
+    if (letters.length != 2 || letters.any((r) => r < 0x1f1e6 || r > 0x1f1ff)) {
+      return null;
+    }
+    return String.fromCharCodes(letters.map((r) => r - 0x1f1e6 + 0x41));
+  }
+
   String localizedName(String languageCode) {
     if (languageCode == 'ru') {
       return _ruNames[code] ?? name;

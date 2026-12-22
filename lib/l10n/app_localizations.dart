@@ -2159,6 +2159,12 @@ abstract class AppLocalizations {
   /// **'In expenses'**
   String get shoppingListLinkedBadge;
 
+  /// No description provided for @shoppingProjectedOverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Projected overrun of {amount}'**
+  String shoppingProjectedOverage(Object amount);
+
   /// No description provided for @shoppingListLimitExceededShort.
   ///
   /// In en, this message translates to:
@@ -3232,6 +3238,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Actual unit price'**
   String get shopActual;
+
+  /// No description provided for @shopMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping mode'**
+  String get shopMode;
 
   /// No description provided for @shopFinish.
   ///

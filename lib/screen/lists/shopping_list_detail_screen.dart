@@ -66,8 +66,10 @@ class ShoppingListDetailScreen extends ConsumerStatefulWidget {
     super.key,
     required this.listId,
     this.focusInput = false,
+    this.startShopping = false,
   });
   final bool focusInput;
+  final bool startShopping;
 
   final int listId;
 
@@ -85,6 +87,7 @@ class _ShoppingListDetailScreenState
   final FocusNode _nameFocus = FocusNode();
   final FocusNode _priceFocus = FocusNode();
   final FocusNode _qtyFocus = FocusNode();
+  late bool _shopping;
   final _uncheckedEnd = GlobalKey();
   final ScrollController _scrollCtrl = ScrollController();
 
@@ -174,7 +177,8 @@ class _ShoppingListDetailScreenState
   @override
   void initState() {
     super.initState();
-    if (widget.focusInput) {
+    _shopping = widget.startShopping;
+    if (widget.focusInput && !_shopping) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _nameFocus.requestFocus();
       });
@@ -278,7 +282,6 @@ class _ShoppingListDetailScreenState
     return null;
   }
 
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -373,8 +376,23 @@ class _ShoppingListDetailScreenState
       resizeToAvoidBottomInset: true,
       appBar: CustomAppBar(
         title: list.title,
-        subtitle: wallet?.name,
+        subtitle: _shopping && !list.isArchived ? l10n.shopMode : wallet?.name,
         actions: [
+          if (!list.isArchived && (items.isNotEmpty || _shopping))
+            IconButton(
+              tooltip: l10n.shopMode,
+              isSelected: _shopping,
+              selectedIcon: Icon(
+                Icons.shopping_cart_rounded,
+                color: AppColors.primary(context),
+              ),
+              icon: const Icon(Icons.shopping_cart_outlined),
+              onPressed: () {
+                FocusScope.of(context).unfocus();
+                AppHaptics.selection();
+                setState(() => _shopping = !_shopping);
+              },
+            ),
           _ShoppingListOverflowMenu(
             list: list,
             hasItems: items.isNotEmpty,
@@ -416,7 +434,9 @@ class _ShoppingListDetailScreenState
             AnimatedSize(
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOut,
-              child: showCompactSticky && limits.maxHeight > 270
+              child:
+                  (showCompactSticky || (_shopping && !list.isArchived)) &&
+                      limits.maxHeight > 270
                   ? ShoppingStickySummaryStrip(
                       list: list,
                       currencySymbol: symbol,
@@ -449,7 +469,9 @@ class _ShoppingListDetailScreenState
                               duration: const Duration(milliseconds: 180),
                               curve: Curves.easeOut,
                               alignment: Alignment.topCenter,
-                              child: !keyboardOpen
+                              child:
+                                  !keyboardOpen &&
+                                      (!_shopping || list.isArchived)
                                   ? Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
@@ -622,7 +644,7 @@ class _ShoppingListDetailScreenState
                     if (itemsLoaded && unchecked.isNotEmpty)
                       _ShoppingUncheckedSliver(
                         items: unchecked,
-                        canReorder: canReorder,
+                        canReorder: canReorder && !_shopping,
                         groupByDepartment: _order == 1,
                         l10n: l10n,
                         onReorder: (oldIndex, newIndex) {
@@ -680,7 +702,24 @@ class _ShoppingListDetailScreenState
                 ),
               ),
             ),
-            if (!list.isArchived)
+            if (_shopping && !list.isArchived && list.checkedCount > 0)
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed: _finishing
+                        ? null
+                        : () => _finish(list, wallet, items),
+                    icon: const Icon(Icons.done_all),
+                    label: Text(l10n.shopFinish),
+                  ),
+                ),
+              ),
+            if (!list.isArchived && !_shopping)
               ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: limits.maxHeight * 0.86),
                 child: SingleChildScrollView(
@@ -720,6 +759,7 @@ class _ShoppingListDetailScreenState
       currencySymbol: symbol,
       roundUp: roundUp,
       isReadOnly: list.isArchived,
+      shopping: _shopping && !list.isArchived,
       reorderIndex: reorderIndex,
       onOptions: () => _options(list, item, symbol),
       onQuantity: () => _quantity(item),
@@ -774,4 +814,3 @@ class _ShoppingListDetailScreenState
     }
   }
 }
-

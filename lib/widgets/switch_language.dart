@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pecunia/widgets/app_flag.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
@@ -33,15 +34,6 @@ const _languages = [
   _LangItem('简体中文', 'cn', Locale('zh')),
   _LangItem('العربية', 'sa', Locale('ar')),
 ];
-
-extension _FlagEmoji on String {
-  String get toFlag => toUpperCase().replaceAllMapped(
-    RegExp(r'[A-Z]'),
-    (match) => String.fromCharCode(match.group(0)!.codeUnitAt(0) + 127397),
-  );
-}
-
-// ---------------------------------------------------------------------------
 
 class SwitchLanguage extends ConsumerWidget {
   const SwitchLanguage({super.key});
@@ -85,12 +77,7 @@ class SwitchLanguage extends ConsumerWidget {
         value: item.locale,
         child: Row(
           children: [
-            ExcludeSemantics(
-              child: Text(
-                item.flag.toFlag,
-                style: const TextStyle(fontSize: 22),
-              ),
-            ),
+            AppFlag(item.flag),
             AppSpaces.h12,
             Text(item.name, style: AppTextStyle.labelLg()),
           ],

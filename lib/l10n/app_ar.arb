@@ -841,6 +841,8 @@
   "@shoppingListRestoreAction": {},
   "shoppingListLinkedBadge": "في المصروفات",
   "@shoppingListLinkedBadge": {},
+  "shoppingProjectedOverage": "تجاوز متوقع بمقدار {amount}",
+  "@shoppingProjectedOverage": {"placeholders": {"amount": {"type": "Object"}}},
   "shoppingListLimitExceededShort": "تجاوز بمقدار {amount}",
   "@shoppingListLimitExceededShort": {
     "placeholders": {
@@ -1122,6 +1124,7 @@
   "@shopForecast": {},
   "shopActual": "سعر الوحدة الفعلي",
   "@shopActual": {},
+  "shopMode": "وضع التسوق",
   "shopFinish": "إنهاء التسوق",
   "@shopFinish": {},
   "shopMove": "نقل الباقي إلى قائمة جديدة",

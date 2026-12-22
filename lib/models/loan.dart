@@ -138,8 +138,13 @@ class Loan {
     final next = nextPaymentDate(from);
     if (next == null) return 9999;
     final ref = from ?? DateTime.now();
-    final today = DateTime(ref.year, ref.month, ref.day);
-    return next.difference(today).inDays;
+    // Compare calendar days even across daylight saving changes.
+    final today = DateTime.utc(ref.year, ref.month, ref.day);
+    return DateTime.utc(
+      next.year,
+      next.month,
+      next.day,
+    ).difference(today).inDays;
   }
 
   Loan copyWith({

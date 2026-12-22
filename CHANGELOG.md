@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.2.0
+
+- Enter amounts with a built-in calculator, pick frequent categories and repeat a transaction by holding it on the home screen.
+- Hide transaction amounts and daily totals alongside the wallet balance.
+- Recognize categories by color across transaction entry, history and analytics. Small percentages now display more accurately.
+- Open shopping mode from a list, check off products by tapping their names and distinguish projected spending from actual overspending.
+- Find upcoming loan payments sooner and expand a payment to see principal, interest and remaining debt.
+
 ## 3.1.0
 
 - **Loans & Credits**:

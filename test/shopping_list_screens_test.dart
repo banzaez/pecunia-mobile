@@ -155,6 +155,68 @@ void main() {
     expect(find.textContaining('Limit exceeded'), findsNothing);
   });
 
+  testWidgets('Shopping mode checks items by name and hides editing tools', (
+    tester,
+  ) async {
+    final id = await tester.runAsync(() async {
+      final notifier = container.read(shoppingListNotifierProvider.notifier);
+      final id = (await notifier.createList(title: 'Groceries'))!;
+      await notifier.addItem(listId: id, name: 'Apples', price: 5);
+      return id;
+    });
+    final cached = container.read(shoppingListNotifierProvider);
+    await tester.pumpWidget(
+      wrapWithRouter(ShoppingListDetailScreen(listId: id!)),
+    );
+    await waitUntil(tester, () {
+      final refreshed = container.read(shoppingListNotifierProvider);
+      return !identical(refreshed.lists, cached.lists) &&
+          !identical(refreshed.itemsByListId, cached.itemsByListId);
+    });
+    await waitUntil(tester, () => find.text('Apples').evaluate().isNotEmpty);
+    await tester.tap(find.byTooltip('Shopping mode'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ShoppingQuickAddBar), findsNothing);
+    await tester.tap(find.text('Apples'));
+    await waitUntil(
+      tester,
+      () => find.text('Bought (1)').evaluate().isNotEmpty,
+    );
+    expect(find.text('Bought (1)'), findsOneWidget);
+    await tester.tap(find.byTooltip('Shopping mode'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ShoppingQuickAddBar), findsOneWidget);
+  });
+
+  testWidgets('Unchecked purchases show a projected overrun', (tester) async {
+    final listId = await tester.runAsync(() async {
+      final notifier = container.read(shoppingListNotifierProvider.notifier);
+      final id = (await notifier.createList(title: 'Weekly', budgetLimit: 10))!;
+      await notifier.addItem(listId: id, name: 'Bread', price: 2);
+      await notifier.toggleItem(
+        (await sqlProvider.shoppingLists.selectItems(id)).single,
+      );
+      await notifier.addItem(listId: id, name: 'Fruit', price: 27);
+      return id;
+    });
+    final cached = container.read(shoppingListNotifierProvider);
+    await tester.pumpWidget(
+      wrapWithRouter(ShoppingListDetailScreen(listId: listId!)),
+    );
+    await waitUntil(tester, () {
+      final refreshed = container.read(shoppingListNotifierProvider);
+      return !identical(refreshed.lists, cached.lists) &&
+          !identical(refreshed.itemsByListId, cached.itemsByListId);
+    });
+    await waitUntil(
+      tester,
+      () =>
+          find.textContaining('Projected overrun of 19').evaluate().isNotEmpty,
+    );
+    expect(find.textContaining('Projected overrun of 19'), findsOneWidget);
+    expect(find.textContaining('Limit exceeded'), findsNothing);
+  });
+
   testWidgets('Budget projection includes unchecked items', (tester) async {
     final listId = await tester.runAsync(() async {
       final notifier = container.read(shoppingListNotifierProvider.notifier);
@@ -282,9 +344,7 @@ void main() {
     await waitUntil(
       tester,
       () =>
-          (container
-                      .read(shoppingListNotifierProvider)
-                      .itemsByListId[listId] ??
+          (container.read(shoppingListNotifierProvider).itemsByListId[listId] ??
                   const [])
               .isNotEmpty,
     );
@@ -408,9 +468,7 @@ void main() {
     Future<void> waitForCount(int count) => waitUntil(
       tester,
       () =>
-          (container
-                      .read(shoppingListNotifierProvider)
-                      .itemsByListId[id] ??
+          (container.read(shoppingListNotifierProvider).itemsByListId[id] ??
                   const [])
               .length ==
           count,

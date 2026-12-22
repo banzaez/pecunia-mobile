@@ -847,6 +847,8 @@
   "@shoppingListRestoreAction": {},
   "shoppingListLinkedBadge": "В расходах",
   "@shoppingListLinkedBadge": {},
+  "shoppingProjectedOverage": "По плану сверх лимита {amount}",
+  "@shoppingProjectedOverage": {"placeholders": {"amount": {"type": "Object"}}},
   "shoppingListLimitExceededShort": "Превышение {amount}",
   "@shoppingListLimitExceededShort": {
     "placeholders": {
@@ -1303,6 +1305,7 @@
   "@shopForecast": {},
   "shopActual": "Фактическая цена за единицу",
   "@shopActual": {},
+  "shopMode": "В магазине",
   "shopFinish": "Завершить покупки",
   "@shopFinish": {},
   "shopMove": "Перенести оставшиеся товары в новый список",

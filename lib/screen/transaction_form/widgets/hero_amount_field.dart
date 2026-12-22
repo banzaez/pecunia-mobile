@@ -15,6 +15,7 @@ class HeroAmountField extends StatelessWidget {
     required this.isExpense,
     required this.accentColor,
     required this.onSubmitted,
+    this.useKeypad = false,
     this.focusNode,
     this.currencySymbol,
     this.errorText,
@@ -23,6 +24,7 @@ class HeroAmountField extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode? focusNode;
   final bool autofocus;
+  final bool useKeypad;
   final bool isExpense;
   final Color accentColor;
   final VoidCallback onSubmitted;
@@ -51,7 +53,7 @@ class HeroAmountField extends StatelessWidget {
           excludeFromSemantics: true,
           onTap: () => focusNode?.requestFocus(),
           child: Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
             decoration: BoxDecoration(
               color: fillColor,
               borderRadius: AppRadius.lgAll,
@@ -90,9 +92,11 @@ class HeroAmountField extends StatelessWidget {
                           focusNode: focusNode,
                           autofocus: autofocus,
                           textAlign: TextAlign.start,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
+                          keyboardType: useKeypad
+                              ? TextInputType.none
+                              : const TextInputType.numberWithOptions(
+                                  decimal: true,
+                                ),
                           inputFormatters: [
                             FilteringTextInputFormatter.allow(
                               RegExp(r'[0-9.,+\-*/×÷−]'),
@@ -133,12 +137,40 @@ class HeroAmountField extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        _CalculatorBar(
-          controller: controller,
-          focusNode: focusNode,
-          accentColor: accentColor,
-        ),
+        if (useKeypad)
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (context, value, _) {
+              final result = AmountExpressionParser.evaluateComplete(
+                value.text,
+              );
+              if (result == null ||
+                  !AmountExpressionParser.hasOperator(value.text)) {
+                return const SizedBox.shrink();
+              }
+              final formatted = AmountExpressionParser.formatResult(result);
+              return Align(
+                alignment: Alignment.center,
+                child: TextButton(
+                  onPressed: () => controller.value = TextEditingValue(
+                    text: formatted,
+                    selection: TextSelection.collapsed(
+                      offset: formatted.length,
+                    ),
+                  ),
+                  child: Text('= $formatted'),
+                ),
+              );
+            },
+          )
+        else ...[
+          const SizedBox(height: 8),
+          _CalculatorBar(
+            controller: controller,
+            focusNode: focusNode,
+            accentColor: accentColor,
+          ),
+        ],
         if (errorText != null)
           Semantics(
             liveRegion: true,

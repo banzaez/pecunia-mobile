@@ -178,12 +178,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-class HomeScreenBody extends ConsumerWidget {
+class HomeScreenBody extends ConsumerStatefulWidget {
   const HomeScreenBody({
     super.key,
     required this.isRoundUp,
     this.showBottomNav = true,
   });
+
+  final bool isRoundUp;
+  final bool showBottomNav;
+
+  @override
+  ConsumerState<HomeScreenBody> createState() => _HomeScreenBodyState();
+}
+
+class _HomeScreenBodyState extends ConsumerState<HomeScreenBody> {
+  bool? _visibilityOverride;
 
   String _periodSubtitle(HomeState homeState, String locale) {
     final range = homeState.activeRange;
@@ -196,15 +206,22 @@ class HomeScreenBody extends ConsumerWidget {
     return raw[0].toUpperCase() + raw.substring(1);
   }
 
-  final bool isRoundUp;
-  final bool showBottomNav;
-
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    ref.listen(
+      homeNotifierProvider.select(
+        (s) => (s.currentWallet?.id, s.currentWallet?.showBalance),
+      ),
+      (_, _) {
+        setState(() => _visibilityOverride = null);
+      },
+    );
+    final isRoundUp = widget.isRoundUp;
     final currentWallet = ref.watch(
       homeNotifierProvider.select((s) => s.currentWallet),
     );
-    final showBalance = currentWallet?.showBalance ?? false;
+    final showBalance =
+        _visibilityOverride ?? currentWallet?.showBalance ?? false;
     final currencySymbol = currentWallet?.currency?.symbol;
     final periodTotal = ref.watch(
       homeNotifierProvider.select((s) => s.periodTotal),
@@ -216,6 +233,9 @@ class HomeScreenBody extends ConsumerWidget {
       homeNotifierProvider.select((s) => s.balanceHistory),
     );
     final total = periodTotal ?? fallbackTotal;
+    final previousExpense = ref.watch(
+      homeNotifierProvider.select((s) => s.previousMonthExpense),
+    );
     final locale = Localizations.localeOf(context).toString();
 
     final systemBottom = MediaQuery.viewPaddingOf(context).bottom;
@@ -236,6 +256,16 @@ class HomeScreenBody extends ConsumerWidget {
           },
           child: TotalHeader(
             total: total,
+            previousExpense: previousExpense,
+            previousLabel: ref.watch(
+              homeNotifierProvider.select((s) {
+                final start = s.activeRange.start;
+                return DateTime(
+                  start.year,
+                  start.month - 1,
+                ).toFormat('LLLL yyyy', locale: locale);
+              }),
+            ),
             periodLabel: ref.watch(
               homeNotifierProvider.select((s) => _periodSubtitle(s, locale)),
             ),
@@ -252,6 +282,8 @@ class HomeScreenBody extends ConsumerWidget {
             },
             isRoundUp: isRoundUp,
             showBalance: showBalance,
+            onToggleBalance: () =>
+                setState(() => _visibilityOverride = !showBalance),
             currencySymbol: currencySymbol,
             balanceHistory: balanceHistory ?? const [],
           ),
@@ -274,6 +306,7 @@ class HomeScreenBody extends ConsumerWidget {
                 topPadding: MediaQuery.paddingOf(context).top + 8,
                 bottomPadding: bottomPadding,
                 topHeader: topHeader,
+                showAmounts: showBalance,
               ),
             ),
           ),
@@ -284,7 +317,7 @@ class HomeScreenBody extends ConsumerWidget {
             height: bottomFadeHeight,
             child: ListEdgeFade(height: bottomFadeHeight, forBottomNav: true),
           ),
-          if (showBottomNav)
+          if (widget.showBottomNav)
             const Positioned(
               left: 0,
               right: 0,

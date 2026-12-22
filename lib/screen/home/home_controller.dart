@@ -31,6 +31,7 @@ class HomeState {
   final DateTimeRange? customRange;
   final List<Transaction>? periodTransactions;
   final AnalyticsTotal? periodTotal;
+  final double? previousMonthExpense;
   final List<double>? balanceHistory;
   final bool isPeriodLoading;
   final bool isSearching;
@@ -47,6 +48,7 @@ class HomeState {
     this.customRange,
     this.periodTransactions,
     this.periodTotal,
+    this.previousMonthExpense,
     this.balanceHistory,
     this.isPeriodLoading = false,
     this.isSearching = false,
@@ -88,6 +90,7 @@ class HomeState {
     List<Transaction>? periodTransactions,
     bool clearPeriodTransactions = false,
     AnalyticsTotal? periodTotal,
+    double? previousMonthExpense,
     bool clearPeriodTotal = false,
     List<double>? balanceHistory,
     bool clearBalanceHistory = false,
@@ -108,6 +111,9 @@ class HomeState {
     periodTransactions: clearPeriodTransactions
         ? null
         : (periodTransactions ?? this.periodTransactions),
+    previousMonthExpense: clearPeriodTotal || period != null
+        ? null
+        : previousMonthExpense ?? this.previousMonthExpense,
     periodTotal: clearPeriodTotal ? null : (periodTotal ?? this.periodTotal),
     balanceHistory: clearBalanceHistory
         ? null
@@ -443,6 +449,7 @@ class HomeNotifier extends Notifier<HomeState> {
 
     final requestId = ++_loadRequestId;
     final range = state.activeRange;
+    final previous = DateTime(range.start.year, range.start.month - 1);
 
     state = state.copyWith(isPeriodLoading: true);
     try {
@@ -455,6 +462,12 @@ class HomeNotifier extends Notifier<HomeState> {
           endDate: range.end,
         ),
         sql.selectBalanceBefore(walletId, range.start),
+        if (state.period != HomePeriodType.custom)
+          sql.selectTotalByWalletForPeriod(
+            walletId,
+            startDate: previous,
+            endDate: previous.endOfMonth,
+          ),
       ]);
       if (!ref.mounted ||
           requestId != _loadRequestId ||
@@ -472,6 +485,9 @@ class HomeNotifier extends Notifier<HomeState> {
       state = state.copyWith(
         periodTransactions: txs,
         periodTotal: results[1] as AnalyticsTotal,
+        previousMonthExpense: results.length > 3
+            ? (results[3] as AnalyticsTotal).expense.abs()
+            : null,
         balanceHistory: history,
         isPeriodLoading: false,
       );

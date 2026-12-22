@@ -1,3 +1,4 @@
+import 'package:pecunia/styles/category_colors.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import 'package:pecunia/models/analytics_filter.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/analytics/analytics_palette.dart';
+import 'package:pecunia/screen/analytics/analytics_share.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
@@ -74,14 +76,10 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
 
     final absTotal = widget.data.fold<double>(0.0, (s, e) => s + e.total.abs());
     final selectedPercent = (hasSelection && absTotal > 0)
-        ? (widget.data[selectedIndex].total.abs() / absTotal) * 100
+        ? AnalyticsShare(Localizations.localeOf(context).toString())
+              .format(targetValue.abs(), absTotal)
         : null;
-    final selectedColor = hasSelection
-        ? AnalyticsPalette.colorAt(
-            AnalyticsPalette.forFilter(widget.filter),
-            selectedIndex,
-          )
-        : null;
+    final selectedColor = hasSelection ? _color(selectedIndex) : null;
 
     return RepaintBoundary(
       child: Stack(
@@ -90,7 +88,10 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
           PieChart(
             PieChartData(
               borderData: FlBorderData(show: false),
-              sectionsSpace: 3,
+              sectionsSpace:
+                  widget.data.any((item) => item.total.abs() < absTotal * 0.01)
+                  ? 0
+                  : 3,
               centerSpaceRadius: 62,
               startDegreeOffset: -90,
               pieTouchData: PieTouchData(
@@ -177,7 +178,7 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
                           borderRadius: AppRadius.fullAll,
                         ),
                         child: Text(
-                          '${selectedPercent.toStringAsFixed(1)}%',
+                          selectedPercent,
                           style: AppTextStyle.labelSm(color: selectedColor),
                         ),
                       ),
@@ -192,13 +193,21 @@ class _AnalyticsGraphState extends ConsumerState<AnalyticsGraph> {
     );
   }
 
-  List<PieChartSectionData> _graphItem(int? selectedIndex) {
-    final palette = AnalyticsPalette.forFilter(widget.filter);
+  Color _color(int index) {
+    final category = widget.data[index].category;
+    return category == null
+        ? AnalyticsPalette.colorAt(
+            AnalyticsPalette.forFilter(widget.filter),
+            index,
+          )
+        : CategoryColors.of(context, category);
+  }
 
+  List<PieChartSectionData> _graphItem(int? selectedIndex) {
     final hasSelection = selectedIndex != null;
 
     return List.generate(widget.data.length, (index) {
-      final color = AnalyticsPalette.colorAt(palette, index);
+      final color = _color(index);
       final item = widget.data[index];
       final isTouched = index == selectedIndex;
       final radius = isTouched ? 27.0 : 21.0;

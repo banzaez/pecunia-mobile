@@ -442,6 +442,7 @@ class _ShoppingListFormBodyState extends ConsumerState<_ShoppingListFormBody> {
                   child: TextField(
                     key: _titleKey,
                     controller: _titleCtrl,
+                    selectAllOnFocus: widget.existing == null,
                     autofocus: false,
                     textCapitalization: TextCapitalization.sentences,
                     textInputAction: TextInputAction.next,

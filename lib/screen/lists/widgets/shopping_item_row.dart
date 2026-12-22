@@ -20,6 +20,7 @@ class ShoppingItemRow extends StatelessWidget {
     required this.onEdit,
     required this.onEditPrice,
     required this.onDelete,
+    this.shopping = false,
     this.reorderIndex,
     this.onOptions,
     this.onQuantity,
@@ -29,6 +30,7 @@ class ShoppingItemRow extends StatelessWidget {
   final String? currencySymbol;
   final bool roundUp;
   final bool isReadOnly;
+  final bool shopping;
   final VoidCallback onToggle;
   final VoidCallback onEdit;
   final VoidCallback? onOptions, onQuantity;
@@ -60,16 +62,25 @@ class ShoppingItemRow extends StatelessWidget {
           borderRadius: AppRadius.mdAll,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: isReadOnly ? null : onEdit,
+            onTap: isReadOnly
+                ? null
+                : shopping
+                ? onToggle
+                : onEdit,
             onLongPress: isReadOnly ? null : onOptions ?? onEdit,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                2,
+                shopping ? 9 : 3,
+                10,
+                shopping ? 9 : 3,
+              ),
               child: LayoutBuilder(
                 builder: (context, constraints) => Row(
                   children: [
                     SizedBox(
-                      width: 28,
-                      height: 28,
+                      width: 48,
+                      height: 48,
                       child: Checkbox(
                         value: item.isChecked,
                         onChanged: isReadOnly ? null : (_) => onToggle(),
@@ -79,7 +90,7 @@ class ShoppingItemRow extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 2),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -89,12 +100,17 @@ class ShoppingItemRow extends StatelessWidget {
                             item.name,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTextStyle.titleMd(color: textColor)
-                                .copyWith(
-                                  decoration: item.isChecked
-                                      ? TextDecoration.lineThrough
-                                      : null,
-                                ),
+                            style:
+                                (shopping
+                                        ? AppTextStyle.titleLg(color: textColor)
+                                        : AppTextStyle.titleMd(
+                                            color: textColor,
+                                          ))
+                                    .copyWith(
+                                      decoration: item.isChecked
+                                          ? TextDecoration.lineThrough
+                                          : null,
+                                    ),
                           ),
                           if (!isReadOnly ||
                               item.quantity != 1 ||
@@ -234,7 +250,7 @@ class ShoppingItemRow extends StatelessWidget {
       ),
     );
 
-    final Widget row = isReadOnly
+    final Widget row = isReadOnly || shopping
         ? rowCard
         : Dismissible(
             key: ValueKey('dismiss_${item.id}'),

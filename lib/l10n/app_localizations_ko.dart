@@ -1088,6 +1088,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shoppingListLinkedBadge => '지출 연결됨';
 
   @override
+  String shoppingProjectedOverage(Object amount) {
+    return '$amount 초과 예상';
+  }
+
+  @override
   String shoppingListLimitExceededShort(Object amount) {
     return '$amount 초과';
   }
@@ -1656,6 +1661,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shopActual => '실제 단가';
+
+  @override
+  String get shopMode => '쇼핑 모드';
 
   @override
   String get shopFinish => '쇼핑 완료';

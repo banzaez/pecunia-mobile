@@ -1082,6 +1082,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shoppingListLinkedBadge => '已计入支出';
 
   @override
+  String shoppingProjectedOverage(Object amount) {
+    return '预计超出预算 $amount';
+  }
+
+  @override
   String shoppingListLimitExceededShort(Object amount) {
     return '超出 $amount';
   }
@@ -1649,6 +1654,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shopActual => '实际单价';
+
+  @override
+  String get shopMode => '购物模式';
 
   @override
   String get shopFinish => '完成购物';

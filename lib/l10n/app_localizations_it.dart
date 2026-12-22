@@ -1107,6 +1107,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get shoppingListLinkedBadge => 'Nelle spese';
 
   @override
+  String shoppingProjectedOverage(Object amount) {
+    return 'Sforamento previsto di $amount';
+  }
+
+  @override
   String shoppingListLimitExceededShort(Object amount) {
     return 'Oltre di $amount';
   }
@@ -1681,6 +1686,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shopActual => 'Prezzo unitario effettivo';
+
+  @override
+  String get shopMode => 'Modalità spesa';
 
   @override
   String get shopFinish => 'Termina la spesa';

@@ -1087,6 +1087,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shoppingListLinkedBadge => '支出に記録済み';
 
   @override
+  String shoppingProjectedOverage(Object amount) {
+    return '予算を$amount超える見込み';
+  }
+
+  @override
   String shoppingListLimitExceededShort(Object amount) {
     return '$amount 超過';
   }
@@ -1655,6 +1660,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shopActual => '実際の単価';
+
+  @override
+  String get shopMode => '買い物モード';
 
   @override
   String get shopFinish => '買い物を完了';

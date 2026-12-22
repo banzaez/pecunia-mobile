@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/widgets/app_flag.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/currency.dart';
 import 'package:pecunia/styles/app_colors.dart';
@@ -181,12 +182,7 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
                             ),
                             child: Row(
                               children: [
-                                ExcludeSemantics(
-                                  child: Text(
-                                    item.flag,
-                                    style: const TextStyle(fontSize: 22),
-                                  ),
-                                ),
+                                AppFlag(item.flagCountryCode, width: 28),
                                 AppSpaces.h12,
                                 Expanded(
                                   child: Column(

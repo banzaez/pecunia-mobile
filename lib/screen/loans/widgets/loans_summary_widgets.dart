@@ -64,7 +64,6 @@ class _LoansSummaryCard extends StatelessWidget {
     required this.totalOwedToMe,
     required this.currencySymbol,
     required this.roundUp,
-    required this.activeCount,
   });
 
   final double totalDebt;
@@ -72,180 +71,73 @@ class _LoansSummaryCard extends StatelessWidget {
   final double totalOwedToMe;
   final String currencySymbol;
   final bool roundUp;
-  final int activeCount;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final onSurface = AppColors.onSurface(context);
-    final onSurfaceVariant = AppColors.onSurfaceVariant(context);
-    final outlineVariant = AppColors.outlineVariant(context);
-    final incomeColor = AppColors.incomeOnSurface(context);
-    final expenseColor = AppColors.expenseAccent(context);
-
-    final onlyOwedToMe = totalDebt <= 0 && totalOwedToMe > 0;
-    final heroLabel = onlyOwedToMe ? l10n.loanOwedToMe : l10n.loansTotalDebt;
-    final heroValue = onlyOwedToMe ? totalOwedToMe : totalDebt;
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest(context),
-        borderRadius: AppRadius.lgAll,
-        border: Border.all(color: outlineVariant),
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+    final income = AppColors.incomeOnSurface(context);
+    final onlyIncoming = totalDebt <= 0 && totalOwedToMe > 0;
+    final metrics = [
+      (
+        onlyIncoming ? l10n.loanOwedToMe : l10n.loansTotalDebt,
+        onlyIncoming ? totalOwedToMe : totalDebt,
+        onlyIncoming ? income : AppColors.onSurface(context),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      if (totalMonthly > 0)
+        (
+          l10n.loanMonthlyPayment,
+          totalMonthly,
+          AppColors.expenseAccent(context),
+        ),
+      if (!onlyIncoming && totalOwedToMe > 0)
+        (l10n.loanOwedToMe, totalOwedToMe, income),
+    ];
+    return AppCard(
+      padding: const EdgeInsets.all(18),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+          final width =
+              constraints.maxWidth >= 280 * scale && metrics.length > 1
+              ? (constraints.maxWidth - 16) / 2
+              : constraints.maxWidth;
+          return Wrap(
+            spacing: 16,
+            runSpacing: 14,
             children: [
-              Expanded(
-                child: Text(
-                  heroLabel,
-                  style: AppTextStyle.bodySm(color: onSurfaceVariant),
+              for (final (label, amount, color) in metrics)
+                SizedBox(
+                  width: width,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: AppTextStyle.labelMd(
+                          color: AppColors.onSurfaceVariant(context),
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          amount.formatCurrency(
+                            currencySymbol,
+                            roundUp: roundUp,
+                          ),
+                          style: AppTextStyle.titleLg(color: color).copyWith(
+                            fontSize: 23,
+                            fontFeatures: AppTextStyle.tabularFigures,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainer(context),
-                  borderRadius: AppRadius.fullAll,
-                ),
-                child: Text(
-                  l10n.loansActiveCount(activeCount),
-                  style: AppTextStyle.labelSm(color: onSurfaceVariant),
-                ),
-              ),
             ],
-          ),
-          const SizedBox(height: 10),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              heroValue.formatCurrency(currencySymbol, roundUp: roundUp),
-              style: AppTextStyle.displayLgMobile(
-                color: onlyOwedToMe ? incomeColor : onSurface,
-              ),
-            ),
-          ),
-          if (totalMonthly > 0 || (!onlyOwedToMe && totalOwedToMe > 0)) ...[
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.only(top: 12),
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: outlineVariant)),
-              ),
-              child: Row(
-                children: [
-                  if (totalMonthly > 0)
-                    Expanded(
-                      child: _SummaryMetric(
-                        icon: Icons.calendar_month_rounded,
-                        iconBg: AppColors.expenseContainerColor(context),
-                        iconColor: AppColors.onExpenseContainerColor(context),
-                        label: l10n.loanMonthlyPayment,
-                        value: totalMonthly.formatCurrency(
-                          currencySymbol,
-                          roundUp: roundUp,
-                        ),
-                        valueColor: expenseColor,
-                      ),
-                    ),
-                  if (totalMonthly > 0 && !onlyOwedToMe && totalOwedToMe > 0)
-                    const SizedBox(width: 12),
-                  if (!onlyOwedToMe && totalOwedToMe > 0)
-                    Expanded(
-                      child: _SummaryMetric(
-                        icon: Icons.south_west_rounded,
-                        iconBg: AppColors.incomeContainerColor(context),
-                        iconColor: AppColors.onIncomeContainerColor(context),
-                        label: l10n.loanOwedToMe,
-                        value: totalOwedToMe.formatCurrency(
-                          currencySymbol,
-                          roundUp: roundUp,
-                        ),
-                        valueColor: incomeColor,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ],
+          );
+        },
       ),
-    );
-  }
-}
-
-class _SummaryMetric extends StatelessWidget {
-  const _SummaryMetric({
-    required this.icon,
-    required this.iconBg,
-    required this.iconColor,
-    required this.label,
-    required this.value,
-    required this.valueColor,
-  });
-
-  final IconData icon;
-  final Color iconBg;
-  final Color iconColor;
-  final String label;
-  final String value;
-  final Color valueColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-          child: Icon(icon, size: 16, color: iconColor),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: AppTextStyle.bodySm(
-                  color: AppColors.onSurfaceVariant(context),
-                ),
-              ),
-              const SizedBox(height: 1),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  style: AppTextStyle.monoMd(color: valueColor),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
@@ -373,4 +265,3 @@ class _UpcomingPaymentBanner extends StatelessWidget {
     );
   }
 }
-

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/widgets/app_flag.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/currency.dart';
 import 'package:pecunia/models/loan.dart';
@@ -31,10 +32,10 @@ import 'package:pecunia/widgets/fields/currency_picker_sheet.dart';
 import 'package:pecunia/widgets/provider_error_listener.dart';
 import 'package:pecunia/widgets/settings_section.dart';
 
-
 part 'widgets/loan_form_actions.dart';
 part 'widgets/hero_principal_card.dart';
 part 'widgets/loan_form_sections.dart';
+
 enum _LoanCategory { credit, creditCard, personalDebt }
 
 class LoanFormScreen extends ConsumerStatefulWidget {
@@ -543,4 +544,3 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
     );
   }
 }
-

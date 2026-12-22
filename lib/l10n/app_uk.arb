@@ -847,6 +847,8 @@
   "@shoppingListRestoreAction": {},
   "shoppingListLinkedBadge": "У витратах",
   "@shoppingListLinkedBadge": {},
+  "shoppingProjectedOverage": "За планом понад ліміт {amount}",
+  "@shoppingProjectedOverage": {"placeholders": {"amount": {"type": "Object"}}},
   "shoppingListLimitExceededShort": "Перевищення {amount}",
   "@shoppingListLimitExceededShort": {
     "placeholders": {
@@ -1122,6 +1124,7 @@
   "@shopForecast": {},
   "shopActual": "Фактична ціна за одиницю",
   "@shopActual": {},
+  "shopMode": "У магазині",
   "shopFinish": "Завершити покупки",
   "@shopFinish": {},
   "shopMove": "Перенести решту товарів у новий список",

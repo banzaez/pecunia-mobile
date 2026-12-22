@@ -23,8 +23,9 @@ class ShoppingStickySummaryStrip extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final hasChecked = list.hasCheckedAmount;
     final heroAmount = list.heroAmount;
-    final isExceeded = list.isHeroExceeded;
-    final isWarning = list.isHeroWarning || list.isHeroReached;
+    final isExceeded = list.isCheckedLimitExceeded;
+    final isWarning =
+        list.isLimitExceeded || list.isHeroWarning || list.isHeroReached;
     final isHeroOver = isExceeded;
     final statusColor = isExceeded
         ? AppColors.errorOnSurface(context)

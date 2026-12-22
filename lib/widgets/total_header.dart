@@ -6,61 +6,42 @@ import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/ext_double.dart';
 
-class TotalHeader extends StatefulWidget {
+class TotalHeader extends StatelessWidget {
   const TotalHeader({
     super.key,
     required this.total,
+    required this.previousLabel,
+    this.previousExpense,
     required this.periodLabel,
     required this.onAnalytics,
     required this.isRoundUp,
-    this.showBalance = true,
+    required this.showBalance,
+    required this.onToggleBalance,
     this.currencySymbol,
     this.balanceHistory = const [],
   });
 
   final AnalyticsTotal total;
+  final double? previousExpense;
+  final String previousLabel;
   final String periodLabel;
   final VoidCallback onAnalytics;
   final bool isRoundUp;
   final bool showBalance;
+  final VoidCallback onToggleBalance;
   final String? currencySymbol;
   final List<double> balanceHistory;
 
-  @override
-  State<TotalHeader> createState() => _TotalHeaderState();
-}
-
-class _TotalHeaderState extends State<TotalHeader> {
-  late bool _visible;
-
-  @override
-  void initState() {
-    super.initState();
-    _visible = widget.showBalance;
-  }
-
-  @override
-  void didUpdateWidget(covariant TotalHeader oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.showBalance != widget.showBalance) {
-      _visible = widget.showBalance;
-    }
-  }
-
   String _formatAmount(double value, {bool symbolPrefix = true}) =>
       value.abs().formatCurrency(
-        widget.currencySymbol,
-        roundUp: widget.isRoundUp,
+        currencySymbol,
+        roundUp: isRoundUp,
         symbolPrefix: symbolPrefix,
         sign: value < 0 ? '−' : null,
       );
 
   String _formatCompactAmount(double value, {String prefix = ''}) =>
-      value.formatCurrency(
-        widget.currencySymbol,
-        roundUp: widget.isRoundUp,
-        sign: prefix,
-      );
+      value.formatCurrency(currencySymbol, roundUp: isRoundUp, sign: prefix);
 
   @override
   Widget build(BuildContext context) {
@@ -110,19 +91,17 @@ class _TotalHeaderState extends State<TotalHeader> {
                       children: [
                         Text(
                           l10n.totalSum,
-                          style: AppTextStyle.bodySm(
-                            color: onSurfaceVariant,
-                          ),
+                          style: AppTextStyle.bodySm(color: onSurfaceVariant),
                         ),
                         const SizedBox(width: 6),
                         InkWell(
-                          onTap: () => setState(() => _visible = !_visible),
+                          onTap: onToggleBalance,
                           borderRadius: AppRadius.fullAll,
                           child: SizedBox(
-                            width: 28,
-                            height: 28,
+                            width: 38,
+                            height: 36,
                             child: Icon(
-                              _visible
+                              showBalance
                                   ? Icons.visibility_outlined
                                   : Icons.visibility_off_outlined,
                               size: 16,
@@ -133,7 +112,7 @@ class _TotalHeaderState extends State<TotalHeader> {
                       ],
                     ),
                     InkWell(
-                      onTap: widget.onAnalytics,
+                      onTap: onAnalytics,
                       borderRadius: AppRadius.fullAll,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -160,7 +139,7 @@ class _TotalHeaderState extends State<TotalHeader> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 6),
               // Hero Balance + subtle non-overlapping sparkline
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -169,25 +148,38 @@ class _TotalHeaderState extends State<TotalHeader> {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text(
-                        _visible ? _formatAmount(widget.total.total) : '••••',
-                        semanticsLabel: _visible
-                            ? _formatAmount(widget.total.total)
-                            : l10n.balanceHidden,
-                        style: AppTextStyle.displayLgMobile(color: onSurface),
-                      ),
+                      child: showBalance
+                          ? AnimatedSwitcher(
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 180),
+                              child: Text(
+                                _formatAmount(total.total),
+                                key: ValueKey(_formatAmount(total.total)),
+                                style: AppTextStyle.displayLgMobile(
+                                  color: onSurface,
+                                ),
+                              ),
+                            )
+                          : Text(
+                              '••••',
+                              semanticsLabel: l10n.balanceHidden,
+                              style: AppTextStyle.displayLgMobile(
+                                color: onSurface,
+                              ),
+                            ),
                     ),
                   ),
-                  if (_visible && widget.balanceHistory.length >= 2) ...[
+                  if (showBalance && balanceHistory.length >= 2) ...[
                     const SizedBox(width: 12),
                     SizedBox(
-                      width: 88,
+                      width: 104,
                       height: 36,
                       child: IgnorePointer(
                         child: RepaintBoundary(
                           child: CustomPaint(
                             painter: _SparklineWavePainter(
-                              points: widget.balanceHistory,
+                              points: balanceHistory,
                               accentColor: incomeColor,
                               negativeColor: expenseColor,
                             ),
@@ -211,7 +203,7 @@ class _TotalHeaderState extends State<TotalHeader> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.periodLabel,
+                      periodLabel,
                       style: AppTextStyle.labelMd(color: onSurfaceVariant),
                     ),
                     const SizedBox(height: 8),
@@ -225,15 +217,15 @@ class _TotalHeaderState extends State<TotalHeader> {
                               context,
                             ),
                             label: l10n.incomesSum,
-                            value: _visible
+                            value: showBalance
                                 ? _formatCompactAmount(
-                                    widget.total.income,
+                                    total.income,
                                     prefix: '+',
                                   )
                                 : '••••',
-                            semanticValue: _visible
+                            semanticValue: showBalance
                                 ? _formatCompactAmount(
-                                    widget.total.income,
+                                    total.income,
                                     prefix: '+',
                                   )
                                 : l10n.balanceHidden,
@@ -244,22 +236,20 @@ class _TotalHeaderState extends State<TotalHeader> {
                         Expanded(
                           child: _SummaryMetric(
                             icon: Icons.north_east_rounded,
-                            iconBg: AppColors.expenseContainerColor(
-                              context,
-                            ),
+                            iconBg: AppColors.expenseContainerColor(context),
                             iconColor: AppColors.onExpenseContainerColor(
                               context,
                             ),
                             label: l10n.expensesSum,
-                            value: _visible
+                            value: showBalance
                                 ? _formatCompactAmount(
-                                    widget.total.expense.abs(),
+                                    total.expense.abs(),
                                     prefix: '−',
                                   )
                                 : '••••',
-                            semanticValue: _visible
+                            semanticValue: showBalance
                                 ? _formatCompactAmount(
-                                    widget.total.expense.abs(),
+                                    total.expense.abs(),
                                     prefix: '−',
                                   )
                                 : l10n.balanceHidden,
@@ -268,6 +258,13 @@ class _TotalHeaderState extends State<TotalHeader> {
                         ),
                       ],
                     ),
+                    if (showBalance && (previousExpense ?? 0) > 0) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        '${l10n.expensesSum} · $previousLabel · ${_formatAmount(previousExpense!)}',
+                        style: AppTextStyle.bodySm(color: onSurfaceVariant),
+                      ),
+                    ],
                   ],
                 ),
               ),

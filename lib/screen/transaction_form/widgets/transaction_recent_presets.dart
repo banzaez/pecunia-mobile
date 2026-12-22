@@ -1,3 +1,4 @@
+import 'package:pecunia/styles/category_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
@@ -18,7 +19,6 @@ class TransactionRecentPresets extends ConsumerWidget {
     required this.type,
     required this.walletId,
     required this.currencySymbol,
-    required this.accent,
     required this.onSelected,
     this.categoriesOnly = false,
   });
@@ -27,7 +27,6 @@ class TransactionRecentPresets extends ConsumerWidget {
   final TransactionType type;
   final int walletId;
   final String? currencySymbol;
-  final Color accent;
   final ValueChanged<Transaction> onSelected;
 
   @override
@@ -76,8 +75,8 @@ class TransactionRecentPresets extends ConsumerWidget {
                 : preset.description.isNotEmpty
                 ? preset.description
                 : catName;
-            final isWhole = (preset.amount - preset.amount.roundToDouble())
-                .abs() < 1e-6;
+            final isWhole =
+                (preset.amount - preset.amount.roundToDouble()).abs() < 1e-6;
             final fullAmount = preset.amount.abs().formatCurrency(
               currencySymbol,
               roundUp: isWhole,
@@ -101,7 +100,7 @@ class TransactionRecentPresets extends ConsumerWidget {
                       Icon(
                         CategoryIconHelper.getCategoryIcon(preset.category),
                         size: 15,
-                        color: accent,
+                        color: CategoryColors.of(context, preset.category),
                       ),
                       const SizedBox(width: 6),
                       ConstrainedBox(

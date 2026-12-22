@@ -1,3 +1,4 @@
+import 'package:pecunia/screen/transaction_form/widgets/amount_keypad.dart';
 import 'package:pecunia/screen/transaction_form/widgets/transaction_recent_presets.dart';
 import 'package:pecunia/screen/transaction_form/widgets/transaction_type_control.dart';
 
@@ -25,6 +26,28 @@ import 'package:pecunia/screen/transaction_form/transaction_form_screen.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart' hide Transaction;
 
 void main() {
+  testWidgets('Keypad handles decimal input, correction and clearing', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AmountKeypad(controller: controller, accent: Colors.orange),
+        ),
+      ),
+    );
+    for (final key in ['2', '.', '.', '5', '+', '×', '4']) {
+      await tester.tap(find.text(key));
+    }
+    expect(controller.text, '2.5×4');
+    await tester.tap(find.byIcon(Icons.backspace_outlined));
+    expect(controller.text, '2.5×');
+    await tester.longPress(find.byIcon(Icons.backspace_outlined));
+    expect(controller.text, isEmpty);
+  });
+
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
@@ -174,6 +197,17 @@ void main() {
     await tester.ensureVisible(find.text('Food & Drinks'));
     await tester.tap(find.text('Food & Drinks'));
     await tester.pumpAndSettle();
+
+    // A collapsed category can be reopened and reselected without losing input.
+    expect(find.byIcon(Icons.add_rounded), findsNothing);
+    await tester.ensureVisible(find.text('Food & Drinks'));
+    await tester.tap(find.text('Food & Drinks'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.add_rounded), findsOneWidget);
+    await tester.ensureVisible(find.text('Food & Drinks'));
+    await tester.tap(find.text('Food & Drinks'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.add_rounded), findsNothing);
 
     // Save and verify pop + SQLite persistence
     await tester.tap(find.text('Save'));

@@ -847,6 +847,8 @@
   "@shoppingListRestoreAction": {},
   "shoppingListLinkedBadge": "In expenses",
   "@shoppingListLinkedBadge": {},
+  "shoppingProjectedOverage": "Projected overrun of {amount}",
+  "@shoppingProjectedOverage": {"placeholders": {"amount": {"type": "Object"}}},
   "shoppingListLimitExceededShort": "Over by {amount}",
   "@shoppingListLimitExceededShort": {
     "placeholders": {
@@ -1303,6 +1305,7 @@
   "@shopForecast": {},
   "shopActual": "Actual unit price",
   "@shopActual": {},
+  "shopMode": "Shopping mode",
   "shopFinish": "Finish shopping",
   "@shopFinish": {},
   "shopMove": "Move remaining items to a new list",

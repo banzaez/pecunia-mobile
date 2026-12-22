@@ -6,12 +6,16 @@ class TransactionFormHeader extends StatelessWidget {
   const TransactionFormHeader({
     super.key,
     required this.title,
+    required this.walletLabel,
+    required this.onPickWallet,
     required this.isEditing,
     required this.onClose,
     required this.onDelete,
   });
 
   final String title;
+  final String? walletLabel;
+  final VoidCallback onPickWallet;
   final bool isEditing;
   final VoidCallback onClose;
   final VoidCallback onDelete;
@@ -42,10 +46,46 @@ class TransactionFormHeader extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: AppTextStyle.titleLg(color: titleColor),
+            child: InkWell(
+              onTap: walletLabel == null ? null : onPickWallet,
+              borderRadius: BorderRadius.circular(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyle.titleLg(color: titleColor),
+                  ),
+                  if (walletLabel != null)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.account_balance_wallet_outlined,
+                          size: 15,
+                          color: AppColors.primary(context),
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            walletLabel!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyle.labelMd(
+                              color: AppColors.primary(context),
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 18,
+                          color: AppColors.primary(context),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
             ),
           ),
           SizedBox(

@@ -1,3 +1,7 @@
+import 'package:pecunia/models/finance_categories.dart';
+import 'package:pecunia/providers/sql_provider_ref.dart';
+import 'package:pecunia/util/app_haptics.dart';
+import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
 import 'package:pecunia/util/amount_search.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,12 +41,14 @@ class HomeTransactionList extends ConsumerStatefulWidget {
     required this.topPadding,
     required this.bottomPadding,
     this.topHeader,
+    this.showAmounts = true,
   });
 
   final bool isRoundUp;
   final double topPadding;
   final double bottomPadding;
   final Widget? topHeader;
+  final bool showAmounts;
 
   @override
   ConsumerState<HomeTransactionList> createState() =>
@@ -87,6 +93,17 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
         ref.read(transactionNotifierProvider.notifier).loadMore();
       }
     }
+  }
+
+  Future<void> _repeatTransaction(Transaction tx) async {
+    AppHaptics.selection();
+    final loan = await ref.read(sqlProviderProvider).loans.linkedLoan(tx.id);
+    if (!mounted || loan != null) return;
+    await SettingTransaction.setting(
+      context,
+      tx.type,
+      tx.copyWith(id: 0, createdAt: DateTime.now()),
+    );
   }
 
   Future<bool> _deleteTransaction(Transaction transaction) async {
@@ -219,11 +236,11 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
     title: isFiltered ? l10n.emptySearchTitle : l10n.emptyHistoryTitle,
     subtitle: isFiltered ? l10n.emptySearchDesc : l10n.emptyHistoryDesc,
     accentColor: AppColors.primary(context),
-    actionLabel: isFiltered ? l10n.resetFilters : null,
+    actionLabel: isFiltered ? l10n.resetFilters : l10n.settingTranTitleNew,
     actionIcon: isFiltered ? Icons.filter_alt_off_rounded : null,
     onAction: isFiltered
         ? () => ref.read(homeNotifierProvider.notifier).resetFilters()
-        : null,
+        : () => SettingTransaction.setting(context, TransactionType.expense),
   );
 
   @override
@@ -339,7 +356,9 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
 
         final group = groups[cursor];
         final formattedDate = _formatHeaderDate(group.date, l10n, locale);
-        final totalText = _formatDayTotal(group.dayTotal, currencySymbol);
+        final totalText = widget.showAmounts
+            ? _formatDayTotal(group.dayTotal, currencySymbol)
+            : '••••';
         final dayTotalColor = group.dayTotal > 0
             ? AppColors.incomeOnSurface(context)
             : AppColors.onSurfaceVariant(context);
@@ -348,12 +367,11 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
           key: ValueKey(group.date.millisecondsSinceEpoch),
           index: cursor,
           child: Container(
-            margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            margin: const EdgeInsets.fromLTRB(16, 6, 16, 6),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
             decoration: BoxDecoration(
               color: AppColors.surfaceContainerLowest(context),
               borderRadius: AppRadius.lgAll,
-              border: Border.all(color: AppColors.outlineVariant(context)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -401,6 +419,14 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
                       isRoundUp: widget.isRoundUp,
                       currencySymbol: currencySymbol,
                       groupedInCard: true,
+                      showAmount: widget.showAmounts,
+                      onRepeat:
+                          widget.showAmounts &&
+                              group.transactions[i].transferGroupId == null &&
+                              group.transactions[i].category?.id !=
+                                  FinanceCategories.transfer.id
+                          ? () => _repeatTransaction(group.transactions[i])
+                          : null,
                       onDelete: () => _deleteTransaction(group.transactions[i]),
                     ),
                   ),

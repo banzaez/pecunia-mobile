@@ -163,6 +163,7 @@ final appRouter = GoRouter(
         return ShoppingListDetailScreen(
           listId: id,
           focusInput: state.uri.queryParameters['new'] == '1',
+          startShopping: state.uri.queryParameters['shop'] == '1',
         );
       },
     ),

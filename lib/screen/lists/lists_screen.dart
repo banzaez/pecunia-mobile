@@ -269,6 +269,8 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
                               list: list,
                               wallet: wallet,
                               onTap: () => context.push('/lists/${list.id}'),
+                              onShop: () =>
+                                  context.push('/lists/${list.id}?shop=1'),
                               onEdit: () => _editList(list),
                               onDuplicate: () => _duplicateList(list),
                               onToggleArchive: () => _toggleArchive(list),

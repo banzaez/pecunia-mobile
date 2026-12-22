@@ -93,6 +93,12 @@ class CurrentWallet extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    Icon(
+                      Icons.account_balance_wallet_outlined,
+                      size: 18,
+                      color: AppColors.primary(context),
+                    ),
+                    const SizedBox(width: 6),
                     Flexible(
                       child: Text(
                         name,

@@ -322,7 +322,18 @@ void main() {
     },
   );
 
-  testWidgets('LoansScreen renders summary, filter pills, and loan cards', (
+  Future<void> waitUntil(WidgetTester tester, bool Function() ready) async {
+    final deadline = DateTime.now().add(const Duration(seconds: 5));
+    while (!ready() && DateTime.now().isBefore(deadline)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 40)),
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(ready(), isTrue, reason: 'Timed out loading loan data');
+  }
+
+  testWidgets('LoansScreen hides redundant filters for a single credit', (
     tester,
   ) async {
     final now = DateTime(2026, 5, 1);
@@ -345,16 +356,45 @@ void main() {
     });
 
     await tester.pumpWidget(wrapApp(const LoansScreen()));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 120)),
-    );
-    await tester.pumpAndSettle();
+    await waitUntil(tester, () => find.text('Car Loan').evaluate().isNotEmpty);
 
     expect(tester.takeException(), isNull);
     expect(find.text('Total debt'), findsOneWidget);
     expect(find.text('Car Loan'), findsOneWidget);
-    expect(find.text('All · 1'), findsOneWidget);
-    expect(find.text('Credits · 1'), findsOneWidget);
+    expect(find.text('All · 1'), findsNothing);
+    expect(find.text('Credits · 1'), findsNothing);
+  });
+
+  testWidgets('Payment breakdown opens on demand', (tester) async {
+    final now = DateTime.now();
+    final id = await tester.runAsync(
+      () => sqlProvider.loans.insertLoan(
+        Loan(
+          name: 'Car loan',
+          type: LoanType.annuity,
+          currency: Loan.defaultCurrency,
+          principalAmount: 1200,
+          remainingPrincipal: 1200,
+          interestRate: 5,
+          termMonths: 12,
+          startDate: now,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      ),
+    );
+    await tester.pumpWidget(wrapApp(LoanDetailScreen(loanId: id!)));
+    await waitUntil(
+      tester,
+      () => find.byType(ExpansionTile).evaluate().isNotEmpty,
+    );
+    final tile = find.byType(ExpansionTile).first;
+    await tester.ensureVisible(tile);
+    expect(find.text('Balance after payment'), findsNothing);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(find.text('Balance after payment'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets(

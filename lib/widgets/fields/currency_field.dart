@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/widgets/app_flag.dart';
 import 'package:pecunia/models/currency.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
@@ -64,12 +65,7 @@ class CurrencyField extends ConsumerWidget {
                   child: Row(
                     children: [
                       if (currency != null && currency!.flag.isNotEmpty) ...[
-                        ExcludeSemantics(
-                          child: Text(
-                            currency!.flag,
-                            style: const TextStyle(fontSize: 20),
-                          ),
-                        ),
+                        AppFlag(currency!.flagCountryCode, width: 26),
                         const SizedBox(width: 10),
                       ],
                       Expanded(

@@ -1,3 +1,4 @@
+import 'package:pecunia/styles/category_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
@@ -37,6 +38,7 @@ class AnalyticsGraphSection extends ConsumerWidget {
       analyticsNotifierProvider.select((s) => s.isLoading),
     );
     final palette = AnalyticsPalette.forFilter(filter);
+    final share = AnalyticsShare(Localizations.localeOf(context).toString());
     final absTotal = category.fold<double>(0.0, (s, e) => s + e.total.abs());
 
     return Container(
@@ -118,10 +120,10 @@ class AnalyticsGraphSection extends ConsumerWidget {
                     category.length > 4 ? 4 : category.length,
                     (i) {
                       final item = category[i];
-                      final color = AnalyticsPalette.colorAt(palette, i);
-                      final pct = absTotal > 0
-                          ? (item.total.abs() / absTotal * 100).round()
-                          : 0;
+                      final color = item.category == null
+                          ? AnalyticsPalette.colorAt(palette, i)
+                          : CategoryColors.of(context, item.category);
+                      final pct = share.format(item.total.abs(), absTotal);
                       final name = item.category?.localizedName(l10n) ?? '';
                       return Row(
                         mainAxisSize: MainAxisSize.min,
@@ -136,7 +138,7 @@ class AnalyticsGraphSection extends ConsumerWidget {
                           ),
                           const SizedBox(width: 5),
                           Text(
-                            '$name $pct%',
+                            '$name $pct',
                             style: AppTextStyle.bodySm(
                               color: AppColors.onSurfaceVariant(context),
                             ),
@@ -156,6 +158,7 @@ typedef _Segment = ({String name, double amount, Color color, Analytics? row});
 
 /// The query returns categories in descending order of absolute amount.
 List<_Segment> _segments(
+  BuildContext context,
   Iterable<Analytics> categories,
   AppLocalizations l10n,
   Color accent,
@@ -171,7 +174,7 @@ List<_Segment> _segments(
         row: rows[i],
         name: rows[i].category?.localizedName(l10n) ?? l10n.shopOther,
         amount: rows[i].total.abs(),
-        color: shade(i),
+        color: CategoryColors.of(context, rows[i].category),
       ),
     if (groupRest)
       (
@@ -211,12 +214,14 @@ class _PeriodSummaryState extends ConsumerState<_PeriodSummary> {
     final muted = AppColors.onSurfaceVariant(context);
     final surface = AppColors.surfaceContainerLowest(context);
     final incomes = _segments(
+      context,
       state.category.where((c) => c.total > 0),
       l10n,
       incomeColor,
       surface,
     );
     final expenses = _segments(
+      context,
       state.category.where((c) => c.total < 0),
       l10n,
       expenseColor,

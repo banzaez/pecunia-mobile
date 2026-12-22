@@ -17,12 +17,14 @@ extension DoubleExtension on double {
     bool symbolPrefix = true,
     String? sign,
   }) {
-    final formatted = formatSumCustom(roundUp: roundUp);
+    final raw = formatSumCustom(roundUp: roundUp);
+    final zero = roundUp ? '0' : '0.00';
+    final formatted = raw == '-$zero' ? zero : raw;
     final sym = symbol;
     final hasSym = sym != null && sym.isNotEmpty;
     final isPrefix = symbolPrefix && (sym == '\$' || sym == '€' || sym == '£');
 
-    if (sign != null) {
+    if (sign != null && formatted != zero) {
       if (!hasSym) return '$sign$formatted';
       return isPrefix ? '$sign$sym$formatted' : '$sign$formatted $sym';
     }

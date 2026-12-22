@@ -25,9 +25,9 @@ import 'package:pecunia/widgets/provider_error_listener.dart';
 import 'package:pecunia/widgets/search_app_bar.dart';
 import 'package:pecunia/widgets/skeleton_loader.dart';
 
-
 part 'widgets/loans_summary_widgets.dart';
 part 'widgets/loan_card.dart';
+
 enum _LoanFilter { all, credits, creditCards, debts, closed }
 
 class LoansScreen extends ConsumerStatefulWidget {
@@ -116,12 +116,36 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
     final mainCurrency = settings.currency ?? Loan.defaultCurrency;
     final activeLoans = loanState.activeLoans;
     final query = _searchCtrl.text.trim().toLowerCase();
-    final filtered = _applyFilter(loanState.loans, _filter).where((loan) {
+    final groups = {
+      for (final f in _LoanFilter.values) f: _applyFilter(loanState.loans, f),
+    };
+    final available = groups.keys.where((f) => groups[f]!.isNotEmpty).toList();
+    // A single active type would show exactly the same rows as "All".
+    available.removeWhere(
+      (f) =>
+          f != _LoanFilter.all &&
+          f != _LoanFilter.closed &&
+          groups[f]!.length == activeLoans.length,
+    );
+    final selected = available.contains(_filter)
+        ? _filter
+        : available.firstOrNull ?? _LoanFilter.all;
+    final filtered = groups[selected]!.where((loan) {
       if (query.isEmpty) return true;
       return loan.name.toLowerCase().contains(query) ||
           loan.lender.toLowerCase().contains(query) ||
           loan.notes.toLowerCase().contains(query);
     }).toList();
+    if (selected != _LoanFilter.closed) {
+      final now = DateTime.now();
+      final due = {
+        for (final loan in filtered) loan.id: loan.daysUntilNextPayment(now),
+      };
+      filtered.sort((a, b) {
+        final byDate = due[a.id]!.compareTo(due[b.id]!);
+        return byDate != 0 ? byDate : a.name.compareTo(b.name);
+      });
+    }
     final systemBottom = MediaQuery.paddingOf(context).bottom;
     final primary = AppColors.primary(context);
 
@@ -170,6 +194,8 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                   isActive: true,
                   size: 34,
                 ),
+                actionLabel: l10n.loanFormNewTitle,
+                onAction: _createLoan,
                 title: l10n.loansEmptyTitle,
                 subtitle: l10n.loansEmptySubtitle,
                 accentColor: primary,
@@ -182,18 +208,21 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
               child: ListView(
                 padding: EdgeInsets.fromLTRB(0, 12, 0, systemBottom + 110),
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _LoansSummaryCard(
-                      totalDebt: summary.totalDebt,
-                      totalMonthly: summary.totalMonthly,
-                      totalOwedToMe: summary.totalOwedToMe,
-                      currencySymbol: mainCurrency.symbol,
-                      roundUp: settings.isRoundUp,
-                      activeCount: activeLoans.length,
+                  if (selected == _LoanFilter.all && query.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: _LoansSummaryCard(
+                        totalDebt: summary.totalDebt,
+                        totalMonthly: summary.totalMonthly,
+                        totalOwedToMe: summary.totalOwedToMe,
+                        currencySymbol: mainCurrency.symbol,
+                        roundUp: settings.isRoundUp,
+                      ),
                     ),
-                  ),
-                  if (summary.upcomingLoans.isNotEmpty) ...[
+                  if (selected == _LoanFilter.all &&
+                      query.isEmpty &&
+                      summary.upcomingLoans.isNotEmpty &&
+                      activeLoans.length > 1) ...[
                     const SizedBox(height: 12),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -213,41 +242,34 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 14),
-                  ShaderMask(
-                    shaderCallback: (rect) => const LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [Colors.white, Colors.white, Colors.transparent],
-                      stops: [0.0, 0.90, 1.0],
-                    ).createShader(rect),
-                    blendMode: BlendMode.dstIn,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.fromLTRB(16, 0, 28, 0),
-                      child: Row(
+                  if (available.length > 1) ...[
+                    if (selected == _LoanFilter.all && query.isEmpty)
+                      const SizedBox(height: 14),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
-                          for (final (idx, f) in _LoanFilter.values.indexed) ...[
+                          for (final f in available)
                             _FilterPill(
                               label: _filterPillLabel(
                                 l10n,
                                 f,
-                                _applyFilter(loanState.loans, f).length,
+                                groups[f]!.length,
                               ),
-                              isSelected: _filter == f,
+                              isSelected: selected == f,
                               onTap: () {
                                 AppHaptics.selection();
                                 setState(() => _filter = f);
                               },
                             ),
-                            if (idx < _LoanFilter.values.length - 1)
-                              const SizedBox(width: 8),
-                          ],
                         ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
+                    const SizedBox(height: 12),
+                  ] else if (selected == _LoanFilter.all && query.isEmpty)
+                    const SizedBox(height: 12),
                   if (filtered.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(
@@ -323,4 +345,3 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
     return count > 0 ? '$base · $count' : base;
   }
 }
-

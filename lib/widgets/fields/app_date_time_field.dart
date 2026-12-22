@@ -11,12 +11,14 @@ class AppDateTimeField extends StatelessWidget {
     super.key,
     required this.value,
     required this.onChanged,
+    this.compact = false,
     this.iconColor,
     this.dateLabel,
     this.firstDate,
     this.lastDate,
   });
 
+  final bool compact;
   final DateTime value;
   final ValueChanged<DateTime> onChanged;
   final Color? iconColor;
@@ -101,6 +103,36 @@ class AppDateTimeField extends StatelessWidget {
           ),
         );
 
+    if (compact) {
+      Widget button(IconData icon, String text, VoidCallback edit) => Flexible(
+        child: TextButton.icon(
+          onPressed: edit,
+          icon: Icon(icon, size: 16),
+          label: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.onSurfaceVariant(context),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+          ),
+        ),
+      );
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          button(
+            Icons.calendar_today_rounded,
+            DateUtils.isSameDay(value, DateTime.now())
+                ? l10n.dateToday
+                : material.formatMediumDate(value),
+            () => _editDate(context),
+          ),
+          button(
+            Icons.access_time_rounded,
+            TimeOfDay.fromDateTime(value).format(context),
+            () => _editTime(context),
+          ),
+        ],
+      );
+    }
     final date = part(
       Icons.calendar_today_rounded,
       dateLabel ?? material.dateInputLabel,

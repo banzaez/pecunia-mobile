@@ -1,3 +1,4 @@
+import 'package:pecunia/styles/category_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -131,9 +132,9 @@ class _AnalyticsCategoryListState extends ConsumerState<AnalyticsCategoryList> {
               analytics: analytics,
               index: start + index,
               totalSum: sum,
-              categoryColor: split
-                  ? null
-                  : AnalyticsPalette.colorAt(palette, index),
+              categoryColor: analytics.category == null
+                  ? AnalyticsPalette.colorAt(palette, index)
+                  : CategoryColors.of(context, analytics.category),
               matchingSubcategories: state.childrenOf(analytics),
             );
           },

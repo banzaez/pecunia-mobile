@@ -1,3 +1,4 @@
+import 'package:pecunia/screen/transaction_form/widgets/amount_keypad.dart';
 import 'package:pecunia/util/ext_double.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -76,6 +77,7 @@ class _TransactionFormContentState
   final FocusNode _amountFocus = FocusNode();
   final FocusNode _descriptionFocus = FocusNode();
   var _isSaving = false;
+  bool _choosingCategory = false;
 
   @override
   void initState() {
@@ -149,6 +151,14 @@ class _TransactionFormContentState
                   .firstOrNull,
             ),
           );
+    final media = MediaQuery.of(context);
+    final useKeypad =
+        media.size.height >= 640 &&
+        media.textScaler.scale(16) <= 22 &&
+        !media.accessibleNavigation;
+    final recent = ref.watch(
+      transactionNotifierProvider.select((s) => s.transactions),
+    );
     final systemBottom = MediaQuery.paddingOf(context).bottom;
 
     return ListenableBuilder(
@@ -162,6 +172,18 @@ class _TransactionFormContentState
         final isExpense = _ctrl.type == TransactionType.expense;
         final titleColor = AppColors.onSurface(context);
 
+        final counts = <int, int>{};
+        for (final tx in recent) {
+          final id = tx.category?.id;
+          if (id != null &&
+              tx.walletId == activeWallet?.id &&
+              tx.type == _ctrl.type &&
+              tx.transferGroupId == null) {
+            counts[id] = (counts[id] ?? 0) + 1;
+          }
+        }
+        final preferred = counts.keys.toList()
+          ..sort((a, b) => counts[b]!.compareTo(counts[a]!));
         return Column(
           mainAxisSize: widget.isSheet ? MainAxisSize.min : MainAxisSize.max,
           children: [
@@ -171,12 +193,22 @@ class _TransactionFormContentState
             ],
             TransactionFormHeader(
               title: title,
+              walletLabel: wallets.length > 1
+                  ? [
+                      if (activeWallet != null)
+                        activeWallet.name
+                      else
+                        l10n.walletsTitle,
+                      ?activeWallet?.currency?.code,
+                    ].join(' · ')
+                  : null,
+              onPickWallet: () => _pickWallet(wallets),
               isEditing: isEditing,
               onClose: () => _close(),
               onDelete: _delete,
             ),
-            // Scrollable form body
             Flexible(
+              fit: widget.isSheet ? FlexFit.loose : FlexFit.tight,
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
                 onTap: () => FocusScope.of(context).unfocus(),
@@ -237,28 +269,11 @@ class _TransactionFormContentState
                                 },
                               ),
                             ],
-                            AppSpaces.v14,
-                            if (wallets.length > 1) ...[
-                              AppCard(
-                                clipBehavior: Clip.antiAlias,
-                                child: GroupedParamTile(
-                                  icon: Icons.account_balance_wallet_outlined,
-                                  iconColor: accent,
-                                  label: activeWallet == null
-                                      ? l10n.walletsTitle
-                                      : [
-                                          activeWallet.name,
-                                          ?activeWallet.currency?.code,
-                                        ].join(' · '),
-                                  trailingIcon: Icons.unfold_more_rounded,
-                                  onTap: () => _pickWallet(wallets),
-                                ),
-                              ),
-                              AppSpaces.v10,
-                            ],
+                            AppSpaces.v10,
                             // Hero Amount Field
                             HeroAmountField(
                               key: _amountKey,
+                              useKeypad: useKeypad,
                               controller: _ctrl.amount,
                               focusNode: _amountFocus,
                               autofocus: !isEditing && !widget.isSheet,
@@ -274,6 +289,11 @@ class _TransactionFormContentState
                                 }
                               },
                             ),
+                            AppDateTimeField(
+                              compact: true,
+                              value: _ctrl.datetime,
+                              onChanged: _ctrl.setDatetime,
+                            ),
                           ],
                         ),
                       ),
@@ -283,12 +303,12 @@ class _TransactionFormContentState
                           walletId: activeWallet?.id ?? _ctrl.walletId,
                           type: _ctrl.type,
                           currencySymbol: currencySymbol,
-                          accent: accent,
                           onSelected: (preset) {
                             AppHaptics.selection();
                             if (!checkout) {
                               _ctrl.amount.number = preset.amount.abs();
                             }
+                            _choosingCategory = false;
                             _ctrl.category = preset.category;
                             _ctrl.subcategory = preset.subcategory;
                             if (!checkout) {
@@ -297,80 +317,72 @@ class _TransactionFormContentState
                             FocusScope.of(context).unfocus();
                           },
                         ),
-                      AppSpaces.v16,
+                      AppSpaces.v10,
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // Category section header and responsive grid
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  l10n.categoriesTitle,
-                                  style: AppTextStyle.labelMd(
-                                    color: AppColors.onSurfaceVariant(context),
-                                  ),
-                                ),
-                                if (_ctrl.category != null)
-                                  Flexible(
-                                    child: Text(
-                                      _ctrl.category!.localizedName(l10n),
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTextStyle.labelMd(
-                                        color: accent,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            CategoryGridPicker(
-                              key: _categoryKey,
-                              type: _ctrl.type,
-                              selectedCategory: _ctrl.category,
-                              selectedSubcategory: _ctrl.subcategory,
-                              onCategoryChanged: (value) {
-                                FocusScope.of(context).unfocus();
-                                if (value?.id != _ctrl.category?.id) {
-                                  _ctrl.category = value;
-                                }
-                              },
-                              onSubcategoryChanged: (value) =>
-                                  _ctrl.subcategory = value,
-                              errorText: _ctrl.errorCategory,
-                            ),
-                            AppSpaces.v14,
-                            // Grouped Parameters Card (Date & Time, Wallet, Repeat)
-                            AppCard(
-                              clipBehavior: Clip.antiAlias,
-                              child: Column(
-                                children: [
-                                  AppDateTimeField(
-                                    value: _ctrl.datetime,
-                                    iconColor: accent,
-                                    onChanged: _ctrl.setDatetime,
-                                  ),
-                                  if (!isEditing && !checkout) ...[
-                                    Divider(
-                                      height: 1,
-                                      thickness: 1,
-                                      color: AppColors.outlineVariant(context),
-                                    ),
-                                    GroupedParamTile(
-                                      icon: Icons.repeat_rounded,
-                                      iconColor: accent,
-                                      label:
-                                          '${l10n.tranRepeatLabel}: ${_repeatLabel(l10n, _ctrl.repeatFrequency)}',
-                                      trailingIcon: Icons.unfold_more_rounded,
-                                      onTap: () => _pickRepeat(l10n),
-                                    ),
-                                  ],
-                                ],
+                            Text(
+                              l10n.categoriesTitle,
+                              style: AppTextStyle.labelMd(
+                                color: AppColors.onSurfaceVariant(context),
                               ),
                             ),
-                            AppSpaces.v10,
+                            const SizedBox(height: 8),
+                            AnimatedSize(
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 180),
+                              alignment: Alignment.topCenter,
+                              curve: Curves.easeOutCubic,
+                              child: CategoryGridPicker(
+                                key: _categoryKey,
+                                onExpand: _choosingCategory
+                                    ? null
+                                    : () => setState(
+                                        () => _choosingCategory = true,
+                                      ),
+                                preferredIds: preferred.take(6).toList(),
+                                type: _ctrl.type,
+                                selectedCategory: _ctrl.category,
+                                selectedSubcategory: _ctrl.subcategory,
+                                onCategoryChanged: (value) {
+                                  if ((_ctrl.amount.completeAmount ?? 0) > 0) {
+                                    FocusScope.of(context).unfocus();
+                                  } else {
+                                    revealField(
+                                      context,
+                                      _amountKey,
+                                      focus: _amountFocus,
+                                    );
+                                  }
+                                  setState(() => _choosingCategory = false);
+                                  if (value?.id != _ctrl.category?.id) {
+                                    AppHaptics.selection();
+                                    _ctrl.category = value;
+                                  }
+                                },
+                                onSubcategoryChanged: (value) =>
+                                    _ctrl.subcategory = value,
+                                errorText: _ctrl.errorCategory,
+                              ),
+                            ),
+                            AppSpaces.v14,
+                            if (!isEditing && !checkout) ...[
+                              AppCard(
+                                clipBehavior: Clip.antiAlias,
+                                child: GroupedParamTile(
+                                  icon: Icons.repeat_rounded,
+                                  iconColor: accent,
+                                  label:
+                                      '${l10n.tranRepeatLabel}: ${_repeatLabel(l10n, _ctrl.repeatFrequency)}',
+                                  trailingIcon: Icons.unfold_more_rounded,
+                                  onTap: () => _pickRepeat(l10n),
+                                ),
+                              ),
+                              AppSpaces.v10,
+                            ],
                             // Description outlined card
                             AppCard(
                               padding: const EdgeInsets.symmetric(
@@ -409,6 +421,13 @@ class _TransactionFormContentState
                 ),
               ),
             ),
+            if (useKeypad)
+              ListenableBuilder(
+                listenable: _amountFocus,
+                builder: (_, _) => _amountFocus.hasFocus
+                    ? AmountKeypad(controller: _ctrl.amount, accent: accent)
+                    : const SizedBox.shrink(),
+              ),
             if (checkout)
               ListenableBuilder(
                 listenable: _ctrl.amount,

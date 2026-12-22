@@ -61,10 +61,7 @@ class _HeroPrincipalCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             if (currency.flag.isNotEmpty) ...[
-                              Text(
-                                currency.flag,
-                                style: const TextStyle(fontSize: 15),
-                              ),
+                              AppFlag(currency.flagCountryCode, width: 21),
                               const SizedBox(width: 6),
                             ],
                             Text(

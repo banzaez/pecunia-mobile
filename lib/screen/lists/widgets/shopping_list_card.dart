@@ -15,6 +15,7 @@ class ShoppingListCard extends StatelessWidget {
     required this.list,
     required this.wallet,
     required this.onTap,
+    required this.onShop,
     required this.onEdit,
     required this.onDuplicate,
     required this.onToggleArchive,
@@ -24,6 +25,7 @@ class ShoppingListCard extends StatelessWidget {
   final ShoppingList list;
   final Wallet? wallet;
   final VoidCallback onTap;
+  final VoidCallback onShop;
   final VoidCallback onEdit;
   final VoidCallback onDuplicate;
   final VoidCallback onToggleArchive;
@@ -36,39 +38,29 @@ class ShoppingListCard extends StatelessWidget {
     final symbol = wallet?.currency?.symbol;
     final roundUp = wallet?.isRoundUp ?? false;
 
-    final progress = list.limitProgress;
-    final checkedProgress = list.checkedLimitProgress;
-    final isExceeded = list.isHeroExceeded;
-    final isPlannedExceeded =
-        !isExceeded &&
-        list.budgetLimit != null &&
-        list.budgetLimit! > 0 &&
-        list.totalAmount > list.budgetLimit! + 0.005;
+    final isExceeded = list.isCheckedLimitExceeded;
+    final isPlannedExceeded = !isExceeded && list.isLimitExceeded;
     final isReached = list.isHeroReached;
     final isWarning = list.isHeroWarning;
 
-    final statusColor = (isExceeded || isPlannedExceeded)
+    final statusColor = isExceeded
         ? AppColors.errorOnSurface(context)
-        : (isWarning || isReached)
+        : (isPlannedExceeded || isWarning || isReached)
         ? AppColors.warningColor(context)
         : AppColors.primary(context);
 
     final hasChecked = list.hasCheckedAmount;
-    final isHeroOver = isExceeded;
+    final complete =
+        list.totalCount > 0 && list.checkedCount == list.totalCount;
     final formattedAmount = list.heroAmount.formatCurrency(
       symbol,
       roundUp: roundUp,
     );
-    final formattedTotal = list.totalAmount.formatCurrency(
-      symbol,
-      roundUp: roundUp,
-    );
+
     final formattedLimit = list.budgetLimit?.formatCurrency(
       symbol,
       roundUp: roundUp,
     );
-    final showPlannedSubline =
-        hasChecked && (list.totalAmount - list.checkedAmount).abs() > 0.01;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -91,7 +83,7 @@ class ShoppingListCard extends StatelessWidget {
             button: true,
             label: list.title,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+              padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -141,10 +133,12 @@ class ShoppingListCard extends StatelessWidget {
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Text(
-                                  l10n.shoppingListBoughtProgress(
-                                    list.checkedCount,
-                                    list.totalCount,
-                                  ),
+                                  list.totalCount == 0
+                                      ? l10n.shoppingListEmptyItemsTitle
+                                      : l10n.shoppingListBoughtProgress(
+                                          list.checkedCount,
+                                          list.totalCount,
+                                        ),
                                   style: AppTextStyle.bodySm(
                                     color: AppColors.onSurfaceVariant(context),
                                   ),
@@ -162,9 +156,40 @@ class ShoppingListCard extends StatelessWidget {
                                   ),
                               ],
                             ),
+                            if (list.totalCount > 0 && !list.isArchived) ...[
+                              const SizedBox(height: 6),
+                              LinearProgressIndicator(
+                                value: list.checkedCount / list.totalCount,
+                                borderRadius: AppRadius.fullAll,
+                                color: complete
+                                    ? AppColors.incomeOnSurface(context)
+                                    : AppColors.primary(context),
+                                backgroundColor: AppColors.surfaceContainer(
+                                  context,
+                                ),
+                                semanticsLabel: l10n.shoppingListBoughtProgress(
+                                  list.checkedCount,
+                                  list.totalCount,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
+                      if (!list.isArchived && list.totalCount > 0)
+                        IconButton(
+                          tooltip: l10n.shopMode,
+                          onPressed: onShop,
+                          style: IconButton.styleFrom(
+                            backgroundColor: AppColors.primary(context)
+                                .withValues(alpha: 0.09),
+                            foregroundColor: AppColors.primary(context),
+                          ),
+                          icon: const Icon(
+                            Icons.shopping_cart_outlined,
+                            size: 20,
+                          ),
+                        ),
                       PopupMenuButton<String>(
                         padding: EdgeInsets.zero,
                         style: IconButton.styleFrom(
@@ -260,39 +285,32 @@ class ShoppingListCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 4,
-                    children: [
-                      Text(
-                        '${hasChecked ? l10n.shoppingListCheckedTotalLabel : l10n.shoppingListPlannedTotalLabel} · $formattedAmount',
-                        style: AppTextStyle.labelMd(
-                          color: isHeroOver
-                              ? AppColors.errorOnSurface(context)
-                              : AppColors.onSurface(context),
-                        ),
+                  if (list.totalAmount > 0 || formattedLimit != null) ...[
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        runSpacing: 4,
+                        children: [
+                          if (list.totalAmount > 0)
+                            Text(
+                              '${hasChecked ? l10n.shoppingListCheckedTotalLabel : l10n.shoppingListPlannedTotalLabel} · $formattedAmount',
+                              style: AppTextStyle.labelLg(
+                                color: isExceeded
+                                    ? AppColors.errorOnSurface(context)
+                                    : AppColors.onSurface(context),
+                              ),
+                            ),
+                          if (formattedLimit != null)
+                            Text(
+                              '${l10n.shoppingListLimitLabel} · $formattedLimit',
+                              style: AppTextStyle.labelMd(color: statusColor),
+                            ),
+                        ],
                       ),
-                      if (showPlannedSubline)
-                        Text(
-                          l10n.shoppingListTotalPlannedValue(formattedTotal),
-                          style: AppTextStyle.bodySm(
-                            color: AppColors.onSurfaceVariant(context),
-                          ),
-                        ),
-                      if (formattedLimit != null)
-                        Text(
-                          '${l10n.shoppingListLimitLabel} · $formattedLimit',
-                          style: AppTextStyle.labelMd(color: statusColor),
-                        ),
-                    ],
-                  ),
-                  if (progress != null) ...[
-                    const SizedBox(height: 12),
-                    _DualLimitProgressBar(
-                      totalProgress: progress,
-                      checkedProgress: checkedProgress ?? 0,
-                      color: statusColor,
                     ),
                   ],
                   if (list.linkedTransactionId != null ||
@@ -329,12 +347,15 @@ class ShoppingListCard extends StatelessWidget {
                         else if (isPlannedExceeded)
                           _StatusChip(
                             icon: Icons.warning_amber_rounded,
-                            label: l10n.shoppingListLimitExceededShort(
-                              (list.totalAmount - list.budgetLimit!)
-                                  .formatCurrency(symbol, roundUp: roundUp),
+                            label: l10n.shoppingProjectedOverage(
+                              list.limitOverage.formatCurrency(
+                                symbol,
+                                roundUp: roundUp,
+                              ),
                             ),
-                            color: AppColors.errorOnSurface(context),
-                            backgroundColor: AppColors.errorContainer(context),
+                            color: AppColors.warningColor(context),
+                            backgroundColor: AppColors.warningColor(context)
+                                .withValues(alpha: 0.14),
                           )
                         else if (isReached)
                           _StatusChip(
@@ -361,47 +382,6 @@ class ShoppingListCard extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DualLimitProgressBar extends StatelessWidget {
-  const _DualLimitProgressBar({
-    required this.totalProgress,
-    required this.checkedProgress,
-    required this.color,
-  });
-
-  final double totalProgress;
-  final double checkedProgress;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final totalClamped = totalProgress.clamp(0.0, 1.0);
-    final checkedClamped = checkedProgress.clamp(0.0, 1.0);
-
-    return ClipRRect(
-      borderRadius: AppRadius.fullAll,
-      child: SizedBox(
-        height: 6,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ColoredBox(color: AppColors.surfaceContainer(context)),
-            FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: totalClamped,
-              child: ColoredBox(color: color.withValues(alpha: 0.30)),
-            ),
-            FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: checkedClamped,
-              child: ColoredBox(color: color),
-            ),
-          ],
         ),
       ),
     );

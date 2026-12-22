@@ -216,6 +216,8 @@ class _LoanCard extends StatelessWidget {
     final due = switch (days) {
       < 0 when !incoming => l.loanOverdueDays(days.abs()),
       0 when !incoming => l.loanDueToday,
+      > 0 when !incoming && date != null =>
+        '${date.formatDDMMM} · ${l.loanDueInDays(days)}',
       _ => date?.formatDDMMM,
     };
     final caption = Text(
@@ -230,9 +232,7 @@ class _LoanCard extends StatelessWidget {
         ? Text(
             nextAmount.formatCurrency(loan.currency.symbol, roundUp: roundUp),
             key: ValueKey('next_payment_${loan.id}'),
-            style: AppTextStyle.monoMd(
-              color: AppColors.onSurface(context),
-            ),
+            style: AppTextStyle.monoMd(color: AppColors.onSurface(context)),
           )
         : null;
     final action = onQuickPay == null
@@ -295,10 +295,7 @@ class _LoanCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (action != null) ...[
-              const SizedBox(width: 12),
-              action,
-            ],
+            if (action != null) ...[const SizedBox(width: 12), action],
           ],
         );
       },

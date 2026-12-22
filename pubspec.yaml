@@ -3,7 +3,7 @@ description: "Personal finance and expense tracking app."
 
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
-version: 3.1.0+47 # check version in const folder
+version: 3.2.0+48 # check version in const folder
 
 environment:
   sdk: ^3.14.0
@@ -38,6 +38,7 @@ dependencies:
   flutter_riverpod: ^3.5.0
   riverpod_annotation: ^4.0.8
   image_picker: ^1.2.4
+  country_flags: ^4.2.0
 
 dev_dependencies:
   flutter_test:

@@ -1104,6 +1104,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get shoppingListLinkedBadge => 'Harcamalarda';
 
   @override
+  String shoppingProjectedOverage(Object amount) {
+    return 'Tahmini aşım $amount';
+  }
+
+  @override
   String shoppingListLimitExceededShort(Object amount) {
     return '$amount aşıldı';
   }
@@ -1675,6 +1680,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get shopActual => 'Gerçek birim fiyat';
+
+  @override
+  String get shopMode => 'Alışveriş modu';
 
   @override
   String get shopFinish => 'Alışverişi bitir';

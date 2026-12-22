@@ -841,6 +841,8 @@
   "@shoppingListRestoreAction": {},
   "shoppingListLinkedBadge": "支出に記録済み",
   "@shoppingListLinkedBadge": {},
+  "shoppingProjectedOverage": "予算を{amount}超える見込み",
+  "@shoppingProjectedOverage": {"placeholders": {"amount": {"type": "Object"}}},
   "shoppingListLimitExceededShort": "{amount} 超過",
   "@shoppingListLimitExceededShort": {
     "placeholders": {
@@ -1122,6 +1124,7 @@
   "@shopForecast": {},
   "shopActual": "実際の単価",
   "@shopActual": {},
+  "shopMode": "買い物モード",
   "shopFinish": "買い物を完了",
   "@shopFinish": {},
   "shopMove": "残りを新しいリストに移動",

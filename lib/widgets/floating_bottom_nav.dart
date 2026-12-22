@@ -121,6 +121,15 @@ class FloatingBottomNav extends ConsumerWidget {
     final barBg = AppColors.surfaceContainerLowest(context)
         .withValues(alpha: 0.90);
     final borderColor = AppColors.outlineVariant(context);
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 210);
+    final slot = switch (activeTab) {
+      FloatingNavTab.home => 0,
+      FloatingNavTab.lists => 1,
+      FloatingNavTab.loans => 3,
+      FloatingNavTab.profile => 4,
+    };
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Padding(
@@ -149,9 +158,9 @@ class FloatingBottomNav extends ConsumerWidget {
               border: Border.all(color: borderColor),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.36 : 0.08),
+                  color: Colors.black.withValues(alpha: isDark ? 0.27 : 0.06),
                   blurRadius: 20,
-                  offset: const Offset(0, 8),
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
@@ -166,122 +175,189 @@ class FloatingBottomNav extends ConsumerWidget {
                       horizontal: 8,
                       vertical: 4,
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _NavTabItem(
-                            kind: NavIconKind.transactions,
-                            label: l10n.navHome,
-                            isActive: activeTab == FloatingNavTab.home,
-                            activeColor: primary,
-                            onTap: () =>
-                                _navigateToTab(context, FloatingNavTab.home),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => Stack(
+                        children: [
+                          AnimatedPositionedDirectional(
+                            start: constraints.maxWidth * slot / 5,
+                            width: constraints.maxWidth / 5,
+                            top: 3,
+                            duration: duration,
+                            curve: Curves.easeOutCubic,
+                            child: Center(
+                              child: Container(
+                                width: 46,
+                                height: 30,
+                                decoration: BoxDecoration(
+                                  color: primary.withValues(alpha: 0.12),
+                                  borderRadius: AppRadius.fullAll,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                        Expanded(
-                          child: _NavTabItem(
-                            kind: NavIconKind.lists,
-                            label: l10n.listsTitle,
-                            isActive: activeTab == FloatingNavTab.lists,
-                            activeColor: primary,
-                            onTap: () =>
-                                _navigateToTab(context, FloatingNavTab.lists),
-                          ),
-                        ),
-                        Expanded(
-                          child: Center(
-                            child: Builder(
-                              builder: (context) {
-                                final isListsTab =
-                                    activeTab == FloatingNavTab.lists;
-                                final isLoansTab =
-                                    activeTab == FloatingNavTab.loans;
-                                return Tooltip(
-                                  message: isListsTab
-                                      ? l10n.shoppingListCreateTitle
-                                      : isLoansTab
-                                      ? l10n.loanFormNewTitle
-                                      : l10n.settingTranTitleNew,
-                                  child: Material(
-                                    color: primary,
-                                    shape: const CircleBorder(),
-                                    elevation: 2,
-                                    shadowColor: primary.withValues(
-                                      alpha: 0.35,
-                                    ),
-                                    clipBehavior: Clip.antiAlias,
-                                    child: Ink(
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [
-                                            AppColors.primaryContainer(context),
-                                            primary,
-                                          ],
-                                        ),
-                                      ),
-                                      child: InkWell(
-                                        onTap: () {
-                                          AppHaptics.medium();
-                                          if (onPrimaryAction != null) {
-                                            onPrimaryAction!();
-                                          } else if (isListsTab) {
-                                            _createShoppingList(context, ref);
-                                          } else if (isLoansTab) {
-                                            context.push<bool>(
-                                              AppRoute.loanForm.path,
-                                            );
-                                          } else {
-                                            SettingTransaction.setting(
-                                              context,
-                                              TransactionType.expense,
-                                            );
-                                          }
-                                        },
-                                        onLongPress: () =>
-                                            _showQuickAddMenu(context, ref),
-                                        child: SizedBox(
-                                          width: 48,
-                                          height: 48,
-                                          child: Center(
-                                            child: NavAddIcon(
-                                              kind: NavAddIconKind.add,
-                                              size: 38,
-                                              color: onPrimary,
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _NavTabItem(
+                                  kind: NavIconKind.home,
+                                  label: l10n.navHome,
+                                  isActive: activeTab == FloatingNavTab.home,
+                                  activeColor: primary,
+                                  onTap: () => _navigateToTab(
+                                    context,
+                                    FloatingNavTab.home,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: _NavTabItem(
+                                  kind: NavIconKind.lists,
+                                  label: l10n.listsTitle,
+                                  isActive: activeTab == FloatingNavTab.lists,
+                                  activeColor: primary,
+                                  onTap: () => _navigateToTab(
+                                    context,
+                                    FloatingNavTab.lists,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: Center(
+                                  child: Builder(
+                                    builder: (context) {
+                                      final isListsTab =
+                                          activeTab == FloatingNavTab.lists;
+                                      final isLoansTab =
+                                          activeTab == FloatingNavTab.loans;
+                                      final action = isListsTab
+                                          ? NavAddIconKind.lists
+                                          : isLoansTab
+                                          ? NavAddIconKind.loans
+                                          : NavAddIconKind.add;
+                                      return Tooltip(
+                                        message: isListsTab
+                                            ? l10n.shoppingListCreateTitle
+                                            : isLoansTab
+                                            ? l10n.loanFormNewTitle
+                                            : l10n.settingTranTitleNew,
+                                        child: Material(
+                                          color: primary,
+                                          shape: const CircleBorder(),
+                                          elevation: 2,
+                                          shadowColor: primary.withValues(
+                                            alpha: 0.35,
+                                          ),
+                                          clipBehavior: Clip.antiAlias,
+                                          child: Ink(
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              gradient: LinearGradient(
+                                                begin: Alignment.topLeft,
+                                                end: Alignment.bottomRight,
+                                                colors: [
+                                                  AppColors.primaryContainer(
+                                                    context,
+                                                  ),
+                                                  primary,
+                                                ],
+                                              ),
+                                            ),
+                                            child: InkWell(
+                                              onTap: () {
+                                                AppHaptics.medium();
+                                                if (onPrimaryAction != null) {
+                                                  onPrimaryAction!();
+                                                } else if (isListsTab) {
+                                                  _createShoppingList(
+                                                    context,
+                                                    ref,
+                                                  );
+                                                } else if (isLoansTab) {
+                                                  context.push<bool>(
+                                                    AppRoute.loanForm.path,
+                                                  );
+                                                } else {
+                                                  SettingTransaction.setting(
+                                                    context,
+                                                    TransactionType.expense,
+                                                  );
+                                                }
+                                              },
+                                              onLongPress: () =>
+                                                  _showQuickAddMenu(
+                                                    context,
+                                                    ref,
+                                                  ),
+                                              child: SizedBox(
+                                                width: 48,
+                                                height: 48,
+                                                child: Center(
+                                                  child: AnimatedSwitcher(
+                                                    duration: duration,
+                                                    transitionBuilder:
+                                                        (
+                                                          child,
+                                                          animation,
+                                                        ) => FadeTransition(
+                                                          opacity: animation,
+                                                          child:
+                                                              ScaleTransition(
+                                                                scale:
+                                                                    Tween(
+                                                                      begin:
+                                                                          0.76,
+                                                                      end: 1.0,
+                                                                    ).animate(
+                                                                      animation,
+                                                                    ),
+                                                                child: child,
+                                                              ),
+                                                        ),
+                                                    child: NavAddIcon(
+                                                      key: ValueKey(action),
+                                                      kind: action,
+                                                      size: 28,
+                                                      color: onPrimary,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
                                             ),
                                           ),
                                         ),
-                                      ),
-                                    ),
+                                      );
+                                    },
                                   ),
-                                );
-                              },
-                            ),
+                                ),
+                              ),
+                              Expanded(
+                                child: _NavTabItem(
+                                  kind: NavIconKind.loans,
+                                  label: l10n.loansTitle,
+                                  isActive: activeTab == FloatingNavTab.loans,
+                                  activeColor: primary,
+                                  onTap: () => _navigateToTab(
+                                    context,
+                                    FloatingNavTab.loans,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: _NavTabItem(
+                                  kind: NavIconKind.settings,
+                                  label: l10n.profileTitle,
+                                  isActive: activeTab == FloatingNavTab.profile,
+                                  activeColor: primary,
+                                  onTap: () => _navigateToTab(
+                                    context,
+                                    FloatingNavTab.profile,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        Expanded(
-                          child: _NavTabItem(
-                            kind: NavIconKind.loans,
-                            label: l10n.loansTitle,
-                            isActive: activeTab == FloatingNavTab.loans,
-                            activeColor: primary,
-                            onTap: () =>
-                                _navigateToTab(context, FloatingNavTab.loans),
-                          ),
-                        ),
-                        Expanded(
-                          child: _NavTabItem(
-                            kind: NavIconKind.profile,
-                            label: l10n.profileTitle,
-                            isActive: activeTab == FloatingNavTab.profile,
-                            activeColor: primary,
-                            onTap: () =>
-                                _navigateToTab(context, FloatingNavTab.profile),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -319,20 +395,31 @@ class _NavTabItem extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadius.xlAll,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+          padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 2),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              NavIcon(kind: kind, color: color, isActive: isActive, size: 22),
-              const SizedBox(height: 3),
+              SizedBox(
+                height: 30,
+                child: Center(
+                  child: NavIcon(
+                    kind: kind,
+                    color: color,
+                    isActive: isActive,
+                    size: 25,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 1),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.labelSm(color: color),
+                  style: AppTextStyle.labelMd(color: color)
+                      .copyWith(height: 14 / 12),
                 ),
               ),
             ],

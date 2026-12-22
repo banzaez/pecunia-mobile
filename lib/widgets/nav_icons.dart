@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-enum NavIconKind { transactions, lists, loans, profile }
+enum NavIconKind { home, transactions, lists, loans, settings }
 
 enum NavAddIconKind { add, lists, loans }
 
@@ -43,83 +43,68 @@ class _NavAddIconPainter extends CustomPainter {
     final stroke = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
+      ..strokeWidth = 1.85
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    final softFill = Paint()
-      ..color = color.withValues(alpha: 0.22)
-      ..style = PaintingStyle.fill;
-
-    switch (kind) {
-      case NavAddIconKind.add:
-        final plusStroke = Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.65
-          ..strokeCap = StrokeCap.round;
-        canvas.drawLine(
-          const Offset(12, 8.2),
-          const Offset(12, 15.8),
-          plusStroke,
-        );
-        canvas.drawLine(
-          const Offset(8.2, 12),
-          const Offset(15.8, 12),
-          plusStroke,
-        );
-      case NavAddIconKind.lists:
-        final bag = Path()
-          ..moveTo(5.4, 8.2)
-          ..lineTo(18.6, 8.2)
-          ..quadraticBezierTo(19.9, 8.2, 20.1, 9.6)
-          ..lineTo(20.7, 18.2)
-          ..quadraticBezierTo(20.9, 20.5, 18.5, 20.5)
-          ..lineTo(5.5, 20.5)
-          ..quadraticBezierTo(3.1, 20.5, 3.3, 18.2)
-          ..lineTo(3.9, 9.6)
-          ..quadraticBezierTo(4.1, 8.2, 5.4, 8.2)
+    final standalone = kind == NavAddIconKind.add;
+    if (!standalone) {
+      // Leave a clear gap around the plus on the lower right.
+      canvas.save();
+      canvas.clipPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(const Rect.fromLTWH(0, 0, 24, 24))
+          ..addOval(Rect.fromCircle(center: const Offset(18, 17), radius: 5.6)),
+        doAntiAlias: true,
+      );
+      final shape = Path();
+      if (kind == NavAddIconKind.lists) {
+        shape
+          ..moveTo(6.5, 7)
+          ..lineTo(16.5, 7)
+          ..quadraticBezierTo(19, 7, 19.3, 9.5)
+          ..lineTo(20.2, 18)
+          ..quadraticBezierTo(20.5, 21, 17, 21)
+          ..lineTo(6, 21)
+          ..quadraticBezierTo(2.5, 21, 2.8, 18)
+          ..lineTo(3.7, 9.5)
+          ..quadraticBezierTo(4, 7, 6.5, 7)
           ..close();
-        canvas.drawPath(bag, softFill);
-        canvas.drawPath(bag, stroke);
-        final handle = Path()
-          ..moveTo(8.6, 8.2)
-          ..lineTo(8.6, 6.8)
-          ..arcToPoint(
-            const Offset(15.4, 6.8),
-            radius: const Radius.circular(3.4),
-          )
-          ..lineTo(15.4, 8.2);
-        canvas.drawPath(handle, stroke);
-        canvas.drawLine(const Offset(12, 11.7), const Offset(12, 17.1), stroke);
-        canvas.drawLine(
-          const Offset(9.3, 14.4),
-          const Offset(14.7, 14.4),
+        canvas.drawPath(
+          Path()
+            ..moveTo(7.8, 7)
+            ..cubicTo(7.8, 1, 15.2, 1, 15.2, 7),
           stroke,
         );
-      case NavAddIconKind.loans:
-        final backCard = Path()
-          ..moveTo(5.8, 6.4)
-          ..lineTo(5.8, 5.2)
-          ..quadraticBezierTo(5.8, 3.7, 7.3, 3.7)
-          ..lineTo(17.7, 3.7)
-          ..quadraticBezierTo(19.2, 3.7, 19.2, 5.2)
-          ..lineTo(19.2, 6.4);
-        canvas.drawPath(backCard, stroke);
-        final card = RRect.fromRectAndRadius(
-          const Rect.fromLTWH(3.2, 6.6, 17.6, 13.6),
-          const Radius.circular(3.6),
+      } else {
+        shape.addRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTRB(2, 4.5, 21.5, 19.5),
+            const Radius.circular(3.8),
+          ),
         );
-        canvas.drawRRect(card, softFill);
-        canvas.drawRRect(card, stroke);
-        canvas.drawLine(const Offset(12, 10.6), const Offset(12, 16.2), stroke);
-        canvas.drawLine(
-          const Offset(9.2, 13.4),
-          const Offset(14.8, 13.4),
-          stroke,
-        );
+        canvas.drawLine(const Offset(2, 9.5), const Offset(21.5, 9.5), stroke);
+        canvas.drawLine(const Offset(6, 15), const Offset(9, 15), stroke);
+      }
+      canvas.drawPath(shape, Paint()..color = color.withValues(alpha: 0.18));
+      canvas.drawPath(shape, stroke);
+      canvas.restore();
     }
 
+    final center = standalone ? const Offset(12, 12) : const Offset(18, 17);
+    final radius = standalone ? 7.5 : 3.4;
+    stroke.strokeWidth = standalone ? 2.7 : 2.1;
+    canvas.drawLine(
+      center.translate(-radius, 0),
+      center.translate(radius, 0),
+      stroke,
+    );
+    canvas.drawLine(
+      center.translate(0, -radius),
+      center.translate(0, radius),
+      stroke,
+    );
     canvas.restore();
   }
 
@@ -145,6 +130,20 @@ class NavIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (kind == NavIconKind.settings) {
+      return Icon(
+        isActive ? Icons.settings_rounded : Icons.settings_outlined,
+        size: size,
+        color: color,
+      );
+    }
+    if (kind == NavIconKind.transactions) {
+      return Icon(
+        Icons.account_balance_wallet_rounded,
+        size: size,
+        color: color,
+      );
+    }
     return SizedBox(
       width: size,
       height: size,
@@ -171,177 +170,86 @@ class _NavIconPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / 24.0, size.height / 24.0);
 
-    final stroke = Paint()
+    final outline = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.85
+      ..strokeWidth = 1.8
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-
-    final softFill = Paint()
-      ..color = color.withValues(alpha: 0.18)
-      ..style = PaintingStyle.fill;
-
-    final solidFill = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
+    final fill = Paint()..color = color;
+    final body = Path()..fillType = PathFillType.evenOdd;
+    final detail = Path();
 
     switch (kind) {
-      case NavIconKind.transactions:
-        _paintTransactions(canvas, stroke, softFill, solidFill);
+      case NavIconKind.home:
+        body
+          ..moveTo(2.8, 10.8)
+          ..quadraticBezierTo(2.8, 9.1, 4.2, 8)
+          ..lineTo(10, 3.5)
+          ..quadraticBezierTo(12, 1.9, 14, 3.5)
+          ..lineTo(19.8, 8)
+          ..quadraticBezierTo(21.2, 9.1, 21.2, 10.8)
+          ..lineTo(21.2, 17.2)
+          ..quadraticBezierTo(21.2, 21.2, 17.2, 21.2)
+          ..lineTo(6.8, 21.2)
+          ..quadraticBezierTo(2.8, 21.2, 2.8, 17.2)
+          ..close();
+        detail.moveTo(9, 16.5);
+        detail.lineTo(15, 16.5);
       case NavIconKind.lists:
-        _paintLists(canvas, stroke, softFill, solidFill);
+        body
+          ..moveTo(6.6, 6.8)
+          ..lineTo(17.4, 6.8)
+          ..quadraticBezierTo(20, 6.8, 20.2, 9.4)
+          ..lineTo(21, 17.2)
+          ..quadraticBezierTo(21.4, 21.4, 17, 21.4)
+          ..lineTo(7, 21.4)
+          ..quadraticBezierTo(2.6, 21.4, 3, 17.2)
+          ..lineTo(3.8, 9.4)
+          ..quadraticBezierTo(4, 6.8, 6.6, 6.8)
+          ..close();
+        canvas.drawPath(
+          Path()
+            ..moveTo(8.3, 6.8)
+            ..cubicTo(8.3, 0.8, 15.7, 0.8, 15.7, 6.8),
+          outline,
+        );
+        detail
+          ..moveTo(8.5, 14)
+          ..lineTo(11, 16.4)
+          ..lineTo(15.7, 11.6);
       case NavIconKind.loans:
-        _paintLoans(canvas, stroke, softFill, solidFill);
-      case NavIconKind.profile:
-        _paintProfile(canvas, stroke, softFill, solidFill);
+        body.addRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTRB(1.9, 4.1, 22.1, 19.9),
+            const Radius.circular(4),
+          ),
+        );
+        detail
+          ..moveTo(2, 9.4)
+          ..lineTo(22, 9.4)
+          ..moveTo(6.2, 15)
+          ..lineTo(10, 15);
+      case NavIconKind.settings || NavIconKind.transactions:
+        break;
     }
-
+    if (isActive) {
+      // Cut through to the tab background, including in dark mode.
+      canvas.saveLayer(const Rect.fromLTWH(0, 0, 24, 24), Paint());
+      canvas.drawPath(body, fill);
+      canvas.drawPath(body, outline..strokeWidth = 1.2);
+      canvas.drawPath(
+        detail,
+        outline
+          ..strokeWidth = 2.1
+          ..blendMode = BlendMode.clear,
+      );
+      canvas.restore();
+    } else {
+      canvas.drawPath(body, outline);
+      canvas.drawPath(detail, outline);
+    }
     canvas.restore();
-  }
-
-  void _paintTransactions(
-    Canvas canvas,
-    Paint stroke,
-    Paint softFill,
-    Paint solidFill,
-  ) {
-    // Top peeking card/tab for vertical balance (y: 3.6 -> 20.4)
-    final topCard = Path()
-      ..moveTo(6.2, 6.2)
-      ..lineTo(6.2, 5.2)
-      ..quadraticBezierTo(6.2, 3.6, 7.8, 3.6)
-      ..lineTo(17.4, 3.6)
-      ..quadraticBezierTo(19.0, 3.6, 19.0, 5.2)
-      ..lineTo(19.0, 6.2);
-    canvas.drawPath(topCard, stroke);
-
-    // Main wallet body
-    final body = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(3.0, 6.4, 18.0, 14.0),
-      const Radius.circular(3.8),
-    );
-    if (isActive) {
-      canvas.drawRRect(body, softFill);
-    }
-    canvas.drawRRect(body, stroke);
-
-    // Clasp / card slot on right
-    final clasp = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(13.8, 10.9, 7.2, 5.0),
-      const Radius.circular(2.2),
-    );
-    if (isActive) {
-      canvas.drawRRect(clasp, softFill);
-    }
-    canvas.drawRRect(clasp, stroke);
-
-    // Coin dot inside clasp
-    canvas.drawCircle(const Offset(16.4, 13.4), 1.05, solidFill);
-
-    // Transaction lines on the left
-    canvas.drawLine(const Offset(6.2, 11.2), const Offset(10.6, 11.2), stroke);
-    canvas.drawLine(const Offset(6.2, 15.2), const Offset(9.4, 15.2), stroke);
-  }
-
-  void _paintLists(
-    Canvas canvas,
-    Paint stroke,
-    Paint softFill,
-    Paint solidFill,
-  ) {
-    // Shopping tote / list bag with balanced vertical height (y: 3.3 -> 20.6)
-    final bag = Path()
-      ..moveTo(5.2, 8.2)
-      ..lineTo(18.8, 8.2)
-      ..quadraticBezierTo(20.1, 8.2, 20.3, 9.6)
-      ..lineTo(20.9, 18.2)
-      ..quadraticBezierTo(21.1, 20.6, 18.7, 20.6)
-      ..lineTo(5.3, 20.6)
-      ..quadraticBezierTo(2.9, 20.6, 3.1, 18.2)
-      ..lineTo(3.7, 9.6)
-      ..quadraticBezierTo(3.9, 8.2, 5.2, 8.2)
-      ..close();
-
-    if (isActive) {
-      canvas.drawPath(bag, softFill);
-    }
-    canvas.drawPath(bag, stroke);
-
-    // Bag handle
-    final handle = Path()
-      ..moveTo(8.5, 8.2)
-      ..lineTo(8.5, 6.8)
-      ..arcToPoint(const Offset(15.5, 6.8), radius: const Radius.circular(3.5))
-      ..lineTo(15.5, 8.2);
-    canvas.drawPath(handle, stroke);
-
-    // Clean checkmark inside the bag
-    final check = Path()
-      ..moveTo(8.6, 14.3)
-      ..lineTo(10.9, 16.6)
-      ..lineTo(15.6, 11.9);
-    canvas.drawPath(check, stroke);
-  }
-
-  void _paintLoans(
-    Canvas canvas,
-    Paint stroke,
-    Paint softFill,
-    Paint solidFill,
-  ) {
-    // Stacked card silhouette for balanced vertical height (y: 3.6 -> 20.4)
-    final backCard = Path()
-      ..moveTo(5.6, 6.4)
-      ..lineTo(5.6, 5.2)
-      ..quadraticBezierTo(5.6, 3.6, 7.2, 3.6)
-      ..lineTo(17.8, 3.6)
-      ..quadraticBezierTo(19.4, 3.6, 19.4, 5.2)
-      ..lineTo(19.4, 6.4);
-    canvas.drawPath(backCard, stroke);
-
-    final card = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(3.0, 6.6, 18.0, 13.8),
-      const Radius.circular(3.8),
-    );
-    if (isActive) {
-      canvas.drawRRect(card, softFill);
-    }
-    canvas.drawRRect(card, stroke);
-
-    // Card stripe
-    canvas.drawLine(const Offset(3.0, 10.6), const Offset(21.0, 10.6), stroke);
-
-    // Percent / rate symbol inside lower card area
-    canvas.drawLine(const Offset(14.3, 17.2), const Offset(17.7, 13.6), stroke);
-    canvas.drawCircle(const Offset(14.4, 13.9), 0.9, solidFill);
-    canvas.drawCircle(const Offset(17.6, 16.9), 0.9, solidFill);
-
-    // Small card chip on left
-    canvas.drawLine(const Offset(6.2, 15.6), const Offset(10.0, 15.6), stroke);
-  }
-
-  void _paintProfile(
-    Canvas canvas,
-    Paint stroke,
-    Paint softFill,
-    Paint solidFill,
-  ) {
-    const headCenter = Offset(12.0, 7.5);
-    if (isActive) {
-      canvas.drawCircle(headCenter, 3.6, softFill);
-    }
-    canvas.drawCircle(headCenter, 3.6, stroke);
-
-    final shoulders = Path()
-      ..moveTo(4.8, 20.3)
-      ..quadraticBezierTo(5.3, 14.5, 12.0, 14.5)
-      ..quadraticBezierTo(18.7, 14.5, 19.2, 20.3);
-    if (isActive) {
-      final filledShoulders = Path.from(shoulders)..close();
-      canvas.drawPath(filledShoulders, softFill);
-    }
-    canvas.drawPath(shoulders, stroke);
   }
 
   @override
