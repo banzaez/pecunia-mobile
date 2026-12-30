@@ -1737,4 +1737,127 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get shopGallery => 'Dosya';
+
+  @override
+  String get planFree => 'Bu ay kullanılabilir';
+
+  @override
+  String get planDaily => 'Günlük';
+
+  @override
+  String get planGoals => 'Birikim hedefleri';
+
+  @override
+  String get planTarget => 'Hedef tutar';
+
+  @override
+  String get planDeposit => 'Ayır';
+
+  @override
+  String get planRelease => 'Serbest bırak';
+
+  @override
+  String get planDue => 'Hedef tarih';
+
+  @override
+  String get planNote =>
+      'Gelecek gelirler hariç bu cüzdan için tahmin. Düzenli giderleri ve aynı para birimindeki kredileri tekrarlar için kontrol edin.';
+
+  @override
+  String get planRemove => 'Hedef silinsin ve birikim serbest bırakılsın mı?';
+
+  @override
+  String get planPin => 'Şablonu sabitle';
+
+  @override
+  String get planUnpin => 'Sabitlemeyi kaldır';
+
+  @override
+  String get planChange => 'Önceki döneme göre değişim';
+
+  @override
+  String get planLargest => 'En büyük değişim';
+
+  @override
+  String get planLeft => 'Kalan';
+
+  @override
+  String get uxMore => 'Diğer';
+
+  @override
+  String get uxNav => 'Alt çubuk';
+
+  @override
+  String get uxHow => 'Nasıl hesaplanır?';
+
+  @override
+  String get uxShort => 'Eksik';
+
+  @override
+  String get uxOver => 'Limit aşımı';
+
+  @override
+  String get uxCreate => 'Hedef oluştur';
+
+  @override
+  String get uxLimit => 'Kullanılabilir tutar';
+
+  @override
+  String get uxExtra => 'Mevcut tutarı aşıyor. Devam edilsin mi?';
+
+  @override
+  String get uxAgain => 'Kaydet ve ekle';
+
+  @override
+  String get uxDraft => 'Taslak geri yüklensin mi?';
+
+  @override
+  String get uxOpening => 'Başlangıç bakiyesi';
+
+  @override
+  String get uxSkip => 'Atla';
+
+  @override
+  String get uxBackup => 'Son yedek';
+
+  @override
+  String get uxLargest => 'En büyük gider';
+
+  @override
+  String get uxHint =>
+      'Kısayollar için + simgesine basılı tutun. Tekrarlamak için sağa kaydırın.';
+
+  @override
+  String get uxAfter => 'Alışveriş sonrası';
+
+  @override
+  String get uxTrack => 'Neyi izlemek istiyorsunuz?';
+
+  @override
+  String get uxFail => 'Kaydedilemedi. Tekrar deneyin.';
+
+  @override
+  String get uxFinish => 'Hedefe ulaşıldı!';
+
+  @override
+  String get uxNew => 'Bu dönemde yeni';
+
+  @override
+  String get uxGoalsEmpty =>
+      'Bir hedef oluşturup para ayırın. Cüzdan bakiyesi değişmez.';
+
+  @override
+  String get uxChart => 'Grafiği değiştir';
+
+  @override
+  String get uxSaved => 'İşlem kaydedildi';
+
+  @override
+  String get uxRise => 'Harcama artışı';
+
+  @override
+  String get uxFall => 'Harcama düşüşü';
+
+  @override
+  String get uxNoBackup => 'Henüz yedek yok';
 }

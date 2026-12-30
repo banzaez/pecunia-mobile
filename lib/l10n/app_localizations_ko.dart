@@ -1718,4 +1718,124 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shopGallery => '파일';
+
+  @override
+  String get planFree => '이번 달 가용 금액';
+
+  @override
+  String get planDaily => '하루 기준';
+
+  @override
+  String get planGoals => '저축 목표';
+
+  @override
+  String get planTarget => '목표 금액';
+
+  @override
+  String get planDeposit => '저축하기';
+
+  @override
+  String get planRelease => '돌려놓기';
+
+  @override
+  String get planDue => '목표일';
+
+  @override
+  String get planNote => '향후 수입을 제외한 이 지갑의 추정치입니다. 정기 지출과 동일 통화 대출의 중복을 확인하세요.';
+
+  @override
+  String get planRemove => '목표를 삭제하고 저축액을 돌려놓을까요?';
+
+  @override
+  String get planPin => '템플릿 고정';
+
+  @override
+  String get planUnpin => '고정 해제';
+
+  @override
+  String get planChange => '이전 기간 대비 변화';
+
+  @override
+  String get planLargest => '가장 큰 변화';
+
+  @override
+  String get planLeft => '남은 금액';
+
+  @override
+  String get uxMore => '더보기';
+
+  @override
+  String get uxNav => '하단 메뉴';
+
+  @override
+  String get uxHow => '계산 방법';
+
+  @override
+  String get uxShort => '부족액';
+
+  @override
+  String get uxOver => '예산 초과';
+
+  @override
+  String get uxCreate => '목표 만들기';
+
+  @override
+  String get uxLimit => '사용 가능 금액';
+
+  @override
+  String get uxExtra => '가용 잔액을 초과합니다. 계속할까요?';
+
+  @override
+  String get uxAgain => '저장 후 추가';
+
+  @override
+  String get uxDraft => '초안을 복구할까요?';
+
+  @override
+  String get uxOpening => '초기 잔액';
+
+  @override
+  String get uxSkip => '건너뛰기';
+
+  @override
+  String get uxBackup => '최근 백업';
+
+  @override
+  String get uxLargest => '가장 큰 지출';
+
+  @override
+  String get uxHint => '+를 길게 눌러 바로 가기를 보세요. 오른쪽으로 밀면 반복됩니다.';
+
+  @override
+  String get uxAfter => '구매 후';
+
+  @override
+  String get uxTrack => '무엇을 관리할까요?';
+
+  @override
+  String get uxFail => '저장하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get uxFinish => '목표 달성!';
+
+  @override
+  String get uxNew => '이번 기간 신규';
+
+  @override
+  String get uxGoalsEmpty => '목표를 만들고 저축해 보세요. 지갑 잔액은 변하지 않습니다.';
+
+  @override
+  String get uxChart => '차트 변경';
+
+  @override
+  String get uxSaved => '거래 저장됨';
+
+  @override
+  String get uxRise => '지출 증가액';
+
+  @override
+  String get uxFall => '지출 감소액';
+
+  @override
+  String get uxNoBackup => '백업 없음';
 }

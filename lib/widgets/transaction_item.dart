@@ -1,10 +1,10 @@
-import 'package:pecunia/styles/category_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/styles/category_colors.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
 import 'package:pecunia/util/ext_datetime.dart';
@@ -174,13 +174,30 @@ class TransactionItem extends StatelessWidget {
       ),
     );
 
+    Future<bool> swipe(DismissDirection direction) async {
+      if (direction == DismissDirection.startToEnd) {
+        onRepeat?.call();
+        return false;
+      }
+      return _confirmDismiss(context);
+    }
+
+    final repeatBackground = Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Icon(Icons.repeat_rounded, color: AppColors.primary(context)),
+      ),
+    );
     if (groupedInCard) {
       return Dismissible(
         key: Key(transaction.id.toString()),
-        direction: DismissDirection.endToStart,
-        confirmDismiss: (_) => _confirmDismiss(context),
+        direction: onRepeat == null
+            ? DismissDirection.endToStart
+            : DismissDirection.horizontal,
+        confirmDismiss: swipe,
         onDismissed: (_) {},
-        background: const SizedBox.shrink(),
+        background: repeatBackground,
         secondaryBackground: _deleteBackground(0, verticalMargin: 2),
         child: rowBody,
       );
@@ -198,10 +215,12 @@ class TransactionItem extends StatelessWidget {
 
     return Dismissible(
       key: Key(transaction.id.toString()),
-      direction: DismissDirection.endToStart,
-      confirmDismiss: (_) => _confirmDismiss(context),
+      direction: onRepeat == null
+          ? DismissDirection.endToStart
+          : DismissDirection.horizontal,
+      confirmDismiss: swipe,
       onDismissed: (_) {},
-      background: const SizedBox.shrink(),
+      background: repeatBackground,
       secondaryBackground: _deleteBackground(horizontalPadding),
       child: Padding(
         padding: const EdgeInsets.symmetric(

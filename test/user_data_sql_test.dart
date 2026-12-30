@@ -109,10 +109,11 @@ void main() {
 
       await sql.migrateLegacyPrefsIfNeeded(prefs);
 
-      expect(sql.cachedBudgets[10], 2500.0);
-      expect(sql.cachedRecurringRules, hasLength(1));
-      expect(sql.cachedRecurringRules.single.id, 'valid-1');
-      expect(sql.cachedCurrencyRates['EUR_USD'], 1.09);
+      expect((await sql.userData.selectAllBudgets())[10], 2500.0);
+      final migratedRules = await sql.userData.selectAllRecurringRules();
+      expect(migratedRules, hasLength(1));
+      expect(migratedRules.single.id, 'valid-1');
+      expect((await sql.userData.selectAllCurrencyRates())['EUR_USD'], 1.09);
       expect(prefs.getBool('prefs_migrated_to_sql_v4'), isTrue);
     },
   );

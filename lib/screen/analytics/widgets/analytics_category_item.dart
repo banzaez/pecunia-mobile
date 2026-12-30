@@ -1,7 +1,5 @@
-import 'package:pecunia/styles/category_colors.dart';
-import 'package:pecunia/util/app_snackbars.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/analytics.dart';
 import 'package:pecunia/providers/budget_notifier.dart';
@@ -12,7 +10,9 @@ import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/styles/category_colors.dart';
 import 'package:pecunia/util/app_haptics.dart';
+import 'package:pecunia/util/app_snackbars.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
 import 'package:pecunia/util/ext_double.dart';
@@ -112,7 +112,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
               onLongPress: canSetBudget
                   ? () {
                       AppHaptics.medium();
-                      _showBudgetDialog(
+                      showBudgetDialog(
                         context,
                         ref,
                         categoryId,
@@ -417,7 +417,7 @@ class AnalyticsCategoryItem extends ConsumerWidget {
     );
   }
 
-  Future<void> _showBudgetDialog(
+  static Future<void> showBudgetDialog(
     BuildContext context,
     WidgetRef ref,
     int categoryId,

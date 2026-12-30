@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.3.0
+
+- Open the monthly estimate below the wallet balance to review scheduled expenses, same-currency loan payments and savings goals. Setting money aside does not create an expense.
+- Manage category limits in monthly analytics and check the remaining budget before saving a new expense. Compare changes by category with the previous period.
+- Pin recent transaction templates per wallet. Use the Android home screen widget to open a new expense or income form.
+- Edit goals, customize their colors and icons, and review completed goals in the archive. Use quick contributions and check the amount available before reserving more.
+- Search categories, recover a draft in the current session, swipe to repeat, and save several transactions in succession.
+- Switch between charts, review the largest expense and open the transactions behind a category change.
+- Configure two shortcuts in More, search settings and see the last backup date. New installations can set an opening balance without recording income.
+- Database schemas 12 and 13 add goals, contributions, pinned presets, goal styles and opening balances.
+- Hide redundant daily totals on the home screen when a day has only one transaction, and streamline internal state/navigation architecture (single source of truth in Riverpod, event-driven provider updates, `StatefulShellRoute`).
+
 ## 3.2.0
 
 - Enter amounts with a built-in calculator, pick frequent categories and repeat a transaction by holding it on the home screen.

@@ -1743,4 +1743,127 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shopGallery => 'File';
+
+  @override
+  String get planFree => 'Disponibile questo mese';
+
+  @override
+  String get planDaily => 'Al giorno';
+
+  @override
+  String get planGoals => 'Obiettivi di risparmio';
+
+  @override
+  String get planTarget => 'Importo obiettivo';
+
+  @override
+  String get planDeposit => 'Accantona';
+
+  @override
+  String get planRelease => 'Sblocca';
+
+  @override
+  String get planDue => 'Scadenza';
+
+  @override
+  String get planNote =>
+      'Stima per questo conto senza entrate future. Verifica duplicati tra spese ricorrenti e prestiti nella stessa valuta.';
+
+  @override
+  String get planRemove => 'Eliminare l’obiettivo e liberare i risparmi?';
+
+  @override
+  String get planPin => 'Fissa modello';
+
+  @override
+  String get planUnpin => 'Rimuovi dai preferiti';
+
+  @override
+  String get planChange => 'Variazione sul periodo precedente';
+
+  @override
+  String get planLargest => 'Variazione maggiore';
+
+  @override
+  String get planLeft => 'Residuo';
+
+  @override
+  String get uxMore => 'Altro';
+
+  @override
+  String get uxNav => 'Barra inferiore';
+
+  @override
+  String get uxHow => 'Come si calcola?';
+
+  @override
+  String get uxShort => 'Mancano';
+
+  @override
+  String get uxOver => 'Eccedenza';
+
+  @override
+  String get uxCreate => 'Crea obiettivo';
+
+  @override
+  String get uxLimit => 'Importo disponibile';
+
+  @override
+  String get uxExtra => 'Supera il saldo disponibile. Continuare?';
+
+  @override
+  String get uxAgain => 'Salva e aggiungi';
+
+  @override
+  String get uxDraft => 'Ripristinare la bozza?';
+
+  @override
+  String get uxOpening => 'Saldo iniziale';
+
+  @override
+  String get uxSkip => 'Salta';
+
+  @override
+  String get uxBackup => 'Ultimo backup';
+
+  @override
+  String get uxLargest => 'Spesa maggiore';
+
+  @override
+  String get uxHint =>
+      'Tieni premuto + per le scorciatoie. Scorri a destra per ripetere.';
+
+  @override
+  String get uxAfter => 'Dopo l’acquisto';
+
+  @override
+  String get uxTrack => 'Cosa vuoi monitorare?';
+
+  @override
+  String get uxFail => 'Salvataggio non riuscito. Riprova.';
+
+  @override
+  String get uxFinish => 'Obiettivo raggiunto!';
+
+  @override
+  String get uxNew => 'Novità del periodo';
+
+  @override
+  String get uxGoalsEmpty =>
+      'Crea un obiettivo e metti da parte denaro senza cambiare il saldo.';
+
+  @override
+  String get uxChart => 'Cambia grafico';
+
+  @override
+  String get uxSaved => 'Operazione salvata';
+
+  @override
+  String get uxRise => 'Spese aumentate di';
+
+  @override
+  String get uxFall => 'Spese diminuite di';
+
+  @override
+  String get uxNoBackup => 'Nessun backup';
 }

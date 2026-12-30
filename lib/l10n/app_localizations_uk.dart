@@ -1741,4 +1741,127 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get shopGallery => 'Файл';
+
+  @override
+  String get planFree => 'Вільно до кінця місяця';
+
+  @override
+  String get planDaily => 'На день';
+
+  @override
+  String get planGoals => 'Цілі накопичень';
+
+  @override
+  String get planTarget => 'Сума цілі';
+
+  @override
+  String get planDeposit => 'Відкласти';
+
+  @override
+  String get planRelease => 'Повернути';
+
+  @override
+  String get planDue => 'Термін';
+
+  @override
+  String get planNote =>
+      'Оцінка для цього гаманця без майбутніх доходів. Перевірте регулярні витрати й кредити у валюті гаманця на дублікати.';
+
+  @override
+  String get planRemove => 'Видалити ціль і вивільнити кошти?';
+
+  @override
+  String get planPin => 'Закріпити шаблон';
+
+  @override
+  String get planUnpin => 'Відкріпити шаблон';
+
+  @override
+  String get planChange => 'Зміна до попереднього періоду';
+
+  @override
+  String get planLargest => 'Найбільша зміна';
+
+  @override
+  String get planLeft => 'Залишилось';
+
+  @override
+  String get uxMore => 'Ще';
+
+  @override
+  String get uxNav => 'Нижня панель';
+
+  @override
+  String get uxHow => 'Як розраховано?';
+
+  @override
+  String get uxShort => 'Бракує';
+
+  @override
+  String get uxOver => 'Перевищення на';
+
+  @override
+  String get uxCreate => 'Створити ціль';
+
+  @override
+  String get uxLimit => 'Доступно для переказу';
+
+  @override
+  String get uxExtra => 'Сума перевищує вільний залишок. Продовжити?';
+
+  @override
+  String get uxAgain => 'Зберегти й додати ще';
+
+  @override
+  String get uxDraft => 'Відновити чернетку?';
+
+  @override
+  String get uxOpening => 'Початковий баланс';
+
+  @override
+  String get uxSkip => 'Пропустити';
+
+  @override
+  String get uxBackup => 'Остання резервна копія';
+
+  @override
+  String get uxLargest => 'Найбільша витрата';
+
+  @override
+  String get uxHint =>
+      'Утримуйте «+» для швидких дій. Змахніть операцію вправо, щоб повторити.';
+
+  @override
+  String get uxAfter => 'Після покупки';
+
+  @override
+  String get uxTrack => 'Що відстежувати?';
+
+  @override
+  String get uxFail => 'Не вдалося зберегти зміни. Спробуйте ще раз.';
+
+  @override
+  String get uxFinish => 'Цілі досягнуто!';
+
+  @override
+  String get uxNew => 'Нове за період';
+
+  @override
+  String get uxGoalsEmpty =>
+      'Створіть ціль і відкладайте гроші. Баланс гаманця не зміниться.';
+
+  @override
+  String get uxChart => 'Змінити діаграму';
+
+  @override
+  String get uxSaved => 'Операцію збережено';
+
+  @override
+  String get uxRise => 'Витрати зросли на';
+
+  @override
+  String get uxFall => 'Витрати зменшилися на';
+
+  @override
+  String get uxNoBackup => 'Копій ще немає';
 }

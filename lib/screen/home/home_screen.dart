@@ -1,21 +1,31 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/providers/app_lock_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
+import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/screen/home/widgets/current_wallet.dart';
+import 'package:pecunia/screen/home/widgets/first_steps.dart';
 import 'package:pecunia/screen/home/widgets/home_bottom_overlay.dart';
 import 'package:pecunia/screen/home/widgets/home_error_listener.dart';
 import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/screen/home/widgets/home_period_filter.dart';
 import 'package:pecunia/screen/home/widgets/home_transaction_list.dart';
+import 'package:pecunia/screen/plan/plan_data.dart';
+import 'package:pecunia/screen/plan/plan_screen.dart';
+import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_motion.dart';
 import 'package:pecunia/util/ext_datetime.dart';
@@ -36,22 +46,88 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  static const _quick = MethodChannel('pecunia/quick');
+  TransactionType? _pending;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.invalidate(planProvider),
+    );
+    if (Platform.isAndroid) {
+      _quick.setMethodCallHandler((_) => _consumeQuickEntry());
+      unawaited(_consumeQuickEntry());
+    }
+  }
+
+  Future<void> _consumeQuickEntry() async {
+    final type = await _quick.invokeMethod<String>('consume');
+    if (!mounted || type == null) return;
+    _pending = type == 'income'
+        ? TransactionType.income
+        : TransactionType.expense;
+    _openWhenReady();
+  }
+
+  void _openWhenReady() {
+    if (_pending == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _pending == null) return;
+      final lock = ref.read(appLockNotifierProvider);
+      if ((lock.enabled && !lock.unlocked) ||
+          ref.read(transactionNotifierProvider).walletId <= 0) {
+        return;
+      }
+      final type = _pending!;
+      _pending = null;
+      unawaited(
+        context.push<void>(
+          AppRoute.transactionForm.path,
+          extra: TransactionFormArguments(type: type),
+        ),
+      );
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
   final TextEditingController _searchController = TextEditingController();
 
   @override
   void dispose() {
+    if (Platform.isAndroid) _quick.setMethodCallHandler(null);
+    _lifecycle.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(appLockNotifierProvider, (_, _) => _openWhenReady());
+    ref.listen(
+      transactionNotifierProvider.select((s) => s.walletId),
+      (_, _) => _openWhenReady(),
+    );
     final isInitializing = ref.watch(
       homeNotifierProvider.select((s) => s.isInitializing),
     );
     final currentWallet = ref.watch(
       homeNotifierProvider.select((s) => s.currentWallet),
     );
+    if (currentWallet != null &&
+        !isInitializing &&
+        ref.read(sqlProviderProvider).isNewInstall) {
+      ref.read(sqlProviderProvider).isNewInstall = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+          showDialog<void>(
+            context: context,
+            builder: (_) => FirstSteps(currentWallet),
+          );
+        }
+      });
+    }
     final isSearching = ref.watch(
       homeNotifierProvider.select((s) => s.isSearching),
     );
@@ -91,7 +167,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             hintText: l10n.searchPlaceholder,
             onChanged: (value) => ref
                 .read(homeNotifierProvider.notifier)
-                .setSearchQuery(value, l10n: l10n),
+                .setSearchQuery(
+                  value,
+                  categoryNameOf: (cat) => cat.localizedName(l10n),
+                ),
             onClose: () {
               _searchController.clear();
               ref.read(homeNotifierProvider.notifier).toggleSearch();
@@ -256,6 +335,9 @@ class _HomeScreenBodyState extends ConsumerState<HomeScreenBody> {
           },
           child: TotalHeader(
             total: total,
+            footer: currentWallet == null
+                ? null
+                : PlanButton(currentWallet, visible: showBalance),
             previousExpense: previousExpense,
             previousLabel: ref.watch(
               homeNotifierProvider.select((s) {
@@ -274,7 +356,12 @@ class _HomeScreenBodyState extends ConsumerState<HomeScreenBody> {
               final analytics = ref.read(analyticsNotifierProvider.notifier);
               if (home.period == HomePeriodType.custom &&
                   home.customRange != null) {
-                analytics.setCustomRange(home.customRange!);
+                analytics.setCustomRange(
+                  DateTimeRange(
+                    start: home.customRange!.start,
+                    end: home.customRange!.end,
+                  ),
+                );
               } else {
                 analytics.setDate(home.activeRange.start, DateType.month);
               }
@@ -290,6 +377,7 @@ class _HomeScreenBodyState extends ConsumerState<HomeScreenBody> {
         ),
         const SizedBox(height: 12),
         const HomePeriodFilter(),
+        const GestureHint(),
         const SizedBox(height: 8),
       ],
     );

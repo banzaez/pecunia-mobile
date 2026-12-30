@@ -1,13 +1,18 @@
+import 'package:pecunia/data/sql/sql_table_categories.dart';
+import 'package:pecunia/data/sql/sql_table_transactions.dart';
 import 'package:pecunia/models/analytics.dart';
 import 'package:pecunia/models/analytics_filter.dart';
-import 'package:pecunia/data/sql/sql_table_transactions.dart';
+import 'package:pecunia/models/finance_categories.dart';
+import 'package:pecunia/models/finance_category.dart';
 import 'package:pecunia/util/sql_fun.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
 
 class SQLAnalytics {
-  SQLAnalytics(this._database);
+  SQLAnalytics(this._database, [SQLTableCategories? categories])
+    : _categories = categories ?? SQLTableCategories(_database);
 
   final sql.Database _database;
+  final SQLTableCategories _categories;
 
   // ----------FILTERS---------------------------------------------------------------------------
 
@@ -56,9 +61,30 @@ class SQLAnalytics {
       [walletId, fromDateTime(startDate), fromDateTime(endDate)],
     );
 
-    return List.generate(
-      maps.length,
-      (index) => Analytics.fromJson(maps[index]),
-    );
+    final missingIds = <int>{};
+    for (final row in maps) {
+      final catId = row['category'] as int?;
+      if (catId != null && FinanceCategories.getCategoryById(catId) == null) {
+        missingIds.add(catId);
+      }
+    }
+    final customMap = missingIds.isEmpty
+        ? const <int, FinanceCategory>{}
+        : await _categories.selectMapByIds(missingIds);
+
+    return [
+      for (final row in maps)
+        () {
+          final parsed = Analytics.fromJson(row);
+          final catId = row['category'] as int?;
+          if (parsed.category == null && catId != null) {
+            final custom = customMap[catId];
+            if (custom != null) {
+              return Analytics(custom, parsed.total, parsed.date, parsed.count);
+            }
+          }
+          return parsed;
+        }(),
+    ];
   }
 }

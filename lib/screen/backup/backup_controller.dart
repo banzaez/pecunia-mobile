@@ -26,7 +26,10 @@ import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
+import 'package:pecunia/providers/transaction_session.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/screen/plan/plan_data.dart';
+import 'package:pecunia/screen/transaction_form/pinned_presets.dart';
 import 'package:pecunia/util/app_logger.dart';
 import 'package:pecunia/util/backup_crypto.dart';
 import 'package:pecunia/util/csv_import_parser.dart';
@@ -114,11 +117,14 @@ class BackupNotifier extends Notifier<BackupState> {
 
   Future<void> _refreshAll() async {
     final prevWalletId = ref.read(transactionNotifierProvider).walletId;
-    await ref.read(sqlProviderProvider).reloadUserData();
-    ref.invalidate(budgetNotifierProvider);
-    ref.invalidate(recurringNotifierProvider);
-    ref.invalidate(currencyRateSyncProvider);
-    ref.invalidate(currencyRateNotifierProvider);
+    await ref.read(budgetNotifierProvider.notifier).refresh();
+    ref.invalidate(planProvider);
+    ref.invalidate(draftsProvider);
+    ref.invalidate(highlightProvider);
+    ref.invalidate(pinnedProvider);
+    await ref.read(recurringNotifierProvider.notifier).refresh();
+    await ref.read(currencyRateSyncProvider.notifier).refresh();
+    await ref.read(currencyRateNotifierProvider.notifier).refresh();
     ref.invalidate(shoppingListNotifierProvider);
     await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
     ref.invalidate(loanNotifierProvider);

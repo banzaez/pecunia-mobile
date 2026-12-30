@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/analytics_filter.dart';
 import 'package:pecunia/models/currency.dart';
@@ -9,6 +9,7 @@ import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_bottom_overlay.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_category_list.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_top_overlay.dart';
+import 'package:pecunia/screen/analytics/widgets/plan_insights.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/styles/app_colors.dart';
@@ -41,7 +42,8 @@ Future<void> pickAnalyticsDate(BuildContext context, WidgetRef ref) async {
 }
 
 class AnalyticsScreen extends ConsumerWidget {
-  const AnalyticsScreen({super.key});
+  const AnalyticsScreen({super.key, this.budgets = false});
+  final bool budgets;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -106,13 +108,14 @@ class AnalyticsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: const AnalyticsScreenBody(),
+      body: AnalyticsScreenBody(budgets: budgets),
     );
   }
 }
 
 class AnalyticsScreenBody extends ConsumerWidget {
-  const AnalyticsScreenBody({super.key});
+  const AnalyticsScreenBody({super.key, this.budgets = false});
+  final bool budgets;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -138,10 +141,13 @@ class AnalyticsScreenBody extends ConsumerWidget {
                 slivers: [
                   const SliverToBoxAdapter(child: SizedBox(height: 8)),
                   const SliverToBoxAdapter(child: _AnalyticsInsightsBar()),
+                  if (budgets)
+                    const SliverToBoxAdapter(child: PlanInsights(expand: true)),
                   if (hasCategories)
                     const SliverToBoxAdapter(
                       child: AnalyticsGraphSection(graphHeight: graphHeight),
                     ),
+                  if (!budgets) const SliverToBoxAdapter(child: PlanInsights()),
                   AnalyticsCategoryList(bottomPadding: systemBottom + 168),
                 ],
               ),

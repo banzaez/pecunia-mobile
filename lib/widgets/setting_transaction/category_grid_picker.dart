@@ -1,4 +1,3 @@
-import 'package:pecunia/styles/category_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
@@ -10,10 +9,11 @@ import 'package:pecunia/screen/categories/widgets/category_form_sheet.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/styles/category_colors.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
 
 /// Responsive category grid for the transaction sheet.
-class CategoryGridPicker extends ConsumerWidget {
+class CategoryGridPicker extends ConsumerStatefulWidget {
   const CategoryGridPicker({
     super.key,
     required this.type,
@@ -37,12 +37,37 @@ class CategoryGridPicker extends ConsumerWidget {
   final VoidCallback? onTransferTap;
   final String? errorText;
 
+  @override
+  ConsumerState<CategoryGridPicker> createState() => _CategoryGridPickerState();
+}
+
+class _CategoryGridPickerState extends ConsumerState<CategoryGridPicker> {
+  bool expanded = false;
+  String query = '';
+  TransactionType get type => widget.type;
+  @override
+  void didUpdateWidget(CategoryGridPicker old) {
+    super.didUpdateWidget(old);
+    if (old.type != type || old.selectedCategory != widget.selectedCategory) {
+      expanded = false;
+      query = '';
+    }
+  }
+
   Color _accentColor(BuildContext context) => type == TransactionType.income
       ? AppColors.incomeOnSurface(context)
       : AppColors.expenseAccent(context);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final selectedCategory = widget.selectedCategory;
+    final selectedSubcategory = widget.selectedSubcategory;
+    final onCategoryChanged = widget.onCategoryChanged;
+    final onSubcategoryChanged = widget.onSubcategoryChanged;
+    final preferredIds = widget.preferredIds;
+    final onTransferTap = widget.onTransferTap;
+    final errorText = widget.errorText;
+    final onExpand = widget.onExpand;
     final l10n = AppLocalizations.of(context);
     final categoryState = ref.watch(categoryNotifierProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -63,8 +88,8 @@ class CategoryGridPicker extends ConsumerWidget {
     final subcategories = [
       ...rawSubcategories,
       if (selectedSubcategory != null &&
-          !rawSubcategories.any((s) => s.id == selectedSubcategory!.id))
-        selectedSubcategory!,
+          !rawSubcategories.any((s) => s.id == selectedSubcategory.id))
+        selectedSubcategory,
     ];
     final canAddSubcategory =
         resolvedSelected != null &&
@@ -76,7 +101,16 @@ class CategoryGridPicker extends ConsumerWidget {
         : CategoryColors.of(context, resolvedSelected);
     final errorColor = AppColors.errorOnSurface(context);
 
-    final selectedIndex = categories.indexWhere(
+    final filtered = categories
+        .where(
+          (item) =>
+              item.localizedName(l10n).toLowerCase().contains(query) ||
+              item.subcategories.any(
+                (c) => c.localizedName(l10n).toLowerCase().contains(query),
+              ),
+        )
+        .toList();
+    final selectedIndex = filtered.indexWhere(
       (c) => c.id == resolvedSelected?.id,
     );
     final subcategoryPanel = subcategories.isNotEmpty || canAddSubcategory
@@ -195,8 +229,10 @@ class CategoryGridPicker extends ConsumerWidget {
       );
     }
 
+    final compact =
+        widget.onExpand != null && categories.length > 8 && !expanded;
     final tiles = <Widget>[
-      for (final item in categories)
+      for (final item in filtered.take(compact ? 6 : filtered.length))
         _CategoryTile(
           label: item.localizedName(l10n),
           icon: CategoryIconHelper.getCategoryIcon(item),
@@ -211,21 +247,22 @@ class CategoryGridPicker extends ConsumerWidget {
           icon: Icons.swap_horiz_rounded,
           isSelected: false,
           accentColor: accent,
-          onTap: onTransferTap!,
+          onTap: onTransferTap,
         ),
-      _CategoryTile(
-        label: l10n.categoryAddShort,
-        icon: Icons.add_rounded,
-        isSelected: false,
-        accentColor: accent,
-        isMuted: true,
-        onTap: () async {
-          final created = await CategoryFormSheet.show(context, type: type);
-          if (created != null && context.mounted) {
-            onCategoryChanged(created);
-          }
-        },
-      ),
+      if (!compact)
+        _CategoryTile(
+          label: l10n.categoryAddShort,
+          icon: Icons.add_rounded,
+          isSelected: false,
+          accentColor: accent,
+          isMuted: true,
+          onTap: () async {
+            final created = await CategoryFormSheet.show(context, type: type);
+            if (created != null && context.mounted) {
+              onCategoryChanged(created);
+            }
+          },
+        ),
     ];
 
     return Column(
@@ -237,12 +274,23 @@ class CategoryGridPicker extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                errorText!,
+                errorText,
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: errorColor),
               ),
             ),
           ),
+        if (!compact && categories.length > 8) ...[
+          TextField(
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search),
+              hintText: l10n.searchPlaceholder,
+            ),
+            onChanged: (v) => setState(() => query = v.trim().toLowerCase()),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (filtered.isEmpty) Text(l10n.searchNothingFound),
         LayoutBuilder(
           builder: (context, constraints) {
             final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
@@ -275,6 +323,12 @@ class CategoryGridPicker extends ConsumerWidget {
             );
           },
         ),
+        if (compact)
+          TextButton.icon(
+            icon: const Icon(Icons.search),
+            onPressed: () => setState(() => expanded = true),
+            label: Text('${l10n.categoriesTitle} · ${categories.length}'),
+          ),
       ],
     );
   }

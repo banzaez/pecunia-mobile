@@ -158,9 +158,10 @@ void main() {
     ]);
 
     // Reloading SQLite restores cached API rates & metadata
-    await sql.reloadUserData();
-    expect(sql.cachedApiCurrencyRates['EUR'], 0.85);
-    expect(sql.cachedRateSyncMeta.lastFetchedAt, t25h);
+    final persistedRates = await sql.userData.selectAllApiRates();
+    final persistedMeta = await sql.userData.selectRateSyncMeta();
+    expect(persistedRates['EUR'], 0.85);
+    expect(persistedMeta.lastFetchedAt, t25h);
   });
 
   test(
@@ -217,7 +218,8 @@ void main() {
       expect(await syncNotifier.syncIfNeeded(force: true), isFalse);
       final stateAfterError = container.read(currencyRateSyncProvider);
       expect(stateAfterError.errorMessage, isNotNull);
-      expect(sql.cachedApiCurrencyRates['EUR'], 0.88);
+      expect(stateAfterError.apiRates['EUR'], 0.88);
+      expect((await sql.userData.selectAllApiRates())['EUR'], 0.88);
     },
   );
 
@@ -399,7 +401,10 @@ void main() {
 
       // Overwriting from the inverse side removes the old conflicting key
       await rateNotifier.setDirectRate('USD', 'EUR', 0.80);
-      expect(sql.cachedCurrencyRates.containsKey('EUR_USD'), isFalse);
+      expect(
+        (await sql.userData.selectAllCurrencyRates()).containsKey('EUR_USD'),
+        isFalse,
+      );
       expect(rateNotifier.rateToBase('USD', 'EUR'), 0.80);
 
       // Removing inverse rate also cleans up any remaining direct/inverse key

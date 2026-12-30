@@ -1742,4 +1742,127 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get shopGallery => 'Plik';
+
+  @override
+  String get planFree => 'Dostępne w tym miesiącu';
+
+  @override
+  String get planDaily => 'Dziennie';
+
+  @override
+  String get planGoals => 'Cele oszczędnościowe';
+
+  @override
+  String get planTarget => 'Kwota docelowa';
+
+  @override
+  String get planDeposit => 'Odłóż';
+
+  @override
+  String get planRelease => 'Uwolnij';
+
+  @override
+  String get planDue => 'Termin';
+
+  @override
+  String get planNote =>
+      'Szacunek dla tego portfela bez przyszłych wpływów. Sprawdź duplikaty wydatków cyklicznych i kredytów w walucie portfela.';
+
+  @override
+  String get planRemove => 'Usunąć cel i uwolnić środki?';
+
+  @override
+  String get planPin => 'Przypnij szablon';
+
+  @override
+  String get planUnpin => 'Odepnij szablon';
+
+  @override
+  String get planChange => 'Zmiana względem poprzedniego okresu';
+
+  @override
+  String get planLargest => 'Największa zmiana';
+
+  @override
+  String get planLeft => 'Pozostało';
+
+  @override
+  String get uxMore => 'Więcej';
+
+  @override
+  String get uxNav => 'Dolny pasek';
+
+  @override
+  String get uxHow => 'Jak to obliczono?';
+
+  @override
+  String get uxShort => 'Brakuje';
+
+  @override
+  String get uxOver => 'Przekroczenie';
+
+  @override
+  String get uxCreate => 'Utwórz cel';
+
+  @override
+  String get uxLimit => 'Dostępna kwota';
+
+  @override
+  String get uxExtra => 'Kwota przekracza dostępne środki. Kontynuować?';
+
+  @override
+  String get uxAgain => 'Zapisz i dodaj kolejną';
+
+  @override
+  String get uxDraft => 'Przywrócić szkic?';
+
+  @override
+  String get uxOpening => 'Saldo początkowe';
+
+  @override
+  String get uxSkip => 'Pomiń';
+
+  @override
+  String get uxBackup => 'Ostatnia kopia';
+
+  @override
+  String get uxLargest => 'Największy wydatek';
+
+  @override
+  String get uxHint =>
+      'Przytrzymaj + dla skrótów. Przesuń w prawo, aby powtórzyć.';
+
+  @override
+  String get uxAfter => 'Po zakupie';
+
+  @override
+  String get uxTrack => 'Co chcesz śledzić?';
+
+  @override
+  String get uxFail => 'Nie udało się zapisać. Spróbuj ponownie.';
+
+  @override
+  String get uxFinish => 'Cel osiągnięty!';
+
+  @override
+  String get uxNew => 'Nowe w tym okresie';
+
+  @override
+  String get uxGoalsEmpty =>
+      'Utwórz cel i odkładaj pieniądze bez zmiany salda portfela.';
+
+  @override
+  String get uxChart => 'Zmień wykres';
+
+  @override
+  String get uxSaved => 'Zapisano transakcję';
+
+  @override
+  String get uxRise => 'Wydatki wzrosły o';
+
+  @override
+  String get uxFall => 'Wydatki spadły o';
+
+  @override
+  String get uxNoBackup => 'Brak kopii';
 }

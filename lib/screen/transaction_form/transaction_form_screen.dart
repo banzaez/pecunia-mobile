@@ -1,5 +1,3 @@
-import 'package:pecunia/screen/transaction_form/widgets/amount_keypad.dart';
-import 'package:pecunia/util/ext_double.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,14 +10,18 @@ import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
+import 'package:pecunia/providers/transaction_session.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
+import 'package:pecunia/screen/transaction_form/widgets/amount_keypad.dart';
+import 'package:pecunia/screen/transaction_form/widgets/budget_preview.dart';
 import 'package:pecunia/screen/transaction_form/widgets/grouped_param_tile.dart';
 import 'package:pecunia/screen/transaction_form/widgets/hero_amount_field.dart';
 import 'package:pecunia/screen/transaction_form/widgets/linked_shopping_list_banner.dart';
 import 'package:pecunia/screen/transaction_form/widgets/repeat_picker_sheet.dart';
 import 'package:pecunia/screen/transaction_form/widgets/transaction_form_header.dart';
+import 'package:pecunia/screen/transaction_form/widgets/transaction_form_sections.dart';
 import 'package:pecunia/screen/transaction_form/widgets/transaction_recent_presets.dart';
 import 'package:pecunia/screen/transaction_form/widgets/transaction_save_button.dart';
 import 'package:pecunia/screen/transaction_form/widgets/transaction_type_control.dart';
@@ -34,8 +36,8 @@ import 'package:pecunia/util/sheet_save.dart';
 import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
 import 'package:pecunia/widgets/app_card.dart';
-import 'package:pecunia/widgets/fields/app_date_time_field.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
+import 'package:pecunia/widgets/fields/app_date_time_field.dart';
 import 'package:pecunia/widgets/setting_transaction/category_grid_picker.dart';
 import 'package:pecunia/widgets/setting_transaction/setting_transaction_controller.dart';
 
@@ -78,10 +80,51 @@ class _TransactionFormContentState
   final FocusNode _descriptionFocus = FocusNode();
   var _isSaving = false;
   bool _choosingCategory = false;
+  late final Map<(int, TransactionType), Draft> _drafts;
+  bool _saved = false;
+  bool get _plain =>
+      widget.args.transaction == null &&
+      widget.args.onCreated == null &&
+      widget.args.sourceShoppingListId == null;
+  Future<void> _restore() async {
+    if (!mounted || !_plain) return;
+    final draft = _drafts.remove((_ctrl.walletId, _ctrl.type));
+    if (draft == null) return;
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.uxDraft),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.dialogDeleteDelete),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.categoriesRestore),
+          ),
+        ],
+      ),
+    );
+    if (ok == null) {
+      _drafts[(draft.tx.walletId, draft.tx.type)] = draft;
+      return;
+    }
+    if (!mounted || !ok) return;
+    _ctrl.amount.text = draft.expression;
+    _ctrl.category = draft.tx.category;
+    _ctrl.subcategory = draft.tx.subcategory;
+    _ctrl.description.text = draft.tx.description;
+    _ctrl.datetime = draft.tx.createdAt;
+    _ctrl.repeatFrequency = draft.frequency;
+  }
 
   @override
   void initState() {
     super.initState();
+    _drafts = ref.read(draftsProvider);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _restore());
     _ctrl = SettingTransactionController(
       type: widget.args.type,
       transaction: widget.args.transaction,
@@ -110,6 +153,17 @@ class _TransactionFormContentState
 
   @override
   void dispose() {
+    if (_plain &&
+        !_saved &&
+        (_ctrl.amount.text.isNotEmpty ||
+            _ctrl.category != null ||
+            _ctrl.description.text.isNotEmpty)) {
+      _drafts[(_ctrl.walletId, _ctrl.type)] = (
+        tx: _ctrl.buildTransaction(),
+        expression: _ctrl.amount.text,
+        frequency: _ctrl.repeatFrequency,
+      );
+    }
     _amountFocus.dispose();
     _descriptionFocus.dispose();
     _ctrl.dispose();
@@ -383,35 +437,12 @@ class _TransactionFormContentState
                               ),
                               AppSpaces.v10,
                             ],
-                            // Description outlined card
-                            AppCard(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
-                              child: TextField(
-                                focusNode: _descriptionFocus,
-                                controller: _ctrl.description,
-                                textCapitalization:
-                                    TextCapitalization.sentences,
-                                minLines: 1,
-                                maxLines: 3,
-                                textInputAction: TextInputAction.done,
-                                onSubmitted: (_) => _save(),
-                                style: AppTextStyle.bodyMd(color: titleColor),
-                                decoration: InputDecoration(
-                                  labelText: l10n.settingTranDescription,
-                                  labelStyle: AppTextStyle.bodySm(
-                                    color: AppColors.onSurfaceVariant(context),
-                                  ),
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  filled: false,
-                                  contentPadding: EdgeInsets.zero,
-                                  isDense: true,
-                                ),
-                              ),
+                            TransactionDescriptionCard(
+                              focusNode: _descriptionFocus,
+                              controller: _ctrl.description,
+                              label: l10n.settingTranDescription,
+                              textColor: titleColor,
+                              onSubmitted: _save,
                             ),
                           ],
                         ),
@@ -429,22 +460,18 @@ class _TransactionFormContentState
                     : const SizedBox.shrink(),
               ),
             if (checkout)
-              ListenableBuilder(
-                listenable: _ctrl.amount,
-                builder: (context, _) {
-                  final initial = _ctrl.transaction.amount.abs();
-                  final value = _ctrl.amount.completeAmount;
-                  if (initial == 0 ||
-                      value == null ||
-                      (initial - value).abs() < 0.005) {
-                    return const SizedBox.shrink();
-                  }
-                  final difference = value - initial;
-                  return Text(
-                    '${l10n.shoppingListTotalPlannedValue(initial.formatCurrency(currencySymbol))} · ${difference > 0 ? "+" : ""}${difference.formatCurrency(currencySymbol)}',
-                    textAlign: TextAlign.center,
-                  );
-                },
+              TransactionCheckoutDeltaNotice(
+                amountController: _ctrl.amount,
+                initialAmount: _ctrl.transaction.amount,
+                currencySymbol: currencySymbol,
+              ),
+            if (!isEditing && isExpense && _ctrl.category != null)
+              BudgetPreview(
+                wallet: activeWallet?.id ?? _ctrl.walletId,
+                category: _ctrl.category!.id,
+                date: _ctrl.datetime,
+                amount: _ctrl.amount,
+                symbol: currencySymbol,
               ),
             ListenableBuilder(
               listenable: _ctrl.amount,
@@ -458,6 +485,13 @@ class _TransactionFormContentState
                 bottomPadding: widget.isSheet
                     ? (systemBottom > 0 ? systemBottom : 16)
                     : 14,
+                onAgain:
+                    !_isSaving &&
+                        !isEditing &&
+                        !checkout &&
+                        widget.args.onCreated == null
+                    ? () => _save(again: true)
+                    : null,
                 onSave: _isSaving ? null : _save,
               ),
             ),
@@ -478,16 +512,8 @@ class _TransactionFormContentState
     }
   }
 
-  String _repeatLabel(AppLocalizations l10n, RecurringFrequency? freq) {
-    switch (freq) {
-      case null:
-        return l10n.tranRepeatNone;
-      case RecurringFrequency.weekly:
-        return l10n.tranRepeatWeekly;
-      case RecurringFrequency.monthly:
-        return l10n.tranRepeatMonthly;
-    }
-  }
+  String _repeatLabel(AppLocalizations l10n, RecurringFrequency? freq) =>
+      transactionRepeatLabel(l10n, freq);
 
   Future<void> _pickRepeat(AppLocalizations l10n) async {
     final picked = await appBottomSheet<(RecurringFrequency?,)>(
@@ -513,7 +539,7 @@ class _TransactionFormContentState
     if (mounted && rows.isNotEmpty) _close(true);
   }
 
-  Future<void> _save() async {
+  Future<void> _save({bool again = false}) async {
     if (_isSaving) return;
     setState(() => _isSaving = true);
     try {
@@ -532,7 +558,11 @@ class _TransactionFormContentState
       final repeatFreq = _ctrl.repeatFrequency;
       final updated = _ctrl.buildTransaction();
 
+      int? inserted;
+      final highlight = ref.read(highlightProvider.notifier);
+      final router = GoRouter.maybeOf(context);
       final saved = await saveSheetAndPop(
+        close: !again,
         context: context,
         validate: () {
           final valid = _ctrl.isOk(
@@ -551,6 +581,8 @@ class _TransactionFormContentState
           final tx = _ctrl.buildTransaction();
           if (tx.id == 0) {
             final createdId = await txNotifier.addSQL(tx);
+            inserted = createdId;
+            if (!mounted) return;
             if (createdId != null &&
                 ref.read(transactionNotifierProvider).error == null) {
               await widget.args.onCreated?.call(createdId, tx);
@@ -559,33 +591,45 @@ class _TransactionFormContentState
             await txNotifier.updateSQL(tx);
           }
         },
-        hasError: () => ref.read(transactionNotifierProvider).error != null,
+        hasError: () =>
+            !mounted || ref.read(transactionNotifierProvider).error != null,
         popResult: true,
       );
 
       if (saved) {
+        _saved = !again;
+        if (inserted != null) {
+          highlight.mark(inserted!);
+          AppHaptics.selection();
+          if (widget.args.onCreated == null) {
+            showTransactionSavedSnackBar(
+              messenger: messenger,
+              l10n: l10n,
+              transaction: updated.copyWith(id: inserted),
+              showEditAction: !again,
+              router: router,
+            );
+          }
+        }
+        if (again && mounted) {
+          _ctrl.amount.clear();
+          _ctrl.description.clear();
+          _ctrl.category = null;
+          _ctrl.repeatFrequency = null;
+          _choosingCategory = false;
+          revealField(context, _amountKey, focus: _amountFocus);
+        }
         final walletId = updated.walletId != 0
             ? updated.walletId
             : fallbackWalletId;
         final savedTx = updated.copyWith(walletId: walletId);
 
         if (isNew && repeatFreq != null && updated.category != null) {
-          final rule = RecurringRule(
-            id: DateTime.now().microsecondsSinceEpoch.toString(),
+          await createRecurringRuleFromTransaction(
+            recurringNotifier: recurringNotifier,
+            transaction: updated,
             walletId: walletId,
-            amount: updated.amount,
-            categoryId: updated.category!.id,
-            subcategoryId: updated.subcategory?.id,
-            description: updated.description,
             frequency: repeatFreq,
-            nextRunDate: DateTime(
-              updated.createdAt.year,
-              updated.createdAt.month,
-              updated.createdAt.day,
-            ),
-          );
-          await recurringNotifier.addRule(
-            rule.copyWith(nextRunDate: rule.advanceDate(rule.nextRunDate)),
           );
         }
 

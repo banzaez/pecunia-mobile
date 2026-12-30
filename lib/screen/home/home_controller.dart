@@ -1,13 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/analytics_total.dart';
+import 'package:pecunia/models/date_period.dart';
 import 'package:pecunia/models/finance_categories.dart';
+import 'package:pecunia/models/finance_category.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/providers/category_notifier.dart';
 import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
@@ -28,7 +29,7 @@ class HomeState {
   final Wallet? currentWallet;
   final bool isInitializing;
   final HomePeriodType period;
-  final DateTimeRange? customRange;
+  final DatePeriod? customRange;
   final List<Transaction>? periodTransactions;
   final AnalyticsTotal? periodTotal;
   final double? previousMonthExpense;
@@ -59,26 +60,26 @@ class HomeState {
     this.typeFilter,
   });
 
-  DateTimeRange get activeRange {
+  DatePeriod get activeRange {
     final now = DateTime.now();
     switch (period) {
       case HomePeriodType.thisMonth:
-        return DateTimeRange(start: now.startOfMonth, end: now.endOfMonth);
+        return DatePeriod(start: now.startOfMonth, end: now.endOfMonth);
       case HomePeriodType.lastMonth:
         final prevMonth = DateTime(now.year, now.month - 1, 1);
-        return DateTimeRange(
+        return DatePeriod(
           start: prevMonth.startOfMonth,
           end: prevMonth.endOfMonth,
         );
       case HomePeriodType.custom:
         final range = customRange;
         if (range != null) {
-          return DateTimeRange(
+          return DatePeriod(
             start: range.start.startOfDay,
             end: range.end.endOfDay,
           );
         }
-        return DateTimeRange(start: now.startOfMonth, end: now.endOfMonth);
+        return DatePeriod(start: now.startOfMonth, end: now.endOfMonth);
     }
   }
 
@@ -86,7 +87,7 @@ class HomeState {
     Wallet? currentWallet,
     bool? isInitializing,
     HomePeriodType? period,
-    DateTimeRange? customRange,
+    DatePeriod? customRange,
     List<Transaction>? periodTransactions,
     bool clearPeriodTransactions = false,
     AnalyticsTotal? periodTotal,
@@ -138,7 +139,7 @@ class HomeNotifier extends Notifier<HomeState> {
   int _loadRequestId = 0;
   int _searchRequestId = 0;
   bool _recurringProcessed = false;
-  AppLocalizations? _lastSearchL10n;
+  String Function(FinanceCategory)? _lastCategoryNameResolver;
   Timer? _searchDebounce;
 
   @override
@@ -149,7 +150,7 @@ class HomeNotifier extends Notifier<HomeState> {
       if (next.wallets.isNotEmpty) {
         _onWalletsChanged(next.wallets);
       } else {
-        state = const HomeState(isInitializing: true);
+        state = state.copyWith(isInitializing: true);
       }
     });
 
@@ -166,6 +167,29 @@ class HomeNotifier extends Notifier<HomeState> {
       }
     });
 
+    final prefs = ref.read(sharedPreferencesProvider);
+    final lastPeriod =
+        HomePeriodType.values
+            .where((e) => e.name == prefs.getString('home.period'))
+            .firstOrNull ??
+        HomePeriodType.thisMonth;
+    final range = prefs.getStringList('home.range');
+    final start = range?.length == 2 ? DateTime.tryParse(range!.first) : null;
+    final end = range?.length == 2 ? DateTime.tryParse(range!.last) : null;
+    final custom = start != null && end != null && !end.isBefore(start)
+        ? DatePeriod(start: start, end: end)
+        : null;
+    HomeState initial(Wallet? wallet) => HomeState(
+      currentWallet: wallet,
+      isInitializing: wallet == null,
+      period: lastPeriod == HomePeriodType.custom && custom == null
+          ? HomePeriodType.thisMonth
+          : lastPeriod,
+      customRange: custom,
+      typeFilter: TransactionType.values
+          .where((e) => e.name == prefs.getString('home.type'))
+          .firstOrNull,
+    );
     // Initial load
     final wallets = ref.read(walletNotifierProvider).wallets;
     if (wallets.isNotEmpty) {
@@ -175,10 +199,10 @@ class HomeNotifier extends Notifier<HomeState> {
         _selectWallet(firstWallet);
         _processRecurringOnce();
       });
-      return HomeState(currentWallet: firstWallet, isInitializing: false);
+      return initial(firstWallet);
     }
 
-    return const HomeState(isInitializing: true);
+    return initial(null);
   }
 
   void _onWalletsChanged(List<Wallet> wallets) {
@@ -235,8 +259,18 @@ class HomeNotifier extends Notifier<HomeState> {
     }
   }
 
-  void setPeriod(HomePeriodType period, {DateTimeRange? customRange}) {
+  void setPeriod(HomePeriodType period, {DatePeriod? customRange}) {
     AppHaptics.selection();
+    final prefs = ref.read(sharedPreferencesProvider);
+    unawaited(prefs.setString('home.period', period.name));
+    if (customRange != null) {
+      unawaited(
+        prefs.setStringList('home.range', [
+          customRange.start.toIso8601String(),
+          customRange.end.toIso8601String(),
+        ]),
+      );
+    }
     state = state.copyWith(
       period: period,
       customRange: customRange ?? state.customRange,
@@ -275,6 +309,15 @@ class HomeNotifier extends Notifier<HomeState> {
     if (state.typeFilter == type) return;
     AppHaptics.selection();
     state = state.copyWith(typeFilter: type, clearTypeFilter: type == null);
+    _saveFilter();
+  }
+
+  void _saveFilter() {
+    unawaited(
+      ref
+          .read(sharedPreferencesProvider)
+          .setString('home.type', state.typeFilter?.name ?? ''),
+    );
   }
 
   void resetFilters() {
@@ -289,6 +332,7 @@ class HomeNotifier extends Notifier<HomeState> {
       isSearchLoading: false,
       clearTypeFilter: true,
     );
+    _saveFilter();
   }
 
   void removeTransactionOptimistically(int id) {
@@ -302,9 +346,12 @@ class HomeNotifier extends Notifier<HomeState> {
     );
   }
 
-  Future<void> setSearchQuery(String query, {AppLocalizations? l10n}) async {
-    if (l10n != null) {
-      _lastSearchL10n = l10n;
+  Future<void> setSearchQuery(
+    String query, {
+    String Function(FinanceCategory)? categoryNameOf,
+  }) async {
+    if (categoryNameOf != null) {
+      _lastCategoryNameResolver = categoryNameOf;
     }
     if (state.searchQuery == query) return;
     _searchRequestId++;
@@ -335,7 +382,7 @@ class HomeNotifier extends Notifier<HomeState> {
         walletId: walletId,
         rawQuery: query,
         trimmed: trimmed,
-        l10n: l10n ?? _lastSearchL10n,
+        categoryNameOf: categoryNameOf ?? _lastCategoryNameResolver,
       );
     });
   }
@@ -348,7 +395,7 @@ class HomeNotifier extends Notifier<HomeState> {
       walletId: walletId,
       rawQuery: state.searchQuery,
       trimmed: trimmed,
-      l10n: _lastSearchL10n,
+      categoryNameOf: _lastCategoryNameResolver,
     );
   }
 
@@ -364,7 +411,7 @@ class HomeNotifier extends Notifier<HomeState> {
       walletId: walletId,
       rawQuery: state.searchQuery,
       trimmed: state.searchQuery.trim(),
-      l10n: _lastSearchL10n,
+      categoryNameOf: _lastCategoryNameResolver,
       append: true,
     );
   }
@@ -374,7 +421,7 @@ class HomeNotifier extends Notifier<HomeState> {
     required int walletId,
     required String rawQuery,
     required String trimmed,
-    AppLocalizations? l10n,
+    String Function(FinanceCategory)? categoryNameOf,
   }) async {
     const pageSize = 150;
     final previous = append
@@ -385,17 +432,17 @@ class HomeNotifier extends Notifier<HomeState> {
 
     try {
       final matchingIds = <int>{};
-      if (l10n != null) {
+      if (categoryNameOf != null) {
         final q = trimmed.toLowerCase();
         for (final cat in [
           ...FinanceCategories.allCategories,
-          ...FinanceCategories.customCategories,
+          ...ref.read(categoryNotifierProvider).customCategories,
         ]) {
-          if (cat.localizedName(l10n).toLowerCase().contains(q)) {
+          if (categoryNameOf(cat).toLowerCase().contains(q)) {
             matchingIds.add(cat.id);
           }
           for (final sub in cat.subcategories) {
-            if (sub.localizedName(l10n).toLowerCase().contains(q)) {
+            if (categoryNameOf(sub).toLowerCase().contains(q)) {
               matchingIds.add(sub.id);
             }
           }
@@ -439,6 +486,7 @@ class HomeNotifier extends Notifier<HomeState> {
       case TransactionType.income:
         state = state.copyWith(clearTypeFilter: true);
     }
+    _saveFilter();
     _searchDebounce?.cancel();
     _refreshSearchResults();
   }

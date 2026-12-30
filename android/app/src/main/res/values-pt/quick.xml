@@ -1,0 +1,4 @@
+<resources>
+    <string name="quick_expense">Despesa</string>
+    <string name="quick_income">Receita</string>
+</resources>

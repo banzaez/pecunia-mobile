@@ -8,6 +8,7 @@ Future<bool> saveSheetAndPop({
   required Future<void> Function() persist,
   required bool Function() hasError,
   Object? popResult,
+  bool close = true,
 }) async {
   if (!validate()) return false;
 
@@ -17,6 +18,6 @@ Future<bool> saveSheetAndPop({
   if (hasError()) return false;
   if (!context.mounted) return false;
 
-  Navigator.of(context).pop(popResult);
+  if (close) Navigator.of(context).pop(popResult);
   return true;
 }

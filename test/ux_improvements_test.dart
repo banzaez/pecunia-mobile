@@ -204,8 +204,7 @@ void main() {
     expect(notifier.hasCustomRate('USD', 'EUR'), isFalse);
     // Custom USD anchor for the BASE currency affects the USD->EUR conversion.
     await sql.userData.upsertCurrencyRate('EUR', 0.8);
-    await sql.reloadUserData();
-    container.invalidate(currencyRateNotifierProvider);
+    await container.read(currencyRateNotifierProvider.notifier).refresh();
     final refreshed = container.read(currencyRateNotifierProvider.notifier);
     expect(refreshed.hasCustomRate('USD', 'EUR'), isTrue);
     expect(refreshed.rateToBase('USD', 'EUR'), closeTo(0.8, 0.0001));

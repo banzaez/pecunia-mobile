@@ -41,6 +41,7 @@ void main() {
       final container2 = ProviderContainer(
         overrides: [sqlProviderProvider.overrideWithValue(reopened)],
       );
+      await container2.read(budgetNotifierProvider.notifier).refresh();
       expect(container2.read(budgetNotifierProvider)[10], 5000);
 
       await container2

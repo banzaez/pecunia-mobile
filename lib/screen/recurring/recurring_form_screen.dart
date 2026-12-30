@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
-import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/finance_category.dart';
 import 'package:pecunia/models/recurring_rule.dart';
 import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/providers/category_notifier.dart';
 import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/screen/transaction_form/widgets/hero_amount_field.dart';
@@ -65,9 +65,10 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
           ? TransactionType.income
           : TransactionType.expense;
       _walletId = existing.walletId;
-      _category = FinanceCategories.getCategoryById(existing.categoryId);
+      final categoryState = ref.read(categoryNotifierProvider);
+      _category = categoryState.findById(existing.categoryId);
       _subcategory = existing.subcategoryId != null
-          ? FinanceCategories.getCategoryById(existing.subcategoryId!)
+          ? categoryState.findById(existing.subcategoryId!)
           : null;
       _frequency = existing.frequency;
       _nextRunDate = existing.nextRunDate;

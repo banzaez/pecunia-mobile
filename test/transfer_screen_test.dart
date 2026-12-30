@@ -13,6 +13,7 @@ import 'package:pecunia/data/sql/sql_provider.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/currency.dart';
 import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/providers/currency_rate_sync_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
@@ -160,7 +161,7 @@ void main() {
             selectedSource: CurrencyRateSource.fawazAhmed,
           ),
         );
-        await sqlProvider.reloadUserData();
+        await container.read(currencyRateSyncProvider.notifier).refresh();
 
         final first = (await sqlProvider.wallets.selectAll()).first;
         await container
@@ -219,7 +220,7 @@ void main() {
             selectedSource: CurrencyRateSource.fawazAhmed,
           ),
         );
-        await sqlProvider.reloadUserData();
+        await container.read(currencyRateSyncProvider.notifier).refresh();
 
         final usdWallet = (await sqlProvider.wallets.selectAll()).first;
         await container

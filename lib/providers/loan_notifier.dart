@@ -6,11 +6,9 @@ import 'package:pecunia/models/loan_payment.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/models/wallet.dart';
 import 'package:pecunia/providers/currency_rate_notifier.dart';
-import 'package:pecunia/providers/shopping_list_notifier.dart';
+import 'package:pecunia/providers/data_change_bus.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
-import 'package:pecunia/providers/transaction_notifier.dart';
-import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/util/loan_calculator.dart';
 
 class LoanState {
@@ -63,7 +61,28 @@ class LoanNotifier extends Notifier<LoanState> {
   final Map<int, int> _paymentsRequestIdByLoanId = {};
 
   @override
-  LoanState build() => const LoanState();
+  LoanState build() {
+    final unsubscribe = ref.read(dataChangeBusProvider).subscribe((event) async {
+      if (!ref.mounted) return;
+      switch (event) {
+        case WalletDeletedEvent(:final affectedLoanIds):
+          await refreshLoans();
+          for (final loanId in affectedLoanIds) {
+            if (ref.mounted) await loadPayments(loanId);
+          }
+        case TransactionsDeletedEvent(:final affectedLoanIds):
+          for (final loanId in affectedLoanIds) {
+            if (ref.mounted) await loadPayments(loanId);
+          }
+        case LoanPaymentMutatedEvent():
+        case CategoryUpdatedEvent():
+        case RecurringTransactionsCreatedEvent():
+          break;
+      }
+    });
+    ref.onDispose(unsubscribe);
+    return const LoanState();
+  }
 
   void clearError() {
     if (state.error != null) {
@@ -196,19 +215,11 @@ class LoanNotifier extends Notifier<LoanState> {
       Transaction? linkedTx;
       if (createTransaction && walletId != null && walletId > 0) {
         Wallet? targetWallet;
-        for (final w in ref.read(walletNotifierProvider).wallets) {
+        final allWallets = await sql.wallets.selectAll();
+        for (final w in allWallets) {
           if (w.id == walletId) {
             targetWallet = w;
             break;
-          }
-        }
-        if (targetWallet == null) {
-          final allWallets = await sql.wallets.selectAll();
-          for (final w in allWallets) {
-            if (w.id == walletId) {
-              targetWallet = w;
-              break;
-            }
           }
         }
 
@@ -276,13 +287,14 @@ class LoanNotifier extends Notifier<LoanState> {
 
       if (!ref.mounted) return true;
       if (result.transactionId != null && walletId != null) {
-        final txNotifier = ref.read(transactionNotifierProvider.notifier);
-        if (ref.read(transactionNotifierProvider).walletId == walletId) {
-          await txNotifier.refreshAll();
-        } else {
-          txNotifier.notifyExternalMutation();
-        }
-        await ref.read(walletNotifierProvider.notifier).refreshWallets();
+        await ref.read(dataChangeBusProvider).emit(
+          LoanPaymentMutatedEvent(
+            loanId: loan.id,
+            walletId: walletId,
+            transactionChanged: true,
+            isRestore: false,
+          ),
+        );
       }
 
       await refreshLoans();
@@ -338,32 +350,28 @@ class LoanNotifier extends Notifier<LoanState> {
         if (!ref.mounted) return;
         await refreshLoans();
         await loadPayments(loan.id);
-        if (linkedTxId != null) {
-          await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
-          await ref.read(walletNotifierProvider.notifier).refreshWallets();
-          final transactions = ref.read(transactionNotifierProvider.notifier);
-          if (ref.read(transactionNotifierProvider).walletId > 0) {
-            await transactions.refreshAll();
-          } else {
-            transactions.notifyExternalMutation();
-          }
+        if (linkedTxId != null && ref.mounted) {
+          await ref.read(dataChangeBusProvider).emit(
+            LoanPaymentMutatedEvent(
+              loanId: loan.id,
+              walletId: payment.walletId,
+              transactionChanged: true,
+              isRestore: true,
+            ),
+          );
         }
       });
-      if (linkedTxId != null && ref.mounted) {
-        await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
-      }
 
       if (!ref.mounted) return true;
       if (linkedTxId != null && linkedTxId > 0) {
-        final txNotifier = ref.read(transactionNotifierProvider.notifier);
-        if (payment.walletId != null &&
-            ref.read(transactionNotifierProvider).walletId ==
-                payment.walletId) {
-          await txNotifier.refreshAll();
-        } else {
-          txNotifier.notifyExternalMutation();
-        }
-        await ref.read(walletNotifierProvider.notifier).refreshWallets();
+        await ref.read(dataChangeBusProvider).emit(
+          LoanPaymentMutatedEvent(
+            loanId: loan.id,
+            walletId: payment.walletId,
+            transactionChanged: true,
+            isRestore: false,
+          ),
+        );
       }
 
       await refreshLoans();

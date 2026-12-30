@@ -1741,4 +1741,128 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shopGallery => 'Файл';
+
+  @override
+  String get planFree => 'Свободно до конца месяца';
+
+  @override
+  String get planDaily => 'Можно тратить в день';
+
+  @override
+  String get planGoals => 'Цели накоплений';
+
+  @override
+  String get planTarget => 'Сумма цели';
+
+  @override
+  String get planDeposit => 'Отложить';
+
+  @override
+  String get planRelease => 'Вернуть в кошелёк';
+
+  @override
+  String get planDue => 'Срок';
+
+  @override
+  String get planNote =>
+      'Из баланса вычитаем накопления, будущие расходы и платежи по кредитам в валюте кошелька. Делим остаток на число дней до конца месяца, включая сегодня. Будущие доходы не учитываем.';
+
+  @override
+  String get planRemove =>
+      'Удалить цель и вернуть накопления в свободный остаток?';
+
+  @override
+  String get planPin => 'Закрепить шаблон';
+
+  @override
+  String get planUnpin => 'Открепить шаблон';
+
+  @override
+  String get planChange => 'Изменение к прошлому периоду';
+
+  @override
+  String get planLargest => 'Наибольшее изменение';
+
+  @override
+  String get planLeft => 'Осталось';
+
+  @override
+  String get uxMore => 'Ещё';
+
+  @override
+  String get uxNav => 'Нижняя панель';
+
+  @override
+  String get uxHow => 'Как рассчитано?';
+
+  @override
+  String get uxShort => 'Не хватает';
+
+  @override
+  String get uxOver => 'Превышение на';
+
+  @override
+  String get uxCreate => 'Создать цель';
+
+  @override
+  String get uxLimit => 'Доступно';
+
+  @override
+  String get uxExtra => 'Сумма больше свободного остатка. Продолжить?';
+
+  @override
+  String get uxAgain => 'Сохранить и добавить ещё';
+
+  @override
+  String get uxDraft => 'Восстановить черновик?';
+
+  @override
+  String get uxOpening => 'Начальный баланс';
+
+  @override
+  String get uxSkip => 'Пропустить';
+
+  @override
+  String get uxBackup => 'Последняя резервная копия';
+
+  @override
+  String get uxLargest => 'Крупнейший расход';
+
+  @override
+  String get uxHint =>
+      'Удерживайте «+» для быстрых действий. Смахните операцию вправо, чтобы повторить её.';
+
+  @override
+  String get uxAfter => 'После покупки';
+
+  @override
+  String get uxTrack => 'Что хотите отслеживать?';
+
+  @override
+  String get uxFail => 'Не удалось сохранить изменения. Попробуйте ещё раз.';
+
+  @override
+  String get uxFinish => 'Цель достигнута!';
+
+  @override
+  String get uxNew => 'В прошлом периоде не было';
+
+  @override
+  String get uxGoalsEmpty =>
+      'Создайте цель и откладывайте на неё деньги. Баланс кошелька не изменится.';
+
+  @override
+  String get uxChart => 'Сменить вид диаграммы';
+
+  @override
+  String get uxSaved => 'Операция сохранена';
+
+  @override
+  String get uxRise => 'Расходы выросли на';
+
+  @override
+  String get uxFall => 'Расходы снизились на';
+
+  @override
+  String get uxNoBackup => 'Копий пока нет';
 }

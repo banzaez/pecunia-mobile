@@ -202,42 +202,6 @@ class FinanceCategories {
   ];
 
   static final Map<int, FinanceCategory> _cache = _buildCache();
-  static Map<int, FinanceCategory> _customCache = const {};
-  static List<FinanceCategory> _customCategories = const [];
-  static Set<int> _hiddenBuiltInIds = const {};
-
-  /// Все загруженные пользовательские категории (включая подкатегории и архивные).
-  static List<FinanceCategory> get customCategories => _customCategories;
-
-  /// ID скрытых встроенных категорий, загруженные из SQLite.
-  static Set<int> get hiddenBuiltInIds => _hiddenBuiltInIds;
-
-  static void setCustomCategories(Iterable<FinanceCategory> categories) {
-    final list = List<FinanceCategory>.unmodifiable(categories);
-    final map = <int, FinanceCategory>{};
-    void add(FinanceCategory cat) {
-      map[cat.id] = cat;
-      for (final sub in cat.subcategories) {
-        add(sub);
-      }
-    }
-
-    for (final cat in list) {
-      add(cat);
-    }
-    _customCategories = list;
-    _customCache = Map.unmodifiable(map);
-  }
-
-  static void setHiddenBuiltInIds(Iterable<int> ids) {
-    _hiddenBuiltInIds = Set<int>.unmodifiable(ids);
-  }
-
-  static void clearCustomCategories() {
-    _customCategories = const [];
-    _customCache = const {};
-    _hiddenBuiltInIds = const {};
-  }
 
   static bool isBuiltIn(int id) => _cache.containsKey(id);
 
@@ -309,6 +273,5 @@ class FinanceCategories {
     return Map.unmodifiable(map);
   }
 
-  static FinanceCategory? getCategoryById(int id) =>
-      _cache[id] ?? _customCache[id];
+  static FinanceCategory? getCategoryById(int id) => _cache[id];
 }

@@ -9,6 +9,7 @@ import 'package:pecunia/data/sql/sql_provider.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/providers/app_lock_notifier.dart';
 import 'package:pecunia/providers/currency_rate_sync_notifier.dart';
+import 'package:pecunia/providers/initial_app_data.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
@@ -35,6 +36,8 @@ Future<void> startApp() async {
           sharedPreferencesProvider.overrideWithValue(
             bootstrap.sharedPreferences!,
           ),
+        if (bootstrap.initialData != null)
+          initialAppDataProvider.overrideWithValue(bootstrap.initialData!),
       ],
       child: bootstrap.error != null
           ? StartupErrorScreen(message: bootstrap.error!, onRetry: startApp)
@@ -49,11 +52,13 @@ class _BootstrapResult {
   const _BootstrapResult({
     this.sqlProvider,
     this.sharedPreferences,
+    this.initialData,
     this.error,
   });
 
   final SQLProvider? sqlProvider;
   final SharedPreferences? sharedPreferences;
+  final InitialAppData? initialData;
   final String? error;
 }
 
@@ -64,10 +69,12 @@ Future<_BootstrapResult> _bootstrap() async {
 
     final sharedPreferences = await SharedPreferences.getInstance();
     await sqlProvider.migrateLegacyPrefsIfNeeded(sharedPreferences);
+    final initialData = await InitialAppData.load(sqlProvider);
 
     return _BootstrapResult(
       sqlProvider: sqlProvider,
       sharedPreferences: sharedPreferences,
+      initialData: initialData,
     );
   } catch (e, stackTrace) {
     AppLogger.error('Startup', e, stackTrace);

@@ -1,16 +1,21 @@
-import 'package:pecunia/util/amount_search.dart';
-import 'package:pecunia/models/transaction_type.dart';
+import 'package:pecunia/data/sql/sql_table_categories.dart';
 import 'package:pecunia/models/analytics_filter.dart';
 import 'package:pecunia/models/analytics_total.dart';
+import 'package:pecunia/models/finance_categories.dart';
+import 'package:pecunia/models/finance_category.dart';
 import 'package:pecunia/models/transaction.dart';
+import 'package:pecunia/models/transaction_type.dart';
+import 'package:pecunia/util/amount_search.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/sql_fun.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
 
 class SQLTableTransactions {
-  SQLTableTransactions(this._database);
+  SQLTableTransactions(this._database, [SQLTableCategories? categories])
+    : _categories = categories ?? SQLTableCategories(_database);
 
   final sql.Database _database;
+  final SQLTableCategories _categories;
 
   static const tableName = "transactions";
 
@@ -78,6 +83,47 @@ class SQLTableTransactions {
     );
   }
 
+  // ----------MAPPING--------------------------------------------------------------------------
+
+  Future<List<Transaction>> _rowsToTransactions(
+    List<Map<String, Object?>> rows,
+  ) async {
+    if (rows.isEmpty) return const [];
+    final missingIds = <int>{};
+    for (final row in rows) {
+      final catId = row[columnCategoryId] as int?;
+      if (catId != null && FinanceCategories.getCategoryById(catId) == null) {
+        missingIds.add(catId);
+      }
+      final subId = row[columnSubCategoryId] as int?;
+      if (subId != null && FinanceCategories.getCategoryById(subId) == null) {
+        missingIds.add(subId);
+      }
+    }
+    final customMap = missingIds.isEmpty
+        ? const <int, FinanceCategory>{}
+        : await _categories.selectMapByIds(missingIds);
+
+    return [
+      for (final row in rows) _rowToTransaction(row, customMap),
+    ];
+  }
+
+  Transaction _rowToTransaction(
+    Map<String, Object?> row,
+    Map<int, FinanceCategory> customMap,
+  ) {
+    final tx = Transaction.fromJson(row);
+    final catId = row[columnCategoryId] as int?;
+    final subId = row[columnSubCategoryId] as int?;
+    final resolvedCat =
+        tx.category == null && catId != null ? customMap[catId] : null;
+    final resolvedSub =
+        tx.subcategory == null && subId != null ? customMap[subId] : null;
+    if (resolvedCat == null && resolvedSub == null) return tx;
+    return tx.copyWith(category: resolvedCat, subcategory: resolvedSub);
+  }
+
   // ----------QUERY-----------------------------------------------------------------------------
 
   Future<Transaction?> selectById(int id) async {
@@ -88,7 +134,7 @@ class SQLTableTransactions {
       limit: 1,
     );
     if (result.isEmpty) return null;
-    return Transaction.fromJson(result.first);
+    return (await _rowsToTransactions(result)).first;
   }
 
   Future<List<Transaction>> selectByTransferGroupId(int groupId) async {
@@ -98,7 +144,7 @@ class SQLTableTransactions {
       whereArgs: [groupId],
       orderBy: '$columnId ASC',
     );
-    return result.map((e) => Transaction.fromJson(e)).toList();
+    return _rowsToTransactions(result);
   }
 
   Future<List<Transaction>> selectByWalletId(
@@ -116,7 +162,7 @@ class SQLTableTransactions {
       offset: offset,
     );
 
-    return result.map((e) => Transaction.fromJson(e)).toList();
+    return _rowsToTransactions(result);
   }
 
   Future<List<Transaction>> selectExpensesByWalletId(
@@ -133,7 +179,29 @@ class SQLTableTransactions {
       limit: limit,
       offset: offset,
     );
-    return result.map((e) => Transaction.fromJson(e)).toList();
+    return _rowsToTransactions(result);
+  }
+
+  Future<Transaction?> selectLargestExpense({
+    required int walletId,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final rows = await _database.query(
+      tableName,
+      where:
+          '$columnWalletId=? AND $columnCreatedAt BETWEEN ? AND ? AND $columnAmount<0 AND $columnCategoryId<>? AND $columnTransferGroupId IS NULL',
+      whereArgs: [
+        walletId,
+        fromDateTime(start),
+        fromDateTime(end),
+        FinanceCategories.transfer.id,
+      ],
+      orderBy: '$columnAmount ASC, $columnId DESC',
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return (await _rowsToTransactions(rows)).first;
   }
 
   Future<int> countByWalletId(int walletId) async {
@@ -171,7 +239,7 @@ class SQLTableTransactions {
       orderBy: "$columnCreatedAt DESC, $columnId DESC",
     );
 
-    return result.map((e) => Transaction.fromJson(e)).toList();
+    return _rowsToTransactions(result);
   }
 
   // ----------AVAILABLE DATES------------------------------------------------------------------
@@ -235,7 +303,7 @@ class SQLTableTransactions {
     final List<Map<String, Object?>> result = await _database.rawQuery(
       '''
       SELECT
-        SUM($columnAmount) AS total,
+        COALESCE(SUM($columnAmount),0)+COALESCE((SELECT amount FROM opening_balances WHERE wallet_id=?),0) AS total,
         SUM(CASE WHEN $columnAmount > 0 AND $columnCreatedAt BETWEEN ? AND ?
             THEN $columnAmount ELSE 0 END) AS income,
         SUM(CASE WHEN $columnAmount < 0 AND $columnCreatedAt BETWEEN ? AND ?
@@ -243,7 +311,7 @@ class SQLTableTransactions {
       FROM $tableName
       WHERE $columnWalletId = ?
       ''',
-      [start, end, start, end, walletId],
+      [walletId, start, end, start, end, walletId],
     );
 
     return result.isEmpty
@@ -263,14 +331,14 @@ class SQLTableTransactions {
       whereArgs: [walletId, fromDateTime(startDate), fromDateTime(endDate)],
       orderBy: '$columnCreatedAt DESC, $columnId DESC',
     );
-    return result.map((e) => Transaction.fromJson(e)).toList();
+    return _rowsToTransactions(result);
   }
 
   /// Sum of all transactions grouped by wallet id.
   Future<Map<int, double>> selectTotalsAllWallets() async {
     final result = await _database.rawQuery('''
       SELECT $columnWalletId AS wallet_id, COALESCE(SUM($columnAmount), 0) AS total
-      FROM $tableName
+      FROM (SELECT wallet_id,amount FROM $tableName UNION ALL SELECT wallet_id,amount FROM opening_balances)
       GROUP BY $columnWalletId
       ''');
     return {
@@ -285,7 +353,7 @@ class SQLTableTransactions {
     final result = await _database.rawQuery(
       '''
       SELECT COALESCE(SUM($columnAmount), 0) AS balance
-      FROM $tableName
+      FROM (SELECT wallet_id,amount,created_at FROM $tableName UNION ALL SELECT wallet_id,amount,created_at FROM opening_balances)
       WHERE $columnWalletId = ? AND $columnCreatedAt < ?
       ''',
       [walletId, fromDateTime(beforeDate)],
@@ -298,7 +366,7 @@ class SQLTableTransactions {
     final rows = await _database.rawQuery(
       '''
       SELECT $columnWalletId, COALESCE(SUM($columnAmount), 0) AS balance
-      FROM $tableName
+      FROM (SELECT wallet_id,amount,created_at FROM $tableName UNION ALL SELECT wallet_id,amount,created_at FROM opening_balances)
       WHERE $columnCreatedAt < ?
       GROUP BY $columnWalletId
       ''',
@@ -331,7 +399,7 @@ class SQLTableTransactions {
     // Unicode case-insensitive matching must stay in Dart (SQLite LIKE only
     // folds ASCII), so scan in chunks to bound memory and stop early.
     const chunkSize = 500;
-    final matches = <Transaction>[];
+    final matchedRows = <Map<String, Object?>>[];
     final amount = AmountSearch(trimmed);
     final sign = switch (type) {
       TransactionType.income => 'AND amount > 0',
@@ -340,7 +408,7 @@ class SQLTableTransactions {
     };
     String? date = before == null ? null : fromDateTime(before.createdAt);
     int? id = before?.id;
-    while (matches.length < limit) {
+    while (matchedRows.length < limit) {
       final rows = await _database.query(
         tableName,
         where:
@@ -355,24 +423,26 @@ class SQLTableTransactions {
       if (rows.isEmpty) break;
 
       for (final row in rows) {
-        final tx = Transaction.fromJson(row);
-        final descMatch = tx.description.toLowerCase().contains(trimmed);
-        final amountMatch = amount.matches(tx.amount);
+        final description = (row[columnDescription] as String?) ?? '';
+        final rowAmount = (row[columnAmount] as num).toDouble();
+        final catId = row[columnCategoryId] as int?;
+        final subId = row[columnSubCategoryId] as int?;
+        final descMatch = description.toLowerCase().contains(trimmed);
+        final amountMatch = amount.matches(rowAmount);
         final catMatch =
             catSet.isNotEmpty &&
-            ((tx.category != null && catSet.contains(tx.category!.id)) ||
-                (tx.subcategory != null &&
-                    catSet.contains(tx.subcategory!.id)));
+            ((catId != null && catSet.contains(catId)) ||
+                (subId != null && catSet.contains(subId)));
         if (descMatch || amountMatch || catMatch) {
-          matches.add(tx);
-          if (matches.length >= limit) break;
+          matchedRows.add(row);
+          if (matchedRows.length >= limit) break;
         }
       }
       if (rows.length < chunkSize) break;
       date = rows.last[columnCreatedAt] as String;
       id = rows.last[columnId] as int;
     }
-    return matches;
+    return _rowsToTransactions(matchedRows);
   }
 
   /// Returns all transactions across all wallets ordered by date descending.
@@ -381,6 +451,6 @@ class SQLTableTransactions {
       tableName,
       orderBy: '$columnCreatedAt DESC, $columnId DESC',
     );
-    return result.map((e) => Transaction.fromJson(e)).toList();
+    return _rowsToTransactions(result);
   }
 }

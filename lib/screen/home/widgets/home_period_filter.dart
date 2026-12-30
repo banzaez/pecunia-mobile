@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/date_period.dart';
+import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
@@ -14,12 +16,15 @@ class HomePeriodFilter extends ConsumerWidget {
     final current = ref.read(homeNotifierProvider).activeRange;
     final picked = await showAppDateRangePicker(
       context: context,
-      initialDateRange: current,
+      initialDateRange: DateTimeRange(start: current.start, end: current.end),
     );
     if (picked != null && context.mounted) {
       ref
           .read(homeNotifierProvider.notifier)
-          .setPeriod(HomePeriodType.custom, customRange: picked);
+          .setPeriod(
+            HomePeriodType.custom,
+            customRange: DatePeriod(start: picked.start, end: picked.end),
+          );
     }
   }
 
@@ -28,11 +33,43 @@ class HomePeriodFilter extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final period = ref.watch(homeNotifierProvider.select((s) => s.period));
 
+    final type = ref.watch(homeNotifierProvider.select((s) => s.typeFilter));
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
+          IconButton(
+            tooltip: type == null
+                ? l10n.loanFilterAll
+                : type == TransactionType.expense
+                ? l10n.analyticsExpenses
+                : l10n.analyticsIncome,
+            onPressed: () =>
+                ref.read(homeNotifierProvider.notifier).cycleTypeFilter(),
+            icon: Icon(
+              type == null
+                  ? Icons.filter_list
+                  : type == TransactionType.expense
+                  ? Icons.north_east
+                  : Icons.south_west,
+              color: type == null
+                  ? null
+                  : type == TransactionType.expense
+                  ? AppColors.error
+                  : AppColors.income,
+            ),
+          ),
+          if (type != null)
+            InputChip(
+              label: Text(
+                type == TransactionType.expense
+                    ? l10n.analyticsExpenses
+                    : l10n.analyticsIncome,
+              ),
+              onDeleted: () =>
+                  ref.read(homeNotifierProvider.notifier).setTypeFilter(null),
+            ),
           _PeriodChip(
             label: l10n.periodThisMonth,
             isSelected: period == HomePeriodType.thisMonth,

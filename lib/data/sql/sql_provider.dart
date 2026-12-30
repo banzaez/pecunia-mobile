@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io' as io;
 
-import 'package:pecunia/data/currency_rates/exchange_rate_sync_meta.dart';
 import 'package:pecunia/data/sql/database_key_store.dart';
 import 'package:pecunia/data/sql/sql_analytics.dart';
 import 'package:pecunia/data/sql/sql_migrations.dart';
@@ -12,7 +11,6 @@ import 'package:pecunia/data/sql/sql_table_shopping_lists.dart';
 import 'package:pecunia/data/sql/sql_table_transactions.dart';
 import 'package:pecunia/data/sql/sql_table_user_data.dart';
 import 'package:pecunia/data/sql/sql_table_wallets.dart';
-import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/recurring_rule.dart';
 import 'package:pecunia/util/sqlite_file.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -41,12 +39,6 @@ class SQLProvider {
   late SQLTableUserData userData;
   late SQLTableWallets wallets;
 
-  Map<int, double> cachedBudgets = const {};
-  List<RecurringRule> cachedRecurringRules = const [];
-  Map<String, double> cachedCurrencyRates = const {};
-  Map<String, double> cachedApiCurrencyRates = const {};
-  ExchangeRateSyncMeta cachedRateSyncMeta = const ExchangeRateSyncMeta();
-
   late String _databasePath;
   String get databasePath => _databasePath;
 
@@ -57,6 +49,7 @@ class SQLProvider {
   String? get passphrase => _passphrase;
 
   bool isLoading = false;
+  bool isNewInstall = false;
 
   Future<void> init() async {
     isLoading = true;
@@ -71,6 +64,8 @@ class SQLProvider {
       await _recoverRollbackIfNeeded(_databasePath);
       await _sweepOrphanedTempDirs();
 
+      isNewInstall =
+          _customDatabasePath == null && !await io.File(_databasePath).exists();
       if (encrypt) {
         _passphrase = await _keyStore.getOrCreateKey();
         await _migratePlaintextIfNeeded(_databasePath, _passphrase!);
@@ -92,19 +87,13 @@ class SQLProvider {
       );
 
       _database = db;
-      analytics = SQLAnalytics(_database!);
       categories = SQLTableCategories(_database!);
+      analytics = SQLAnalytics(_database!, categories);
       loans = SQLTableLoans(_database!);
       shoppingLists = SQLTableShoppingLists(_database!);
-      transactions = SQLTableTransactions(_database!);
+      transactions = SQLTableTransactions(_database!, categories);
       userData = SQLTableUserData(_database!);
       wallets = SQLTableWallets(_database!);
-
-      FinanceCategories.setCustomCategories(
-        await categories.selectAll(includeArchived: true),
-      );
-      FinanceCategories.setHiddenBuiltInIds(await categories.selectHiddenIds());
-      await reloadUserData();
     } finally {
       isLoading = false;
     }
@@ -204,21 +193,13 @@ class SQLProvider {
     }
   }
 
-  Future<void> reloadUserData() async {
-    cachedBudgets = await userData.selectAllBudgets();
-    cachedRecurringRules = await userData.selectAllRecurringRules();
-    cachedCurrencyRates = await userData.selectAllCurrencyRates();
-    cachedApiCurrencyRates = await userData.selectAllApiRates();
-    cachedRateSyncMeta = await userData.selectRateSyncMeta();
-  }
-
   /// One-time migration of budgets, recurring rules, and currency rates
   /// from SharedPreferences into SQLite so they are encrypted and backed up.
   Future<void> migrateLegacyPrefsIfNeeded(SharedPreferences prefs) async {
     const migratedKey = 'prefs_migrated_to_sql_v4';
     if (prefs.getBool(migratedKey) == true) return;
 
-    if (cachedBudgets.isEmpty) {
+    if ((await userData.selectAllBudgets()).isEmpty) {
       final raw = prefs.getString('category_budgets_v1');
       if (raw != null && raw.isNotEmpty) {
         try {
@@ -234,7 +215,7 @@ class SQLProvider {
       }
     }
 
-    if (cachedRecurringRules.isEmpty) {
+    if ((await userData.selectAllRecurringRules()).isEmpty) {
       final raw = prefs.getString('recurring_rules_v1');
       if (raw != null && raw.isNotEmpty) {
         try {
@@ -257,7 +238,7 @@ class SQLProvider {
       }
     }
 
-    if (cachedCurrencyRates.isEmpty) {
+    if ((await userData.selectAllCurrencyRates()).isEmpty) {
       final raw = prefs.getString('currency_rates_v1');
       if (raw != null && raw.isNotEmpty) {
         try {
@@ -272,7 +253,6 @@ class SQLProvider {
       }
     }
 
-    await reloadUserData();
     await prefs.setBool(migratedKey, true);
   }
 

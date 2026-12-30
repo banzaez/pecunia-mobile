@@ -18,9 +18,11 @@ class TotalHeader extends StatelessWidget {
     required this.showBalance,
     required this.onToggleBalance,
     this.currencySymbol,
+    this.footer,
     this.balanceHistory = const [],
   });
 
+  final Widget? footer;
   final AnalyticsTotal total;
   final double? previousExpense;
   final String previousLabel;
@@ -89,9 +91,11 @@ class TotalHeader extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          l10n.totalSum,
-                          style: AppTextStyle.bodySm(color: onSurfaceVariant),
+                        Flexible(
+                          child: Text(
+                            l10n.totalSum,
+                            style: AppTextStyle.bodySm(color: onSurfaceVariant),
+                          ),
                         ),
                         const SizedBox(width: 6),
                         InkWell(
@@ -122,9 +126,11 @@ class TotalHeader extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              l10n.analyticsTitle,
-                              style: AppTextStyle.labelMd(color: primary),
+                            Flexible(
+                              child: Text(
+                                l10n.analyticsTitle,
+                                style: AppTextStyle.labelMd(color: primary),
+                              ),
                             ),
                             const SizedBox(width: 4),
                             Icon(
@@ -170,7 +176,10 @@ class TotalHeader extends StatelessWidget {
                             ),
                     ),
                   ),
-                  if (showBalance && balanceHistory.length >= 2) ...[
+                  if (showBalance &&
+                      balanceHistory.length >= 2 &&
+                      MediaQuery.sizeOf(context).width >= 360 &&
+                      MediaQuery.textScalerOf(context).scale(12) < 17) ...[
                     const SizedBox(width: 12),
                     SizedBox(
                       width: 104,
@@ -207,56 +216,58 @@ class TotalHeader extends StatelessWidget {
                       style: AppTextStyle.labelMd(color: onSurfaceVariant),
                     ),
                     const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _SummaryMetric(
-                            icon: Icons.south_west_rounded,
-                            iconBg: AppColors.incomeContainerColor(context),
-                            iconColor: AppColors.onIncomeContainerColor(
-                              context,
-                            ),
-                            label: l10n.incomesSum,
-                            value: showBalance
-                                ? _formatCompactAmount(
-                                    total.income,
-                                    prefix: '+',
-                                  )
-                                : '••••',
-                            semanticValue: showBalance
-                                ? _formatCompactAmount(
-                                    total.income,
-                                    prefix: '+',
-                                  )
-                                : l10n.balanceHidden,
-                            valueColor: incomeColor,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _SummaryMetric(
-                            icon: Icons.north_east_rounded,
-                            iconBg: AppColors.expenseContainerColor(context),
-                            iconColor: AppColors.onExpenseContainerColor(
-                              context,
-                            ),
-                            label: l10n.expensesSum,
-                            value: showBalance
-                                ? _formatCompactAmount(
-                                    total.expense.abs(),
-                                    prefix: '−',
-                                  )
-                                : '••••',
-                            semanticValue: showBalance
-                                ? _formatCompactAmount(
-                                    total.expense.abs(),
-                                    prefix: '−',
-                                  )
-                                : l10n.balanceHidden,
-                            valueColor: expenseColor,
-                          ),
-                        ),
-                      ],
+                    LayoutBuilder(
+                      builder: (context, box) {
+                        final income = _SummaryMetric(
+                          icon: Icons.south_west_rounded,
+                          iconBg: AppColors.incomeContainerColor(context),
+                          iconColor: AppColors.onIncomeContainerColor(context),
+                          label: l10n.incomesSum,
+                          value: showBalance
+                              ? _formatCompactAmount(total.income, prefix: '+')
+                              : '••••',
+                          semanticValue: showBalance
+                              ? _formatCompactAmount(total.income, prefix: '+')
+                              : l10n.balanceHidden,
+                          valueColor: incomeColor,
+                        );
+                        final expense = _SummaryMetric(
+                          icon: Icons.north_east_rounded,
+                          iconBg: AppColors.expenseContainerColor(context),
+                          iconColor: AppColors.onExpenseContainerColor(context),
+                          label: l10n.expensesSum,
+                          value: showBalance
+                              ? _formatCompactAmount(
+                                  total.expense.abs(),
+                                  prefix: '−',
+                                )
+                              : '••••',
+                          semanticValue: showBalance
+                              ? _formatCompactAmount(
+                                  total.expense.abs(),
+                                  prefix: '−',
+                                )
+                              : l10n.balanceHidden,
+                          valueColor: expenseColor,
+                        );
+                        if (box.maxWidth <
+                            MediaQuery.textScalerOf(context).scale(12) * 23) {
+                          return Column(
+                            children: [
+                              income,
+                              const SizedBox(height: 10),
+                              expense,
+                            ],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(child: income),
+                            const SizedBox(width: 12),
+                            Expanded(child: expense),
+                          ],
+                        );
+                      },
                     ),
                     if (showBalance && (previousExpense ?? 0) > 0) ...[
                       const SizedBox(height: 10),
@@ -268,6 +279,7 @@ class TotalHeader extends StatelessWidget {
                   ],
                 ),
               ),
+              if (footer != null) ...[const Divider(height: 18), footer!],
             ],
           ),
         ),

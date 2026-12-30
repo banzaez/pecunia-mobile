@@ -1,0 +1,4 @@
+<resources>
+    <string name="quick_expense">Витрата</string>
+    <string name="quick_income">Дохід</string>
+</resources>

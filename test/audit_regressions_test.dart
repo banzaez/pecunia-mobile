@@ -154,7 +154,8 @@ void main() {
       // Switching to manual clears cached API rates
       await sync.selectSource(CurrencyRateSource.manual);
       expect(container.read(currencyRateSyncProvider).hasCachedRates, isFalse);
-      expect(sql.cachedApiCurrencyRates, isEmpty);
+      expect(container.read(currencyRateSyncProvider).apiRates, isEmpty);
+      expect(await sql.userData.selectAllApiRates(), isEmpty);
     });
 
     test(
@@ -259,7 +260,6 @@ void main() {
             nextRunDate: DateTime(2020, 1, 1),
           ),
         );
-        await sql.reloadUserData();
 
         final container = ProviderContainer(
           overrides: [

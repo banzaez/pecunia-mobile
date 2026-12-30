@@ -1,5 +1,3 @@
-import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
-
 import 'package:pecunia/data/sql/sql_table_categories.dart';
 import 'package:pecunia/data/sql/sql_table_loans.dart';
 import 'package:pecunia/data/sql/sql_table_shopping_lists.dart';
@@ -7,10 +5,11 @@ import 'package:pecunia/data/sql/sql_table_transactions.dart';
 import 'package:pecunia/data/sql/sql_table_user_data.dart';
 import 'package:pecunia/data/sql/sql_table_wallets.dart';
 import 'package:pecunia/models/finance_categories.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
 
 /// Текущая версия схемы БД. При изменении схемы увеличить и добавить шаг в [_migrateTo].
 abstract final class SqlMigrations {
-  static const int currentVersion = 11;
+  static const int currentVersion = 13;
 
   static Future<void> onCreate(sql.Database db) async {
     final existingWallets = await db.rawQuery(
@@ -71,6 +70,8 @@ abstract final class SqlMigrations {
     await _createLoansTables(db);
     await _shoppingTools(db);
     await _paymentSchedule(db);
+    await _planning(db);
+    await _personalize(db);
 
     await db.execute("INSERT INTO ${SQLTableWallets.tableName} DEFAULT VALUES");
   }
@@ -231,7 +232,39 @@ abstract final class SqlMigrations {
         await _shoppingTools(db);
       case 11:
         await _paymentSchedule(db);
+      case 12:
+        await _planning(db);
+      case 13:
+        await _personalize(db);
     }
+  }
+
+  static Future<void> _personalize(sql.Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(goals)');
+    if (!columns.any((c) => c['name'] == 'style')) {
+      await db.execute(
+        'ALTER TABLE goals ADD COLUMN style INTEGER NOT NULL DEFAULT 0',
+      );
+    }
+    await db.execute("""CREATE TABLE IF NOT EXISTS opening_balances(
+      wallet_id INTEGER PRIMARY KEY REFERENCES wallets(_id) ON DELETE CASCADE,
+      amount REAL NOT NULL, created_at TEXT NOT NULL)""");
+  }
+
+  static Future<void> _planning(sql.Database db) async {
+    await db.execute(
+      '''CREATE TABLE IF NOT EXISTS goals(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      wallet_id INTEGER NOT NULL REFERENCES wallets(_id) ON DELETE CASCADE,
+      name TEXT NOT NULL, target INTEGER NOT NULL CHECK(target > 0), due TEXT)''',
+    );
+    await db.execute('''CREATE TABLE IF NOT EXISTS goal_entries(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      goal_id INTEGER NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+      cents INTEGER NOT NULL CHECK(cents != 0), created TEXT NOT NULL)''');
+    await db.execute('''CREATE TABLE IF NOT EXISTS pinned_presets(
+      wallet_id INTEGER NOT NULL REFERENCES wallets(_id) ON DELETE CASCADE,
+      payload TEXT NOT NULL, UNIQUE(wallet_id, payload))''');
   }
 
   static Future<void> _paymentSchedule(sql.Database db) async {

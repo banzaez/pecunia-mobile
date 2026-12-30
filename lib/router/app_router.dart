@@ -6,10 +6,15 @@ import 'package:pecunia/screen/analytics/analytics_screen.dart';
 import 'package:pecunia/screen/backup/backup_screen.dart';
 import 'package:pecunia/screen/categories/categories_screen.dart';
 import 'package:pecunia/screen/currency_rates/currency_rates_screen.dart';
+import 'package:pecunia/screen/home/home_screen.dart';
+import 'package:pecunia/screen/lists/lists_screen.dart';
 import 'package:pecunia/screen/lists/shopping_list_detail_screen.dart';
 import 'package:pecunia/screen/loans/loan_detail_screen.dart';
 import 'package:pecunia/screen/loans/loan_form_screen.dart';
+import 'package:pecunia/screen/loans/loans_screen.dart';
 import 'package:pecunia/screen/main_shell/main_shell_screen.dart';
+import 'package:pecunia/screen/profile/donate_screen.dart';
+import 'package:pecunia/screen/profile/profile_screen.dart';
 import 'package:pecunia/screen/recurring/recurring_form_screen.dart';
 import 'package:pecunia/screen/recurring/recurring_screen.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
@@ -21,7 +26,6 @@ import 'package:pecunia/screen/transfer/transfer_screen.dart';
 import 'package:pecunia/screen/wallet_form/wallet_form_arguments.dart';
 import 'package:pecunia/screen/wallet_form/wallet_form_screen.dart';
 import 'package:pecunia/screen/wallets/wallets_screen.dart';
-import 'package:pecunia/screen/profile/donate_screen.dart';
 import 'package:pecunia/widgets/route_error_screen.dart';
 
 enum AppRoute {
@@ -122,33 +126,58 @@ final appRouter = GoRouter(
   initialLocation: AppRoute.home.path,
   errorBuilder: (context, state) => RouteErrorScreen(error: state.error),
   routes: [
-    ShellRoute(
-      builder: (context, state, child) =>
-          MainShellScreen(location: state.uri.path),
-      routes: [
-        GoRoute(
-          path: AppRoute.home.path,
-          name: AppRoute.home.name,
-          pageBuilder: (context, state) =>
-              const NoTransitionPage(child: SizedBox.shrink()),
+    StatefulShellRoute(
+      builder: (context, state, navigationShell) =>
+          MainShellScreen(navigationShell: navigationShell),
+      navigatorContainerBuilder: (context, navigationShell, children) =>
+          MainShellPager(
+            navigationShell: navigationShell,
+            children: children,
+          ),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoute.home.path,
+              name: AppRoute.home.name,
+              pageBuilder: (context, state) => const NoTransitionPage(
+                child: HomeScreen(showBottomNav: false),
+              ),
+            ),
+          ],
         ),
-        GoRoute(
-          path: AppRoute.lists.path,
-          name: AppRoute.lists.name,
-          pageBuilder: (context, state) =>
-              const NoTransitionPage(child: SizedBox.shrink()),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoute.lists.path,
+              name: AppRoute.lists.name,
+              pageBuilder: (context, state) => const NoTransitionPage(
+                child: ListsScreen(showBottomNav: false),
+              ),
+            ),
+          ],
         ),
-        GoRoute(
-          path: AppRoute.loans.path,
-          name: AppRoute.loans.name,
-          pageBuilder: (context, state) =>
-              const NoTransitionPage(child: SizedBox.shrink()),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoute.loans.path,
+              name: AppRoute.loans.name,
+              pageBuilder: (context, state) => const NoTransitionPage(
+                child: LoansScreen(showBottomNav: false),
+              ),
+            ),
+          ],
         ),
-        GoRoute(
-          path: AppRoute.profile.path,
-          name: AppRoute.profile.name,
-          pageBuilder: (context, state) =>
-              const NoTransitionPage(child: SizedBox.shrink()),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoute.profile.path,
+              name: AppRoute.profile.name,
+              pageBuilder: (context, state) => const NoTransitionPage(
+                child: ProfileScreen(showBottomNav: false),
+              ),
+            ),
+          ],
         ),
       ],
     ),
@@ -195,7 +224,8 @@ final appRouter = GoRouter(
     GoRoute(
       path: AppRoute.analytics.path,
       name: AppRoute.analytics.name,
-      builder: (context, state) => const AnalyticsScreen(),
+      builder: (context, state) =>
+          AnalyticsScreen(budgets: state.extra == true),
     ),
     GoRoute(
       path: AppRoute.backup.path,

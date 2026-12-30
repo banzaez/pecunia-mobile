@@ -1,4 +1,5 @@
 import 'package:pecunia/models/finance_categories.dart';
+import 'package:pecunia/models/finance_category.dart';
 import 'package:pecunia/models/transaction.dart';
 
 enum RecurringFrequency {
@@ -49,15 +50,18 @@ class RecurringRule {
     }
   }
 
-  Transaction toTransaction(DateTime date) {
+  Transaction toTransaction(
+    DateTime date, {
+    FinanceCategory? Function(int id)? resolveCategory,
+  }) {
+    final lookup = resolveCategory ?? FinanceCategories.getCategoryById;
     final category =
-        FinanceCategories.getCategoryById(categoryId) ??
+        lookup(categoryId) ??
         (amount >= 0
             ? FinanceCategories.otherIncome
             : FinanceCategories.otherExpenses);
-    final subcategory = subcategoryId != null
-        ? FinanceCategories.getCategoryById(subcategoryId!)
-        : null;
+    final subcategory =
+        subcategoryId != null ? lookup(subcategoryId!) : null;
     return Transaction(
       id: 0,
       walletId: walletId,

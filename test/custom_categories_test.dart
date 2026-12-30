@@ -13,7 +13,6 @@ import 'package:pecunia/providers/category_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/screen/backup/backup_controller.dart';
 import 'package:pecunia/util/category_icon_helper.dart';
-import 'package:pecunia/util/sql_fun.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart' hide Transaction;
 
 void main() {
@@ -26,7 +25,6 @@ void main() {
   late SQLProvider sqlProvider;
 
   setUp(() async {
-    FinanceCategories.clearCustomCategories();
     tempDir = await Directory.systemTemp.createTemp('pecunia_custom_cat_test_');
     sqlProvider = SQLProvider(
       encrypt: false,
@@ -37,14 +35,13 @@ void main() {
 
   tearDown(() async {
     await sqlProvider.close();
-    FinanceCategories.clearCustomCategories();
     if (await tempDir.exists()) {
       await tempDir.delete(recursive: true);
     }
   });
 
   test(
-    'custom category IDs start at 10000 and resolve via toCategory',
+    'custom category IDs start at 10000 and resolve via CategoryState.findById',
     () async {
       final container = ProviderContainer(
         overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
@@ -71,7 +68,10 @@ void main() {
         CategoryIconHelper.getCategoryIcon(created),
         CategoryIconHelper.iconCatalog['coffee'],
       );
-      expect(toCategory(created.id), equals(created));
+      expect(
+        container.read(categoryNotifierProvider).findById(created.id),
+        equals(created),
+      );
       expect(
         container
             .read(categoryNotifierProvider)

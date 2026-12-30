@@ -47,6 +47,20 @@ class SQLTableCategories {
     return rows.map(_fromRow).toList();
   }
 
+  Future<Map<int, FinanceCategory>> selectMapByIds(Iterable<int> ids) async {
+    final uniqueIds = ids.toSet().toList();
+    if (uniqueIds.isEmpty) return const {};
+    final placeholders = List.filled(uniqueIds.length, '?').join(', ');
+    final rows = await _database.query(
+      tableName,
+      where: '$columnId IN ($placeholders)',
+      whereArgs: uniqueIds,
+    );
+    return {
+      for (final row in rows) row[columnId]! as int: _fromRow(row),
+    };
+  }
+
   Future<FinanceCategory> insert({
     required String name,
     required TransactionType type,

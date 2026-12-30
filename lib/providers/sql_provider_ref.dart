@@ -1,11 +1,8 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/data/sql/sql_provider.dart';
-
-part 'sql_provider_ref.g.dart';
 
 /// Глобальный провайдер SQLProvider.
 /// Переопределяется в main() через ProviderScope overrides.
-@Riverpod(keepAlive: true)
-SQLProvider sqlProvider(Ref ref) {
+final sqlProviderProvider = Provider<SQLProvider>((ref) {
   throw UnimplementedError('Initialize SQLProvider before use');
-}
+});

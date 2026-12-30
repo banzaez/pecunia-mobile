@@ -1,9 +1,7 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/models/currency.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-part 'settings_notifier.g.dart';
 
 // ---------------------------------------------------------------------------
 // State
@@ -41,17 +39,15 @@ class SettingsState {
 // SharedPreferences provider
 // ---------------------------------------------------------------------------
 
-@Riverpod(keepAlive: true)
-SharedPreferences sharedPreferences(Ref ref) {
+final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
   throw UnimplementedError('Initialize SharedPreferences before use');
-}
+});
 
 // ---------------------------------------------------------------------------
 // SettingsNotifier
 // ---------------------------------------------------------------------------
 
-@Riverpod(keepAlive: true, name: 'settingsNotifierProvider')
-class SettingsNotifier extends _$SettingsNotifier {
+class SettingsNotifier extends Notifier<SettingsState> {
   static const _currencyKey = 'currency';
   static const _localeKey = 'locale';
   static const _themeModeKey = 'themeMode';
@@ -138,3 +134,6 @@ class SettingsNotifier extends _$SettingsNotifier {
     state = state.copyWith(themeMode: themeMode);
   }
 }
+
+final settingsNotifierProvider =
+    NotifierProvider<SettingsNotifier, SettingsState>(SettingsNotifier.new);

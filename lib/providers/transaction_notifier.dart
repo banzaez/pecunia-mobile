@@ -2,15 +2,12 @@ import 'package:pecunia/data/sql/sql_undo.dart';
 
 import 'dart:math' as math;
 
-import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/models/analytics_filter.dart';
 import 'package:pecunia/models/analytics_total.dart';
 import 'package:pecunia/models/transaction.dart';
-import 'package:pecunia/providers/loan_notifier.dart';
-import 'package:pecunia/providers/shopping_list_notifier.dart';
+import 'package:pecunia/providers/data_change_bus.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
-
-part 'transaction_notifier.g.dart';
 
 // ---------------------------------------------------------------------------
 // State
@@ -65,13 +62,42 @@ class TransactionState {
 // TransactionNotifier
 // ---------------------------------------------------------------------------
 
-@Riverpod(keepAlive: true, name: 'transactionNotifierProvider')
-class TransactionNotifier extends _$TransactionNotifier {
+class TransactionNotifier extends Notifier<TransactionState> {
   bool _loadMoreInFlight = false;
   int _syncRequestId = 0;
 
   @override
-  TransactionState build() => const TransactionState();
+  TransactionState build() {
+    final unsubscribe = ref.read(dataChangeBusProvider).subscribe((event) async {
+      if (!ref.mounted) return;
+      switch (event) {
+        case WalletDeletedEvent():
+          notifyExternalMutation();
+        case LoanPaymentMutatedEvent(
+          :final walletId,
+          :final transactionChanged,
+          :final isRestore,
+        ):
+          if (!transactionChanged) return;
+          if ((walletId != null && state.walletId == walletId) ||
+              (isRestore && state.walletId > 0)) {
+            await refreshAll();
+          } else {
+            notifyExternalMutation();
+          }
+        case CategoryUpdatedEvent():
+          if (state.walletId > 0) {
+            await refreshAll();
+          }
+        case RecurringTransactionsCreatedEvent():
+          await refreshAll();
+        case TransactionsDeletedEvent():
+          break;
+      }
+    });
+    ref.onDispose(unsubscribe);
+    return const TransactionState();
+  }
 
   // -----------WALLET-SELECTION-----------------------------------------------
 
@@ -275,23 +301,18 @@ class TransactionNotifier extends _$TransactionNotifier {
       final deleted = pair.isNotEmpty ? pair : <Transaction>[?target];
       if (deleted.isEmpty) return const [];
       final snapshot = DeletedRows(ref.read(sqlProviderProvider).database);
-      await snapshot.deleteTransactions(deleted.map((t) => t.id).toList());
+      final deletedIds = deleted.map((t) => t.id).toList();
+      await snapshot.deleteTransactions(deletedIds);
       _deletedRows[deleted] = snapshot;
-      for (final loanId in snapshot.paymentLoans) {
-        if (ref.mounted) {
-          await ref.read(loanNotifierProvider.notifier).loadPayments(loanId);
-        }
-      }
       if (!ref.mounted) return deleted;
-      final deletedIds = deleted.map((t) => t.id).toSet();
-      final shoppingState = ref.read(shoppingListNotifierProvider);
-      if (!shoppingState.hasLoadedLists ||
-          shoppingState.lists.any(
-            (l) => deletedIds.contains(l.linkedTransactionId),
-          )) {
-        await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
-        if (!ref.mounted) return deleted;
-      }
+      await ref.read(dataChangeBusProvider).emit(
+        TransactionsDeletedEvent(
+          transactionIds: deletedIds.toSet(),
+          affectedLoanIds: snapshot.paymentLoans,
+          isRestore: false,
+        ),
+      );
+      if (!ref.mounted) return deleted;
       if (state.walletId > 0) {
         await _syncCurrentWallet();
       } else {
@@ -319,12 +340,13 @@ class TransactionNotifier extends _$TransactionNotifier {
         await snapshot.restore();
         ids = transactions.map((t) => t.id).toList();
         if (!ref.mounted) return ids;
-        await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
-        for (final loanId in snapshot.paymentLoans) {
-          if (ref.mounted) {
-            await ref.read(loanNotifierProvider.notifier).loadPayments(loanId);
-          }
-        }
+        await ref.read(dataChangeBusProvider).emit(
+          TransactionsDeletedEvent(
+            transactionIds: ids.toSet(),
+            affectedLoanIds: snapshot.paymentLoans,
+            isRestore: true,
+          ),
+        );
       } else {
         ids = await ref
             .read(sqlProviderProvider)
@@ -417,3 +439,8 @@ class TransactionNotifier extends _$TransactionNotifier {
 
   void clearError() => state = state.copyWith(clearError: true);
 }
+
+final transactionNotifierProvider =
+    NotifierProvider<TransactionNotifier, TransactionState>(
+      TransactionNotifier.new,
+    );

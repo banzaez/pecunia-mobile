@@ -1,43 +1,77 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pecunia/router/app_router.dart';
-import 'package:pecunia/screen/home/home_screen.dart';
-import 'package:pecunia/screen/lists/lists_screen.dart';
-import 'package:pecunia/screen/loans/loans_screen.dart';
-import 'package:pecunia/screen/profile/profile_screen.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/widgets/floating_bottom_nav.dart';
 
-class MainShellScreen extends ConsumerStatefulWidget {
-  const MainShellScreen({super.key, required this.location});
+class MainShellScreen extends StatelessWidget {
+  const MainShellScreen({super.key, required this.navigationShell});
 
-  final String location;
+  final StatefulNavigationShell navigationShell;
 
   @override
-  ConsumerState<MainShellScreen> createState() => _MainShellScreenState();
+  Widget build(BuildContext context) {
+    final activeTab = FloatingNavTab.values[navigationShell.currentIndex];
+    return PopScope(
+      canPop: navigationShell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && navigationShell.currentIndex != 0) {
+          navigationShell.goBranch(0);
+        }
+      },
+      child: Stack(
+        children: [
+          Positioned.fill(child: navigationShell),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: FloatingBottomNav(
+              activeTab: activeTab,
+              onTabSelected: (tab) {
+                if (tab.index != navigationShell.currentIndex) {
+                  navigationShell.goBranch(tab.index);
+                }
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _MainShellScreenState extends ConsumerState<MainShellScreen> {
-  late FloatingNavTab _activeTab;
+class MainShellPager extends StatefulWidget {
+  const MainShellPager({
+    super.key,
+    required this.navigationShell,
+    required this.children,
+  });
+
+  final StatefulNavigationShell navigationShell;
+  final List<Widget> children;
+
+  @override
+  State<MainShellPager> createState() => _MainShellPagerState();
+}
+
+class _MainShellPagerState extends State<MainShellPager> {
   late final PageController _pageController;
   int? _programmaticTargetPage;
 
   @override
   void initState() {
     super.initState();
-    _activeTab = _tabForLocation(widget.location);
-    _pageController = PageController(initialPage: _activeTab.index);
+    _pageController = PageController(
+      initialPage: widget.navigationShell.currentIndex,
+    );
   }
 
   @override
-  void didUpdateWidget(covariant MainShellScreen oldWidget) {
+  void didUpdateWidget(covariant MainShellPager oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.location != oldWidget.location) {
-      final target = _tabForLocation(widget.location);
-      if (target != _activeTab) {
-        _animateToTab(target, syncRouter: false);
-      }
+    final targetIndex = widget.navigationShell.currentIndex;
+    if (targetIndex != oldWidget.navigationShell.currentIndex) {
+      _animateToPage(targetIndex);
     }
   }
 
@@ -47,108 +81,43 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     super.dispose();
   }
 
-  FloatingNavTab _tabForLocation(String location) {
-    if (location == AppRoute.lists.path) return FloatingNavTab.lists;
-    if (location == AppRoute.loans.path) return FloatingNavTab.loans;
-    if (location == AppRoute.profile.path) return FloatingNavTab.profile;
-    return FloatingNavTab.home;
-  }
-
-  String _pathForTab(FloatingNavTab tab) => switch (tab) {
-    FloatingNavTab.home => AppRoute.home.path,
-    FloatingNavTab.lists => AppRoute.lists.path,
-    FloatingNavTab.loans => AppRoute.loans.path,
-    FloatingNavTab.profile => AppRoute.profile.path,
-  };
-
-  void _syncRouterLocation(FloatingNavTab tab) {
-    if (!mounted) return;
-    final router = GoRouter.maybeOf(context);
-    if (router == null) return;
-    final targetPath = _pathForTab(tab);
-    if (router.routeInformationProvider.value.uri.path != targetPath) {
-      router.go(targetPath);
-    }
-  }
-
-  Future<void> _animateToTab(
-    FloatingNavTab target, {
-    required bool syncRouter,
-  }) async {
-    setState(() => _activeTab = target);
-    if (_pageController.hasClients) {
-      final targetPage = target.index;
-      _programmaticTargetPage = targetPage;
-      try {
-        await _pageController.animateToPage(
-          targetPage,
-          duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOutCubic,
-        );
-      } finally {
-        if (_programmaticTargetPage == targetPage) {
-          _programmaticTargetPage = null;
-        }
+  Future<void> _animateToPage(int targetPage) async {
+    if (!_pageController.hasClients) return;
+    if (_pageController.page?.round() == targetPage) return;
+    _programmaticTargetPage = targetPage;
+    try {
+      await _pageController.animateToPage(
+        targetPage,
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+      );
+    } finally {
+      if (_programmaticTargetPage == targetPage) {
+        _programmaticTargetPage = null;
       }
     }
-    if (syncRouter) {
-      _syncRouterLocation(target);
-    }
-  }
-
-  void _onTabSelected(FloatingNavTab target) {
-    if (target == _activeTab) return;
-    _animateToTab(target, syncRouter: true);
   }
 
   void _onPageChanged(int index) {
     if (_programmaticTargetPage != null && index != _programmaticTargetPage) {
       return;
     }
-    final target = FloatingNavTab.values[index];
-    if (target != _activeTab) {
+    if (index != widget.navigationShell.currentIndex) {
       AppHaptics.selection();
-      setState(() => _activeTab = target);
-    }
-    if (_programmaticTargetPage == null) {
-      _syncRouterLocation(target);
+      if (_programmaticTargetPage == null) {
+        widget.navigationShell.goBranch(index);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: _activeTab == FloatingNavTab.home,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && _activeTab != FloatingNavTab.home) {
-          _onTabSelected(FloatingNavTab.home);
-        }
-      },
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: PageView(
-              controller: _pageController,
-              onPageChanged: _onPageChanged,
-              children: const [
-                _KeepAlivePage(child: HomeScreen(showBottomNav: false)),
-                _KeepAlivePage(child: ListsScreen(showBottomNav: false)),
-                _KeepAlivePage(child: LoansScreen(showBottomNav: false)),
-                _KeepAlivePage(child: ProfileScreen(showBottomNav: false)),
-              ],
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: FloatingBottomNav(
-              activeTab: _activeTab,
-              onTabSelected: _onTabSelected,
-            ),
-          ),
-        ],
-      ),
+    return PageView(
+      controller: _pageController,
+      onPageChanged: _onPageChanged,
+      children: [
+        for (final child in widget.children) _KeepAlivePage(child: child),
+      ],
     );
   }
 }

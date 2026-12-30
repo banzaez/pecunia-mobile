@@ -1717,4 +1717,124 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shopGallery => 'ファイル';
+
+  @override
+  String get planFree => '今月の利用可能額';
+
+  @override
+  String get planDaily => '1日あたり';
+
+  @override
+  String get planGoals => '貯蓄目標';
+
+  @override
+  String get planTarget => '目標額';
+
+  @override
+  String get planDeposit => '積み立てる';
+
+  @override
+  String get planRelease => '戻す';
+
+  @override
+  String get planDue => '目標日';
+
+  @override
+  String get planNote => 'この口座の見込み額です。将来の収入は含みません。定期支出と同じ通貨のローンの重複をご確認ください。';
+
+  @override
+  String get planRemove => '目標を削除して積立額を戻しますか？';
+
+  @override
+  String get planPin => 'テンプレートを固定';
+
+  @override
+  String get planUnpin => '固定を解除';
+
+  @override
+  String get planChange => '前期比';
+
+  @override
+  String get planLargest => '最大の変化';
+
+  @override
+  String get planLeft => '残り';
+
+  @override
+  String get uxMore => 'その他';
+
+  @override
+  String get uxNav => '下部ナビゲーション';
+
+  @override
+  String get uxHow => '計算方法';
+
+  @override
+  String get uxShort => '不足額';
+
+  @override
+  String get uxOver => '予算超過';
+
+  @override
+  String get uxCreate => '目標を作成';
+
+  @override
+  String get uxLimit => '利用可能額';
+
+  @override
+  String get uxExtra => '利用可能額を超えます。続けますか？';
+
+  @override
+  String get uxAgain => '保存して次を追加';
+
+  @override
+  String get uxDraft => '下書きを復元しますか？';
+
+  @override
+  String get uxOpening => '開始残高';
+
+  @override
+  String get uxSkip => 'スキップ';
+
+  @override
+  String get uxBackup => '前回のバックアップ';
+
+  @override
+  String get uxLargest => '最大の支出';
+
+  @override
+  String get uxHint => '＋を長押しでショートカット。右スワイプで取引を繰り返します。';
+
+  @override
+  String get uxAfter => '購入後';
+
+  @override
+  String get uxTrack => '何を管理しますか？';
+
+  @override
+  String get uxFail => '保存できませんでした。再試行してください。';
+
+  @override
+  String get uxFinish => '目標達成！';
+
+  @override
+  String get uxNew => '今期の新規項目';
+
+  @override
+  String get uxGoalsEmpty => '目標を作成して積み立てましょう。口座残高は変わりません。';
+
+  @override
+  String get uxChart => 'グラフを切り替える';
+
+  @override
+  String get uxSaved => '取引を保存しました';
+
+  @override
+  String get uxRise => '支出の増加額';
+
+  @override
+  String get uxFall => '支出の減少額';
+
+  @override
+  String get uxNoBackup => 'バックアップなし';
 }

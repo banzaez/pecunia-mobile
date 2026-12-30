@@ -7,6 +7,7 @@ import 'package:pecunia/models/currency.dart';
 import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/loan.dart';
 import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/providers/currency_rate_notifier.dart';
 import 'package:pecunia/providers/loan_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
@@ -123,7 +124,7 @@ void main() {
     () async {
       final now = DateTime(2026, 5, 1);
       await sqlProvider.userData.upsertCurrencyRate('EUR_USD', 1.2);
-      await sqlProvider.reloadUserData();
+      await container.read(currencyRateNotifierProvider.notifier).refresh();
 
       final walletId = await sqlProvider.wallets.add(
         value: Wallet(

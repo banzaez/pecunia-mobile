@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/models/shopping_item_unit.dart';
 import 'package:pecunia/models/shopping_list.dart';
 import 'package:pecunia/models/shopping_list_item.dart';
+import 'package:pecunia/providers/data_change_bus.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 
 class ShoppingListState {
@@ -58,7 +59,35 @@ class ShoppingListNotifier extends Notifier<ShoppingListState> {
   final Map<int, int> _pendingOpsByListId = {};
 
   @override
-  ShoppingListState build() => const ShoppingListState();
+  ShoppingListState build() {
+    final unsubscribe = ref.read(dataChangeBusProvider).subscribe((event) async {
+      if (!ref.mounted) return;
+      switch (event) {
+        case WalletDeletedEvent():
+          await refreshLists();
+        case TransactionsDeletedEvent(
+          :final transactionIds,
+          :final isRestore,
+        ):
+          if (isRestore ||
+              !state.hasLoadedLists ||
+              state.lists.any(
+                (l) => transactionIds.contains(l.linkedTransactionId),
+              )) {
+            await refreshLists();
+          }
+        case LoanPaymentMutatedEvent(:final transactionChanged):
+          if (transactionChanged) {
+            await refreshLists();
+          }
+        case CategoryUpdatedEvent():
+        case RecurringTransactionsCreatedEvent():
+          break;
+      }
+    });
+    ref.onDispose(unsubscribe);
+    return const ShoppingListState();
+  }
 
   Future<void> refreshLists() async {
     if (!ref.mounted) return;

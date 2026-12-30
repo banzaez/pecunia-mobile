@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/models/currency.dart';
 import 'package:pecunia/providers/currency_rate_sync_notifier.dart';
+import 'package:pecunia/providers/initial_app_data.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 
 /// Approximate USD-anchored fallback exchange rates (1 USD = X currency)
@@ -63,10 +64,12 @@ const Map<String, double> _defaultUsdRates = {
 /// and converts multi-currency totals to the user's main currency.
 class CurrencyRateNotifier extends Notifier<Map<String, double>> {
   static const CurrencyService _currencyService = CurrencyService();
+  int _requestId = 0;
 
   @override
   Map<String, double> build() {
-    ref.watch(
+    _requestId = 0;
+    ref.listen(
       currencyRateSyncProvider.select(
         (s) => (
           s.meta.selectedSource,
@@ -75,20 +78,33 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
           s.revision,
         ),
       ),
+      (_, _) {
+        if (ref.mounted) {
+          state = Map<String, double>.from(state);
+        }
+      },
     );
-    return Map<String, double>.from(
-      ref.read(sqlProviderProvider).cachedCurrencyRates,
-    );
+    final initial = ref.read(initialAppDataProvider);
+    if (initial != null) {
+      return Map<String, double>.from(initial.currencyRates);
+    }
+    return const {};
+  }
+
+  Future<void> refresh() async {
+    final reqId = ++_requestId;
+    final rates = await ref
+        .read(sqlProviderProvider)
+        .userData
+        .selectAllCurrencyRates();
+    if (!ref.mounted || reqId != _requestId) return;
+    state = Map<String, double>.from(rates);
   }
 
   Map<String, double> _effectiveApiRates() {
-    final isOnline = ref
-        .read(currencyRateSyncProvider)
-        .meta
-        .selectedSource
-        .isOnline;
-    if (!isOnline) return const {};
-    return ref.read(sqlProviderProvider).cachedApiCurrencyRates;
+    final sync = ref.read(currencyRateSyncProvider);
+    if (!sync.meta.selectedSource.isOnline) return const {};
+    return sync.apiRates;
   }
 
   static double? _validRate(double? value) =>
@@ -219,14 +235,15 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
     if (!rate.isFinite || rate <= 0 || from == base) return;
     final directKey = '${from}_$base';
     final inverseKey = '${base}_$from';
+    final reqId = ++_requestId;
     final sql = ref.read(sqlProviderProvider);
     await sql.userData.upsertCurrencyRate(directKey, rate);
     if (state.containsKey(inverseKey)) {
       await sql.userData.deleteCurrencyRate(inverseKey);
     }
-    await sql.reloadUserData();
-    if (!ref.mounted) return;
-    state = Map<String, double>.from(sql.cachedCurrencyRates);
+    final rates = await sql.userData.selectAllCurrencyRates();
+    if (!ref.mounted || reqId != _requestId) return;
+    state = Map<String, double>.from(rates);
   }
 
   Future<void> removeDirectRate(String fromCode, String baseCode) async {
@@ -234,6 +251,7 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
     final base = baseCode.toUpperCase();
     final directKey = '${from}_$base';
     final inverseKey = '${base}_$from';
+    final reqId = ++_requestId;
     final sql = ref.read(sqlProviderProvider);
     await sql.userData.deleteCurrencyRate(directKey);
     if (state.containsKey(inverseKey)) {
@@ -242,12 +260,13 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
     if (state.containsKey(from)) {
       await sql.userData.deleteCurrencyRate(from);
     }
-    await sql.reloadUserData();
-    if (!ref.mounted) return;
-    state = Map<String, double>.from(sql.cachedCurrencyRates);
+    final rates = await sql.userData.selectAllCurrencyRates();
+    if (!ref.mounted || reqId != _requestId) return;
+    state = Map<String, double>.from(rates);
   }
 
   Future<void> restoreRates(Map<String, double> rates) async {
+    final reqId = ++_requestId;
     final sql = ref.read(sqlProviderProvider);
     for (final entry in rates.entries) {
       final parts = entry.key.split('_');
@@ -258,16 +277,18 @@ class CurrencyRateNotifier extends Notifier<Map<String, double>> {
       }
       await sql.userData.upsertCurrencyRate(entry.key, entry.value);
     }
-    await sql.reloadUserData();
-    if (ref.mounted) state = Map.of(sql.cachedCurrencyRates);
+    final nextRates = await sql.userData.selectAllCurrencyRates();
+    if (!ref.mounted || reqId != _requestId) return;
+    state = Map.of(nextRates);
   }
 
   Future<void> resetAllRates() async {
+    final reqId = ++_requestId;
     final sql = ref.read(sqlProviderProvider);
     await sql.userData.clearAllCurrencyRates();
-    await sql.reloadUserData();
-    if (!ref.mounted) return;
-    state = Map<String, double>.from(sql.cachedCurrencyRates);
+    final rates = await sql.userData.selectAllCurrencyRates();
+    if (!ref.mounted || reqId != _requestId) return;
+    state = Map<String, double>.from(rates);
   }
 
   double convertTotal(

@@ -1741,4 +1741,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopGallery => 'File';
+
+  @override
+  String get planFree => 'Available this month';
+
+  @override
+  String get planDaily => 'Per day';
+
+  @override
+  String get planGoals => 'Savings goals';
+
+  @override
+  String get planTarget => 'Target amount';
+
+  @override
+  String get planDeposit => 'Set aside';
+
+  @override
+  String get planRelease => 'Release';
+
+  @override
+  String get planDue => 'Target date';
+
+  @override
+  String get planNote =>
+      'Estimate for this wallet only. Excludes future income. Check scheduled expenses and same-currency loans for duplicates.';
+
+  @override
+  String get planRemove => 'Delete the goal and release its savings?';
+
+  @override
+  String get planPin => 'Pin template';
+
+  @override
+  String get planUnpin => 'Unpin template';
+
+  @override
+  String get planChange => 'Change vs previous period';
+
+  @override
+  String get planLargest => 'Largest change';
+
+  @override
+  String get planLeft => 'Remaining';
+
+  @override
+  String get uxMore => 'More';
+
+  @override
+  String get uxNav => 'Bottom navigation';
+
+  @override
+  String get uxHow => 'How is this calculated?';
+
+  @override
+  String get uxShort => 'Shortfall';
+
+  @override
+  String get uxOver => 'Over budget by';
+
+  @override
+  String get uxCreate => 'Create goal';
+
+  @override
+  String get uxLimit => 'Available to move';
+
+  @override
+  String get uxExtra => 'This exceeds the available balance. Continue?';
+
+  @override
+  String get uxAgain => 'Save and add another';
+
+  @override
+  String get uxDraft => 'Restore draft?';
+
+  @override
+  String get uxOpening => 'Opening balance';
+
+  @override
+  String get uxSkip => 'Skip';
+
+  @override
+  String get uxBackup => 'Last backup';
+
+  @override
+  String get uxLargest => 'Largest expense';
+
+  @override
+  String get uxHint =>
+      'Hold + for shortcuts. Swipe right to repeat a transaction.';
+
+  @override
+  String get uxAfter => 'After purchase';
+
+  @override
+  String get uxTrack => 'What do you want to track?';
+
+  @override
+  String get uxFail => 'Could not save changes. Please try again.';
+
+  @override
+  String get uxFinish => 'Goal reached!';
+
+  @override
+  String get uxNew => 'New this period';
+
+  @override
+  String get uxGoalsEmpty =>
+      'Choose a goal and set money aside. Your wallet balance stays the same.';
+
+  @override
+  String get uxChart => 'Change chart';
+
+  @override
+  String get uxSaved => 'Transaction saved';
+
+  @override
+  String get uxRise => 'Spending increased by';
+
+  @override
+  String get uxFall => 'Spending decreased by';
+
+  @override
+  String get uxNoBackup => 'No backups yet';
 }

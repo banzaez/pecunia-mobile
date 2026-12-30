@@ -1,23 +1,24 @@
-import 'package:pecunia/models/finance_categories.dart';
-import 'package:pecunia/providers/sql_provider_ref.dart';
-import 'package:pecunia/util/app_haptics.dart';
-import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
-import 'package:pecunia/util/amount_search.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/transaction.dart';
 import 'package:pecunia/models/transaction_type.dart';
+import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
+import 'package:pecunia/providers/transaction_session.dart';
 import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/util/amount_search.dart';
+import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/util/transaction_undo_helper.dart';
-import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
 import 'package:pecunia/widgets/nav_icons.dart';
+import 'package:pecunia/widgets/setting_transaction/setting_transaction.dart';
 import 'package:pecunia/widgets/skeleton_loader.dart';
 import 'package:pecunia/widgets/staggered_fade_in.dart';
 import 'package:pecunia/widgets/transaction_item.dart';
@@ -393,7 +394,8 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
                           ),
                         ),
                       ),
-                      if (group.dayTotal != 0) ...[
+                      if (group.transactions.length > 1 &&
+                          group.dayTotal != 0) ...[
                         const SizedBox(width: 8),
                         Text(
                           totalText,
@@ -413,21 +415,47 @@ class _HomeTransactionListState extends ConsumerState<HomeTransactionList> {
                     ),
                   Semantics(
                     container: true,
-                    child: TransactionItem(
-                      key: ValueKey(group.transactions[i].id),
-                      transaction: group.transactions[i],
-                      isRoundUp: widget.isRoundUp,
-                      currencySymbol: currencySymbol,
-                      groupedInCard: true,
-                      showAmount: widget.showAmounts,
-                      onRepeat:
-                          widget.showAmounts &&
-                              group.transactions[i].transferGroupId == null &&
-                              group.transactions[i].category?.id !=
-                                  FinanceCategories.transfer.id
-                          ? () => _repeatTransaction(group.transactions[i])
-                          : null,
-                      onDelete: () => _deleteTransaction(group.transactions[i]),
+                    child: Consumer(
+                      builder: (context, ref, child) {
+                        final active = ref.watch(
+                          highlightProvider.select(
+                            (id) => id == group.transactions[i].id,
+                          ),
+                        );
+                        return TweenAnimationBuilder<double>(
+                          key: ValueKey((group.transactions[i].id, active)),
+                          tween: Tween(begin: active ? 0.24 : 0.0, end: 0),
+                          duration: Duration(
+                            milliseconds:
+                                MediaQuery.disableAnimationsOf(context)
+                                ? 0
+                                : 1300,
+                          ),
+                          builder: (context, alpha, child) => ColoredBox(
+                            color: AppColors.primary(context)
+                                .withValues(alpha: alpha),
+                            child: child!,
+                          ),
+                          child: child,
+                        );
+                      },
+                      child: TransactionItem(
+                        key: ValueKey(group.transactions[i].id),
+                        transaction: group.transactions[i],
+                        isRoundUp: widget.isRoundUp,
+                        currencySymbol: currencySymbol,
+                        groupedInCard: true,
+                        showAmount: widget.showAmounts,
+                        onRepeat:
+                            widget.showAmounts &&
+                                group.transactions[i].transferGroupId == null &&
+                                group.transactions[i].category?.id !=
+                                    FinanceCategories.transfer.id
+                            ? () => _repeatTransaction(group.transactions[i])
+                            : null,
+                        onDelete: () =>
+                            _deleteTransaction(group.transactions[i]),
+                      ),
                     ),
                   ),
                 ],

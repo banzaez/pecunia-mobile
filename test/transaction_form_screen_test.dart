@@ -156,6 +156,54 @@ void main() {
     },
   );
 
+  testWidgets('save and add another keeps form open and restores next draft', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
+    );
+    addTearDown(container.dispose);
+    await tester.runAsync(
+      () =>
+          container.read(transactionNotifierProvider.notifier).changeWallet(1),
+    );
+    await tester.pumpWidget(
+      buildApp(
+        container: container,
+        args: const TransactionFormArguments(type: TransactionType.expense),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '27');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Food & Drinks'));
+    await tester.tap(find.text('Food & Drinks'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Save and add another'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TransactionFormScreen), findsOneWidget);
+    expect(find.text('Enter the amount'), findsOneWidget);
+    final saved = await tester.runAsync(
+      () => sqlProvider.transactions.selectByWalletId(1),
+    );
+    expect(saved!.single.amount, -27);
+    await tester.enterText(find.byType(TextField).first, '45');
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(TransactionFormScreen))).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Restore draft?'), findsOneWidget);
+    await tester.tap(find.byType(FilledButton).last);
+    await tester.pumpAndSettle();
+    expect(find.text('45'), findsOneWidget);
+  });
+
   testWidgets('validates empty form and saves new expense transaction', (
     tester,
   ) async {

@@ -31,6 +31,7 @@ import 'package:pecunia/screen/lists/widgets/shopping_archived_banner.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_item_edit_sheet.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_item_row.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_link_expense_sheet.dart';
+import 'package:pecunia/screen/lists/widgets/shopping_list_detail_widgets.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_list_form_sheet.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_quick_add_bar.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_sticky_summary_strip.dart';
@@ -703,21 +704,10 @@ class _ShoppingListDetailScreenState
               ),
             ),
             if (_shopping && !list.isArchived && list.checkedCount > 0)
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                    ),
-                    onPressed: _finishing
-                        ? null
-                        : () => _finish(list, wallet, items),
-                    icon: const Icon(Icons.done_all),
-                    label: Text(l10n.shopFinish),
-                  ),
-                ),
+              ShoppingFinishBar(
+                isFinishing: _finishing,
+                label: l10n.shopFinish,
+                onPressed: () => _finish(list, wallet, items),
               ),
             if (!list.isArchived && !_shopping)
               ConstrainedBox(
@@ -774,39 +764,13 @@ class _ShoppingListDetailScreenState
     );
   }
 
-  List<String> _sortLabels(AppLocalizations l10n) => [
-    l10n.shopManual,
-    l10n.categoriesTitle,
-    l10n.shoppingItemNameLabel,
-    l10n.shoppingItemPriceHint,
-    l10n.shopMissing,
-  ];
+  List<String> _sortLabels(AppLocalizations l10n) => shoppingSortLabels(l10n);
 
   Future<void> _pickSortOrder(AppLocalizations l10n) async {
-    final labels = _sortLabels(l10n);
-    final picked = await appBottomSheet<int>(
+    final picked = await showShoppingSortSheet(
       context,
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (i, label) in labels.indexed)
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              title: Text(
-                label,
-                style: AppTextStyle.bodyLg(
-                  color: i == _order
-                      ? AppColors.primary(context)
-                      : AppColors.onSurface(context),
-                ),
-              ),
-              trailing: i == _order
-                  ? Icon(Icons.check_rounded, color: AppColors.primary(context))
-                  : null,
-              onTap: () => Navigator.of(context).pop(i),
-            ),
-        ],
-      ),
+      l10n: l10n,
+      currentOrder: _order,
     );
     if (picked != null && mounted) {
       AppHaptics.selection();

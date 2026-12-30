@@ -1,11 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/finance_category.dart';
 import 'package:pecunia/models/transaction_type.dart';
+import 'package:pecunia/providers/data_change_bus.dart';
+import 'package:pecunia/providers/initial_app_data.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
-import 'package:pecunia/providers/transaction_notifier.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
-part 'category_notifier.g.dart';
 
 class CategoryState {
   const CategoryState({
@@ -135,30 +134,37 @@ class CategoryState {
   }
 }
 
-@Riverpod(keepAlive: true, name: 'categoryNotifierProvider')
-class CategoryNotifier extends _$CategoryNotifier {
+class CategoryNotifier extends Notifier<CategoryState> {
+  int _requestId = 0;
+
   @override
-  CategoryState build() => CategoryState(
-    customCategories: FinanceCategories.customCategories,
-    hiddenBuiltInIds: FinanceCategories.hiddenBuiltInIds,
-  );
+  CategoryState build() {
+    _requestId = 0;
+    final initial = ref.read(initialAppDataProvider);
+    if (initial != null) {
+      return CategoryState(
+        customCategories: initial.customCategories,
+        hiddenBuiltInIds: initial.hiddenBuiltInCategoryIds,
+      );
+    }
+    return const CategoryState();
+  }
 
   Future<void> refresh() async {
+    final reqId = ++_requestId;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final db = ref.read(sqlProviderProvider);
       final custom = await db.categories.selectAll(includeArchived: true);
       final hiddenIds = await db.categories.selectHiddenIds();
-      if (!ref.mounted) return;
-      FinanceCategories.setCustomCategories(custom);
-      FinanceCategories.setHiddenBuiltInIds(hiddenIds);
+      if (!ref.mounted || reqId != _requestId) return;
       state = state.copyWith(
         customCategories: custom,
         hiddenBuiltInIds: hiddenIds,
         isLoading: false,
       );
     } catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || reqId != _requestId) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -172,6 +178,7 @@ class CategoryNotifier extends _$CategoryNotifier {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return null;
 
+    _requestId++;
     state = state.copyWith(clearError: true);
     try {
       final db = ref.read(sqlProviderProvider);
@@ -183,7 +190,6 @@ class CategoryNotifier extends _$CategoryNotifier {
       );
       if (!ref.mounted) return created;
       final updated = [...state.customCategories, created];
-      FinanceCategories.setCustomCategories(updated);
       state = state.copyWith(customCategories: updated);
       return created;
     } catch (e) {
@@ -201,6 +207,7 @@ class CategoryNotifier extends _$CategoryNotifier {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return false;
 
+    _requestId++;
     state = state.copyWith(clearError: true);
     try {
       final db = ref.read(sqlProviderProvider);
@@ -211,9 +218,10 @@ class CategoryNotifier extends _$CategoryNotifier {
             (c) => c.id == id ? c.copyWith(name: trimmed, iconKey: iconKey) : c,
           )
           .toList();
-      FinanceCategories.setCustomCategories(updated);
       state = state.copyWith(customCategories: updated);
-      await _notifyTransactionsChanged();
+      await ref
+          .read(dataChangeBusProvider)
+          .emit(CategoryUpdatedEvent(categoryId: id));
       return true;
     } catch (e) {
       if (!ref.mounted) return false;
@@ -223,6 +231,7 @@ class CategoryNotifier extends _$CategoryNotifier {
   }
 
   Future<bool> setArchived(int id, {required bool archived}) async {
+    _requestId++;
     state = state.copyWith(clearError: true);
     try {
       final db = ref.read(sqlProviderProvider);
@@ -233,7 +242,6 @@ class CategoryNotifier extends _$CategoryNotifier {
         if (archived && c.parentId == id) return c.copyWith(isArchived: true);
         return c;
       }).toList();
-      FinanceCategories.setCustomCategories(updated);
       state = state.copyWith(customCategories: updated);
       return true;
     } catch (e) {
@@ -247,6 +255,7 @@ class CategoryNotifier extends _$CategoryNotifier {
     FinanceCategory original,
     List<FinanceCategory> activeChildren,
   ) async {
+    _requestId++;
     final db = ref.read(sqlProviderProvider).database;
     await db.transaction((tx) async {
       await tx.update(
@@ -272,6 +281,7 @@ class CategoryNotifier extends _$CategoryNotifier {
   Future<bool> toggleBuiltInVisibility(int builtInId) async {
     if (builtInId == FinanceCategories.transfer.id) return false;
 
+    _requestId++;
     state = state.copyWith(clearError: true);
     try {
       final db = ref.read(sqlProviderProvider);
@@ -284,7 +294,6 @@ class CategoryNotifier extends _$CategoryNotifier {
       } else {
         nextHidden.remove(builtInId);
       }
-      FinanceCategories.setHiddenBuiltInIds(nextHidden);
       state = state.copyWith(hiddenBuiltInIds: nextHidden);
       return true;
     } catch (e) {
@@ -294,12 +303,8 @@ class CategoryNotifier extends _$CategoryNotifier {
     }
   }
 
-  Future<void> _notifyTransactionsChanged() async {
-    final txState = ref.read(transactionNotifierProvider);
-    if (txState.walletId > 0) {
-      await ref.read(transactionNotifierProvider.notifier).refreshAll();
-    }
-  }
-
   void clearError() => state = state.copyWith(clearError: true);
 }
+
+final categoryNotifierProvider =
+    NotifierProvider<CategoryNotifier, CategoryState>(CategoryNotifier.new);

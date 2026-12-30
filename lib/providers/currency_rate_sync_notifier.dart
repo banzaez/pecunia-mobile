@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/data/currency_rates/currency_rate_api_client.dart';
 import 'package:pecunia/data/currency_rates/currency_rate_source.dart';
 import 'package:pecunia/data/currency_rates/exchange_rate_sync_meta.dart';
+import 'package:pecunia/providers/initial_app_data.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/util/app_logger.dart';
 
@@ -12,37 +13,38 @@ final currencyRateFetcherProvider = Provider<CurrencyRateFetcher>(
 class CurrencyRateSyncState {
   const CurrencyRateSyncState({
     this.meta = const ExchangeRateSyncMeta(),
+    this.apiRates = const {},
     this.isSyncing = false,
     this.errorMessage,
     this.usedFallback = false,
-    this.cachedCount = 0,
     this.revision = 0,
   });
 
   final ExchangeRateSyncMeta meta;
+  final Map<String, double> apiRates;
   final bool isSyncing;
   final String? errorMessage;
   final bool usedFallback;
-  final int cachedCount;
   final int revision;
 
-  bool get hasCachedRates => cachedCount > 0;
+  int get cachedCount => apiRates.length;
+  bool get hasCachedRates => apiRates.isNotEmpty;
 
   CurrencyRateSyncState copyWith({
     ExchangeRateSyncMeta? meta,
+    Map<String, double>? apiRates,
     bool? isSyncing,
     String? errorMessage,
     bool clearError = false,
     bool? usedFallback,
-    int? cachedCount,
     int? revision,
   }) {
     return CurrencyRateSyncState(
       meta: meta ?? this.meta,
+      apiRates: apiRates ?? this.apiRates,
       isSyncing: isSyncing ?? this.isSyncing,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       usedFallback: usedFallback ?? this.usedFallback,
-      cachedCount: cachedCount ?? this.cachedCount,
       revision: revision ?? this.revision,
     );
   }
@@ -50,13 +52,40 @@ class CurrencyRateSyncState {
 
 class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
   int _syncGeneration = 0;
+  bool _hasLoaded = false;
 
   @override
   CurrencyRateSyncState build() {
+    _syncGeneration = 0;
+    final initial = ref.read(initialAppDataProvider);
+    if (initial != null) {
+      _hasLoaded = true;
+      return CurrencyRateSyncState(
+        meta: initial.rateSyncMeta,
+        apiRates: Map<String, double>.unmodifiable(initial.apiCurrencyRates),
+      );
+    }
+    _hasLoaded = false;
+    return const CurrencyRateSyncState();
+  }
+
+  Future<void> refresh() async {
+    final gen = ++_syncGeneration;
     final sql = ref.read(sqlProviderProvider);
-    return CurrencyRateSyncState(
-      meta: sql.cachedRateSyncMeta,
-      cachedCount: sql.cachedApiCurrencyRates.length,
+    final results = await Future.wait<Object>([
+      sql.userData.selectAllApiRates(),
+      sql.userData.selectRateSyncMeta(),
+    ]);
+    if (!ref.mounted || gen != _syncGeneration) return;
+    _hasLoaded = true;
+    state = state.copyWith(
+      apiRates: Map<String, double>.unmodifiable(
+        results[0] as Map<String, double>,
+      ),
+      meta: results[1] as ExchangeRateSyncMeta,
+      isSyncing: false,
+      clearError: true,
+      revision: state.revision + 1,
     );
   }
 
@@ -64,6 +93,10 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
   /// missing / older than 24 hours.
   Future<bool> syncIfNeeded({bool force = false, DateTime? now}) async {
     if (state.isSyncing) return false;
+    if (!_hasLoaded) {
+      await refresh();
+      if (!ref.mounted || state.isSyncing) return false;
+    }
     final source = state.meta.selectedSource;
     if (!source.isOnline) return false;
     if (!force && state.hasCachedRates && !state.meta.isStale(now: now)) {
@@ -130,14 +163,13 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
     }
     if (!ref.mounted || gen != _syncGeneration) return false;
 
-    sql.cachedApiCurrencyRates = persistedRates;
-    sql.cachedRateSyncMeta = nextMeta;
+    _hasLoaded = true;
     state = state.copyWith(
       meta: nextMeta,
+      apiRates: persistedRates,
       isSyncing: false,
       clearError: true,
       usedFallback: usedFallback,
-      cachedCount: persistedRates.length,
       revision: state.revision + 1,
     );
     return true;
@@ -147,6 +179,10 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
     CurrencyRateSource source, {
     bool syncImmediately = true,
   }) async {
+    if (!_hasLoaded) {
+      await refresh();
+      if (!ref.mounted) return;
+    }
     if (state.meta.selectedSource == source) return;
     final gen = ++_syncGeneration;
     final sql = ref.read(sqlProviderProvider);
@@ -159,14 +195,13 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
       await sql.userData.clearApiRates();
       await sql.userData.upsertRateSyncMeta(nextMeta);
       if (!ref.mounted || gen != _syncGeneration) return;
-      sql.cachedApiCurrencyRates = const {};
-      sql.cachedRateSyncMeta = nextMeta;
+      _hasLoaded = true;
       state = state.copyWith(
         meta: nextMeta,
+        apiRates: const {},
         isSyncing: false,
         clearError: true,
         usedFallback: false,
-        cachedCount: 0,
         revision: state.revision + 1,
       );
       return;
@@ -176,7 +211,7 @@ class CurrencyRateSyncNotifier extends Notifier<CurrencyRateSyncState> {
     await sql.userData.upsertRateSyncMeta(nextMeta);
     if (!ref.mounted || gen != _syncGeneration) return;
 
-    sql.cachedRateSyncMeta = nextMeta;
+    _hasLoaded = true;
     state = state.copyWith(
       meta: nextMeta,
       isSyncing: false,

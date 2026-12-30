@@ -3352,6 +3352,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'File'**
   String get shopGallery;
+
+  /// No description provided for @planFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Available this month'**
+  String get planFree;
+
+  /// No description provided for @planDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Per day'**
+  String get planDaily;
+
+  /// No description provided for @planGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goals'**
+  String get planGoals;
+
+  /// No description provided for @planTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount'**
+  String get planTarget;
+
+  /// No description provided for @planDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside'**
+  String get planDeposit;
+
+  /// No description provided for @planRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Release'**
+  String get planRelease;
+
+  /// No description provided for @planDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Target date'**
+  String get planDue;
+
+  /// No description provided for @planNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate for this wallet only. Excludes future income. Check scheduled expenses and same-currency loans for duplicates.'**
+  String get planNote;
+
+  /// No description provided for @planRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the goal and release its savings?'**
+  String get planRemove;
+
+  /// No description provided for @planPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin template'**
+  String get planPin;
+
+  /// No description provided for @planUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin template'**
+  String get planUnpin;
+
+  /// No description provided for @planChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change vs previous period'**
+  String get planChange;
+
+  /// No description provided for @planLargest.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest change'**
+  String get planLargest;
+
+  /// No description provided for @planLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get planLeft;
+
+  /// No description provided for @uxMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get uxMore;
+
+  /// No description provided for @uxNav.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom navigation'**
+  String get uxNav;
+
+  /// No description provided for @uxHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How is this calculated?'**
+  String get uxHow;
+
+  /// No description provided for @uxShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortfall'**
+  String get uxShort;
+
+  /// No description provided for @uxOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over budget by'**
+  String get uxOver;
+
+  /// No description provided for @uxCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create goal'**
+  String get uxCreate;
+
+  /// No description provided for @uxLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Available to move'**
+  String get uxLimit;
+
+  /// No description provided for @uxExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'This exceeds the available balance. Continue?'**
+  String get uxExtra;
+
+  /// No description provided for @uxAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and add another'**
+  String get uxAgain;
+
+  /// No description provided for @uxDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore draft?'**
+  String get uxDraft;
+
+  /// No description provided for @uxOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get uxOpening;
+
+  /// No description provided for @uxSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get uxSkip;
+
+  /// No description provided for @uxBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup'**
+  String get uxBackup;
+
+  /// No description provided for @uxLargest.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest expense'**
+  String get uxLargest;
+
+  /// No description provided for @uxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold + for shortcuts. Swipe right to repeat a transaction.'**
+  String get uxHint;
+
+  /// No description provided for @uxAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After purchase'**
+  String get uxAfter;
+
+  /// No description provided for @uxTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to track?'**
+  String get uxTrack;
+
+  /// No description provided for @uxFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save changes. Please try again.'**
+  String get uxFail;
+
+  /// No description provided for @uxFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached!'**
+  String get uxFinish;
+
+  /// No description provided for @uxNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New this period'**
+  String get uxNew;
+
+  /// No description provided for @uxGoalsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a goal and set money aside. Your wallet balance stays the same.'**
+  String get uxGoalsEmpty;
+
+  /// No description provided for @uxChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Change chart'**
+  String get uxChart;
+
+  /// No description provided for @uxSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction saved'**
+  String get uxSaved;
+
+  /// No description provided for @uxRise.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending increased by'**
+  String get uxRise;
+
+  /// No description provided for @uxFall.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending decreased by'**
+  String get uxFall;
+
+  /// No description provided for @uxNoBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'No backups yet'**
+  String get uxNoBackup;
 }
 
 class _AppLocalizationsDelegate

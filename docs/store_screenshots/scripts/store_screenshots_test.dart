@@ -27,8 +27,12 @@ import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/analytics/analytics_screen.dart';
+import 'package:pecunia/screen/home/home_screen.dart';
+import 'package:pecunia/screen/lists/lists_screen.dart';
 import 'package:pecunia/screen/lists/shopping_list_detail_screen.dart';
+import 'package:pecunia/screen/loans/loans_screen.dart';
 import 'package:pecunia/screen/main_shell/main_shell_screen.dart';
+import 'package:pecunia/screen/profile/profile_screen.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_screen.dart';
 import 'package:pecunia/styles/app_themes.dart';
@@ -422,26 +426,47 @@ void main() {
       final formFactorRouter = GoRouter(
         initialLocation: AppRoute.home.path,
         routes: [
-          ShellRoute(
-            builder: (context, state, child) => MainShellScreen(
-              location: state.uri.path,
-            ),
-            routes: [
-              GoRoute(
-                path: AppRoute.home.path,
-                builder: (_, _) => const SizedBox.shrink(),
+          StatefulShellRoute(
+            builder: (context, state, navigationShell) =>
+                MainShellScreen(navigationShell: navigationShell),
+            navigatorContainerBuilder: (context, navigationShell, children) =>
+                MainShellPager(
+                  navigationShell: navigationShell,
+                  children: children,
+                ),
+            branches: [
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: AppRoute.home.path,
+                    builder: (_, _) => const HomeScreen(showBottomNav: false),
+                  ),
+                ],
               ),
-              GoRoute(
-                path: AppRoute.lists.path,
-                builder: (_, _) => const SizedBox.shrink(),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: AppRoute.lists.path,
+                    builder: (_, _) => const ListsScreen(showBottomNav: false),
+                  ),
+                ],
               ),
-              GoRoute(
-                path: AppRoute.loans.path,
-                builder: (_, _) => const SizedBox.shrink(),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: AppRoute.loans.path,
+                    builder: (_, _) => const LoansScreen(showBottomNav: false),
+                  ),
+                ],
               ),
-              GoRoute(
-                path: AppRoute.profile.path,
-                builder: (_, _) => const SizedBox.shrink(),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: AppRoute.profile.path,
+                    builder: (_, _) =>
+                        const ProfileScreen(showBottomNav: false),
+                  ),
+                ],
               ),
             ],
           ),

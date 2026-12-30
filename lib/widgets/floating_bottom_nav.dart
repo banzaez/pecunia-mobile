@@ -9,6 +9,7 @@ import 'package:pecunia/providers/shopping_list_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/lists/widgets/shopping_list_form_sheet.dart';
+import 'package:pecunia/screen/main_shell/shortcuts.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
@@ -124,12 +125,41 @@ class FloatingBottomNav extends ConsumerWidget {
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 210);
-    final slot = switch (activeTab) {
-      FloatingNavTab.home => 0,
-      FloatingNavTab.lists => 1,
-      FloatingNavTab.loans => 3,
-      FloatingNavTab.profile => 4,
+    final shortcuts = onTabSelected == null
+        ? const [Shortcut.lists, Shortcut.loans]
+        : ref.watch(shortcutsProvider);
+    final selected = switch (activeTab) {
+      FloatingNavTab.lists => Shortcut.lists,
+      FloatingNavTab.loans => Shortcut.loans,
+      _ => null,
     };
+    final slot = activeTab == FloatingNavTab.home
+        ? 0
+        : selected == shortcuts[0]
+        ? 1
+        : selected == shortcuts[1]
+        ? 3
+        : 4;
+    Widget shortcut(Shortcut item) => Expanded(
+      child: _NavTabItem(
+        kind: item == Shortcut.lists ? NavIconKind.lists : NavIconKind.loans,
+        icon: item == Shortcut.lists || item == Shortcut.loans
+            ? null
+            : item.icon,
+        label: item.label(l10n),
+        isActive: item == selected,
+        activeColor: primary,
+        onTap: () {
+          if (item == Shortcut.lists) {
+            _navigateToTab(context, FloatingNavTab.lists);
+          } else if (item == Shortcut.loans) {
+            _navigateToTab(context, FloatingNavTab.loans);
+          } else {
+            item.open(context, ref);
+          }
+        },
+      ),
+    );
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Padding(
@@ -209,18 +239,7 @@ class FloatingBottomNav extends ConsumerWidget {
                                   ),
                                 ),
                               ),
-                              Expanded(
-                                child: _NavTabItem(
-                                  kind: NavIconKind.lists,
-                                  label: l10n.listsTitle,
-                                  isActive: activeTab == FloatingNavTab.lists,
-                                  activeColor: primary,
-                                  onTap: () => _navigateToTab(
-                                    context,
-                                    FloatingNavTab.lists,
-                                  ),
-                                ),
-                              ),
+                              shortcut(shortcuts[0]),
                               Expanded(
                                 child: Center(
                                   child: Builder(
@@ -330,22 +349,11 @@ class FloatingBottomNav extends ConsumerWidget {
                                   ),
                                 ),
                               ),
-                              Expanded(
-                                child: _NavTabItem(
-                                  kind: NavIconKind.loans,
-                                  label: l10n.loansTitle,
-                                  isActive: activeTab == FloatingNavTab.loans,
-                                  activeColor: primary,
-                                  onTap: () => _navigateToTab(
-                                    context,
-                                    FloatingNavTab.loans,
-                                  ),
-                                ),
-                              ),
+                              shortcut(shortcuts[1]),
                               Expanded(
                                 child: _NavTabItem(
                                   kind: NavIconKind.settings,
-                                  label: l10n.profileTitle,
+                                  label: l10n.uxMore,
                                   isActive: activeTab == FloatingNavTab.profile,
                                   activeColor: primary,
                                   onTap: () => _navigateToTab(
@@ -372,6 +380,7 @@ class FloatingBottomNav extends ConsumerWidget {
 
 class _NavTabItem extends StatelessWidget {
   const _NavTabItem({
+    this.icon,
     required this.kind,
     required this.label,
     required this.isActive,
@@ -379,6 +388,7 @@ class _NavTabItem extends StatelessWidget {
     required this.onTap,
   });
 
+  final IconData? icon;
   final NavIconKind kind;
   final String label;
   final bool isActive;
@@ -403,12 +413,14 @@ class _NavTabItem extends StatelessWidget {
               SizedBox(
                 height: 30,
                 child: Center(
-                  child: NavIcon(
-                    kind: kind,
-                    color: color,
-                    isActive: isActive,
-                    size: 25,
-                  ),
+                  child: icon != null
+                      ? Icon(icon, color: color, size: 25)
+                      : NavIcon(
+                          kind: kind,
+                          color: color,
+                          isActive: isActive,
+                          size: 25,
+                        ),
                 ),
               ),
               const SizedBox(height: 1),

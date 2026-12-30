@@ -1745,4 +1745,127 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shopGallery => 'Datei';
+
+  @override
+  String get planFree => 'Diesen Monat verfügbar';
+
+  @override
+  String get planDaily => 'Pro Tag';
+
+  @override
+  String get planGoals => 'Sparziele';
+
+  @override
+  String get planTarget => 'Zielbetrag';
+
+  @override
+  String get planDeposit => 'Zurücklegen';
+
+  @override
+  String get planRelease => 'Freigeben';
+
+  @override
+  String get planDue => 'Zieldatum';
+
+  @override
+  String get planNote =>
+      'Schätzung für dieses Konto ohne künftige Einnahmen. Regelmäßige Ausgaben und Kredite in Kontowährung auf Duplikate prüfen.';
+
+  @override
+  String get planRemove => 'Ziel löschen und Ersparnisse freigeben?';
+
+  @override
+  String get planPin => 'Vorlage anheften';
+
+  @override
+  String get planUnpin => 'Vorlage lösen';
+
+  @override
+  String get planChange => 'Änderung zum Vorzeitraum';
+
+  @override
+  String get planLargest => 'Größte Änderung';
+
+  @override
+  String get planLeft => 'Übrig';
+
+  @override
+  String get uxMore => 'Mehr';
+
+  @override
+  String get uxNav => 'Navigation';
+
+  @override
+  String get uxHow => 'Wie wird das berechnet?';
+
+  @override
+  String get uxShort => 'Fehlbetrag';
+
+  @override
+  String get uxOver => 'Überschreitung';
+
+  @override
+  String get uxCreate => 'Ziel erstellen';
+
+  @override
+  String get uxLimit => 'Verfügbarer Betrag';
+
+  @override
+  String get uxExtra => 'Der verfügbare Betrag wird überschritten. Fortfahren?';
+
+  @override
+  String get uxAgain => 'Speichern und weiter';
+
+  @override
+  String get uxDraft => 'Entwurf wiederherstellen?';
+
+  @override
+  String get uxOpening => 'Anfangssaldo';
+
+  @override
+  String get uxSkip => 'Überspringen';
+
+  @override
+  String get uxBackup => 'Letzte Sicherung';
+
+  @override
+  String get uxLargest => 'Größte Ausgabe';
+
+  @override
+  String get uxHint =>
+      '+ gedrückt halten für Schnellaktionen. Zum Wiederholen nach rechts wischen.';
+
+  @override
+  String get uxAfter => 'Nach dem Kauf';
+
+  @override
+  String get uxTrack => 'Was möchtest du verfolgen?';
+
+  @override
+  String get uxFail => 'Speichern fehlgeschlagen. Erneut versuchen.';
+
+  @override
+  String get uxFinish => 'Ziel erreicht!';
+
+  @override
+  String get uxNew => 'Neu im Zeitraum';
+
+  @override
+  String get uxGoalsEmpty =>
+      'Lege Geld für ein Ziel zurück. Dein Kontostand bleibt gleich.';
+
+  @override
+  String get uxChart => 'Diagramm wechseln';
+
+  @override
+  String get uxSaved => 'Buchung gespeichert';
+
+  @override
+  String get uxRise => 'Anstieg der Ausgaben um';
+
+  @override
+  String get uxFall => 'Rückgang der Ausgaben um';
+
+  @override
+  String get uxNoBackup => 'Noch keine Sicherung';
 }

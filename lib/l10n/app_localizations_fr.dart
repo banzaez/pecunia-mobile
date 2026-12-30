@@ -1748,4 +1748,127 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shopGallery => 'Fichier';
+
+  @override
+  String get planFree => 'Disponible ce mois-ci';
+
+  @override
+  String get planDaily => 'Par jour';
+
+  @override
+  String get planGoals => 'Objectifs d’épargne';
+
+  @override
+  String get planTarget => 'Montant cible';
+
+  @override
+  String get planDeposit => 'Mettre de côté';
+
+  @override
+  String get planRelease => 'Libérer';
+
+  @override
+  String get planDue => 'Date cible';
+
+  @override
+  String get planNote =>
+      'Estimation pour ce compte sans revenus futurs. Vérifiez les doublons entre dépenses récurrentes et prêts dans la même devise.';
+
+  @override
+  String get planRemove => 'Supprimer cet objectif et libérer les fonds ?';
+
+  @override
+  String get planPin => 'Épingler le modèle';
+
+  @override
+  String get planUnpin => 'Désépingler le modèle';
+
+  @override
+  String get planChange => 'Écart avec la période précédente';
+
+  @override
+  String get planLargest => 'Plus grand écart';
+
+  @override
+  String get planLeft => 'Reste';
+
+  @override
+  String get uxMore => 'Plus';
+
+  @override
+  String get uxNav => 'Barre inférieure';
+
+  @override
+  String get uxHow => 'Comment est-ce calculé ?';
+
+  @override
+  String get uxShort => 'Manque';
+
+  @override
+  String get uxOver => 'Dépassement';
+
+  @override
+  String get uxCreate => 'Créer un objectif';
+
+  @override
+  String get uxLimit => 'Montant disponible';
+
+  @override
+  String get uxExtra => 'Le montant dépasse le solde disponible. Continuer ?';
+
+  @override
+  String get uxAgain => 'Enregistrer et ajouter';
+
+  @override
+  String get uxDraft => 'Restaurer le brouillon ?';
+
+  @override
+  String get uxOpening => 'Solde initial';
+
+  @override
+  String get uxSkip => 'Passer';
+
+  @override
+  String get uxBackup => 'Dernière sauvegarde';
+
+  @override
+  String get uxLargest => 'Dépense maximale';
+
+  @override
+  String get uxHint =>
+      'Maintenez + pour les raccourcis. Balayez à droite pour répéter.';
+
+  @override
+  String get uxAfter => 'Après achat';
+
+  @override
+  String get uxTrack => 'Que souhaitez-vous suivre ?';
+
+  @override
+  String get uxFail => 'Échec de l’enregistrement. Réessayez.';
+
+  @override
+  String get uxFinish => 'Objectif atteint !';
+
+  @override
+  String get uxNew => 'Nouveau sur la période';
+
+  @override
+  String get uxGoalsEmpty =>
+      'Créez un objectif et mettez de côté sans changer le solde du compte.';
+
+  @override
+  String get uxChart => 'Changer de graphique';
+
+  @override
+  String get uxSaved => 'Opération enregistrée';
+
+  @override
+  String get uxRise => 'Hausse des dépenses de';
+
+  @override
+  String get uxFall => 'Baisse des dépenses de';
+
+  @override
+  String get uxNoBackup => 'Aucune sauvegarde';
 }

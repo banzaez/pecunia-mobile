@@ -1711,4 +1711,124 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shopGallery => '文件';
+
+  @override
+  String get planFree => '本月可用';
+
+  @override
+  String get planDaily => '每天';
+
+  @override
+  String get planGoals => '储蓄目标';
+
+  @override
+  String get planTarget => '目标金额';
+
+  @override
+  String get planDeposit => '存入';
+
+  @override
+  String get planRelease => '取回';
+
+  @override
+  String get planDue => '目标日期';
+
+  @override
+  String get planNote => '仅估算此钱包，不含未来收入。请检查定期支出与同币种贷款是否重复。';
+
+  @override
+  String get planRemove => '删除目标并释放储蓄金额？';
+
+  @override
+  String get planPin => '置顶模板';
+
+  @override
+  String get planUnpin => '取消置顶';
+
+  @override
+  String get planChange => '与上期相比';
+
+  @override
+  String get planLargest => '最大变化';
+
+  @override
+  String get planLeft => '剩余';
+
+  @override
+  String get uxMore => '更多';
+
+  @override
+  String get uxNav => '底部导航';
+
+  @override
+  String get uxHow => '如何计算？';
+
+  @override
+  String get uxShort => '不足';
+
+  @override
+  String get uxOver => '超出预算';
+
+  @override
+  String get uxCreate => '创建目标';
+
+  @override
+  String get uxLimit => '可用金额';
+
+  @override
+  String get uxExtra => '超出可用余额。继续吗？';
+
+  @override
+  String get uxAgain => '保存并继续添加';
+
+  @override
+  String get uxDraft => '恢复草稿？';
+
+  @override
+  String get uxOpening => '初始余额';
+
+  @override
+  String get uxSkip => '跳过';
+
+  @override
+  String get uxBackup => '上次备份';
+
+  @override
+  String get uxLargest => '最大支出';
+
+  @override
+  String get uxHint => '长按 + 打开快捷操作。向右滑动以重复交易。';
+
+  @override
+  String get uxAfter => '购买后';
+
+  @override
+  String get uxTrack => '想跟踪哪些内容？';
+
+  @override
+  String get uxFail => '保存失败，请重试。';
+
+  @override
+  String get uxFinish => '目标达成！';
+
+  @override
+  String get uxNew => '本期新增';
+
+  @override
+  String get uxGoalsEmpty => '设定目标并存钱。钱包余额不变。';
+
+  @override
+  String get uxChart => '切换图表';
+
+  @override
+  String get uxSaved => '交易已保存';
+
+  @override
+  String get uxRise => '支出增加';
+
+  @override
+  String get uxFall => '支出减少';
+
+  @override
+  String get uxNoBackup => '暂无备份';
 }

@@ -1,13 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pecunia/data/sql/sql_undo.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:pecunia/models/wallet.dart';
-import 'package:pecunia/providers/loan_notifier.dart';
-import 'package:pecunia/providers/recurring_notifier.dart';
-import 'package:pecunia/providers/shopping_list_notifier.dart';
+import 'package:pecunia/providers/data_change_bus.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
-import 'package:pecunia/providers/transaction_notifier.dart';
-
-part 'wallet_notifier.g.dart';
 
 const walletErrorLastWallet = '__last_wallet__';
 
@@ -42,12 +37,18 @@ class WalletState {
 // WalletNotifier
 // ---------------------------------------------------------------------------
 
-@Riverpod(keepAlive: true, name: 'walletNotifierProvider')
-class WalletNotifier extends _$WalletNotifier {
+class WalletNotifier extends Notifier<WalletState> {
   var _isDeleting = false;
 
   @override
   WalletState build() {
+    final unsubscribe = ref.read(dataChangeBusProvider).subscribe((event) async {
+      if (!ref.mounted) return;
+      if (event is LoanPaymentMutatedEvent && event.transactionChanged) {
+        await refreshWallets();
+      }
+    });
+    ref.onDispose(unsubscribe);
     Future.microtask(() {
       if (ref.mounted) refreshWallets();
     });
@@ -117,24 +118,26 @@ class WalletNotifier extends _$WalletNotifier {
       await deleted.deleteWallet(id);
       registerUndo?.call(() async {
         await deleted.restore();
-        await sql.reloadUserData();
         if (!ref.mounted) return;
-        ref.invalidate(recurringNotifierProvider);
+        await ref.read(dataChangeBusProvider).emit(
+          WalletDeletedEvent(
+            walletId: id,
+            affectedLoanIds: deleted.paymentLoans,
+            isRestore: true,
+          ),
+        );
+        if (!ref.mounted) return;
         await refreshWallets();
-        await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
-        final loans = ref.read(loanNotifierProvider.notifier);
-        await loans.refreshLoans();
-        for (final loanId in deleted.paymentLoans) {
-          await loans.loadPayments(loanId);
-        }
-        ref.read(transactionNotifierProvider.notifier).notifyExternalMutation();
       });
-      await sql.reloadUserData();
       if (!ref.mounted) return;
-      ref.invalidate(recurringNotifierProvider);
-      ref.read(transactionNotifierProvider.notifier).notifyExternalMutation();
-      await ref.read(shoppingListNotifierProvider.notifier).refreshLists();
-      await ref.read(loanNotifierProvider.notifier).refreshLoans();
+      await ref.read(dataChangeBusProvider).emit(
+        WalletDeletedEvent(
+          walletId: id,
+          affectedLoanIds: deleted.paymentLoans,
+          isRestore: false,
+        ),
+      );
+      if (!ref.mounted) return;
       await refreshWallets();
     } catch (e) {
       if (!ref.mounted) return;
@@ -146,3 +149,6 @@ class WalletNotifier extends _$WalletNotifier {
 
   void clearError() => state = state.copyWith(clearError: true);
 }
+
+final walletNotifierProvider =
+    NotifierProvider<WalletNotifier, WalletState>(WalletNotifier.new);

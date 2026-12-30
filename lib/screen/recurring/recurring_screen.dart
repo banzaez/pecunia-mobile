@@ -6,6 +6,7 @@ import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/recurring_rule.dart';
 import 'package:pecunia/models/wallet.dart';
+import 'package:pecunia/providers/category_notifier.dart';
 import 'package:pecunia/providers/recurring_notifier.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
@@ -87,7 +88,7 @@ class RecurringScreen extends ConsumerWidget {
   }
 }
 
-class _RecurringRuleCard extends StatelessWidget {
+class _RecurringRuleCard extends ConsumerWidget {
   const _RecurringRuleCard({
     required this.rule,
     required this.wallet,
@@ -103,11 +104,12 @@ class _RecurringRuleCard extends StatelessWidget {
   final VoidCallback onDelete;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final category = FinanceCategories.getCategoryById(rule.categoryId);
+    final categoryState = ref.watch(categoryNotifierProvider);
+    final category = categoryState.findById(rule.categoryId);
     final subcategory = rule.subcategoryId != null
-        ? FinanceCategories.getCategoryById(rule.subcategoryId!)
+        ? categoryState.findById(rule.subcategoryId!)
         : null;
     final isIncome = rule.amount >= 0;
     final accent = isIncome

@@ -1738,4 +1738,126 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shopGallery => 'ملف';
+
+  @override
+  String get planFree => 'المتاح هذا الشهر';
+
+  @override
+  String get planDaily => 'يوميًا';
+
+  @override
+  String get planGoals => 'أهداف الادخار';
+
+  @override
+  String get planTarget => 'المبلغ المستهدف';
+
+  @override
+  String get planDeposit => 'ادخار';
+
+  @override
+  String get planRelease => 'تحرير';
+
+  @override
+  String get planDue => 'التاريخ المستهدف';
+
+  @override
+  String get planNote =>
+      'تقدير لهذه المحفظة دون الدخل المستقبلي. تحقّق من تكرار المصروفات الدورية والقروض بنفس العملة.';
+
+  @override
+  String get planRemove => 'حذف الهدف وتحرير المدخرات؟';
+
+  @override
+  String get planPin => 'تثبيت القالب';
+
+  @override
+  String get planUnpin => 'إلغاء تثبيت القالب';
+
+  @override
+  String get planChange => 'التغير عن الفترة السابقة';
+
+  @override
+  String get planLargest => 'أكبر تغير';
+
+  @override
+  String get planLeft => 'المتبقي';
+
+  @override
+  String get uxMore => 'المزيد';
+
+  @override
+  String get uxNav => 'الشريط السفلي';
+
+  @override
+  String get uxHow => 'كيف يتم الحساب؟';
+
+  @override
+  String get uxShort => 'العجز';
+
+  @override
+  String get uxOver => 'تجاوز الميزانية';
+
+  @override
+  String get uxCreate => 'إنشاء هدف';
+
+  @override
+  String get uxLimit => 'المبلغ المتاح';
+
+  @override
+  String get uxExtra => 'يتجاوز الرصيد المتاح. متابعة؟';
+
+  @override
+  String get uxAgain => 'حفظ وإضافة أخرى';
+
+  @override
+  String get uxDraft => 'استعادة المسودة؟';
+
+  @override
+  String get uxOpening => 'الرصيد الأولي';
+
+  @override
+  String get uxSkip => 'تخطي';
+
+  @override
+  String get uxBackup => 'آخر نسخة احتياطية';
+
+  @override
+  String get uxLargest => 'أكبر مصروف';
+
+  @override
+  String get uxHint =>
+      'اضغط مطولًا على + للاختصارات. اسحب لليسار لتكرار العملية.';
+
+  @override
+  String get uxAfter => 'بعد الشراء';
+
+  @override
+  String get uxTrack => 'ما الذي تريد تتبعه؟';
+
+  @override
+  String get uxFail => 'تعذر الحفظ. حاول مجددًا.';
+
+  @override
+  String get uxFinish => 'تحقق الهدف!';
+
+  @override
+  String get uxNew => 'جديد في هذه الفترة';
+
+  @override
+  String get uxGoalsEmpty => 'أنشئ هدفًا وادخر المال دون تغيير رصيد المحفظة.';
+
+  @override
+  String get uxChart => 'تغيير الرسم';
+
+  @override
+  String get uxSaved => 'تم حفظ العملية';
+
+  @override
+  String get uxRise => 'زادت المصروفات بمقدار';
+
+  @override
+  String get uxFall => 'انخفضت المصروفات بمقدار';
+
+  @override
+  String get uxNoBackup => 'لا توجد نسخ احتياطية';
 }

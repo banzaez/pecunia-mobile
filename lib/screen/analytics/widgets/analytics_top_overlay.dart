@@ -1,10 +1,11 @@
-import 'package:pecunia/styles/category_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/analytics.dart';
 import 'package:pecunia/models/analytics_filter.dart';
 import 'package:pecunia/providers/settings_notifier.dart';
+import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/analytics/analytics_palette.dart';
 import 'package:pecunia/screen/analytics/analytics_share.dart';
@@ -13,16 +14,24 @@ import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
+import 'package:pecunia/styles/category_colors.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/ext_double.dart';
 
-class AnalyticsGraphSection extends ConsumerWidget {
+class AnalyticsGraphSection extends ConsumerStatefulWidget {
   const AnalyticsGraphSection({super.key, this.graphHeight = 192});
 
   final double graphHeight;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AnalyticsGraphSection> createState() => _ChartState();
+}
+
+class _ChartState extends ConsumerState<AnalyticsGraphSection> {
+  bool bars = false;
+  @override
+  Widget build(BuildContext context) {
+    final graphHeight = widget.graphHeight;
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final category = ref.watch(
@@ -63,9 +72,17 @@ class AnalyticsGraphSection extends ConsumerWidget {
           : Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  spacing: 12,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    IconButton(
+                      tooltip: l10n.uxChart,
+                      onPressed: () => setState(() => bars = !bars),
+                      icon: Icon(
+                        bars ? Icons.pie_chart_outline : Icons.bar_chart,
+                      ),
+                    ),
                     Text(
                       filter.label(l10n),
                       style: AppTextStyle.titleMd(
@@ -81,73 +98,99 @@ class AnalyticsGraphSection extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 16),
-                SizedBox(
-                  height: graphHeight,
-                  width: graphHeight,
-                  child: AnimatedOpacity(
-                    opacity: isLoading ? 0.55 : 1.0,
-                    duration: const Duration(milliseconds: 180),
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onHorizontalDragEnd: (details) {
-                        if (details.primaryVelocity == null) return;
-                        if (details.primaryVelocity! < 0) {
-                          AppHaptics.selection();
-                          ref
-                              .read(analyticsNotifierProvider.notifier)
-                              .shiftPeriod(1);
-                        } else if (details.primaryVelocity! > 0) {
-                          AppHaptics.selection();
-                          ref
-                              .read(analyticsNotifierProvider.notifier)
-                              .shiftPeriod(-1);
+                if (bars)
+                  for (final item in category)
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        '${item.category?.localizedName(l10n) ?? ""} · ${item.total.abs().formatCurrency(ref.watch(homeNotifierProvider.select((s) => s.currentWallet?.currency?.symbol)))}',
+                      ),
+                      subtitle: LinearProgressIndicator(
+                        value: absTotal == 0 ? 0 : item.total.abs() / absTotal,
+                        color: CategoryColors.of(context, item.category),
+                      ),
+                      onTap: () {
+                        final args = ref
+                            .read(analyticsNotifierProvider.notifier)
+                            .buildDetailsArgs(
+                              item.category?.id ?? 0,
+                              section: filter,
+                            );
+                        if (args != null) {
+                          context.push(AppRoute.transactions.path, extra: args);
                         }
                       },
-                      child: AnalyticsGraph(
-                        data: category,
-                        filter: filter,
-                        totalSum: total,
+                    )
+                else
+                  SizedBox(
+                    height: graphHeight,
+                    width: graphHeight,
+                    child: AnimatedOpacity(
+                      opacity: isLoading ? 0.55 : 1.0,
+                      duration: const Duration(milliseconds: 180),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onHorizontalDragEnd: (details) {
+                          if (details.primaryVelocity == null) return;
+                          if (details.primaryVelocity! < 0) {
+                            AppHaptics.selection();
+                            ref
+                                .read(analyticsNotifierProvider.notifier)
+                                .shiftPeriod(1);
+                          } else if (details.primaryVelocity! > 0) {
+                            AppHaptics.selection();
+                            ref
+                                .read(analyticsNotifierProvider.notifier)
+                                .shiftPeriod(-1);
+                          }
+                        },
+                        child: AnalyticsGraph(
+                          data: category,
+                          filter: filter,
+                          totalSum: total,
+                        ),
                       ),
                     ),
                   ),
-                ),
                 const SizedBox(height: 16),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 14,
-                  runSpacing: 6,
-                  children: List.generate(
-                    category.length > 4 ? 4 : category.length,
-                    (i) {
-                      final item = category[i];
-                      final color = item.category == null
-                          ? AnalyticsPalette.colorAt(palette, i)
-                          : CategoryColors.of(context, item.category);
-                      final pct = share.format(item.total.abs(), absTotal);
-                      final name = item.category?.localizedName(l10n) ?? '';
-                      return Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: color,
-                              shape: BoxShape.circle,
+                if (!bars)
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 14,
+                    runSpacing: 6,
+                    children: List.generate(
+                      category.length > 4 ? 4 : category.length,
+                      (i) {
+                        final item = category[i];
+                        final color = item.category == null
+                            ? AnalyticsPalette.colorAt(palette, i)
+                            : CategoryColors.of(context, item.category);
+                        final pct = share.format(item.total.abs(), absTotal);
+                        final name = item.category?.localizedName(l10n) ?? '';
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: color,
+                                shape: BoxShape.circle,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            '$name $pct',
-                            style: AppTextStyle.bodySm(
-                              color: AppColors.onSurfaceVariant(context),
+                            const SizedBox(width: 5),
+                            Text(
+                              '$name $pct',
+                              style: AppTextStyle.bodySm(
+                                color: AppColors.onSurfaceVariant(context),
+                              ),
                             ),
-                          ),
-                        ],
-                      );
-                    },
+                          ],
+                        );
+                      },
+                    ),
                   ),
-                ),
               ],
             ),
     );

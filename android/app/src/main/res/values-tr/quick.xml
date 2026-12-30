@@ -1,0 +1,4 @@
+<resources>
+    <string name="quick_expense">Gider</string>
+    <string name="quick_income">Gelir</string>
+</resources>

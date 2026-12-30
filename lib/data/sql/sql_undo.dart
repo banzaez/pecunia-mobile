@@ -72,6 +72,15 @@ class DeletedRows {
   Future<void> deleteWallet(int id) => _db.transaction((tx) async {
     await capture(tx, 'wallets', '_id=?', [id]);
     await captureTransactions(tx, 'wallet_id=?', [id]);
+    for (final table in ['opening_balances', 'goals', 'pinned_presets']) {
+      await capture(tx, table, 'wallet_id=?', [id]);
+    }
+    await capture(
+      tx,
+      'goal_entries',
+      'goal_id IN (SELECT id FROM goals WHERE wallet_id=?)',
+      [id],
+    );
     await capture(tx, 'recurring_rules', 'wallet_id=?', [id]);
     for (final table in ['shopping_lists', 'loans', 'loan_payments']) {
       await _captureLinks(tx, table, 'wallet_id', 'wallet_id=?', [id]);
