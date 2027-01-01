@@ -70,6 +70,19 @@ void main() {
     );
   }
 
+  Future<void> waitUntil(WidgetTester tester, bool Function() ready) async {
+    final elapsed = Stopwatch()..start();
+    while (!ready() && elapsed.elapsed < const Duration(seconds: 10)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 40)),
+      );
+      // The loading spinner keeps scheduling frames while SQLite is busy.
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    expect(ready(), isTrue, reason: 'Timed out waiting for loan data');
+    await tester.pumpAndSettle();
+  }
+
   testWidgets(
     'LoanFormScreen does not overflow on small viewport with keyboard',
     (tester) async {
@@ -187,11 +200,15 @@ void main() {
       await tester.pumpAndSettle();
       final action = find.widgetWithText(ElevatedButton, 'Добавить долг');
       expect(tester.getBottomLeft(action).dy, lessThanOrEqualTo(350));
-      await tester.tap(action);
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 120)),
+      final container = ProviderScope.containerOf(
+        tester.element(action),
+        listen: false,
       );
-      await tester.pumpAndSettle();
+      await tester.tap(action);
+      await waitUntil(
+        tester,
+        () => container.read(loanNotifierProvider).loans.isNotEmpty,
+      );
       final rows = await tester.runAsync(() => sqlProvider.loans.selectAll());
       expect(rows!.single.isOwedToMe, isTrue);
       expect(rows.single.name, 'Мария');
@@ -229,10 +246,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Add loan'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 120)),
-    );
-    await tester.pumpAndSettle();
+    await waitUntil(tester, () => find.text('New Loan').evaluate().isNotEmpty);
 
     expect(find.text('New Loan'), findsOneWidget);
     final loans = await tester.runAsync(() => sqlProvider.loans.selectAll());
@@ -269,10 +283,10 @@ void main() {
       await tester.pumpWidget(
         wrapApp(const LoansScreen(), locale: const Locale('ru')),
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 120)),
+      await waitUntil(
+        tester,
+        () => find.byKey(ValueKey('next_payment_$id')).evaluate().isNotEmpty,
       );
-      await tester.pumpAndSettle();
       for (final width in [360.0, 320.0, 412.0]) {
         tester.view.physicalSize = Size(width, 900);
         await tester.pumpAndSettle();
@@ -321,17 +335,6 @@ void main() {
       }
     },
   );
-
-  Future<void> waitUntil(WidgetTester tester, bool Function() ready) async {
-    final deadline = DateTime.now().add(const Duration(seconds: 5));
-    while (!ready() && DateTime.now().isBefore(deadline)) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 40)),
-      );
-      await tester.pumpAndSettle();
-    }
-    expect(ready(), isTrue, reason: 'Timed out loading loan data');
-  }
 
   testWidgets('LoansScreen hides redundant filters for a single credit', (
     tester,
@@ -479,10 +482,10 @@ void main() {
   ) async {
     await tester.pumpWidget(wrapApp(const LoanDetailScreen(loanId: 999)));
 
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 120)),
+    await waitUntil(
+      tester,
+      () => find.text('Loan not found').evaluate().isNotEmpty,
     );
-    await tester.pumpAndSettle();
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(LoanDetailScreen)),
