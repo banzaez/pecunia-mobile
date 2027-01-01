@@ -68,7 +68,9 @@ class TransactionNotifier extends Notifier<TransactionState> {
 
   @override
   TransactionState build() {
-    final unsubscribe = ref.read(dataChangeBusProvider).subscribe((event) async {
+    final unsubscribe = ref.read(dataChangeBusProvider).subscribe((
+      event,
+    ) async {
       if (!ref.mounted) return;
       switch (event) {
         case WalletDeletedEvent():
@@ -236,7 +238,7 @@ class TransactionNotifier extends Notifier<TransactionState> {
     }
   }
 
-  Future<int?> addSQL(Transaction transaction) async {
+  Future<int?> addSQL(Transaction transaction, {int? shoppingListId}) async {
     final showLoading = state.transactions.isEmpty;
     if (showLoading) {
       state = state.copyWith(isLoading: true, clearError: true);
@@ -247,10 +249,10 @@ class TransactionNotifier extends Notifier<TransactionState> {
       final effective = transaction.walletId == 0
           ? transaction.copyWith(walletId: state.walletId)
           : transaction;
-      final insertedId = await ref
-          .read(sqlProviderProvider)
-          .transactions
-          .add(value: effective);
+      final table = ref.read(sqlProviderProvider).transactions;
+      final insertedId = shoppingListId == null
+          ? await table.add(value: effective)
+          : await table.addForShoppingList(effective, shoppingListId);
       if (!ref.mounted) return insertedId;
       if (_affectsCurrentWallet(effective.walletId)) {
         await _syncCurrentWallet();
@@ -305,13 +307,15 @@ class TransactionNotifier extends Notifier<TransactionState> {
       await snapshot.deleteTransactions(deletedIds);
       _deletedRows[deleted] = snapshot;
       if (!ref.mounted) return deleted;
-      await ref.read(dataChangeBusProvider).emit(
-        TransactionsDeletedEvent(
-          transactionIds: deletedIds.toSet(),
-          affectedLoanIds: snapshot.paymentLoans,
-          isRestore: false,
-        ),
-      );
+      await ref
+          .read(dataChangeBusProvider)
+          .emit(
+            TransactionsDeletedEvent(
+              transactionIds: deletedIds.toSet(),
+              affectedLoanIds: snapshot.paymentLoans,
+              isRestore: false,
+            ),
+          );
       if (!ref.mounted) return deleted;
       if (state.walletId > 0) {
         await _syncCurrentWallet();
@@ -340,13 +344,15 @@ class TransactionNotifier extends Notifier<TransactionState> {
         await snapshot.restore();
         ids = transactions.map((t) => t.id).toList();
         if (!ref.mounted) return ids;
-        await ref.read(dataChangeBusProvider).emit(
-          TransactionsDeletedEvent(
-            transactionIds: ids.toSet(),
-            affectedLoanIds: snapshot.paymentLoans,
-            isRestore: true,
-          ),
-        );
+        await ref
+            .read(dataChangeBusProvider)
+            .emit(
+              TransactionsDeletedEvent(
+                transactionIds: ids.toSet(),
+                affectedLoanIds: snapshot.paymentLoans,
+                isRestore: true,
+              ),
+            );
       } else {
         ids = await ref
             .read(sqlProviderProvider)

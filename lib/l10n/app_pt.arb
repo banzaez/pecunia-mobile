@@ -1377,5 +1377,9 @@
   "uxSaved": "Transação salva",
   "uxRise": "As despesas aumentaram em",
   "uxFall": "As despesas diminuíram em",
-  "uxNoBackup": "Nenhuma cópia"
+  "uxNoBackup": "Nenhuma cópia",
+  "walletCurrencyLocked": "Esta carteira já tem dados. Para usar outra moeda, crie uma carteira e transfira o dinheiro.",
+  "monthPlanTitle": "Plano mensal",
+  "missedTransactions": "Transações em atraso",
+  "hideKeypad": "Ocultar teclado"
 }

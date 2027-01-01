@@ -1381,5 +1381,9 @@
   "uxSaved": "Transaction saved",
   "uxRise": "Spending increased by",
   "uxFall": "Spending decreased by",
-  "uxNoBackup": "No backups yet"
+  "uxNoBackup": "No backups yet",
+  "walletCurrencyLocked": "This wallet already has data. To use another currency, create a wallet and transfer money to it.",
+  "monthPlanTitle": "Monthly plan",
+  "missedTransactions": "Missed transactions",
+  "hideKeypad": "Hide keyboard"
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.3.1
+
+- Simplify the home screen, transaction form, shopping lists, loans, analytics and settings. Improve layouts for larger text.
+- Preview missed recurring transactions and preserve the selected day across short months with database schema 14.
+- Account for partial loan payments in the monthly plan and check exchange rates before recording payments.
+- Prevent duplicate expenses at shopping list checkout and protect wallet currency when linked records exist.
+- Compare matching periods in analytics and respect custom navigation order.
+
 ## 3.3.0
 
 - Open the monthly estimate below the wallet balance to review scheduled expenses, same-currency loan payments and savings goals. Setting money aside does not create an expense.

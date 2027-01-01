@@ -1377,5 +1377,9 @@
   "uxSaved": "Zapisano transakcję",
   "uxRise": "Wydatki wzrosły o",
   "uxFall": "Wydatki spadły o",
-  "uxNoBackup": "Brak kopii"
+  "uxNoBackup": "Brak kopii",
+  "walletCurrencyLocked": "Ten portfel zawiera dane. Aby użyć innej waluty, utwórz portfel i przelej środki.",
+  "monthPlanTitle": "Plan miesięczny",
+  "missedTransactions": "Pominięte transakcje",
+  "hideKeypad": "Ukryj klawiaturę"
 }

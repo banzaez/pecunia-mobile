@@ -1377,5 +1377,9 @@
   "uxSaved": "Opération enregistrée",
   "uxRise": "Hausse des dépenses de",
   "uxFall": "Baisse des dépenses de",
-  "uxNoBackup": "Aucune sauvegarde"
+  "uxNoBackup": "Aucune sauvegarde",
+  "walletCurrencyLocked": "Ce portefeuille contient des données. Pour changer de devise, créez un portefeuille et transférez les fonds.",
+  "monthPlanTitle": "Plan mensuel",
+  "missedTransactions": "Opérations manquées",
+  "hideKeypad": "Masquer le clavier"
 }

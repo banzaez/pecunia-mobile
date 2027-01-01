@@ -238,6 +238,21 @@ class AnalyticsState {
   ({DateTime current, DateTime previous}) comparisonEnds(DateTime now) {
     final current = interval.last;
     final previous = previousInterval.last;
+    if (customRange == null &&
+        period == DateType.year &&
+        current.year == now.year &&
+        !(now.month == 12 && now.day == 31)) {
+      // Use elapsed calendar days so leap years and DST do not skew the comparison.
+      final days = DateTime.utc(
+        now.year,
+        now.month,
+        now.day,
+      ).difference(DateTime.utc(now.year)).inDays;
+      return (
+        current: DateTime(now.year, 1, days + 1).endOfDay,
+        previous: DateTime(previous.year, 1, days + 1).endOfDay,
+      );
+    }
     if (customRange != null ||
         period != DateType.month ||
         current.year != now.year ||

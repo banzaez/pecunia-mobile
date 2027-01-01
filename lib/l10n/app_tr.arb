@@ -1377,5 +1377,9 @@
   "uxSaved": "İşlem kaydedildi",
   "uxRise": "Harcama artışı",
   "uxFall": "Harcama düşüşü",
-  "uxNoBackup": "Henüz yedek yok"
+  "uxNoBackup": "Henüz yedek yok",
+  "walletCurrencyLocked": "Bu cüzdanda veriler var. Farklı para birimi için yeni cüzdan oluşturup para aktarın.",
+  "monthPlanTitle": "Aylık plan",
+  "missedTransactions": "Atlanan işlemler",
+  "hideKeypad": "Klavyeyi gizle"
 }

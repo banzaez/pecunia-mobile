@@ -44,6 +44,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.text('Language'), findsNothing);
+    await tester.enterText(find.byType(TextField).first, 'language');
+    await tester.pumpAndSettle();
+    expect(find.text('Language'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.clear));
+    await tester.pumpAndSettle();
+    expect(find.text('Language'), findsNothing);
+    await tester.enterText(find.byType(TextField).first, 'loans');
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ActionChip, 'Loans'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

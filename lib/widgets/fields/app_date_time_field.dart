@@ -103,7 +103,9 @@ class AppDateTimeField extends StatelessWidget {
           ),
         );
 
-    if (compact) {
+    if (compact &&
+        MediaQuery.sizeOf(context).width >=
+            MediaQuery.textScalerOf(context).scale(210)) {
       Widget button(IconData icon, String text, VoidCallback edit) => Flexible(
         child: TextButton.icon(
           onPressed: edit,

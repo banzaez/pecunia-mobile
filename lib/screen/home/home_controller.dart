@@ -281,6 +281,10 @@ class HomeNotifier extends Notifier<HomeState> {
   void _processRecurringOnce() {
     if (_recurringProcessed) return;
     _recurringProcessed = true;
+    processRecurring();
+  }
+
+  void processRecurring() {
     Future.microtask(() async {
       if (!ref.mounted) return;
       try {

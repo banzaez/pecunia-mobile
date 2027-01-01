@@ -131,6 +131,24 @@ class SQLTableLoans {
     );
   }
 
+  Future<Map<int, RegularPayment>> regularPaymentsIn(DateTime now) async {
+    final paid = await _database.rawQuery(
+      '''SELECT loan_id,SUM(principal_part) principal,SUM(total_amount) total FROM loan_payments
+    WHERE is_early_repayment=0 AND payment_date>=? AND payment_date<? GROUP BY loan_id''',
+      [
+        DateTime(now.year, now.month).toIso8601String(),
+        DateTime(now.year, now.month + 1).toIso8601String(),
+      ],
+    );
+    return {
+      for (final r in paid)
+        r['loan_id'] as int: (
+          principal: (r['principal'] as num).toDouble(),
+          total: (r['total'] as num).toDouble(),
+        ),
+    };
+  }
+
   Future<List<LoanPayment>> selectPayments(int loanId) async {
     final rows = await _database.query(
       paymentsTableName,

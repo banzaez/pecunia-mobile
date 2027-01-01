@@ -37,7 +37,7 @@ Future<void> openPlan(
   BuildContext context,
   Wallet wallet, {
   bool goals = false,
-}) => Navigator.of(context).push(
+}) => Navigator.of(context, rootNavigator: true).push(
   MaterialPageRoute<void>(
     builder: (_) => _PlanScreen(wallet, (
       id: wallet.id,
@@ -69,11 +69,6 @@ class PlanButton extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        MaterialLocalizations.of(context)
-                            .formatMonthYear(plan?.today ?? DateTime.now()),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
                       Text(
                         !visible
                             ? '${l.planFree} · ••••'
@@ -257,9 +252,15 @@ class _PlanScreen extends ConsumerWidget {
                 plan.available < 0 ? l.uxShort : l.planFree,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              Text(
-                '≈ ${money(plan.available.abs())}',
-                style: Theme.of(context).textTheme.headlineMedium,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '≈ ${money(plan.available.abs())}',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                ),
               ),
               if (plan.available > 0)
                 Text('${l.planDaily} ≈ ${money(plan.daily)}'),

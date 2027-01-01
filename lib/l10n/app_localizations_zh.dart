@@ -1831,4 +1831,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uxNoBackup => '暂无备份';
+
+  @override
+  String get walletCurrencyLocked => '此钱包已有数据。如需使用其他货币，请新建钱包并转入资金。';
+
+  @override
+  String get monthPlanTitle => '月度计划';
+
+  @override
+  String get missedTransactions => '错过的交易';
+
+  @override
+  String get hideKeypad => '收起键盘';
 }

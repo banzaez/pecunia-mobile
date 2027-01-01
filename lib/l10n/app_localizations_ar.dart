@@ -1860,4 +1860,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uxNoBackup => 'لا توجد نسخ احتياطية';
+
+  @override
+  String get walletCurrencyLocked =>
+      'تحتوي المحفظة على بيانات. لاستخدام عملة أخرى، أنشئ محفظة وحوّل الأموال إليها.';
+
+  @override
+  String get monthPlanTitle => 'الخطة الشهرية';
+
+  @override
+  String get missedTransactions => 'المعاملات الفائتة';
+
+  @override
+  String get hideKeypad => 'إخفاء لوحة المفاتيح';
 }

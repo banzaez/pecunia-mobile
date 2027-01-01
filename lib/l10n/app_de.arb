@@ -1377,5 +1377,9 @@
   "uxSaved": "Buchung gespeichert",
   "uxRise": "Anstieg der Ausgaben um",
   "uxFall": "Rückgang der Ausgaben um",
-  "uxNoBackup": "Noch keine Sicherung"
+  "uxNoBackup": "Noch keine Sicherung",
+  "walletCurrencyLocked": "Diese Geldbörse enthält Daten. Für eine andere Währung erstelle eine neue Geldbörse und überweise das Geld.",
+  "monthPlanTitle": "Monatsplan",
+  "missedTransactions": "Verpasste Buchungen",
+  "hideKeypad": "Tastatur ausblenden"
 }

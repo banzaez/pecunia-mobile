@@ -48,6 +48,7 @@ class TotalHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final compact = MediaQuery.sizeOf(context).height < 700;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final onSurface = AppColors.onSurface(context);
     final onSurfaceVariant = AppColors.onSurfaceVariant(context);
@@ -75,7 +76,7 @@ class TotalHeader extends StatelessWidget {
       child: ClipRRect(
         borderRadius: AppRadius.lgAll,
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.fromLTRB(16, compact ? 10 : 14, 16, 4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -199,91 +200,121 @@ class TotalHeader extends StatelessWidget {
                   ],
                 ],
               ),
-              const SizedBox(height: 16),
-              // Income & Expense Summary
-              Container(
-                padding: const EdgeInsets.only(top: 12),
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(color: outlineVariant, width: 1),
+              if (!compact) ...[const SizedBox(height: 12), _metrics(context)],
+              if (compact ||
+                  footer != null ||
+                  (showBalance && (previousExpense ?? 0) > 0))
+                Material(
+                  type: MaterialType.transparency,
+                  child: ExpansionTile(
+                    key: const PageStorageKey('homeSummary'),
+                    tilePadding: EdgeInsets.zero,
+                    shape: const Border(),
+                    collapsedShape: const Border(),
+                    leading: Icon(
+                      Icons.calendar_month_outlined,
+                      size: 20,
+                      color: primary,
+                    ),
+                    title: Text(
+                      l10n.monthPlanTitle,
+                      style: AppTextStyle.titleMd(color: onSurface),
+                    ),
+                    children: [
+                      if (compact) _metrics(context),
+                      if (showBalance && (previousExpense ?? 0) > 0)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 8, bottom: 8),
+                            child: Text(
+                              '${l10n.expensesSum} · $previousLabel · ${_formatAmount(previousExpense!)}',
+                              style: AppTextStyle.bodySm(
+                                color: onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ?footer,
+                    ],
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      periodLabel,
-                      style: AppTextStyle.labelMd(color: onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 8),
-                    LayoutBuilder(
-                      builder: (context, box) {
-                        final income = _SummaryMetric(
-                          icon: Icons.south_west_rounded,
-                          iconBg: AppColors.incomeContainerColor(context),
-                          iconColor: AppColors.onIncomeContainerColor(context),
-                          label: l10n.incomesSum,
-                          value: showBalance
-                              ? _formatCompactAmount(total.income, prefix: '+')
-                              : '••••',
-                          semanticValue: showBalance
-                              ? _formatCompactAmount(total.income, prefix: '+')
-                              : l10n.balanceHidden,
-                          valueColor: incomeColor,
-                        );
-                        final expense = _SummaryMetric(
-                          icon: Icons.north_east_rounded,
-                          iconBg: AppColors.expenseContainerColor(context),
-                          iconColor: AppColors.onExpenseContainerColor(context),
-                          label: l10n.expensesSum,
-                          value: showBalance
-                              ? _formatCompactAmount(
-                                  total.expense.abs(),
-                                  prefix: '−',
-                                )
-                              : '••••',
-                          semanticValue: showBalance
-                              ? _formatCompactAmount(
-                                  total.expense.abs(),
-                                  prefix: '−',
-                                )
-                              : l10n.balanceHidden,
-                          valueColor: expenseColor,
-                        );
-                        if (box.maxWidth <
-                            MediaQuery.textScalerOf(context).scale(12) * 23) {
-                          return Column(
-                            children: [
-                              income,
-                              const SizedBox(height: 10),
-                              expense,
-                            ],
-                          );
-                        }
-                        return Row(
-                          children: [
-                            Expanded(child: income),
-                            const SizedBox(width: 12),
-                            Expanded(child: expense),
-                          ],
-                        );
-                      },
-                    ),
-                    if (showBalance && (previousExpense ?? 0) > 0) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        '${l10n.expensesSum} · $previousLabel · ${_formatAmount(previousExpense!)}',
-                        style: AppTextStyle.bodySm(color: onSurfaceVariant),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              if (footer != null) ...[const Divider(height: 18), footer!],
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _metrics(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final onSurfaceVariant = AppColors.onSurfaceVariant(context);
+    final outlineVariant = AppColors.outlineVariant(context);
+    final incomeColor = AppColors.incomeOnSurface(context);
+    final expenseColor = AppColors.expenseAccent(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.only(top: 12),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: outlineVariant, width: 1)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                periodLabel,
+                style: AppTextStyle.labelMd(color: onSurfaceVariant),
+              ),
+              const SizedBox(height: 8),
+              LayoutBuilder(
+                builder: (context, box) {
+                  final income = _SummaryMetric(
+                    icon: Icons.south_west_rounded,
+                    iconBg: AppColors.incomeContainerColor(context),
+                    iconColor: AppColors.onIncomeContainerColor(context),
+                    label: l10n.incomesSum,
+                    value: showBalance
+                        ? _formatCompactAmount(total.income, prefix: '+')
+                        : '••••',
+                    semanticValue: showBalance
+                        ? _formatCompactAmount(total.income, prefix: '+')
+                        : l10n.balanceHidden,
+                    valueColor: incomeColor,
+                  );
+                  final expense = _SummaryMetric(
+                    icon: Icons.north_east_rounded,
+                    iconBg: AppColors.expenseContainerColor(context),
+                    iconColor: AppColors.onExpenseContainerColor(context),
+                    label: l10n.expensesSum,
+                    value: showBalance
+                        ? _formatCompactAmount(total.expense.abs(), prefix: '−')
+                        : '••••',
+                    semanticValue: showBalance
+                        ? _formatCompactAmount(total.expense.abs(), prefix: '−')
+                        : l10n.balanceHidden,
+                    valueColor: expenseColor,
+                  );
+                  if (box.maxWidth <
+                      MediaQuery.textScalerOf(context).scale(12) * 23) {
+                    return Column(
+                      children: [income, const SizedBox(height: 10), expense],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: income),
+                      const SizedBox(width: 12),
+                      Expanded(child: expense),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:pecunia/screen/recurring/missed_runs.dart';
 import 'package:pecunia/util/app_snackbars.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -62,9 +63,29 @@ class RecurringScreen extends ConsumerWidget {
                 return _RecurringRuleCard(
                   rule: rule,
                   wallet: wallet,
-                  onTogglePause: () => ref
-                      .read(recurringNotifierProvider.notifier)
-                      .togglePause(rule.id),
+                  onTogglePause: () async {
+                    final notifier = ref.read(
+                      recurringNotifierProvider.notifier,
+                    );
+                    try {
+                      if (!rule.isPaused) {
+                        await notifier.togglePause(rule.id);
+                        return;
+                      }
+                      final next = await confirmMissedRuns(
+                        context,
+                        rule.copyWith(isPaused: false),
+                        wallet?.currency?.symbol,
+                      );
+                      if (next == null || !context.mounted) return;
+                      await notifier.updateRule(next);
+                      await notifier.processDueRules();
+                    } catch (_) {
+                      if (context.mounted) {
+                        showAppSnackBar(context, l10n.uxFail);
+                      }
+                    }
+                  },
                   onEdit: () =>
                       context.push(AppRoute.recurringForm.path, extra: rule),
                   onDelete: () async {

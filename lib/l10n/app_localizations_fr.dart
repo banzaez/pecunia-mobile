@@ -1871,4 +1871,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get uxNoBackup => 'Aucune sauvegarde';
+
+  @override
+  String get walletCurrencyLocked =>
+      'Ce portefeuille contient des données. Pour changer de devise, créez un portefeuille et transférez les fonds.';
+
+  @override
+  String get monthPlanTitle => 'Plan mensuel';
+
+  @override
+  String get missedTransactions => 'Opérations manquées';
+
+  @override
+  String get hideKeypad => 'Masquer le clavier';
 }

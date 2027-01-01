@@ -13,7 +13,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get betweenWallets => 'Между счетами';
 
   @override
-  String get shoppingAfterAll => 'Остаток после покупок';
+  String get shoppingAfterAll => 'Остаток с учётом всего списка';
 
   @override
   String get loanUsed => 'Использовано';
@@ -381,7 +381,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingTranTitle => 'Редактирование';
 
   @override
-  String get settingTranTitleNew => 'Новая транзакция';
+  String get settingTranTitleNew => 'Новая операция';
 
   @override
   String get settingTranSave => 'Сохранить';
@@ -1865,4 +1865,17 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get uxNoBackup => 'Копий пока нет';
+
+  @override
+  String get walletCurrencyLocked =>
+      'В этом кошельке уже есть данные. Для другой валюты создайте кошелёк и переведите в него деньги.';
+
+  @override
+  String get monthPlanTitle => 'План и цели';
+
+  @override
+  String get missedTransactions => 'Пропущенные операции';
+
+  @override
+  String get hideKeypad => 'Скрыть клавиатуру';
 }

@@ -3592,6 +3592,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No backups yet'**
   String get uxNoBackup;
+
+  /// No description provided for @walletCurrencyLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This wallet already has data. To use another currency, create a wallet and transfer money to it.'**
+  String get walletCurrencyLocked;
+
+  /// No description provided for @monthPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly plan'**
+  String get monthPlanTitle;
+
+  /// No description provided for @missedTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed transactions'**
+  String get missedTransactions;
+
+  /// No description provided for @hideKeypad.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide keyboard'**
+  String get hideKeypad;
 }
 
 class _AppLocalizationsDelegate

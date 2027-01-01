@@ -1838,4 +1838,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get uxNoBackup => '백업 없음';
+
+  @override
+  String get walletCurrencyLocked =>
+      '이 지갑에는 데이터가 있습니다. 다른 통화를 사용하려면 지갑을 새로 만들고 이체하세요.';
+
+  @override
+  String get monthPlanTitle => '월간 계획';
+
+  @override
+  String get missedTransactions => '누락된 거래';
+
+  @override
+  String get hideKeypad => '키보드 숨기기';
 }

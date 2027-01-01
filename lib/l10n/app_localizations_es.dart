@@ -1868,4 +1868,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get uxNoBackup => 'Aún no hay copias';
+
+  @override
+  String get walletCurrencyLocked =>
+      'Esta cartera ya tiene datos. Para usar otra moneda, crea una cartera y transfiere el dinero.';
+
+  @override
+  String get monthPlanTitle => 'Plan mensual';
+
+  @override
+  String get missedTransactions => 'Transacciones pendientes';
+
+  @override
+  String get hideKeypad => 'Ocultar teclado';
 }

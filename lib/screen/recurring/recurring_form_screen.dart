@@ -1,3 +1,4 @@
+import 'package:pecunia/screen/recurring/missed_runs.dart';
 import 'package:pecunia/util/app_snackbars.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -92,6 +93,15 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
     super.dispose();
   }
 
+  int get _anchorDay {
+    final old = widget.existing;
+    return old != null &&
+            old.nextRunDate == _nextRunDate &&
+            old.frequency == _frequency
+        ? old.scheduledDay
+        : _nextRunDate.day;
+  }
+
   Future<void> _pickDate() async {
     final picked = await showAppDatePicker(
       context: context,
@@ -143,19 +153,29 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
         subcategoryId: _subcategory?.id,
         description: _descController.text.trim(),
         frequency: _frequency,
+        anchorDay: _anchorDay,
         nextRunDate: _nextRunDate,
         isPaused: existing?.isPaused ?? false,
       );
 
+      final confirmed = await confirmMissedRuns(
+        context,
+        rule,
+        wallets.firstWhere((w) => w.id == _walletId).currency?.symbol,
+      );
+      if (!mounted || confirmed == null) return;
       final notifier = ref.read(recurringNotifierProvider.notifier);
-      if (existing != null) {
-        await notifier.updateRule(rule);
-      } else {
-        await notifier.addRule(rule);
+      await notifier.updateRule(confirmed);
+      try {
+        await notifier.processDueRules();
+      } catch (_) {
+        if (mounted) showAppSnackBar(context, l10n.uxFail);
       }
       if (mounted) {
         context.pop(true);
       }
+    } catch (_) {
+      if (mounted) showAppSnackBar(context, l10n.uxFail);
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -336,6 +356,10 @@ class _RecurringFormScreenState extends ConsumerState<RecurringFormScreen> {
                         ),
                       ),
                     ),
+                  ),
+                  Text(
+                    '${MaterialLocalizations.of(context).formatMediumDate(_nextRunDate)} → ${MaterialLocalizations.of(context).formatMediumDate(RecurringRule.nextDate(_frequency, _nextRunDate, _anchorDay))}',
+                    textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
                   TextField(

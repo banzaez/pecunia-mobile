@@ -30,6 +30,33 @@ class TransactionTypeControl extends StatelessWidget {
     final incomeColor = AppColors.incomeOnSurface(context);
     final transferColor = AppColors.primary(context);
 
+    if (MediaQuery.sizeOf(context).width <
+        MediaQuery.textScalerOf(context).scale(300)) {
+      return DropdownButtonFormField<String>(
+        key: ValueKey(value),
+        initialValue: value.name,
+        isExpanded: true,
+        items: [
+          DropdownMenuItem(
+            value: TransactionType.expense.name,
+            child: Text(expenseLabel),
+          ),
+          DropdownMenuItem(
+            value: TransactionType.income.name,
+            child: Text(incomeLabel),
+          ),
+          if (transferLabel != null && onTransferTap != null)
+            DropdownMenuItem(value: 'transfer', child: Text(transferLabel!)),
+        ],
+        onChanged: (type) {
+          if (type == 'transfer') {
+            onTransferTap!();
+            return;
+          }
+          if (type != null) onChanged(TransactionType.values.byName(type));
+        },
+      );
+    }
     return Container(
       height: 10 + MediaQuery.textScalerOf(context).scale(36),
       padding: const EdgeInsets.all(4),

@@ -76,7 +76,22 @@ void main() {
       nextRunDate: DateTime(2026, 12, 25),
     );
     expect(upcoming(account, today, [rent], loans, {}), hasLength(2));
-    expect(upcoming(account, today, [], loans, {1, 2}), isEmpty);
+    expect(
+      upcoming(account, today, [], loans, {
+        for (final id in [1, 2]) id: (principal: 0, total: 100),
+      }),
+      isEmpty,
+    );
+    expect(
+      upcoming(
+        account,
+        today,
+        [],
+        [loan.copyWith(remainingPrincipal: 90)],
+        {1: (principal: 10, total: 10)},
+      ).single.cents,
+      9000,
+    );
     expect(upcoming((id: 1, currency: 'EUR'), today, [], loans, {}), isEmpty);
   });
   test(

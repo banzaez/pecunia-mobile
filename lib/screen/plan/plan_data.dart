@@ -144,7 +144,7 @@ List<Payment> upcoming(
   DateTime now,
   List<RecurringRule> rules,
   List<Loan> loans,
-  Set<int> paid,
+  Map<int, RegularPayment> paid,
 ) {
   final today = DateTime(now.year, now.month, now.day);
   final end = DateTime(now.year, now.month + 1);
@@ -168,8 +168,7 @@ List<Payment> upcoming(
     if (loan.walletId != account.id ||
         loan.currency.code != account.currency ||
         loan.isClosed ||
-        loan.isOwedToMe ||
-        paid.contains(loan.id)) {
+        loan.isOwedToMe) {
       continue;
     }
     final date = loan.nextPaymentDate(today);
@@ -185,12 +184,13 @@ List<Payment> upcoming(
         )) {
       continue;
     }
-    final amount = LoanCalculator.buildRemainingSchedule(
+    final split = LoanCalculator.nextPaymentSplit(
       loan,
       fromDate: today,
-    ).monthlyPayment;
-    if (amount <= 0) continue;
-    final cents = (amount * 100).round();
+      applied: paid[loan.id],
+    );
+    final cents = (split.total * 100).round();
+    if (cents <= 0) continue;
     // A matching named recurring rule already reserves this instalment.
     final match = unmatchedRules.indexWhere(
       (p) =>
@@ -229,25 +229,12 @@ Future<MonthPlan> loadPlan(
   final db = sql.database;
   final goals = await GoalStore(db).list(account.id);
   final loans = await sql.loans.selectAll();
-  final paid = await db.rawQuery(
-    '''SELECT DISTINCT loan_id FROM loan_payments
-    WHERE is_early_repayment=0 AND payment_date>=? AND payment_date<?''',
-    [
-      DateTime(now.year, now.month).toIso8601String(),
-      DateTime(now.year, now.month + 1).toIso8601String(),
-    ],
-  );
+  final paid = await sql.loans.regularPaymentsIn(now);
   final balance = await sql.transactions.selectBalanceBefore(
     account.id,
     DateTime(now.year, now.month, now.day + 1),
   );
-  final scheduled = upcoming(
-    account,
-    now,
-    rules,
-    loans,
-    paid.map((r) => r['loan_id'] as int).toSet(),
-  );
+  final scheduled = upcoming(account, now, rules, loans, paid);
   final future = await db.rawQuery(
     """
     SELECT created_at,amount,description FROM transactions

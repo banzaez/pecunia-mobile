@@ -26,6 +26,7 @@ class ShoppingQuickAddBar extends StatelessWidget {
     required this.onUnitChanged,
     required this.onSubmit,
     this.onBulkAdd,
+    this.emptyList = false,
     this.tools,
     this.suggestions,
   });
@@ -42,6 +43,7 @@ class ShoppingQuickAddBar extends StatelessWidget {
   final VoidCallback onSubmit;
   final VoidCallback? onBulkAdd;
   final Widget? tools, suggestions;
+  final bool emptyList;
 
   bool get _multiple =>
       nameController.text
@@ -169,7 +171,8 @@ class ShoppingQuickAddBar extends StatelessWidget {
               ]),
               builder: (context, child) {
                 final expanded =
-                    constraints.maxWidth >= 360 ||
+                    (emptyList && constraints.maxWidth >= 360) ||
+                    unit != null ||
                     nameFocus.hasFocus ||
                     priceFocus.hasFocus ||
                     qtyFocus.hasFocus ||

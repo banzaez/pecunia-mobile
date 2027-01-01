@@ -237,6 +237,11 @@ void main() {
     await flushDb(tester);
     expect(find.textContaining('After all purchases · 31'), findsOneWidget);
     expect(find.textContaining('Remaining: 71'), findsNothing);
+    expect(find.text('Bread'), findsNothing);
+    await tester.ensureVisible(find.text('Bought (1)'));
+    await tester.tap(find.text('Bought (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bread'), findsOneWidget);
   });
 
   testWidgets('Archived list shows read-only banner and hides quick-add bar', (

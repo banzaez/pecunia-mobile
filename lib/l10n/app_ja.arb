@@ -1377,5 +1377,9 @@
   "uxSaved": "取引を保存しました",
   "uxRise": "支出の増加額",
   "uxFall": "支出の減少額",
-  "uxNoBackup": "バックアップなし"
+  "uxNoBackup": "バックアップなし",
+  "walletCurrencyLocked": "このウォレットにはデータがあります。別の通貨を使うには、新しいウォレットを作成して送金してください。",
+  "monthPlanTitle": "月間プラン",
+  "missedTransactions": "未処理の取引",
+  "hideKeypad": "キーボードを閉じる"
 }

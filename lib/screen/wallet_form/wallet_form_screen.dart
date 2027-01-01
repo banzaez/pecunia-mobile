@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/providers/wallet_notifier.dart';
+import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/screen/home/widgets/home_header_button.dart';
 import 'package:pecunia/screen/wallet_form/wallet_form_arguments.dart';
 import 'package:pecunia/styles/app_colors.dart';
@@ -32,11 +33,16 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
   final _nameFocus = FocusNode();
   late SettingWalletController _ctrl;
   final FocusNode _descriptionFocus = FocusNode();
+  late final Future<bool> _hasData;
   var _isSaving = false;
 
   @override
   void initState() {
     super.initState();
+    final wallet = widget.args.wallet;
+    _hasData = wallet?.currency == null
+        ? Future.value(false)
+        : ref.read(sqlProviderProvider).wallets.hasData(wallet!.id);
     _ctrl = SettingWalletController(
       wallet: widget.args.wallet,
       defaultCurrency: widget.args.defaultCurrency,
@@ -136,12 +142,33 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                CurrencyField(
-                  key: _currencyKey,
-                  semanticLabel: l10n.settingWalletCurrency,
-                  onChange: (value) => _ctrl.currency = value,
-                  currency: _ctrl.currency,
-                  errorText: _ctrl.errorCurrency,
+                FutureBuilder<bool>(
+                  future: _hasData,
+                  builder: (context, snapshot) {
+                    if (widget.args.wallet?.currency != null &&
+                        snapshot.data != false) {
+                      final c = widget.args.wallet!.currency!;
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.lock_outline),
+                        title: Text(c.code),
+                        subtitle: Text(
+                          snapshot.hasError
+                              ? l10n.uxFail
+                              : snapshot.hasData
+                              ? l10n.walletCurrencyLocked
+                              : '…',
+                        ),
+                      );
+                    }
+                    return CurrencyField(
+                      key: _currencyKey,
+                      semanticLabel: l10n.settingWalletCurrency,
+                      onChange: (value) => _ctrl.currency = value,
+                      currency: _ctrl.currency,
+                      errorText: _ctrl.errorCurrency,
+                    );
+                  },
                 ),
                 AppSpaces.v20,
                 Material(
@@ -268,7 +295,12 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
             await notifier.updateSQL(updated);
           }
         },
-        hasError: () => ref.read(walletNotifierProvider).error != null,
+        hasError: () {
+          if (!mounted) return true;
+          if (ref.read(walletNotifierProvider).error == null) return false;
+          showAppSnackBar(context, l10n.uxFail);
+          return true;
+        },
         popResult: true,
       );
     } finally {

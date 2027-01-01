@@ -14,6 +14,7 @@ import 'package:pecunia/util/loan_calculator.dart';
 class LoanState {
   const LoanState({
     this.loans = const [],
+    this.regularPayments = const {},
     this.paymentsByLoanId = const {},
     this.loadedPaymentLoanIds = const {},
     this.hasLoaded = false,
@@ -21,6 +22,7 @@ class LoanState {
     this.error,
   });
 
+  final Map<int, RegularPayment> regularPayments;
   final List<Loan> loans;
   final Map<int, List<LoanPayment>> paymentsByLoanId;
   final Set<int> loadedPaymentLoanIds;
@@ -40,6 +42,7 @@ class LoanState {
 
   LoanState copyWith({
     List<Loan>? loans,
+    Map<int, RegularPayment>? regularPayments,
     Map<int, List<LoanPayment>>? paymentsByLoanId,
     Set<int>? loadedPaymentLoanIds,
     bool? hasLoaded,
@@ -48,6 +51,7 @@ class LoanState {
     bool clearError = false,
   }) => LoanState(
     loans: loans ?? this.loans,
+    regularPayments: regularPayments ?? this.regularPayments,
     paymentsByLoanId: paymentsByLoanId ?? this.paymentsByLoanId,
     loadedPaymentLoanIds: loadedPaymentLoanIds ?? this.loadedPaymentLoanIds,
     hasLoaded: hasLoaded ?? this.hasLoaded,
@@ -62,7 +66,9 @@ class LoanNotifier extends Notifier<LoanState> {
 
   @override
   LoanState build() {
-    final unsubscribe = ref.read(dataChangeBusProvider).subscribe((event) async {
+    final unsubscribe = ref.read(dataChangeBusProvider).subscribe((
+      event,
+    ) async {
       if (!ref.mounted) return;
       switch (event) {
         case WalletDeletedEvent(:final affectedLoanIds):
@@ -95,9 +101,16 @@ class LoanNotifier extends Notifier<LoanState> {
     final reqId = ++_requestId;
     state = state.copyWith(isLoading: !state.hasLoaded, clearError: true);
     try {
-      final loans = await ref.read(sqlProviderProvider).loans.selectAll();
+      final table = ref.read(sqlProviderProvider).loans;
+      final loans = await table.selectAll();
+      final paid = await table.regularPaymentsIn(DateTime.now());
       if (!ref.mounted || reqId != _requestId) return;
-      state = state.copyWith(loans: loans, hasLoaded: true, isLoading: false);
+      state = state.copyWith(
+        loans: loans,
+        regularPayments: paid,
+        hasLoaded: true,
+        isLoading: false,
+      );
     } catch (e) {
       if (!ref.mounted || reqId != _requestId) return;
       state = state.copyWith(
@@ -203,6 +216,7 @@ class LoanNotifier extends Notifier<LoanState> {
     required DateTime paymentDate,
     int? walletId,
     bool createTransaction = true,
+    double? confirmedRate,
     bool isEarlyRepayment = false,
     EarlyRepaymentStrategy? strategy,
     String note = '',
@@ -223,13 +237,22 @@ class LoanNotifier extends Notifier<LoanState> {
           }
         }
 
+        if (targetWallet == null) return false;
         var txAmount = totalAmount;
-        final walletCurrency = targetWallet?.currency;
+        final walletCurrency = targetWallet.currency;
         if (walletCurrency != null &&
             walletCurrency.code != loan.currency.code) {
-          final rate = ref
-              .read(currencyRateNotifierProvider.notifier)
-              .rateToBase(loan.currency.code, walletCurrency.code);
+          final rates = ref.read(currencyRateNotifierProvider.notifier);
+          if (confirmedRate == null &&
+              !rates.hasKnownRate(loan.currency.code, walletCurrency.code)) {
+            return false;
+          }
+          final rate =
+              confirmedRate ??
+              rates.rateToBase(loan.currency.code, walletCurrency.code);
+          if (!rate.isFinite || rate <= 0 || !(totalAmount * rate).isFinite) {
+            return false;
+          }
           txAmount = totalAmount * rate;
         }
 
@@ -287,14 +310,16 @@ class LoanNotifier extends Notifier<LoanState> {
 
       if (!ref.mounted) return true;
       if (result.transactionId != null && walletId != null) {
-        await ref.read(dataChangeBusProvider).emit(
-          LoanPaymentMutatedEvent(
-            loanId: loan.id,
-            walletId: walletId,
-            transactionChanged: true,
-            isRestore: false,
-          ),
-        );
+        await ref
+            .read(dataChangeBusProvider)
+            .emit(
+              LoanPaymentMutatedEvent(
+                loanId: loan.id,
+                walletId: walletId,
+                transactionChanged: true,
+                isRestore: false,
+              ),
+            );
       }
 
       await refreshLoans();
@@ -351,27 +376,31 @@ class LoanNotifier extends Notifier<LoanState> {
         await refreshLoans();
         await loadPayments(loan.id);
         if (linkedTxId != null && ref.mounted) {
-          await ref.read(dataChangeBusProvider).emit(
-            LoanPaymentMutatedEvent(
-              loanId: loan.id,
-              walletId: payment.walletId,
-              transactionChanged: true,
-              isRestore: true,
-            ),
-          );
+          await ref
+              .read(dataChangeBusProvider)
+              .emit(
+                LoanPaymentMutatedEvent(
+                  loanId: loan.id,
+                  walletId: payment.walletId,
+                  transactionChanged: true,
+                  isRestore: true,
+                ),
+              );
         }
       });
 
       if (!ref.mounted) return true;
       if (linkedTxId != null && linkedTxId > 0) {
-        await ref.read(dataChangeBusProvider).emit(
-          LoanPaymentMutatedEvent(
-            loanId: loan.id,
-            walletId: payment.walletId,
-            transactionChanged: true,
-            isRestore: false,
-          ),
-        );
+        await ref
+            .read(dataChangeBusProvider)
+            .emit(
+              LoanPaymentMutatedEvent(
+                loanId: loan.id,
+                walletId: payment.walletId,
+                transactionChanged: true,
+                isRestore: false,
+              ),
+            );
       }
 
       await refreshLoans();
@@ -395,14 +424,12 @@ class LoansSummary {
     required this.totalDebt,
     required this.totalOwedToMe,
     required this.totalMonthly,
-    required this.upcomingLoans,
     required this.nextPaymentByLoanId,
   });
 
   final double totalDebt;
   final double totalOwedToMe;
   final double totalMonthly;
-  final List<Loan> upcomingLoans;
   final Map<int, double> nextPaymentByLoanId;
 }
 
@@ -422,7 +449,10 @@ final loansSummaryProvider = Provider<LoansSummary>((ref) {
 
   for (final loan in activeLoans) {
     final code = loan.currency.code;
-    final next = LoanCalculator.nextPaymentSplit(loan).total;
+    final next = LoanCalculator.nextPaymentSplit(
+      loan,
+      applied: loanState.regularPayments[loan.id],
+    ).total;
     if (next > 0) {
       nextPaymentByLoanId[loan.id] = next;
     }
@@ -438,20 +468,10 @@ final loansSummaryProvider = Provider<LoansSummary>((ref) {
     }
   }
 
-  final upcomingLoans =
-      activeLoans
-          .where((l) => !l.isOwedToMe && l.daysUntilNextPayment() <= 5)
-          .toList()
-        ..sort(
-          (a, b) =>
-              a.daysUntilNextPayment().compareTo(b.daysUntilNextPayment()),
-        );
-
   return LoansSummary(
     totalDebt: rates.convertTotal(debtByCurrency, mainCurrency.code),
     totalOwedToMe: rates.convertTotal(owedToMeByCurrency, mainCurrency.code),
     totalMonthly: rates.convertTotal(monthlyByCurrency, mainCurrency.code),
-    upcomingLoans: upcomingLoans,
     nextPaymentByLoanId: nextPaymentByLoanId,
   );
 });

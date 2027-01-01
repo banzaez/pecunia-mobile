@@ -1864,4 +1864,17 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get uxNoBackup => 'Копій ще немає';
+
+  @override
+  String get walletCurrencyLocked =>
+      'У гаманці вже є дані. Для іншої валюти створіть гаманець і перекажіть кошти.';
+
+  @override
+  String get monthPlanTitle => 'План на місяць';
+
+  @override
+  String get missedTransactions => 'Пропущені операції';
+
+  @override
+  String get hideKeypad => 'Сховати клавіатуру';
 }

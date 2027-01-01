@@ -1860,4 +1860,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get uxNoBackup => 'Henüz yedek yok';
+
+  @override
+  String get walletCurrencyLocked =>
+      'Bu cüzdanda veriler var. Farklı para birimi için yeni cüzdan oluşturup para aktarın.';
+
+  @override
+  String get monthPlanTitle => 'Aylık plan';
+
+  @override
+  String get missedTransactions => 'Atlanan işlemler';
+
+  @override
+  String get hideKeypad => 'Klavyeyi gizle';
 }

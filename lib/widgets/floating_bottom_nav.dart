@@ -208,23 +208,24 @@ class FloatingBottomNav extends ConsumerWidget {
                     child: LayoutBuilder(
                       builder: (context, constraints) => Stack(
                         children: [
-                          AnimatedPositionedDirectional(
-                            start: constraints.maxWidth * slot / 5,
-                            width: constraints.maxWidth / 5,
-                            top: 3,
-                            duration: duration,
-                            curve: Curves.easeOutCubic,
-                            child: Center(
-                              child: Container(
-                                width: 46,
-                                height: 30,
-                                decoration: BoxDecoration(
-                                  color: primary.withValues(alpha: 0.12),
-                                  borderRadius: AppRadius.fullAll,
+                          if (selected == null || shortcuts.contains(selected))
+                            AnimatedPositionedDirectional(
+                              start: constraints.maxWidth * slot / 5,
+                              width: constraints.maxWidth / 5,
+                              top: 3,
+                              duration: duration,
+                              curve: Curves.easeOutCubic,
+                              child: Center(
+                                child: Container(
+                                  width: 46,
+                                  height: 30,
+                                  decoration: BoxDecoration(
+                                    color: primary.withValues(alpha: 0.12),
+                                    borderRadius: AppRadius.fullAll,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
                           Row(
                             children: [
                               Expanded(

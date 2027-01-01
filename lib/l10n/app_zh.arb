@@ -1377,5 +1377,9 @@
   "uxSaved": "交易已保存",
   "uxRise": "支出增加",
   "uxFall": "支出减少",
-  "uxNoBackup": "暂无备份"
+  "uxNoBackup": "暂无备份",
+  "walletCurrencyLocked": "此钱包已有数据。如需使用其他货币，请新建钱包并转入资金。",
+  "monthPlanTitle": "月度计划",
+  "missedTransactions": "错过的交易",
+  "hideKeypad": "收起键盘"
 }

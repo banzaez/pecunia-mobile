@@ -10,6 +10,7 @@ class TransactionSaveButton extends StatelessWidget {
     required this.bottomPadding,
     required this.onSave,
     this.onAgain,
+    this.onHideKeypad,
     required this.hasAmount,
     required this.onEnterAmount,
   });
@@ -18,7 +19,7 @@ class TransactionSaveButton extends StatelessWidget {
   final bool hasAmount;
   final VoidCallback onEnterAmount;
   final double bottomPadding;
-  final VoidCallback? onSave, onAgain;
+  final VoidCallback? onSave, onAgain, onHideKeypad;
 
   @override
   Widget build(BuildContext context) {
@@ -31,14 +32,24 @@ class TransactionSaveButton extends StatelessWidget {
         ),
       ),
       padding: EdgeInsets.fromLTRB(16, 12, 16, bottomPadding),
-      child: SizedBox(
-        width: double.infinity,
-        height: 50,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 50),
         child: Row(
           children: [
+            if (onHideKeypad != null)
+              IconButton(
+                tooltip: l10n.hideKeypad,
+                icon: const Icon(Icons.keyboard_hide_outlined),
+                onPressed: onHideKeypad,
+              ),
             Expanded(
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(0, 50),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   backgroundColor: !hasAmount
                       ? AppColors.surfaceContainer(context)
                       : isExpense
@@ -64,6 +75,7 @@ class TransactionSaveButton extends StatelessWidget {
                       ),
                 label: Text(
                   hasAmount ? l10n.settingTranSave : l10n.tranItemErrorAmount,
+                  textAlign: TextAlign.center,
                   style: AppTextStyle.button(
                     color: !hasAmount
                         ? AppColors.onSurfaceVariant(context)

@@ -33,6 +33,22 @@ class SQLTableTransactions {
   Future<int> add({required Transaction value}) =>
       _database.insert(tableName, value.toJson()..remove(columnId));
 
+  Future<int> addForShoppingList(
+    Transaction value,
+    int listId,
+  ) => _database.transaction((txn) async {
+    if (value.amount >= 0) throw ArgumentError('Expected an expense');
+    final id = await txn.insert(tableName, value.toJson()..remove(columnId));
+    final count = await txn.update(
+      'shopping_lists',
+      {'linked_transaction_id': id, 'updated_at': fromDateTime(DateTime.now())},
+      where: '_id=? AND linked_transaction_id IS NULL',
+      whereArgs: [listId],
+    );
+    if (count != 1) throw StateError('Shopping list missing or already linked');
+    return id;
+  });
+
   Future<List<int>> addBatch({required List<Transaction> values}) async {
     if (values.isEmpty) return const [];
     return _database.transaction((txn) async {
@@ -104,9 +120,7 @@ class SQLTableTransactions {
         ? const <int, FinanceCategory>{}
         : await _categories.selectMapByIds(missingIds);
 
-    return [
-      for (final row in rows) _rowToTransaction(row, customMap),
-    ];
+    return [for (final row in rows) _rowToTransaction(row, customMap)];
   }
 
   Transaction _rowToTransaction(
@@ -116,10 +130,12 @@ class SQLTableTransactions {
     final tx = Transaction.fromJson(row);
     final catId = row[columnCategoryId] as int?;
     final subId = row[columnSubCategoryId] as int?;
-    final resolvedCat =
-        tx.category == null && catId != null ? customMap[catId] : null;
-    final resolvedSub =
-        tx.subcategory == null && subId != null ? customMap[subId] : null;
+    final resolvedCat = tx.category == null && catId != null
+        ? customMap[catId]
+        : null;
+    final resolvedSub = tx.subcategory == null && subId != null
+        ? customMap[subId]
+        : null;
     if (resolvedCat == null && resolvedSub == null) return tx;
     return tx.copyWith(category: resolvedCat, subcategory: resolvedSub);
   }

@@ -195,7 +195,10 @@ extension _ShoppingListDetailActions on _ShoppingListDetailScreenState {
     );
     final deleted = await notifier.deleteCheckedItems(list.id);
     if (deleted.isNotEmpty) {
-      notice(() => notifier.undoDeletion(list.id, deleted));
+      notice(() async {
+        await notifier.undoDeletion(list.id, deleted);
+        _change(() => _collapsed = false);
+      });
     }
   }
 
@@ -227,7 +230,7 @@ extension _ShoppingListDetailActions on _ShoppingListDetailScreenState {
         sourceShoppingListId: list.id,
         onCreated: (txId, savedTx) async {
           if (savedTx.amount < 0) {
-            await notifier.linkTransaction(list.id, txId);
+            await notifier.refreshLists();
             linkedNewId =
                 mounted &&
                 ref

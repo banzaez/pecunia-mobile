@@ -1837,4 +1837,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get uxNoBackup => 'バックアップなし';
+
+  @override
+  String get walletCurrencyLocked =>
+      'このウォレットにはデータがあります。別の通貨を使うには、新しいウォレットを作成して送金してください。';
+
+  @override
+  String get monthPlanTitle => '月間プラン';
+
+  @override
+  String get missedTransactions => '未処理の取引';
+
+  @override
+  String get hideKeypad => 'キーボードを閉じる';
 }

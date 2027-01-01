@@ -1865,4 +1865,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get uxNoBackup => 'Nenhuma cópia';
+
+  @override
+  String get walletCurrencyLocked =>
+      'Esta carteira já tem dados. Para usar outra moeda, crie uma carteira e transfira o dinheiro.';
+
+  @override
+  String get monthPlanTitle => 'Plano mensal';
+
+  @override
+  String get missedTransactions => 'Transações em atraso';
+
+  @override
+  String get hideKeypad => 'Ocultar teclado';
 }

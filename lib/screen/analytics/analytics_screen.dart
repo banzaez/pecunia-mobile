@@ -16,6 +16,7 @@ import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_radius.dart';
 import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/ext_double.dart';
+import 'package:pecunia/util/ext_datetime.dart';
 import 'package:pecunia/widgets/app_date_picker.dart';
 import 'package:pecunia/widgets/fields/pick_date/pick_date_type.dart';
 import 'package:pecunia/widgets/list_edge_fade.dart';
@@ -199,6 +200,13 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
     ref.watch(currencyRateNotifierProvider);
     final delta = state.deltaPercent;
     final allTotals = state.allWalletsTotals;
+    final ends = state.comparisonEnds(DateTime.now());
+    final locale = Localizations.localeOf(context).toString();
+    final ranges =
+        '${formatDateRange(state.previousInterval.first, ends.previous, locale)} → ${formatDateRange(state.interval.first, ends.current, locale)}';
+    final metric = state.filter == AnalyticsFilter.total
+        ? l10n.analyticsTotalPeriod
+        : state.filter.label(l10n);
 
     if (delta == null && allTotals.isEmpty) {
       return const SizedBox.shrink();
@@ -272,17 +280,21 @@ class _AnalyticsInsightsBar extends ConsumerWidget {
                         : AppColors.onExpenseContainerColor(context),
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    l10n.analyticsVsPrevious(deltaText),
-                    style: AppTextStyle.labelMd(
-                      color: isGood
-                          ? AppColors.onIncomeContainerColor(context)
-                          : AppColors.onExpenseContainerColor(context),
-                    ).copyWith(fontFeatures: AppTextStyle.tabularFigures),
+                  Flexible(
+                    child: Text(
+                      '$metric · ${l10n.analyticsVsPrevious(deltaText)}',
+                      style: AppTextStyle.labelMd(
+                        color: isGood
+                            ? AppColors.onIncomeContainerColor(context)
+                            : AppColors.onExpenseContainerColor(context),
+                      ).copyWith(fontFeatures: AppTextStyle.tabularFigures),
+                    ),
                   ),
                 ],
               ),
             ),
+          if (deltaText != null)
+            Text(ranges, style: Theme.of(context).textTheme.bodySmall),
           if (totalsSummary.isNotEmpty)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

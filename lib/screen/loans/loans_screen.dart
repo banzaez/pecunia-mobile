@@ -40,6 +40,7 @@ class LoansScreen extends ConsumerStatefulWidget {
 }
 
 class _LoansScreenState extends ConsumerState<LoansScreen> {
+  late final AppLifecycleListener _lifecycle;
   _LoanFilter _filter = _LoanFilter.all;
   bool _isSearching = false;
   final TextEditingController _searchCtrl = TextEditingController();
@@ -47,6 +48,11 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (mounted) ref.read(loanNotifierProvider.notifier).refreshLoans();
+      },
+    );
     Future.microtask(() {
       if (mounted) {
         ref.read(loanNotifierProvider.notifier).refreshLoans();
@@ -56,6 +62,7 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _searchCtrl.dispose();
     super.dispose();
   }
@@ -146,6 +153,22 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
         return byDate != 0 ? byDate : a.name.compareTo(b.name);
       });
     }
+    final nearest = filtered
+        .where(
+          (l) =>
+              !l.isOwedToMe &&
+              !l.isClosed &&
+              summary.nextPaymentByLoanId.containsKey(l.id) &&
+              l.nextPaymentDate() != null,
+        )
+        .firstOrNull;
+    final featured = selected == _LoanFilter.all && query.isEmpty
+        ? nearest
+        : null;
+    if (featured != null) {
+      filtered.remove(featured);
+      filtered.insert(0, featured);
+    }
     final systemBottom = MediaQuery.paddingOf(context).bottom;
     final primary = AppColors.primary(context);
 
@@ -219,56 +242,57 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                         roundUp: settings.isRoundUp,
                       ),
                     ),
-                  if (selected == _LoanFilter.all &&
-                      query.isEmpty &&
-                      summary.upcomingLoans.isNotEmpty &&
-                      activeLoans.length > 1) ...[
-                    const SizedBox(height: 12),
+                  if (available.length > 1)
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: _UpcomingPaymentBanner(
-                        loan: summary.upcomingLoans.first,
-                        upcomingCount: summary.upcomingLoans.length,
-                        nextAmount:
-                            summary.nextPaymentByLoanId[summary
-                                .upcomingLoans
-                                .first
-                                .id] ??
-                            0.0,
-                        roundUp: settings.isRoundUp,
-                        onTap: () => context.push(
-                          '/loans/${summary.upcomingLoans.first.id}',
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 4,
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<_LoanFilter>(
+                          isExpanded: true,
+                          icon: const Icon(Icons.expand_more_rounded),
+                          value: selected,
+                          items: [
+                            for (final f in available)
+                              DropdownMenuItem(
+                                value: f,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.filter_list_rounded,
+                                      size: 19,
+                                      color: AppColors.onSurfaceVariant(
+                                        context,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        _filterPillLabel(
+                                          l10n,
+                                          f,
+                                          groups[f]!.length,
+                                        ),
+                                        style: AppTextStyle.labelMd(
+                                          color: AppColors.onSurface(context),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                          onChanged: (f) {
+                            if (f != null) {
+                              AppHaptics.selection();
+                              setState(() => _filter = f);
+                            }
+                          },
                         ),
                       ),
-                    ),
-                  ],
-                  if (available.length > 1) ...[
-                    if (selected == _LoanFilter.all && query.isEmpty)
-                      const SizedBox(height: 14),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final f in available)
-                            _FilterPill(
-                              label: _filterPillLabel(
-                                l10n,
-                                f,
-                                groups[f]!.length,
-                              ),
-                              isSelected: selected == f,
-                              onTap: () {
-                                AppHaptics.selection();
-                                setState(() => _filter = f);
-                              },
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ] else if (selected == _LoanFilter.all && query.isEmpty)
+                    )
+                  else if (selected == _LoanFilter.all && query.isEmpty)
                     const SizedBox(height: 12),
                   if (filtered.isEmpty)
                     Padding(
@@ -293,12 +317,17 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: _LoanCard(
                           loan: loan,
+                          featured: loan == featured,
                           nextAmount:
                               summary.nextPaymentByLoanId[loan.id] ?? 0.0,
                           roundUp: settings.isRoundUp,
                           onTap: () => context.push('/loans/${loan.id}'),
                           onQuickPay:
-                              loan.isClosed || loan.remainingPrincipal <= 0
+                              loan.isClosed ||
+                                  loan.remainingPrincipal <= 0 ||
+                                  !summary.nextPaymentByLoanId.containsKey(
+                                    loan.id,
+                                  )
                               ? null
                               : () => showLoanPaymentSheet(context, loan: loan),
                         ),

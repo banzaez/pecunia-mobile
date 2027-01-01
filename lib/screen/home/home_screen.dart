@@ -54,7 +54,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref.invalidate(planProvider),
+      onResume: () {
+        ref.invalidate(planProvider);
+        ref.read(homeNotifierProvider.notifier).processRecurring();
+      },
     );
     if (Platform.isAndroid) {
       _quick.setMethodCallHandler((_) => _consumeQuickEntry());
@@ -337,7 +340,12 @@ class _HomeScreenBodyState extends ConsumerState<HomeScreenBody> {
             total: total,
             footer: currentWallet == null
                 ? null
-                : PlanButton(currentWallet, visible: showBalance),
+                : Column(
+                    children: [
+                      PlanButton(currentWallet, visible: showBalance),
+                      const GestureHint(),
+                    ],
+                  ),
             previousExpense: previousExpense,
             previousLabel: ref.watch(
               homeNotifierProvider.select((s) {
@@ -377,7 +385,7 @@ class _HomeScreenBodyState extends ConsumerState<HomeScreenBody> {
         ),
         const SizedBox(height: 12),
         const HomePeriodFilter(),
-        const GestureHint(),
+
         const SizedBox(height: 8),
       ],
     );

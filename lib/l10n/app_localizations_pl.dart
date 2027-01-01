@@ -1865,4 +1865,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get uxNoBackup => 'Brak kopii';
+
+  @override
+  String get walletCurrencyLocked =>
+      'Ten portfel zawiera dane. Aby użyć innej waluty, utwórz portfel i przelej środki.';
+
+  @override
+  String get monthPlanTitle => 'Plan miesięczny';
+
+  @override
+  String get missedTransactions => 'Pominięte transakcje';
+
+  @override
+  String get hideKeypad => 'Ukryj klawiaturę';
 }

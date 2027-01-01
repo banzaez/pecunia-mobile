@@ -91,6 +91,7 @@ class SQLTableUserData {
             frequency: RecurringFrequency.fromName(
               row[columnFrequency] as String?,
             ),
+            anchorDay: row['anchor_day'] as int?,
             nextRunDate:
                 DateTime.tryParse(row[columnNextRunDate] as String? ?? '') ??
                 DateTime.now(),
@@ -116,6 +117,7 @@ class SQLTableUserData {
       columnSubcategoryId: rule.subcategoryId,
       columnDescription: rule.description,
       columnFrequency: rule.frequency.name,
+      'anchor_day': rule.scheduledDay,
       columnNextRunDate: rule.nextRunDate.toIso8601String(),
       columnIsPaused: rule.isPaused ? 1 : 0,
     }, conflictAlgorithm: sql.ConflictAlgorithm.replace);
@@ -132,7 +134,7 @@ class SQLTableUserData {
   /// Atomically inserts generated recurring [transactions] and advances [dirtyRules].
   Future<void> commitRecurringRun(
     List<Transaction> transactions,
-    List<RecurringRule> dirtyRules,
+    Map<RecurringRule, DateTime> dirtyRules,
   ) async {
     if (transactions.isEmpty && dirtyRules.isEmpty) return;
     await _database.transaction((txn) async {
@@ -146,22 +148,28 @@ class SQLTableUserData {
         }
         await batch.commit(noResult: true);
       }
-      if (dirtyRules.isNotEmpty) {
-        final ruleBatch = txn.batch();
-        for (final rule in dirtyRules) {
-          ruleBatch.insert(recurringTableName, {
-            columnRuleId: rule.id,
-            columnWalletId: rule.walletId,
-            columnAmount: rule.amount,
-            columnRuleCategoryId: rule.categoryId,
-            columnSubcategoryId: rule.subcategoryId,
-            columnDescription: rule.description,
-            columnFrequency: rule.frequency.name,
-            columnNextRunDate: rule.nextRunDate.toIso8601String(),
-            columnIsPaused: rule.isPaused ? 1 : 0,
-          }, conflictAlgorithm: sql.ConflictAlgorithm.replace);
+      // A stale run must never recreate a paused/deleted rule or post twice.
+      for (final entry in dirtyRules.entries) {
+        final rule = entry.key;
+        final changed = await txn.update(
+          recurringTableName,
+          {
+            'anchor_day': rule.scheduledDay,
+            columnNextRunDate: entry.value.toIso8601String(),
+          },
+          where:
+              '$columnRuleId=? AND $columnIsPaused=0 AND julianday($columnNextRunDate)=julianday(?) AND $columnAmount=? AND $columnWalletId=? AND $columnFrequency=?',
+          whereArgs: [
+            rule.id,
+            rule.nextRunDate.toIso8601String(),
+            rule.amount,
+            rule.walletId,
+            rule.frequency.name,
+          ],
+        );
+        if (changed != 1) {
+          throw StateError('Recurring rule changed during posting');
         }
-        await ruleBatch.commit(noResult: true);
       }
     });
   }

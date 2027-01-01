@@ -360,6 +360,10 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Total debt'), findsOneWidget);
+    expect(find.text('Monthly payment'), findsNothing);
+    await tester.tap(find.text('Total debt'));
+    await tester.pumpAndSettle();
+    expect(find.text('Monthly payment'), findsOneWidget);
     expect(find.text('Car Loan'), findsOneWidget);
     expect(find.text('All · 1'), findsNothing);
     expect(find.text('Credits · 1'), findsNothing);

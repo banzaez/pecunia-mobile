@@ -5,15 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/analytics.dart';
 import 'package:pecunia/models/analytics_filter.dart';
-import 'package:pecunia/providers/settings_notifier.dart';
 import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/analytics/analytics_controller.dart';
 import 'package:pecunia/screen/analytics/analytics_palette.dart';
 import 'package:pecunia/screen/analytics/widgets/analytics_category_item.dart';
-import 'package:pecunia/screen/home/home_controller.dart';
 import 'package:pecunia/styles/app_colors.dart';
 import 'package:pecunia/styles/app_text_style.dart';
-import 'package:pecunia/util/ext_double.dart';
 import 'package:pecunia/widgets/empty_state_view.dart';
 
 class AnalyticsCategoryList extends ConsumerStatefulWidget {
@@ -69,12 +66,6 @@ class _AnalyticsCategoryListState extends ConsumerState<AnalyticsCategoryList> {
 
     final split = filter == AnalyticsFilter.total;
     final totals = state.periodTotals;
-    final roundUp = ref.watch(
-      settingsNotifierProvider.select((s) => s.isRoundUp),
-    );
-    final symbol = ref.watch(
-      homeNotifierProvider.select((s) => s.currentWallet?.currency?.symbol),
-    );
     final slivers = <Widget>[];
     var offset = 0;
     final sections = split
@@ -95,7 +86,9 @@ class _AnalyticsCategoryListState extends ConsumerState<AnalyticsCategoryList> {
           SliverToBoxAdapter(
             child: _SectionHeader(
               section: section,
-              amount: sum.formatCurrency(symbol, roundUp: roundUp),
+              count: l10n.transactionsCount(
+                rows.fold<int>(0, (n, row) => n + row.count),
+              ),
               collapsed: collapsed,
               onTap: () => setState(() {
                 if (collapsed) {
@@ -155,13 +148,13 @@ class _AnalyticsCategoryListState extends ConsumerState<AnalyticsCategoryList> {
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({
     required this.section,
-    required this.amount,
+    required this.count,
     required this.collapsed,
     required this.onTap,
   });
 
   final AnalyticsFilter section;
-  final String amount;
+  final String count;
   final bool collapsed;
   final VoidCallback onTap;
 
@@ -201,8 +194,10 @@ class _SectionHeader extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerEnd,
                     child: Text(
-                      amount,
-                      style: AppTextStyle.monoMd(color: color),
+                      count,
+                      style: AppTextStyle.bodySm(
+                        color: AppColors.onSurfaceVariant(context),
+                      ),
                     ),
                   ),
                 ),

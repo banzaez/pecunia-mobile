@@ -1868,4 +1868,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get uxNoBackup => 'Noch keine Sicherung';
+
+  @override
+  String get walletCurrencyLocked =>
+      'Diese Geldbörse enthält Daten. Für eine andere Währung erstelle eine neue Geldbörse und überweise das Geld.';
+
+  @override
+  String get monthPlanTitle => 'Monatsplan';
+
+  @override
+  String get missedTransactions => 'Verpasste Buchungen';
+
+  @override
+  String get hideKeypad => 'Tastatur ausblenden';
 }

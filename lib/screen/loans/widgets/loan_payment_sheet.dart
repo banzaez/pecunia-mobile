@@ -1,4 +1,6 @@
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pecunia/router/app_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
@@ -72,12 +74,15 @@ class _LoanPaymentSheetState extends ConsumerState<_LoanPaymentSheet> {
   }
 
   void _fillSuggestedAmounts() {
-    final split = LoanCalculator.nextPaymentSplit(widget.loan);
+    final split = LoanCalculator.nextPaymentSplit(
+      widget.loan,
+      applied: ref.read(loanNotifierProvider).regularPayments[widget.loan.id],
+    );
     if (split.total > 0) {
       _regularCtrl.text = split.principal.toStringAsFixed(2);
       _interestCtrl.text = split.interest.toStringAsFixed(2);
     } else {
-      _regularCtrl.text = widget.loan.remainingPrincipal.toStringAsFixed(2);
+      _regularCtrl.clear();
       _interestCtrl.text = '0';
     }
   }
@@ -113,7 +118,7 @@ class _LoanPaymentSheetState extends ConsumerState<_LoanPaymentSheet> {
     }
   }
 
-  Future<void> _submit(double principal, double interest) async {
+  Future<void> _submit(double principal, double interest, double? rate) async {
     if (_isSaving) return;
     final total = principal + interest;
     setState(() {
@@ -127,6 +132,7 @@ class _LoanPaymentSheetState extends ConsumerState<_LoanPaymentSheet> {
         .recordPayment(
           loan: widget.loan,
           totalAmount: total,
+          confirmedRate: rate,
           principalPart: principal,
           interestPart: interest,
           paymentDate: _paymentDate,
@@ -197,12 +203,15 @@ class _LoanPaymentSheetState extends ConsumerState<_LoanPaymentSheet> {
         walletCurrency != null &&
         walletCurrency.code != widget.loan.currency.code &&
         totalVal > 0;
-    final convertedAmount = showConversionHint
-        ? totalVal *
-              ref
-                  .watch(currencyRateNotifierProvider.notifier)
-                  .rateToBase(widget.loan.currency.code, walletCurrency.code)
-        : 0.0;
+    ref.watch(currencyRateNotifierProvider);
+    final rates = ref.read(currencyRateNotifierProvider.notifier);
+    final missingRate =
+        showConversionHint &&
+        !rates.hasKnownRate(widget.loan.currency.code, walletCurrency.code);
+    final rate = showConversionHint && !missingRate
+        ? rates.rateToBase(widget.loan.currency.code, walletCurrency.code)
+        : null;
+    final convertedAmount = totalVal * (rate ?? 1.0);
 
     return BottomSheetScrollView(
       child: Padding(
@@ -442,7 +451,15 @@ class _LoanPaymentSheetState extends ConsumerState<_LoanPaymentSheet> {
                 ],
               ),
             ),
-            if (showConversionHint) ...[
+            if (missingRate)
+              TextButton.icon(
+                onPressed: () => context.push(AppRoute.currencyRates.path),
+                icon: const Icon(Icons.currency_exchange),
+                label: Text(
+                  '${l10n.currencyRatesNoRateBadge} · ${widget.loan.currency.code} → ${walletCurrency.code} · ${l10n.currencyRatesTitle}',
+                ),
+              )
+            else if (showConversionHint) ...[
               const SizedBox(height: 6),
               Text(
                 l10n.loanWalletAmountHint(
@@ -479,8 +496,9 @@ class _LoanPaymentSheetState extends ConsumerState<_LoanPaymentSheet> {
                     totalVal > 0 &&
                         totalVal.isFinite &&
                         !missingWallet &&
+                        !missingRate &&
                         !_isSaving
-                    ? () => _submit(principalVal!, interestVal!)
+                    ? () => _submit(principalVal!, interestVal!, rate)
                     : null,
                 child: _isSaving
                     ? SizedBox(

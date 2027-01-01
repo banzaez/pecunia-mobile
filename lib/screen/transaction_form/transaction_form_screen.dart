@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
+import 'package:pecunia/screen/recurring/missed_runs.dart';
 import 'package:pecunia/models/recurring_rule.dart';
 import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/models/wallet.dart';
@@ -16,7 +17,6 @@ import 'package:pecunia/router/app_router.dart';
 import 'package:pecunia/screen/transaction_form/transaction_form_arguments.dart';
 import 'package:pecunia/screen/transaction_form/widgets/amount_keypad.dart';
 import 'package:pecunia/screen/transaction_form/widgets/budget_preview.dart';
-import 'package:pecunia/screen/transaction_form/widgets/grouped_param_tile.dart';
 import 'package:pecunia/screen/transaction_form/widgets/hero_amount_field.dart';
 import 'package:pecunia/screen/transaction_form/widgets/linked_shopping_list_banner.dart';
 import 'package:pecunia/screen/transaction_form/widgets/repeat_picker_sheet.dart';
@@ -27,7 +27,6 @@ import 'package:pecunia/screen/transaction_form/widgets/transaction_save_button.
 import 'package:pecunia/screen/transaction_form/widgets/transaction_type_control.dart';
 import 'package:pecunia/screen/transaction_form/widgets/wallet_picker_sheet.dart';
 import 'package:pecunia/styles/app_colors.dart';
-import 'package:pecunia/styles/app_text_style.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/util/app_spaces.dart';
 import 'package:pecunia/util/budget_alert_helper.dart';
@@ -35,7 +34,6 @@ import 'package:pecunia/util/reveal_field.dart';
 import 'package:pecunia/util/sheet_save.dart';
 import 'package:pecunia/util/transaction_undo_helper.dart';
 import 'package:pecunia/widgets/app_bottom_sheet.dart';
-import 'package:pecunia/widgets/app_card.dart';
 import 'package:pecunia/widgets/dialogs/confirm_delete_dialog.dart';
 import 'package:pecunia/widgets/fields/app_date_time_field.dart';
 import 'package:pecunia/widgets/setting_transaction/category_grid_picker.dart';
@@ -238,6 +236,24 @@ class _TransactionFormContentState
         }
         final preferred = counts.keys.toList()
           ..sort((a, b) => counts[b]!.compareTo(counts[a]!));
+        final scrollHeader =
+            media.textScaler.scale(16) > 24 || media.size.height < 480;
+        final header = TransactionFormHeader(
+          title: title,
+          walletLabel: wallets.length > 1
+              ? [
+                  if (activeWallet != null)
+                    activeWallet.name
+                  else
+                    l10n.walletsTitle,
+                  ?activeWallet?.currency?.code,
+                ].join(' · ')
+              : null,
+          onPickWallet: () => _pickWallet(wallets),
+          isEditing: isEditing,
+          onClose: () => _close(),
+          onDelete: _delete,
+        );
         return Column(
           mainAxisSize: widget.isSheet ? MainAxisSize.min : MainAxisSize.max,
           children: [
@@ -245,22 +261,7 @@ class _TransactionFormContentState
               const SizedBox(height: 10),
               const BottomSheetHandle(),
             ],
-            TransactionFormHeader(
-              title: title,
-              walletLabel: wallets.length > 1
-                  ? [
-                      if (activeWallet != null)
-                        activeWallet.name
-                      else
-                        l10n.walletsTitle,
-                      ?activeWallet?.currency?.code,
-                    ].join(' · ')
-                  : null,
-              onPickWallet: () => _pickWallet(wallets),
-              isEditing: isEditing,
-              onClose: () => _close(),
-              onDelete: _delete,
-            ),
+            if (!scrollHeader) header,
             Flexible(
               fit: widget.isSheet ? FlexFit.loose : FlexFit.tight,
               child: GestureDetector(
@@ -273,6 +274,7 @@ class _TransactionFormContentState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (scrollHeader) header,
                       // Expenses / Income / Transfer pill toggle
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -285,7 +287,7 @@ class _TransactionFormContentState
                                 expenseLabel: l10n.settingTranExpenses,
                                 incomeLabel: l10n.settingTranIncome,
                                 transferLabel: !isEditing && wallets.length > 1
-                                    ? l10n.betweenWallets
+                                    ? l10n.homeButtonTransfer
                                     : null,
                                 onTransferTap: !isEditing && wallets.length > 1
                                     ? () {
@@ -377,13 +379,6 @@ class _TransactionFormContentState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              l10n.categoriesTitle,
-                              style: AppTextStyle.labelMd(
-                                color: AppColors.onSurfaceVariant(context),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
                             AnimatedSize(
                               duration: MediaQuery.disableAnimationsOf(context)
                                   ? Duration.zero
@@ -423,21 +418,24 @@ class _TransactionFormContentState
                               ),
                             ),
                             AppSpaces.v14,
-                            if (!isEditing && !checkout) ...[
-                              AppCard(
-                                clipBehavior: Clip.antiAlias,
-                                child: GroupedParamTile(
-                                  icon: Icons.repeat_rounded,
-                                  iconColor: accent,
-                                  label:
-                                      '${l10n.tranRepeatLabel}: ${_repeatLabel(l10n, _ctrl.repeatFrequency)}',
-                                  trailingIcon: Icons.unfold_more_rounded,
-                                  onTap: () => _pickRepeat(l10n),
-                                ),
-                              ),
-                              AppSpaces.v10,
-                            ],
                             TransactionDescriptionCard(
+                              repeatAction: isEditing || checkout
+                                  ? null
+                                  : TextButton.icon(
+                                      icon: const Icon(
+                                        Icons.repeat_rounded,
+                                        size: 18,
+                                      ),
+                                      label: Text(
+                                        _ctrl.repeatFrequency == null
+                                            ? l10n.tranRepeatLabel
+                                            : _repeatLabel(
+                                                l10n,
+                                                _ctrl.repeatFrequency,
+                                              ),
+                                      ),
+                                      onPressed: () => _pickRepeat(l10n),
+                                    ),
                               focusNode: _descriptionFocus,
                               controller: _ctrl.description,
                               label: l10n.settingTranDescription,
@@ -474,8 +472,11 @@ class _TransactionFormContentState
                 symbol: currencySymbol,
               ),
             ListenableBuilder(
-              listenable: _ctrl.amount,
+              listenable: Listenable.merge([_ctrl.amount, _amountFocus]),
               builder: (context, _) => TransactionSaveButton(
+                onHideKeypad: useKeypad && _amountFocus.hasFocus
+                    ? _amountFocus.unfocus
+                    : null,
                 onEnterAmount: () {
                   _amountFocus.requestFocus();
                   revealField(context, _amountKey);
@@ -558,6 +559,30 @@ class _TransactionFormContentState
       final repeatFreq = _ctrl.repeatFrequency;
       final updated = _ctrl.buildTransaction();
 
+      RecurringRule? pending;
+      if (isNew &&
+          repeatFreq != null &&
+          updated.category != null &&
+          updated.amount != 0) {
+        final id = updated.walletId == 0 ? fallbackWalletId : updated.walletId;
+        final symbol = ref
+            .read(walletNotifierProvider)
+            .wallets
+            .where((w) => w.id == id)
+            .firstOrNull
+            ?.currency
+            ?.symbol;
+        pending = await confirmMissedRuns(
+          context,
+          recurringRuleFromTransaction(
+            transaction: updated,
+            walletId: id,
+            frequency: repeatFreq,
+          ),
+          symbol,
+        );
+        if (!mounted || pending == null) return;
+      }
       int? inserted;
       final highlight = ref.read(highlightProvider.notifier);
       final router = GoRouter.maybeOf(context);
@@ -580,7 +605,10 @@ class _TransactionFormContentState
         persist: () async {
           final tx = _ctrl.buildTransaction();
           if (tx.id == 0) {
-            final createdId = await txNotifier.addSQL(tx);
+            final createdId = await txNotifier.addSQL(
+              tx,
+              shoppingListId: widget.args.sourceShoppingListId,
+            );
             inserted = createdId;
             if (!mounted) return;
             if (createdId != null &&
@@ -596,6 +624,11 @@ class _TransactionFormContentState
         popResult: true,
       );
 
+      if (!saved &&
+          mounted &&
+          ref.read(transactionNotifierProvider).error != null) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.uxFail)));
+      }
       if (saved) {
         _saved = !again;
         if (inserted != null) {
@@ -624,13 +657,17 @@ class _TransactionFormContentState
             : fallbackWalletId;
         final savedTx = updated.copyWith(walletId: walletId);
 
-        if (isNew && repeatFreq != null && updated.category != null) {
-          await createRecurringRuleFromTransaction(
-            recurringNotifier: recurringNotifier,
-            transaction: updated,
-            walletId: walletId,
-            frequency: repeatFreq,
-          );
+        if (pending != null) {
+          try {
+            await recurringNotifier.addRule(pending);
+            await recurringNotifier.processDueRules();
+          } catch (_) {
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text('${l10n.recurringTitle} · ${l10n.uxFail}'),
+              ),
+            );
+          }
         }
 
         await checkAndShowBudgetAlert(

@@ -169,6 +169,8 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
+    await tester.runAsync(() => sqlProvider.wallets.selectAll());
+    await tester.pumpAndSettle();
     expect(find.text('Main Card'), findsOneWidget);
     expect(find.text('Daily expenses'), findsOneWidget);
     expect(tester.takeException(), isNull);

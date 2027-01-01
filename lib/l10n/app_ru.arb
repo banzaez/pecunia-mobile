@@ -1,6 +1,6 @@
 {
   "betweenWallets": "Между счетами",
-  "shoppingAfterAll": "Остаток после покупок",
+  "shoppingAfterAll": "Остаток с учётом всего списка",
   "loanUsed": "Использовано",
   "@@locale": "ru",
   "yes": "Да",
@@ -262,7 +262,7 @@
   "@rfcAutoRegistration": {},
   "settingTranTitle": "Редактирование",
   "@settingTranTitle": {},
-  "settingTranTitleNew": "Новая транзакция",
+  "settingTranTitleNew": "Новая операция",
   "@settingTranTitleNew": {},
   "settingTranSave": "Сохранить",
   "@settingTranSave": {},
@@ -1377,5 +1377,9 @@
   "uxSaved": "Операция сохранена",
   "uxRise": "Расходы выросли на",
   "uxFall": "Расходы снизились на",
-  "uxNoBackup": "Копий пока нет"
+  "uxNoBackup": "Копий пока нет",
+  "walletCurrencyLocked": "В этом кошельке уже есть данные. Для другой валюты создайте кошелёк и переведите в него деньги.",
+  "monthPlanTitle": "План и цели",
+  "missedTransactions": "Пропущенные операции",
+  "hideKeypad": "Скрыть клавиатуру"
 }

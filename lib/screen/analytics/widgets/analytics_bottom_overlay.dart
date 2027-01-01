@@ -238,53 +238,81 @@ class AnalyticsBottomOverlay extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLow(context),
-                        borderRadius: AppRadius.fullAll,
+                  if (MediaQuery.sizeOf(context).width <
+                      MediaQuery.textScalerOf(context).scale(300))
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: DropdownButton<AnalyticsFilter>(
+                        isExpanded: true,
+                        value: filter,
+                        items: [
+                          for (final item in AnalyticsFilter.values)
+                            DropdownMenuItem(
+                              value: item,
+                              child: Text(item.label(l10n)),
+                            ),
+                        ],
+                        onChanged: (item) {
+                          if (item != null) {
+                            ref
+                                .read(analyticsNotifierProvider.notifier)
+                                .setFilter(item);
+                          }
+                        },
                       ),
-                      child: Row(
-                        children: AnalyticsFilter.values.map((item) {
-                          final isSelected = item == filter;
-                          return Expanded(
-                            child: Material(
-                              color: isSelected ? primary : Colors.transparent,
-                              borderRadius: AppRadius.fullAll,
-                              clipBehavior: Clip.antiAlias,
-                              child: InkWell(
-                                onTap: () {
-                                  AppHaptics.selection();
-                                  ref
-                                      .read(analyticsNotifierProvider.notifier)
-                                      .setFilter(item);
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 9,
-                                    horizontal: 6,
-                                  ),
-                                  child: Text(
-                                    item.label(l10n),
-                                    textAlign: TextAlign.center,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTextStyle.labelMd(
-                                      color: isSelected
-                                          ? onPrimary
-                                          : onSurfaceVariant,
+                    )
+                  else
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLow(context),
+                          borderRadius: AppRadius.fullAll,
+                        ),
+                        child: Row(
+                          children: AnalyticsFilter.values.map((item) {
+                            final isSelected = item == filter;
+                            return Expanded(
+                              child: Material(
+                                color: isSelected
+                                    ? primary
+                                    : Colors.transparent,
+                                borderRadius: AppRadius.fullAll,
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
+                                  onTap: () {
+                                    AppHaptics.selection();
+                                    ref
+                                        .read(
+                                          analyticsNotifierProvider.notifier,
+                                        )
+                                        .setFilter(item);
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 9,
+                                      horizontal: 6,
+                                    ),
+                                    child: Text(
+                                      item.label(l10n),
+                                      textAlign: TextAlign.center,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTextStyle.labelMd(
+                                        color: isSelected
+                                            ? onPrimary
+                                            : onSurfaceVariant,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                          );
-                        }).toList(),
+                            );
+                          }).toList(),
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),

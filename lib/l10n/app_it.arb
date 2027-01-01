@@ -1377,5 +1377,9 @@
   "uxSaved": "Operazione salvata",
   "uxRise": "Spese aumentate di",
   "uxFall": "Spese diminuite di",
-  "uxNoBackup": "Nessun backup"
+  "uxNoBackup": "Nessun backup",
+  "walletCurrencyLocked": "Il portafoglio contiene dati. Per usare un’altra valuta, crea un portafoglio e trasferisci il denaro.",
+  "monthPlanTitle": "Piano mensile",
+  "missedTransactions": "Operazioni saltate",
+  "hideKeypad": "Nascondi tastiera"
 }

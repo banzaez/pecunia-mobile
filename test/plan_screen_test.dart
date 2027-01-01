@@ -56,6 +56,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Monthly plan'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
       expect(find.text('Savings goals'), findsOneWidget);
       expect(find.textContaining('Available this month'), findsOneWidget);
     },

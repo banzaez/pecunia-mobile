@@ -1,4 +1,6 @@
 import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pecunia/screen/main_shell/shortcuts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pecunia/util/app_haptics.dart';
 import 'package:pecunia/widgets/floating_bottom_nav.dart';
@@ -40,7 +42,7 @@ class MainShellScreen extends StatelessWidget {
   }
 }
 
-class MainShellPager extends StatefulWidget {
+class MainShellPager extends ConsumerStatefulWidget {
   const MainShellPager({
     super.key,
     required this.navigationShell,
@@ -51,10 +53,10 @@ class MainShellPager extends StatefulWidget {
   final List<Widget> children;
 
   @override
-  State<MainShellPager> createState() => _MainShellPagerState();
+  ConsumerState<MainShellPager> createState() => _MainShellPagerState();
 }
 
-class _MainShellPagerState extends State<MainShellPager> {
+class _MainShellPagerState extends ConsumerState<MainShellPager> {
   late final PageController _pageController;
   int? _programmaticTargetPage;
 
@@ -83,7 +85,13 @@ class _MainShellPagerState extends State<MainShellPager> {
 
   Future<void> _animateToPage(int targetPage) async {
     if (!_pageController.hasClients) return;
-    if (_pageController.page?.round() == targetPage) return;
+    final page = _pageController.page;
+    if (page == null || page.round() == targetPage) return;
+    if ((page.round() - targetPage).abs() > 1 ||
+        MediaQuery.disableAnimationsOf(context)) {
+      _pageController.jumpToPage(targetPage);
+      return;
+    }
     _programmaticTargetPage = targetPage;
     try {
       await _pageController.animateToPage(
@@ -112,7 +120,11 @@ class _MainShellPagerState extends State<MainShellPager> {
 
   @override
   Widget build(BuildContext context) {
+    final shortcuts = ref.watch(shortcutsProvider);
+    final standard =
+        shortcuts.first == Shortcut.lists && shortcuts.last == Shortcut.loans;
     return PageView(
+      physics: standard ? null : const NeverScrollableScrollPhysics(),
       controller: _pageController,
       onPageChanged: _onPageChanged,
       children: [

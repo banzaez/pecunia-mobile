@@ -1866,4 +1866,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get uxNoBackup => 'Nessun backup';
+
+  @override
+  String get walletCurrencyLocked =>
+      'Il portafoglio contiene dati. Per usare un’altra valuta, crea un portafoglio e trasferisci il denaro.';
+
+  @override
+  String get monthPlanTitle => 'Piano mensile';
+
+  @override
+  String get missedTransactions => 'Operazioni saltate';
+
+  @override
+  String get hideKeypad => 'Nascondi tastiera';
 }

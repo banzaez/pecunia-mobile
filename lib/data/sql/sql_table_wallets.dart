@@ -20,12 +20,47 @@ class SQLTableWallets {
   Future<int> add({required Wallet value}) =>
       _database.insert(tableName, value.toJson()..remove(columnId));
 
-  Future<void> update({required Wallet value}) async => await _database.update(
-    tableName,
-    value.toJson()..remove(columnId),
-    where: '$columnId = ?',
-    whereArgs: [value.id],
-  );
+  static Future<bool> _hasData(sql.DatabaseExecutor db, int id) async {
+    final rows = await db.rawQuery(
+      '''
+      SELECT EXISTS(SELECT 1 FROM transactions WHERE wallet_id=?1)
+        OR EXISTS(SELECT 1 FROM opening_balances WHERE wallet_id=?1)
+        OR EXISTS(SELECT 1 FROM goals WHERE wallet_id=?1)
+        OR EXISTS(SELECT 1 FROM recurring_rules WHERE wallet_id=?1)
+        OR EXISTS(SELECT 1 FROM loans WHERE wallet_id=?1)
+        OR EXISTS(SELECT 1 FROM loan_payments WHERE wallet_id=?1)
+        OR EXISTS(SELECT 1 FROM shopping_lists WHERE wallet_id=?1)
+        OR EXISTS(SELECT 1 FROM pinned_presets WHERE wallet_id=?1)
+    ''',
+      [id],
+    );
+    return rows.single.values.single == 1;
+  }
+
+  Future<bool> hasData(int id) => _hasData(_database, id);
+
+  Future<void> update({required Wallet value}) =>
+      _database.transaction((txn) async {
+        final before = await txn.query(
+          tableName,
+          columns: [columnCurrency],
+          where: '$columnId = ?',
+          whereArgs: [value.id],
+        );
+        final code = before.single[columnCurrency] as String?;
+        if (code != null &&
+            code.isNotEmpty &&
+            code != value.currency?.code &&
+            await _hasData(txn, value.id)) {
+          throw StateError('Cannot change currency of a populated wallet');
+        }
+        await txn.update(
+          tableName,
+          value.toJson()..remove(columnId),
+          where: '$columnId = ?',
+          whereArgs: [value.id],
+        );
+      });
 
   Future<void> delete({required int id}) async => await _database.delete(
     tableName,

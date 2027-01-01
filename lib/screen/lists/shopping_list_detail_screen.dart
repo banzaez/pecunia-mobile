@@ -99,10 +99,8 @@ class _ShoppingListDetailScreenState
   ShoppingItemUnit? _quickUnit;
   bool _addingItem = false;
   ShoppingListItem? _selected;
-  bool _literal = false,
-      _scanning = false,
-      _collapsed = false,
-      _finishing = false;
+  bool _literal = false, _scanning = false, _finishing = false;
+  bool? _collapsed;
   int _order = 0, _historyRequest = 0;
   ShoppingHistory _history = ShoppingHistory([], null);
   String? _currency;
@@ -364,6 +362,9 @@ class _ShoppingListDetailScreenState
         return c == 0 ? a.sort.compareTo(b.sort) : c;
       });
     }
+    final collapsed =
+        _collapsed ??
+        (itemQuery.isEmpty && unchecked.isNotEmpty && !list.isArchived);
     final canReorder = _order == 0 && !list.isArchived && itemQuery.isEmpty;
     final txWallet = _linkedTx != null
         ? _findWalletById(_linkedTx!.walletId, wallets)
@@ -561,7 +562,8 @@ class _ShoppingListDetailScreenState
                                         controller: _itemSearchCtrl,
                                         hint: l10n.searchItemsHint,
                                         compact: true,
-                                        onChanged: (_) => setState(() {}),
+                                        onChanged: (_) =>
+                                            setState(() => _collapsed = null),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -672,17 +674,17 @@ class _ShoppingListDetailScreenState
                       SliverToBoxAdapter(
                         child: _ShoppingCheckedSectionHeader(
                           count: checked.length,
-                          collapsed: _collapsed,
+                          collapsed: collapsed,
                           isArchived: list.isArchived,
                           l10n: l10n,
                           onToggleCollapsed: () =>
-                              setState(() => _collapsed = !_collapsed),
+                              setState(() => _collapsed = !collapsed),
                           onUncheckAll: () => ref
                               .read(shoppingListNotifierProvider.notifier)
                               .setAllItemsChecked(list.id, false),
                         ),
                       ),
-                      if (!_collapsed)
+                      if (!collapsed)
                         SliverPadding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           sliver: SliverList(
@@ -714,6 +716,7 @@ class _ShoppingListDetailScreenState
                 constraints: BoxConstraints(maxHeight: limits.maxHeight * 0.86),
                 child: SingleChildScrollView(
                   child: ShoppingQuickAddBar(
+                    emptyList: itemsLoaded && items.isEmpty,
                     tools: _tools(list, symbol),
                     suggestions: _suggestions(list, symbol),
                     nameController: _nameCtrl,

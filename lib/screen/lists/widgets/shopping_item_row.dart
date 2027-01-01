@@ -76,173 +76,184 @@ class ShoppingItemRow extends StatelessWidget {
                 shopping ? 9 : 3,
               ),
               child: LayoutBuilder(
-                builder: (context, constraints) => Row(
-                  children: [
-                    SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: Checkbox(
-                        value: item.isChecked,
-                        onChanged: isReadOnly ? null : (_) => onToggle(),
-                        activeColor: AppColors.primary(context),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: AppRadius.smAll,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 2),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            item.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style:
-                                (shopping
-                                        ? AppTextStyle.titleLg(color: textColor)
-                                        : AppTextStyle.titleMd(
-                                            color: textColor,
-                                          ))
-                                    .copyWith(
-                                      decoration: item.isChecked
-                                          ? TextDecoration.lineThrough
-                                          : null,
-                                    ),
-                          ),
-                          if (!isReadOnly ||
-                              item.quantity != 1 ||
-                              item.unit != null) ...[
-                            const SizedBox(height: 4),
-                            Semantics(
-                              button: !isReadOnly,
-                              label: l10n.shoppingItemQuantityLabel,
-                              child: InkWell(
-                                onTap: isReadOnly ? null : onQuantity ?? onEdit,
-                                borderRadius: AppRadius.baseAll,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surfaceContainer(context),
-                                    borderRadius: AppRadius.baseAll,
-                                  ),
-                                  child: Text(
-                                    qtyLabel,
-                                    style: AppTextStyle.labelSm(
-                                      color: AppColors.onSurfaceVariant(
-                                        context,
-                                      ),
-                                    ),
-                                  ),
+                builder: (context, constraints) {
+                  final stacked =
+                      constraints.maxWidth <
+                      MediaQuery.textScalerOf(context).scale(246);
+                  final description = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        item.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style:
+                            (shopping
+                                    ? AppTextStyle.titleLg(color: textColor)
+                                    : AppTextStyle.titleMd(color: textColor))
+                                .copyWith(
+                                  decoration: item.isChecked
+                                      ? TextDecoration.lineThrough
+                                      : null,
                                 ),
-                              ),
-                            ),
-                          ],
-                        ],
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: constraints.maxWidth * 0.42,
-                      ),
-                      child: Semantics(
-                        button: !isReadOnly,
-                        label: l10n.shoppingItemEditPriceHint,
-                        child: Tooltip(
-                          message: l10n.shoppingItemEditPriceHint,
+                      if (!isReadOnly ||
+                          item.quantity != 1 ||
+                          item.unit != null) ...[
+                        const SizedBox(height: 4),
+                        Semantics(
+                          button: !isReadOnly,
+                          label: l10n.shoppingItemQuantityLabel,
                           child: InkWell(
-                            onTap: isReadOnly ? null : onEditPrice,
+                            onTap: isReadOnly ? null : onQuantity ?? onEdit,
                             borderRadius: AppRadius.baseAll,
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
+                                horizontal: 6,
+                                vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: hasPrice
-                                    ? AppColors.surfaceContainerLow(context)
-                                    : Colors.transparent,
+                                color: AppColors.surfaceContainer(context),
                                 borderRadius: AppRadius.baseAll,
-                                border: Border.all(
-                                  color: AppColors.outlineVariant(context),
+                              ),
+                              child: Text(
+                                qtyLabel,
+                                style: AppTextStyle.labelSm(
+                                  color: AppColors.onSurfaceVariant(context),
                                 ),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (item.estimated &&
-                                      hasPrice &&
-                                      (!item.isChecked ||
-                                          item.actualPrice == null))
-                                    const Text("≈ "),
-                                  Flexible(
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        hasPrice
-                                            ? item.lineTotal.formatCurrency(
-                                                currencySymbol,
-                                                roundUp: roundUp,
-                                              )
-                                            : l10n.shoppingItemPriceHint,
-                                        style: hasPrice
-                                            ? AppTextStyle.monoMd(
-                                                color: textColor,
-                                              )
-                                            : AppTextStyle.labelSm(
-                                                color:
-                                                    AppColors.onSurfaceVariant(
-                                                      context,
-                                                    ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  );
+                  final price = ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth * (stacked ? 0.68 : 0.42),
+                    ),
+                    child: Semantics(
+                      button: !isReadOnly,
+                      label: l10n.shoppingItemEditPriceHint,
+                      child: Tooltip(
+                        message: l10n.shoppingItemEditPriceHint,
+                        child: InkWell(
+                          onTap: isReadOnly ? null : onEditPrice,
+                          borderRadius: AppRadius.baseAll,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: hasPrice
+                                  ? AppColors.surfaceContainerLow(context)
+                                  : Colors.transparent,
+                              borderRadius: AppRadius.baseAll,
+                              border: Border.all(
+                                color: AppColors.outlineVariant(context),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (item.estimated &&
+                                    hasPrice &&
+                                    (!item.isChecked ||
+                                        item.actualPrice == null))
+                                  const Text("≈ "),
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      hasPrice
+                                          ? item.lineTotal.formatCurrency(
+                                              currencySymbol,
+                                              roundUp: roundUp,
+                                            )
+                                          : l10n.shoppingItemPriceHint,
+                                      style: hasPrice
+                                          ? AppTextStyle.monoMd(
+                                              color: textColor,
+                                            )
+                                          : AppTextStyle.labelSm(
+                                              color: AppColors.onSurfaceVariant(
+                                                context,
                                               ),
-                                      ),
+                                            ),
                                     ),
                                   ),
-                                  if (hasPrice && !isReadOnly) ...[
-                                    const SizedBox(width: 4),
-                                    Icon(
-                                      Icons.edit_outlined,
-                                      size: 12,
-                                      color: AppColors.onSurfaceVariant(
-                                        context,
-                                      ),
-                                    ),
-                                  ],
+                                ),
+                                if (hasPrice && !isReadOnly) ...[
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    Icons.edit_outlined,
+                                    size: 12,
+                                    color: AppColors.onSurfaceVariant(context),
+                                  ),
                                 ],
-                              ),
+                              ],
                             ),
                           ),
                         ),
                       ),
                     ),
-                    if (reorderIndex != null) ...[
-                      const SizedBox(width: 4),
-                      ReorderableDragStartListener(
-                        index: reorderIndex!,
-                        child: Semantics(
-                          label: l10n.shoppingItemReorderHint,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 6,
-                            ),
-                            child: Icon(
-                              Icons.drag_handle_rounded,
-                              size: 20,
-                              color: AppColors.onSurfaceVariant(context),
-                            ),
+                  );
+                  return Row(
+                    children: [
+                      SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Checkbox(
+                          value: item.isChecked,
+                          onChanged: isReadOnly ? null : (_) => onToggle(),
+                          activeColor: AppColors.primary(context),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: AppRadius.smAll,
                           ),
                         ),
                       ),
+                      const SizedBox(width: 2),
+                      if (stacked)
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              description,
+                              const SizedBox(height: 6),
+                              price,
+                            ],
+                          ),
+                        )
+                      else ...[
+                        Expanded(child: description),
+                        const SizedBox(width: 8),
+                        price,
+                      ],
+                      if (reorderIndex != null) ...[
+                        const SizedBox(width: 4),
+                        ReorderableDragStartListener(
+                          index: reorderIndex!,
+                          child: Semantics(
+                            label: l10n.shoppingItemReorderHint,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 6,
+                              ),
+                              child: Icon(
+                                Icons.drag_handle_rounded,
+                                size: 20,
+                                color: AppColors.onSurfaceVariant(context),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ),

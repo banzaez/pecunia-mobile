@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:pecunia/models/loan.dart';
 
+typedef RegularPayment = ({double principal, double total});
+
 class LoanScheduleEntry {
   const LoanScheduleEntry({
     required this.monthIndex,
@@ -247,9 +249,28 @@ abstract final class LoanCalculator {
 
   /// Splits the next regular payment into (principalPart, interestPart, total).
   static ({double total, double principal, double interest}) nextPaymentSplit(
-    Loan loan,
-  ) {
-    final schedule = buildRemainingSchedule(loan);
+    Loan loan, {
+    DateTime? fromDate,
+    RegularPayment? applied,
+  }) {
+    final now = fromDate ?? DateTime.now();
+    final due = loan.nextPaymentDate(now);
+    if (applied != null && due?.year == now.year && due?.month == now.month) {
+      // Reconstruct the original instalment before subtracting what was paid.
+      final principal = loan.remainingPrincipal + applied.principal;
+      final original = nextPaymentSplit(
+        loan.copyWith(remainingPrincipal: principal),
+        fromDate: now,
+      );
+      final cents =
+          (original.total * 100).round() - (applied.total * 100).round();
+      if (cents <= 0) return (total: 0, principal: 0, interest: 0);
+      final total = cents / 100;
+      final interest = (original.interest - (applied.total - applied.principal))
+          .clamp(0.0, total);
+      return (total: total, principal: total - interest, interest: interest);
+    }
+    final schedule = buildRemainingSchedule(loan, fromDate: now);
     if (schedule.entries.isNotEmpty) {
       final first = schedule.entries.first;
       return (

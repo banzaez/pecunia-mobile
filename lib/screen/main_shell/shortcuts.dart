@@ -83,6 +83,13 @@ class ShortcutSettings extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final slots = ref.watch(shortcutsProvider);
     return ExpansionTile(
+      leading: Icon(
+        Icons.dashboard_customize_outlined,
+        size: 20,
+        color: Theme.of(context).colorScheme.primary,
+      ),
+      shape: const Border(),
+      collapsedShape: const Border(),
       title: Text(l.uxNav),
       subtitle: Text(slots.map((s) => s.label(l)).join(' · ')),
       children: [

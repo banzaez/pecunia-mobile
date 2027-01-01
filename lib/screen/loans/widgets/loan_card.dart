@@ -3,6 +3,7 @@ part of '../loans_screen.dart';
 class _LoanCard extends StatelessWidget {
   const _LoanCard({
     required this.loan,
+    required this.featured,
     required this.nextAmount,
     required this.roundUp,
     required this.onTap,
@@ -10,6 +11,7 @@ class _LoanCard extends StatelessWidget {
   });
 
   final Loan loan;
+  final bool featured;
   final double nextAmount;
   final bool roundUp;
   final VoidCallback onTap;
@@ -82,7 +84,26 @@ class _LoanCard extends StatelessWidget {
               ? '/ ${loan.principalAmount.formatCurrency(sym, roundUp: roundUp)}'
               : null);
 
+    final stackBalance =
+        MediaQuery.sizeOf(context).width <
+        MediaQuery.textScalerOf(context).scale(360);
+    final balances = <Widget>[
+      Text(
+        loan.remainingPrincipal.formatCurrency(sym, roundUp: roundUp),
+        style: AppTextStyle.monoTitleMd(
+          color: loan.isOwedToMe
+              ? AppColors.incomeOnSurface(context)
+              : onSurface,
+        ),
+      ),
+      if (secondaryBalance != null)
+        Text(
+          secondaryBalance,
+          style: AppTextStyle.bodySm(color: onSurfaceVariant),
+        ),
+    ];
     return AppCard(
+      borderColor: featured ? primary.withValues(alpha: 0.42) : null,
       clipBehavior: Clip.antiAlias,
       child: Material(
         color: Colors.transparent,
@@ -93,6 +114,13 @@ class _LoanCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (featured) ...[
+                  Text(
+                    l10n.loanNextPaymentDate,
+                    style: AppTextStyle.labelMd(color: primary),
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -113,7 +141,7 @@ class _LoanCard extends StatelessWidget {
                           Text(
                             loan.name,
                             style: AppTextStyle.titleMd(color: onSurface),
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 3),
@@ -133,30 +161,27 @@ class _LoanCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          loan.remainingPrincipal.formatCurrency(
-                            sym,
-                            roundUp: roundUp,
-                          ),
-                          style: AppTextStyle.monoTitleMd(
-                            color: loan.isOwedToMe
-                                ? AppColors.incomeOnSurface(context)
-                                : onSurface,
-                          ),
+                    if (!stackBalance) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: balances,
                         ),
-                        if (secondaryBalance != null)
-                          Text(
-                            secondaryBalance,
-                            style: AppTextStyle.bodySm(color: onSurfaceVariant),
-                          ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ],
                 ),
+                if (stackBalance) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: balances,
+                  ),
+                ],
                 const SizedBox(height: 12),
                 ClipRRect(
                   borderRadius: AppRadius.fullAll,
@@ -193,6 +218,7 @@ class _LoanCard extends StatelessWidget {
                   ),
                 ),
                 if (!loan.isClosed &&
+                    nextAmount > 0 &&
                     (nextDate != null || onQuickPay != null)) ...[
                   const SizedBox(height: 8),
                   Divider(height: 1, thickness: 1, color: outlineVariant),
@@ -210,7 +236,9 @@ class _LoanCard extends StatelessWidget {
   Widget _paymentFooter(BuildContext context, DateTime? date, int days) {
     final l = AppLocalizations.of(context);
     final incoming = loan.isOwedToMe;
-    final foreground = incoming
+    final foreground = featured
+        ? AppColors.onPrimary(context)
+        : incoming
         ? AppColors.onIncomeContainerColor(context)
         : AppColors.onExpenseContainerColor(context);
     final due = switch (days) {
@@ -238,7 +266,9 @@ class _LoanCard extends StatelessWidget {
     final action = onQuickPay == null
         ? null
         : Material(
-            color: incoming
+            color: featured
+                ? AppColors.primary(context)
+                : incoming
                 ? AppColors.incomeContainerColor(context)
                 : AppColors.expenseContainerColor(context),
             borderRadius: AppRadius.fullAll,

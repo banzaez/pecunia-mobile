@@ -14,6 +14,14 @@ class _ListActionPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = AppColors.onSurfaceVariant(context);
+    if (MediaQuery.sizeOf(context).width <
+        MediaQuery.textScalerOf(context).scale(310)) {
+      return IconButton(
+        tooltip: label,
+        onPressed: onTap,
+        icon: Icon(icon, color: fg),
+      );
+    }
     return SizedBox(
       height: 38,
       child: Material(

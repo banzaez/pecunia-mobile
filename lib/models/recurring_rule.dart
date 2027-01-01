@@ -23,6 +23,19 @@ class RecurringRule {
   final RecurringFrequency frequency;
   final DateTime nextRunDate;
   final bool isPaused;
+  final int? anchorDay;
+  int get scheduledDay => anchorDay ?? nextRunDate.day;
+
+  ({int count, DateTime next}) missedBefore(DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    var date = nextRunDate;
+    var count = 0;
+    while (date.isBefore(today)) {
+      date = advanceDate(date);
+      count++;
+    }
+    return (count: count, next: date);
+  }
 
   const RecurringRule({
     required this.id,
@@ -34,9 +47,17 @@ class RecurringRule {
     required this.frequency,
     required this.nextRunDate,
     this.isPaused = false,
+    this.anchorDay,
   });
 
-  DateTime advanceDate(DateTime from) {
+  DateTime advanceDate(DateTime from) =>
+      nextDate(frequency, from, scheduledDay);
+
+  static DateTime nextDate(
+    RecurringFrequency frequency,
+    DateTime from,
+    int scheduledDay,
+  ) {
     switch (frequency) {
       case RecurringFrequency.weekly:
         return DateTime(from.year, from.month, from.day + 7);
@@ -45,7 +66,7 @@ class RecurringRule {
         final targetYear = from.year + (targetMonth > 12 ? 1 : 0);
         final normalizedMonth = targetMonth > 12 ? 1 : targetMonth;
         final maxDays = DateTime(targetYear, normalizedMonth + 1, 0).day;
-        final day = from.day > maxDays ? maxDays : from.day;
+        final day = scheduledDay.clamp(1, maxDays);
         return DateTime(targetYear, normalizedMonth, day);
     }
   }
@@ -60,8 +81,7 @@ class RecurringRule {
         (amount >= 0
             ? FinanceCategories.otherIncome
             : FinanceCategories.otherExpenses);
-    final subcategory =
-        subcategoryId != null ? lookup(subcategoryId!) : null;
+    final subcategory = subcategoryId != null ? lookup(subcategoryId!) : null;
     return Transaction(
       id: 0,
       walletId: walletId,
@@ -92,6 +112,7 @@ class RecurringRule {
     description: description ?? this.description,
     frequency: frequency ?? this.frequency,
     nextRunDate: nextRunDate ?? this.nextRunDate,
+    anchorDay: scheduledDay,
     isPaused: isPaused ?? this.isPaused,
   );
 
@@ -103,6 +124,7 @@ class RecurringRule {
     'subcategoryId': subcategoryId,
     'description': description,
     'frequency': frequency.name,
+    'anchorDay': scheduledDay,
     'nextRunDate': nextRunDate.toIso8601String(),
     'isPaused': isPaused,
   };
@@ -118,6 +140,7 @@ class RecurringRule {
     nextRunDate:
         DateTime.tryParse(json['nextRunDate'] as String? ?? '') ??
         DateTime.now(),
+    anchorDay: (json['anchorDay'] as num?)?.toInt(),
     isPaused: json['isPaused'] as bool? ?? false,
   );
 }

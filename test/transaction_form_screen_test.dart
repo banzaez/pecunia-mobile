@@ -15,6 +15,7 @@ import 'package:pecunia/data/sql/sql_provider.dart';
 import 'package:pecunia/l10n/app_localizations.dart';
 import 'package:pecunia/models/finance_categories.dart';
 import 'package:pecunia/models/transaction.dart';
+import 'package:pecunia/models/shopping_list.dart';
 import 'package:pecunia/models/transaction_type.dart';
 import 'package:pecunia/providers/sql_provider_ref.dart';
 import 'package:pecunia/providers/transaction_notifier.dart';
@@ -156,6 +157,40 @@ void main() {
     },
   );
 
+  testWidgets(
+    'large text keeps type selector and save accessible above keyboard',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final container = ProviderContainer(
+        overrides: [sqlProviderProvider.overrideWithValue(sqlProvider)],
+      );
+      addTearDown(container.dispose);
+      await tester.runAsync(() async {
+        await container.read(walletNotifierProvider.notifier).refreshWallets();
+        await container
+            .read(transactionNotifierProvider.notifier)
+            .changeWallet(1);
+      });
+      await tester.pumpWidget(
+        buildApp(
+          container: container,
+          args: const TransactionFormArguments(type: TransactionType.expense),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pumpAndSettle();
+      expect(find.text('Enter the amount').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('save and add another keeps form open and restores next draft', (
     tester,
   ) async {
@@ -233,6 +268,14 @@ void main() {
 
     expect(find.byType(TransactionFormScreen), findsOneWidget);
 
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Hide keyboard'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AmountKeypad), findsNothing);
+    expect(find.text('Repeat').hitTestable(), findsOneWidget);
     // A missing amount explains why saving is disabled.
     expect(find.text('Enter the amount'), findsOneWidget);
     expect(find.text('Save'), findsNothing);
@@ -284,6 +327,14 @@ void main() {
       addTearDown(container.dispose);
       final id = await tester.runAsync(() async {
         final id = (await sqlProvider.wallets.selectAll()).first.id;
+        await sqlProvider.shoppingLists.insertList(
+          ShoppingList(
+            title: 'Weekend',
+            walletId: id,
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          ),
+        );
         await sqlProvider.transactions.add(
           value: Transaction(
             walletId: id,

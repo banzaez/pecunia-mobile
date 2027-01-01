@@ -240,6 +240,7 @@ class _PeriodSummary extends ConsumerStatefulWidget {
 
 class _PeriodSummaryState extends ConsumerState<_PeriodSummary> {
   Analytics? _expanded;
+  final _openMetrics = <bool>{};
 
   @override
   Widget build(BuildContext context) {
@@ -412,47 +413,85 @@ class _PeriodSummaryState extends ConsumerState<_PeriodSummary> {
     }
 
     Widget metric(
+      bool income,
       String label,
       double amount,
       int tenths,
       Color color,
       List<_Segment> segments,
-    ) => Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              flex: 3,
-              child: Wrap(
-                spacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(label, style: AppTextStyle.titleMd(color: color)),
-                  Text(
-                    share.format(amount, totals.turnover, tenths: tenths),
-                    style: AppTextStyle.labelMd(color: color),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              flex: 2,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerEnd,
-                child: Text(
-                  money(amount),
-                  style: AppTextStyle.monoMd(color: color),
+    ) {
+      final open = _openMetrics.contains(income);
+      return Column(
+        children: [
+          Semantics(
+            button: segments.isNotEmpty,
+            expanded: segments.isEmpty ? null : open,
+            child: InkWell(
+              onTap: segments.isEmpty
+                  ? null
+                  : () => setState(() {
+                      if (open) {
+                        _openMetrics.remove(income);
+                      } else {
+                        _openMetrics.add(income);
+                      }
+                    }),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: Wrap(
+                        spacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            label,
+                            style: AppTextStyle.titleMd(color: color),
+                          ),
+                          Text(
+                            share.format(
+                              amount,
+                              totals.turnover,
+                              tenths: tenths,
+                            ),
+                            style: AppTextStyle.labelMd(color: color),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      flex: 2,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text(
+                          money(amount),
+                          style: AppTextStyle.monoMd(color: color),
+                        ),
+                      ),
+                    ),
+                    if (segments.isNotEmpty)
+                      Icon(
+                        open
+                            ? Icons.expand_less_rounded
+                            : Icons.expand_more_rounded,
+                        color: muted,
+                        size: 20,
+                      ),
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 3),
-        for (final segment in segments) breakdown(segment, amount, color),
-      ],
-    );
+          ),
+          if (open)
+            for (final segment in segments) breakdown(segment, amount, color),
+        ],
+      );
+    }
+
     return GestureDetector(
       onHorizontalDragEnd: (details) {
         final velocity = details.primaryVelocity ?? 0;
@@ -498,27 +537,41 @@ class _PeriodSummaryState extends ConsumerState<_PeriodSummary> {
                   : Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final segment in [...incomes, ...expenses])
-                          Expanded(
-                            flex: (segment.amount / totals.turnover * 1000000)
-                                .round()
-                                .clamp(1, 1000000),
-                            child: ColoredBox(color: segment.color),
-                          ),
+                        if (_openMetrics.isEmpty) ...[
+                          if (totals.income > 0)
+                            Expanded(
+                              flex: incomeTenths.clamp(1, 1000),
+                              child: ColoredBox(color: incomeColor),
+                            ),
+                          if (totals.expense != 0)
+                            Expanded(
+                              flex: (1000 - incomeTenths).clamp(1, 1000),
+                              child: ColoredBox(color: expenseColor),
+                            ),
+                        ] else
+                          for (final segment in [...incomes, ...expenses])
+                            Expanded(
+                              flex: (segment.amount / totals.turnover * 1000000)
+                                  .round()
+                                  .clamp(1, 1000000),
+                              child: ColoredBox(color: segment.color),
+                            ),
                       ],
                     ),
             ),
           ),
           const SizedBox(height: 12),
           metric(
+            true,
             l10n.analyticsIncome,
             totals.income,
             incomeTenths,
             incomeColor,
             incomes,
           ),
-          Divider(height: 24, color: AppColors.outlineVariant(context)),
+          Divider(height: 1, color: AppColors.outlineVariant(context)),
           metric(
+            false,
             l10n.analyticsExpenses,
             totals.expense.abs(),
             1000 - incomeTenths,

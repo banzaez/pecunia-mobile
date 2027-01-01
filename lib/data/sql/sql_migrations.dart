@@ -9,7 +9,7 @@ import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
 
 /// Текущая версия схемы БД. При изменении схемы увеличить и добавить шаг в [_migrateTo].
 abstract final class SqlMigrations {
-  static const int currentVersion = 13;
+  static const int currentVersion = 14;
 
   static Future<void> onCreate(sql.Database db) async {
     final existingWallets = await db.rawQuery(
@@ -123,6 +123,7 @@ abstract final class SqlMigrations {
       "${SQLTableUserData.columnSubcategoryId} INTEGER,"
       "${SQLTableUserData.columnDescription} TEXT(250) NOT NULL DEFAULT '',"
       "${SQLTableUserData.columnFrequency} TEXT(16) NOT NULL,"
+      "anchor_day INTEGER,"
       "${SQLTableUserData.columnNextRunDate} TEXT NOT NULL,"
       "${SQLTableUserData.columnIsPaused} INTEGER NOT NULL DEFAULT 0)",
     );
@@ -236,6 +237,14 @@ abstract final class SqlMigrations {
         await _planning(db);
       case 13:
         await _personalize(db);
+      case 14:
+        final columns = await db.rawQuery('PRAGMA table_info(recurring_rules)');
+        if (columns.isNotEmpty &&
+            !columns.any((c) => c['name'] == 'anchor_day')) {
+          await db.execute(
+            'ALTER TABLE recurring_rules ADD COLUMN anchor_day INTEGER',
+          );
+        }
     }
   }
 
